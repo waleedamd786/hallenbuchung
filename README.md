@@ -30,6 +30,17 @@ Die verifizierte Installations- und Bedienungsanleitung wird nach der technische
 - [Glossar](docs/requirements/glossar.md)
 - [Versionsänderungen](CHANGELOG.md)
 - [KI-Nutzung](docs/ki-nutzung.md)
+## Projektphasen
+
+| Phase | Beschreibung |
+|---|---|
+| 0 – Projekteinrichtung | Repository, Issues, Milestones und Entwicklungsumgebung |
+| 1 – Anforderungen | Interviews, Stakeholder, Ziele und Anforderungen |
+| 2 – Architektur | Softwarearchitektur und Architekturentscheidungen |
+| 3 – Detailentwurf | UML-Diagramme und Datenmodell |
+| 4 – Implementierung | Programmierung der Web-Anwendung |
+| 5 – Änderung und Testing | Änderungsanforderung, Tests und Qualitätssicherung |
+| 6 – Abschluss | Dokumentation, Reflexion und Abgabe |
 
 ## Releases (geplant)
 | Version | Inhalt | Zieltermin |
