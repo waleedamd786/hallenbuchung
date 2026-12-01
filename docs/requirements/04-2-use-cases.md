@@ -16,7 +16,9 @@ Die Stakeholder S-01 (Sportgruppe) und S-02 (Vereinstrainer) können je nach Anm
 
 ## 2. Use-Case-Diagramm und Beziehungen
 
-**Diagrammstatus:** Die grafische Darstellung wird im selben Issue als `use-cases.drawio.svg` erstellt und anschließend hier eingebunden.
+**Diagrammstatus:** Erstellt und eingebunden. Die abschließende Interviewvalidierung steht noch aus.
+
+![UML-Use-Case-Diagramm von HallenBuchung](use-cases.drawio.svg)
 
 Geplante UML-Beziehungen:
 
