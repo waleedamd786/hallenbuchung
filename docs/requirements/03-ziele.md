@@ -21,13 +21,17 @@
 - Z-2.1 konkretisiert Z-2.
 - Z-3.1 und Z-3.2 sind alternative Lösungswege für Z-3 (ODER-Zerlegung). Für den MVP ist Z-3.1 vorgesehen.
 - Z-3.3 ist eine mögliche zusätzliche Sicherheitsmaßnahme und steht im Konflikt mit Z-2.1, wenn sie den Buchungsablauf unnötig verlängert. Dies ist ein zu prüfender Zielkonflikt, keine bestätigte Nutzerforderung.
+## Grafischer Zielbaum
+
+![UND-/ODER-Zielbaum von HallenBuchung](ziele.drawio.svg)
+
 
 ## Zielkonflikt und Entscheidung
 Eine ausführliche Bestätigung kann Fehlbuchungen reduzieren, jedoch zusätzliche Schritte erfordern. Für den kleinen MVP ist eine einfache Buchung mit automatischer Verfügbarkeitsprüfung vorgesehen. Die endgültige Entscheidung und eine messbare Bedienbarkeitsanforderung werden nach der Erhebung festgelegt.
 
 ## Nächste Schritte
 - [ ] Ziele anhand der Interviewaussagen validieren und Quellen-IDs ergänzen.
-- [ ] Zielbaum in draw.io erstellen (UND: durchgezogen; ODER: gestrichelt; Konflikt kennzeichnen).
+- [x] Zielbaum in draw.io erstellen (UND: durchgezogen; ODER: gestrichelt; Konflikt kennzeichnen).
 - [ ] Querverweise zu detaillierten Anforderungen und Traceability-Matrix ergänzen.
 
 [Produktvision](01-einleitung.md) · [Stakeholder](02-stakeholder.md)
