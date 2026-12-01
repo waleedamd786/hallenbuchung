@@ -1,68 +1,67 @@
 # Interviewleitfaden – HallenBuchung
 
-**Status:** Vorbereitung – Interview noch nicht dokumentiert  
+**Status:** Fragen über WhatsApp verschickt (Versand vom Projektverantwortlichen am 01.12.2026 bestätigt); Antworten und Auswertung noch offen.  
 **Zugehöriges Issue:** #3  
-**Methode:** Halbstrukturiertes Interview (Kursbuch, Kapitel 2.7.1, laut Projektplan)
+**Methode:** Schriftliche, asynchrone Befragung über WhatsApp mit standardisierten Kernfragen und bei Bedarf individuellen Rückfragen. Orientiert am Interviewleitfaden aus Kapitel 2.7.1 des Kursbuchs gemäß Projektplan.
 
 ## 1. Vorbereitung
 
-- Zielgruppe: Personen, die Sporthallen nutzen, buchen oder vergeben, beispielsweise Sportgruppen (S-01), Vereinstrainer (S-02) oder Hallenverwalter (S-03).
-- Geplant: ein bis zwei echte Interviewpartner; jeweilige Rolle und Termin vor dem Gespräch festhalten.
-- Dauer: etwa 20–30 Minuten je Gespräch.
-- Ziel: den bisherigen Ablauf der Hallenvergabe verstehen, Probleme erkennen und Bedürfnisse erheben.
-- Erwartete Ergebnisse: nachvollziehbare Aussagen zu Abläufen, Problemen, Wünschen und Prioritäten als Grundlage für Ziele und Anforderungen.
+- Geplant: zwei Personen, die Sporthallen nutzen oder buchen, möglichst aus unterschiedlichen Rollen (Sportgruppe S-01 und Vereinstrainer S-02). Die tatsächliche Rolle wird im jeweiligen Protokoll festgehalten.
+- Ziel: den heutigen Buchungsablauf, Probleme, Informationsbedarf und Wünsche kennenlernen.
+- Erwartete Ergebnisse: nachvollziehbare Aussagen als Grundlage für Ziele, Anforderungen und Priorisierung.
+- Zeitaufwand: kurze schriftliche Befragung; tatsächlicher Zeitraum wird im Protokoll dokumentiert, keine Gesprächsdauer erfunden.
 - Bezug: [Stakeholder und Nutzerrollen](../02-stakeholder.md).
 
-## 2. Einleitung
+## 2. WhatsApp-Nachricht
 
-Ich entwickle im Rahmen meines Studiums eine kleine Web-Anwendung für die Buchung von Sporthallen. Ich möchte verstehen, wie die Hallenbuchung heute funktioniert und welche Probleme dabei auftreten. Das Gespräch dauert ungefähr 20–30 Minuten. Die Aussagen werden ohne Namen im Projekt dokumentiert. Die Teilnahme ist freiwillig. Ist das für dich in Ordnung?
+Hey, ich entwickle für mein Studium eine Web-App zur Buchung von Sporthallen. Dafür brauche ich kurz deine Meinung. Deine Antworten werden anonymisiert für mein Studienprojekt verwendet. Wenn du damit einverstanden bist, beantworte bitte folgende Fragen:
 
-Eine Tonaufnahme erfolgt ausschließlich nach ausdrücklicher Zustimmung. Ohne Zustimmung zur Aufnahme werden nur Notizen gemacht. Keine unnötigen personenbezogenen Daten in GitHub speichern.
+1. Welche Sportart machst du und wie oft nutzt du Sporthallen?
+2. Wie buchst oder organisierst du aktuell eine Sporthalle?
+3. Welche Probleme gibt es dabei?
+4. Welche Informationen über eine Sporthalle sind dir wichtig?
+5. Wann und wie lange möchtest du eine Halle normalerweise nutzen?
+6. Welche Funktionen sollte eine Hallenbuchungs-App unbedingt haben?
+7. Bevorzugst du feste Zeitfenster oder selbst gewählte Uhrzeiten?
+8. Würdest du dich für eine Online-Buchung mit einem Benutzerkonto anmelden? (Ja/Nein)
 
-## 3. Offene W-Fragen
+Danke für deine Hilfe!
 
-| ID | Frage |
-|---|---|
-| F-01 | Wie bekommst du bzw. deine Gruppe heute eine Hallenzeit? |
-| F-02 | Welche Probleme treten dabei auf und wie wirken sie sich auf euch aus? |
-| F-03 | Wie findest du heraus, welche Halle wann frei ist? Welche Informationen brauchst du dafür? |
-| F-04 | Wann und wie lange nutzt ihr normalerweise eine Sporthalle? |
-| F-05 | Wie werden Buchungskonflikte heute erkannt und gelöst? Wie häufig kommen sie nach deiner Erfahrung vor? |
-| F-06 | Wie läuft es ab, wenn du eine gebuchte Hallenzeit ändern oder absagen möchtest? |
-| F-07 | Was müsste eine Web-Anwendung können, damit du sie tatsächlich nutzen würdest? |
-| F-08 | Welche Funktionen oder Eigenschaften sind dir am wichtigsten und warum? Was wäre weniger wichtig? |
+## 3. Fragen und Rückfragen
 
-Bei Bedarf neutral nachfragen: Kannst du ein konkretes Beispiel nennen? Was passiert danach? Warum ist das wichtig? Was würde dir dabei helfen?
+Die Fragen F-01 bis F-06 sind offen, F-07 und F-08 geschlossen. Die IDs entsprechen der Nummerierung der Nachricht. Für alle befragten Personen sind dieselben Kernfragen vorgesehen. Bei Bedarf werden neutrale Rückfragen gestellt, insbesondere:
 
-## 4. Geschlossene Fragen
+- Wie gehst du vor, wenn eine gewünschte Hallenzeit bereits belegt ist oder zwei Gruppen dieselbe Zeit beanspruchen?
+- Wie sagst du eine bereits gebuchte Hallenzeit ab, wenn du sie nicht mehr brauchst?
+- Welche deiner genannten Wünsche sind besonders wichtig und warum?
+- Kannst du ein konkretes Beispiel nennen?
 
-| ID | Frage | Antwortmöglichkeiten |
-|---|---|---|
-| F-09 | Würdest du lieber feste Zeitfenster oder frei wählbare Uhrzeiten buchen? | Feste Zeitfenster / frei wählbare Uhrzeiten / keine Präferenz |
-| F-10 | Würdest du dich mit einem Konto anmelden, um eine Halle verbindlich zu buchen? | Ja / Nein / Unentschieden |
+Diese Rückfragen sind nicht Teil der acht Kernfragen. Ob und wann sie tatsächlich gestellt wurden, wird im jeweiligen Protokoll festgehalten.
 
-Bei Bedarf die Begründung der gewählten Antwort erfragen. Keine Antwort vorgeben oder als richtig bewerten.
+## 4. Durchführung und Datenschutz
 
-## 5. Abschluss und Bestätigung
+- Teilnahme freiwillig; Zustimmung zur anonymisierten Verwendung klären und dokumentieren.
+- Schriftliche Antworten und tatsächliche Rückfragen als Quelle verwenden. Keine Tonaufnahme vorgesehen.
+- Keine Namen, Telefonnummern, Profilbilder oder vollständigen WhatsApp-Screenshots im Repository veröffentlichen.
+- Aussagen sinngemäß oder als gekennzeichnete wörtliche Zitate ohne identifizierende Angaben dokumentieren.
+- Zum Abschluss die wichtigsten Aussagen zusammenfassen und per WhatsApp um Bestätigung oder Korrektur bitten (Member Checking). Nur tatsächlich erhaltene Bestätigungen als solche dokumentieren.
 
-- Nach weiteren Wünschen oder bislang nicht angesprochenen Problemen fragen.
-- Die wichtigsten Aussagen mit eigenen Worten zusammenfassen.
-- Fragen: Habe ich dich richtig verstanden? Möchtest du etwas ergänzen oder korrigieren?
-- Korrekturen und die tatsächliche Bestätigung im Protokoll festhalten (Member Checking).
-- Für die Teilnahme bedanken.
+## 5. Auswertung und Nachvollziehbarkeit
 
-## 6. Dokumentation und Auswertung
+Für jede befragte Person ein separates Protokoll anlegen (`interview-01.md`, `interview-02.md`). Je Protokoll festhalten:
 
-Nach jedem echten Gespräch ein separates Protokoll anlegen, z. B. `interview-01.md` (I-01), bei einem zweiten Gespräch `interview-02.md` (I-02). Darin festhalten:
+- Interview-ID I-01 bzw. I-02, tatsächliche Rolle und Stakeholder-ID, Versand- und Antwortdatum, Methode und Zustimmung.
+- Nummerierte Aussagen, z. B. I-01-A1, I-01-A2, mit Bezug zur jeweiligen Frage F-01 bis F-08 bzw. Rückfrage.
+- Ergebnis des Member Checkings und ggf. Korrekturen.
+- Zuordnung von Aussagen zu Zielen oder Anforderungen, soweit bereits ableitbar; offene Zuordnungen kennzeichnen.
 
-- Tatsächliches Datum, Rolle und Stakeholder-ID (ohne Namen), Dauer und Art der Dokumentation.
-- Nummerierte tatsächliche Aussagen, z. B. I-01-A1, I-01-A2; wörtliche Zitate von sinngemäßen Notizen unterscheiden.
-- Bestätigung und eventuelle Korrekturen durch die interviewte Person.
-- Auswertung mit Spalten für Aussage-ID, Aussage, abgeleitetes Ziel bzw. Anforderung; Zuordnungen zunächst als offen kennzeichnen, falls noch nicht erarbeitet.
-- Abweichungen zwischen Interview und geplantem Projektumfang begründen, nicht verschweigen.
-- Ergebnisse später mit [Stakeholderanalyse](../02-stakeholder.md), Zielen, Anforderungen und [Traceability-Matrix](../../traceability.md) verknüpfen.
+Anschließend die Aussagen vergleichen, Widersprüche und Prioritäten dokumentieren sowie Abweichungen vom geplanten Projektumfang begründen. Ergebnisse mit [Stakeholderanalyse](../02-stakeholder.md), [Zielen](../03-ziele.md) und [Traceability-Matrix](../../traceability.md) verknüpfen.
 
-Es liegen in dieser Datei keine Interviewantworten oder Ergebnisse vor.
+## 6. Offene Punkte
+
+- Der Versand der Fragen wurde vom Projektverantwortlichen am 01.12.2026 bestätigt. Das tatsächliche Versanddatum je Person, die Rollen, Zustimmungen, Antworten, Rückfragen und Bestätigungen werden in den jeweiligen Protokollen dokumentiert.
+- Die Gleichwertigkeit einer schriftlichen WhatsApp-Befragung mit einem mündlichen Interview wurde vom Lehrenden bisher nicht ausdrücklich bestätigt.
+- Die endgültigen Anforderungen werden erst nach Auswertung der tatsächlichen Antworten festgelegt.
 
 ---
-**KI-Nutzung:** Leitfadenentwurf mit ChatGPT auf Grundlage des Projektplans vom 28.11.2026 (S. 9) erstellt. Prompt sinngemäß: Im Rahmen von Issue #3 den Interviewleitfaden als Markdown vorbereiten. Eigene Prüfung und Änderungen: noch vom Projektverantwortlichen einzutragen. Das Interview wird selbst mit einer echten Person geführt. Details: [KI-Nutzungsprotokoll](../../ki-nutzung.md).
+**KI-Nutzung:** ChatGPT erstellte den ursprünglichen Leitfaden anhand des Claude-Projektplans vom 28.11.2026 (S. 9) und passte ihn auf Wunsch des Projektverantwortlichen an acht kurze WhatsApp-Fragen an. Prompts sinngemäß: Fragen zum Kopieren und Verschicken erstellen; Fragen kürzen; während der Wartezeit weiterarbeiten. Eigene Prüfung und Änderungen: vom Projektverantwortlichen nach tatsächlicher Prüfung einzutragen. Die Befragung erfolgt durch den Projektverantwortlichen; keine Antworten wurden durch KI erzeugt. Details: [KI-Nutzungsprotokoll](../../ki-nutzung.md).
