@@ -1,6 +1,6 @@
 # Interview I-02 – Sportlehrer und Sportveranstalter
 
-**Status:** Antworten erhalten und vorläufig ausgewertet. Inhaltliches Member Checking laut Rückmeldung des Projektverantwortlichen bestätigt. Priorisierung und abschließende Validierung der Anforderungen noch offen. Bezug: Issue #3, Milestone v0.1.
+**Status:** Antworten erhalten und vorläufig ausgewertet. Inhaltliches Member Checking und Zustimmung zur anonymisierten Verwendung laut Rückmeldung des Projektverantwortlichen bestätigt. Priorisierung und abschließende Validierung der Anforderungen noch offen. Bezug: Issue #3, Milestone v0.1.
 
 ## 1. Rahmenbedingungen
 
@@ -14,7 +14,7 @@
 | Versand | Versand der Befragung am 01.12.2026 vom Projektverantwortlichen bestätigt; genauer Zeitpunkt für I-02 nicht dokumentiert |
 | Antworten | Am 01.12.2026 vom Projektverantwortlichen zur Dokumentation bereitgestellt |
 | Dauer | Nicht erhoben |
-| Einverständnis | Anonymisierte Verwendung wurde in der Einladung erklärt; Antworten wurden daraufhin übermittelt. Eine gesonderte Zustimmung zur anonymisierten Verwendung ist bislang nicht ausdrücklich dokumentiert; die inhaltliche Bestätigung der Aussagen liegt laut Rückmeldung des Projektverantwortlichen vor. |
+| Einverständnis | Die anonymisierte Verwendung der Antworten für das Studienprojekt wurde laut Rückmeldung des Projektverantwortlichen ausdrücklich gestattet. Die inhaltliche Bestätigung der Aussagen liegt ebenfalls vor. Der genaue Zeitpunkt der Zustimmung ist nicht dokumentiert. |
 | Grundlage | [Interviewleitfaden](leitfaden.md) |
 
 ## 2. Fragen und Originalantworten
@@ -67,11 +67,11 @@ Doppelbuchungsschutz und Verwaltung bzw. Stornierung eigener Buchungen bleiben b
 
 - [x] Kernaussagen zur Bestätigung vorgelegt (laut Rückmeldung des Projektverantwortlichen).
 - [x] Inhaltliche Bestätigung dokumentiert.
-- [ ] Gesonderte Zustimmung zur anonymisierten Verwendung prüfen und dokumentieren.
+- [x] Ausdrückliche Zustimmung zur anonymisierten Verwendung dokumentiert (laut Rückmeldung des Projektverantwortlichen).
 - [ ] Bei Bedarf neutral nachfragen, was mit intelligenter Verteilung und flexiblen Angeboten konkret gemeint ist.
 - [ ] Bei Bedarf nachfragen, wie belegte Hallenzeiten und nicht mehr benötigte Termine heute gehandhabt werden.
 
 Beide Interviews wurden in der [gemeinsamen Auswertung](auswertung.md) verglichen. Die Priorisierung und die endgültigen Projektentscheidungen stehen noch aus. Die [Traceability-Matrix](../../traceability.md) wird mit den tatsächlich bestätigten Quellen und begründeten Projektentscheidungen ergänzt.
 
 ---
-**KI-Nutzung:** ChatGPT unterstützte am 01.12.2026 bei der Strukturierung der vom Projektverantwortlichen übermittelten Antworten und der vorläufigen Zuordnung zu den bestehenden Zielen und Anforderungen. Prompt sinngemäß: Die acht Antworten des Sportlehrers und Sportveranstalters als zweites anonymisiertes Interviewprotokoll dokumentieren. Die Befragung erfolgte durch den Projektverantwortlichen. Keine Interviewantworten wurden durch KI erzeugt. ChatGPT unterstützte zusätzlich bei der Aktualisierung des Protokolls nach der Rückmeldung zur inhaltlichen Bestätigung. Das Member Checking wurde laut Projektverantwortlichem durchgeführt. Eigene Prüfung des gesamten Protokolls und gesonderte Zustimmung zur anonymisierten Verwendung sind noch ausdrücklich zu dokumentieren. Details: [KI-Protokoll](../../ki-nutzung.md).
+**KI-Nutzung:** ChatGPT unterstützte am 01.12.2026 bei der Strukturierung der vom Projektverantwortlichen übermittelten Antworten und der vorläufigen Zuordnung zu den bestehenden Zielen und Anforderungen. Prompt sinngemäß: Die acht Antworten des Sportlehrers und Sportveranstalters als zweites anonymisiertes Interviewprotokoll dokumentieren. Die Befragung erfolgte durch den Projektverantwortlichen. Keine Interviewantworten wurden durch KI erzeugt. ChatGPT unterstützte zusätzlich bei der Aktualisierung des Protokolls nach der Rückmeldung zur inhaltlichen Bestätigung. Das Member Checking wurde laut Projektverantwortlichem durchgeführt. Die ausdrückliche Zustimmung zur anonymisierten Verwendung wurde nach einer weiteren Rückmeldung des Projektverantwortlichen mit Unterstützung von ChatGPT dokumentiert. Die eigene Prüfung des gesamten Protokolls ist noch ausdrücklich zu dokumentieren. Details: [KI-Protokoll](../../ki-nutzung.md).
