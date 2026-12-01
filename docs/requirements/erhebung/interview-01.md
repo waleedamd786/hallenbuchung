@@ -1,6 +1,6 @@
 # Interview I-01 – Hallensportnutzer
 
-**Status:** Antworten erhalten; Begriff aus Frage 6 durch Rückfrage geklärt. Vollständiges Member Checking und abschließende Auswertung noch offen.
+**Status:** Antworten erhalten; Begriff aus Frage 6 durch Rückfrage geklärt. Inhaltliches Member Checking bestätigt (laut Rückmeldung des Projektverantwortlichen). Abschließende Validierung der daraus abgeleiteten Anforderungen noch offen.
 
 ## 1. Rahmenbedingungen
 
@@ -14,7 +14,7 @@
 | Versand | Versand am 01.12.2026 vom Projektverantwortlichen bestätigt; genauer Versandzeitpunkt nicht dokumentiert |
 | Antworten | Am 01.12.2026 vom Projektverantwortlichen zur Dokumentation bereitgestellt |
 | Dauer | Nicht erhoben |
-| Einverständnis | Anonymisierte Verwendung wurde in der Einladung erklärt; Antworten wurden daraufhin übermittelt. Gesonderte Bestätigung noch nicht dokumentiert. |
+| Einverständnis | Anonymisierte Verwendung wurde in der Einladung erklärt; Antworten wurden daraufhin übermittelt. Eine gesonderte Zustimmung zur anonymisierten Verwendung ist bislang nicht ausdrücklich dokumentiert; die inhaltliche Bestätigung der Aussagen liegt laut Rückmeldung des Projektverantwortlichen vor. |
 | Grundlage | [Interviewleitfaden](leitfaden.md) |
 
 ## 2. Fragen und Originalantworten
@@ -63,11 +63,13 @@ Die nachfolgenden Zuordnungen sind Interpretationen der Aussagen und keine zusä
 ## 5. Member Checking
 
 - [x] Begriff „Pressebericht“ durch Rückfrage als „Preisübersicht“ geklärt (Rückmeldung des Projektverantwortlichen).
-- [ ] Zusammenfassung der Kernaussagen an den Interviewpartner senden.
-- [ ] Bestätigung bzw. Korrekturen und Einverständnis zur anonymisierten Dokumentation festhalten.
+- [x] Kernaussagen im Rahmen des Member Checkings inhaltlich bestätigen lassen (laut Rückmeldung des Projektverantwortlichen vom 01.12.2026).
+- Ergebnis: Die Interviewantworten wurden bestätigt. Der genaue Wortlaut der Bestätigung wurde nicht übermittelt; weitere Korrekturen wurden nicht berichtet.
+- [ ] Gesonderte Zustimmung zur anonymisierten Dokumentation ausdrücklich festhalten.
 - [ ] Bei Bedarf Rückfragen zu Zeiteinstellung, Doppelbuchungen und Stornierung stellen.
 
-Die abschließende Bewertung erfolgt gemeinsam mit dem zweiten Interview. Die [Traceability-Matrix](../../traceability.md) wird danach mit bestätigten Quellen und begründeten Projektentscheidungen ergänzt.
+Die gemeinsame Auswertung beider Interviews ist in [auswertung.md](auswertung.md) dokumentiert. Die dort vorgeschlagenen Prioritäten und Projektentscheidungen sind getrennt von der Bestätigung der Interviewaussagen zu prüfen. Die [Traceability-Matrix](../../traceability.md) wird danach mit bestätigten Quellen und begründeten Projektentscheidungen ergänzt.
 
 ---
-**KI-Nutzung:** ChatGPT unterstützte am 01.12.2026 bei der Strukturierung der vom Projektverantwortlichen übermittelten Antworten und der vorläufigen Zuordnung zu Zielen und Anforderungen. Prompt sinngemäß: Interviewantworten dokumentieren, ohne Namen; Begriff aus Antwort 6 als Preisübersicht klären. Die Befragung und Rückfrage erfolgten durch den Projektverantwortlichen. Keine Interviewantworten wurden erfunden. Eigene Prüfung des Protokolls und vollständiges Member Checking noch zu dokumentieren. Details: [KI-Protokoll](../../ki-nutzung.md).
+**KI-Nutzung:** ChatGPT unterstützte am 01.12.2026 bei der Strukturierung der vom Projektverantwortlichen übermittelten Antworten und der vorläufigen Zuordnung zu Zielen und Anforderungen. Prompt sinngemäß: Interviewantworten dokumentieren, ohne Namen; Begriff aus Antwort 6 als Preisübersicht klären. Die Befragung und Rückfrage erfolgten durch den Projektverantwortlichen. Keine Interviewantworten wurden erfunden. ChatGPT unterstützte zusätzlich bei der Aktualisierung des Protokolls nach der Rückmeldung zur inhaltlichen Bestätigung. Das Member Checking wurde laut Projektverantwortlichem durchgeführt. Eigene Prüfung des gesamten Protokolls und gesonderte Zustimmung zur anonymisierten Verwendung sind noch ausdrücklich zu dokumentieren. Details: [KI-Protokoll](../../ki-nutzung.md).
+
