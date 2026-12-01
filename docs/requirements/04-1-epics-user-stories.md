@@ -1,0 +1,167 @@
+# 04.1 – Epics, User Stories und funktionale Anforderungen
+
+**Status:** Arbeitsentwurf vor der Interviewvalidierung (01.12.2026). Bezug: Issues #8 und #9. Die Anforderungen beruhen auf dem geplanten MVP, nicht auf bestätigten Interviewaussagen. Alle Akzeptanzkriterien sind geplante Prüfbedingungen, keine Testergebnisse.
+
+## 1. Grundlagen
+
+HallenBuchung unterscheidet die Rollen **Gast** (ohne Anmeldung) und **Nutzer** (angemeldet). Beide Rollen dürfen Hallen und Zeitfenster ansehen. Nur Nutzer dürfen buchen und ihre eigenen Buchungen verwalten. Die Begriffe werden wie im [Glossar](glossar.md) verwendet.
+
+**Geplanter Ausgangsstand:** Pro Halle und Datum gibt es fünf feste Zeitfenster von je einer Stunde (17–18, 18–19, 19–20, 20–21 und 21–22 Uhr). Ein Zeitfenster darf je Halle und Datum höchstens einmal gebucht werden. Hallen und Testkonten werden als Startdaten bereitgestellt.
+
+**Quellenschlüssel:** P = Claude-Gesamtplan vom 28.11.2026, S. 2–3 und 10, abgeglichen mit [Produktvision](01-einleitung.md), [Stakeholderanalyse](02-stakeholder.md) und [Zielen](03-ziele.md). Interviewquellen sind für alle Stories noch offen. Die UC-IDs sind geplante Verweise auf die noch zu erstellende Use-Case-Dokumentation.
+
+## 2. Epics
+
+| ID | Epic | Beschreibung | User Stories | Ziele |
+|---|---|---|---|---|
+| E-1 | Konto | Mit einem bestehenden Testkonto anmelden, um persönliche Buchungen zu verwalten. | US-01 | Z-2 |
+| E-2 | Hallen finden | Hallen nach Stadt finden und freie Zeitfenster für ein Datum einsehen. | US-02, US-03 | Z-1 |
+| E-3 | Buchen | Freie Zeitfenster buchen, Doppelbuchungen vermeiden und eigene Buchungen verwalten. | US-04, US-05 | Z-2, Z-3 |
+
+Quelle aller Epics: P; Interviewvalidierung offen.
+
+## 3. User Stories, detaillierte Anforderungen und Akzeptanzkriterien
+
+Die detaillierten Anforderungen verwenden die Satzschablone „Das System muss …“ bzw. „Falls …, muss das System …“. Unter-IDs verfeinern die fünf bestehenden REQ-IDs, ohne den geplanten Funktionsumfang zu vergrößern. Die Akzeptanzkriterien folgen Gegeben–Wenn–Dann. Die angegebenen Hallen, Konten und Daten sind hypothetische Testdaten.
+
+### US-01 – Anmelden (REQ-01)
+
+Als Gast möchte ich mich mit meinem vorhandenen Benutzerkonto anmelden, um Hallenzeiten buchen und meine Buchungen verwalten zu können.
+
+**Zuordnung:** E-1 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-01 · Quelle P (Interviewquelle offen).
+
+**Detaillierte Anforderungen:**
+
+- **REQ-01.1:** Das System muss dem Gast die Möglichkeit bieten, sich mit den gültigen Zugangsdaten eines bestehenden Testkontos anzumelden.
+- **REQ-01.2:** Falls die Zugangsdaten ungültig sind, muss das System die Anmeldung ablehnen und einen verständlichen Hinweis anzeigen.
+
+**Akzeptanzkriterien:**
+
+| ID | Gegeben | Wenn | Dann |
+|---|---|---|---|
+| AK-01.1 | Ein Gast besitzt ein gültiges Testkonto. | Er gibt die korrekten Zugangsdaten ein und meldet sich an. | Er ist als Nutzer angemeldet und darf die Buchungsfunktionen aufrufen. |
+| AK-01.2 | Ein Gast gibt ein falsches Passwort ein. | Er versucht sich anzumelden. | Er bleibt Gast und erhält einen verständlichen Hinweis. |
+
+### US-02 – Hallen finden (REQ-02)
+
+Als Gast möchte ich die verfügbaren Hallen anzeigen und nach Stadt filtern, um eine Halle in einem passenden Ort zu finden.
+
+**Zuordnung:** E-2 · Ziel Z-1 · Stakeholder S-01/S-02 · UC-02 · Quelle P (Interviewquelle offen).
+
+**Detaillierte Anforderungen:**
+
+- **REQ-02.1:** Das System muss dem Gast die vorhandenen Hallen mit ihrem Namen und ihrer Stadt anzeigen.
+- **REQ-02.2:** Das System muss dem Gast die Möglichkeit bieten, die Hallenliste nach einer Stadt zu filtern.
+
+**Akzeptanzkriterien:**
+
+| ID | Gegeben | Wenn | Dann |
+|---|---|---|---|
+| AK-02.1 | Die Startdaten enthalten Halle A in Stadt X und Halle B in Stadt Y. | Der Gast öffnet die ungefilterte Hallenübersicht. | Beide Hallen werden mit Name und Stadt angezeigt. |
+| AK-02.2 | Die Hallen liegen in unterschiedlichen Städten. | Der Gast filtert nach Stadt X. | Nur Halle A wird angezeigt. |
+
+### US-03 – Freie Zeitfenster ansehen (REQ-03)
+
+Als Gast möchte ich die freien Zeitfenster einer Halle an einem gewählten Datum sehen, um meine Sportaktivität planen zu können.
+
+**Zuordnung:** E-2 · Ziel Z-1 · Stakeholder S-01/S-02 · UC-03 · Quelle P (Interviewquelle offen).
+
+**Detaillierte Anforderungen:**
+
+- **REQ-03.1:** Das System muss dem Gast für eine ausgewählte Halle und ein ausgewähltes Datum die fünf festgelegten Zeitfenster anzeigen.
+- **REQ-03.2:** Das System muss für jedes dieser Zeitfenster anzeigen, ob es frei oder belegt ist.
+
+**Akzeptanzkriterien:**
+
+| ID | Gegeben | Wenn | Dann |
+|---|---|---|---|
+| AK-03.1 | Für Halle A bestehen am 10.12.2026 keine Buchungen. | Der Gast wählt Halle A und dieses Datum. | Alle fünf Zeitfenster von 17 bis 22 Uhr werden als frei angezeigt. |
+| AK-03.2 | Für Halle A ist am 10.12.2026 das Zeitfenster 18–19 Uhr gebucht. | Der Gast öffnet die Zeitfensterübersicht für diese Halle und dieses Datum. | 18–19 Uhr ist belegt; die übrigen ungebuchten Zeitfenster sind frei. |
+
+### US-04 – Zeitfenster buchen (REQ-04)
+
+Als angemeldeter Nutzer möchte ich ein freies Zeitfenster buchen, um eine verlässliche Hallenzeit für mein Training zu haben.
+
+**Zuordnung:** E-3 · Ziele Z-2, Z-2.1, Z-3, Z-3.1 · Stakeholder S-01/S-02 · UC-04 · Quelle P (Interviewquelle offen).
+
+**Detaillierte Anforderungen:**
+
+- **REQ-04.1:** Das System muss dem angemeldeten Nutzer die Möglichkeit bieten, ein freies Zeitfenster einer Halle an einem Datum zu buchen und die erfolgreiche Buchung zu bestätigen.
+- **REQ-04.2:** Falls das ausgewählte Zeitfenster für dieselbe Halle und dasselbe Datum bereits gebucht ist, muss das System die weitere Buchung ablehnen und einen verständlichen Hinweis anzeigen.
+- **REQ-04.3:** Falls eine Person nicht angemeldet ist, muss das System deren Buchungsversuch ablehnen. Es darf keine Buchung entstehen.
+
+**Akzeptanzkriterien:**
+
+| ID | Gegeben | Wenn | Dann |
+|---|---|---|---|
+| AK-04.1 | Nutzer A ist angemeldet; Halle A ist am 10.12.2026 von 18–19 Uhr frei. | Nutzer A bucht dieses Zeitfenster. | Genau eine Buchung für Nutzer A entsteht, eine Bestätigung erscheint und das Zeitfenster ist belegt. |
+| AK-04.2 | Nutzer A hat das Zeitfenster bereits gebucht. | Nutzer B versucht dieselbe Halle am selben Datum im selben Zeitfenster zu buchen. | Die zweite Buchung wird mit einem Hinweis abgelehnt; die erste Buchung bleibt unverändert. |
+| AK-04.3 | Ein Gast ist nicht angemeldet und das Zeitfenster ist frei. | Der Gast versucht eine Buchung auszulösen. | Es wird keine Buchung angelegt. |
+| AK-04.4 | Zwei angemeldete Nutzer versuchen gleichzeitig, dasselbe freie Zeitfenster derselben Halle am selben Datum zu buchen. | Beide Buchungsversuche werden verarbeitet. | Genau eine Buchung entsteht; der andere Versuch wird abgelehnt. |
+
+### US-05 – Eigene Buchungen verwalten (REQ-05)
+
+Als angemeldeter Nutzer möchte ich meine eigenen Buchungen ansehen und stornieren, um meine Trainingszeiten im Blick zu behalten und bei Planänderungen Hallenzeiten wieder freizugeben.
+
+**Zuordnung:** E-3 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-05 (stornieren), UC-06 (ansehen) · Quelle P (Interviewquelle offen).
+
+**Detaillierte Anforderungen:**
+
+- **REQ-05.1:** Das System muss dem angemeldeten Nutzer eine Übersicht seiner eigenen Buchungen mit Halle, Datum und Zeitfenster anzeigen.
+- **REQ-05.2:** Das System muss dem angemeldeten Nutzer die Möglichkeit bieten, eine eigene bestehende Buchung zu stornieren, sodass das zugehörige Zeitfenster wieder frei wird.
+- **REQ-05.3:** Falls ein Nutzer versucht, die Buchung eines anderen Nutzers einzusehen oder zu stornieren, muss das System diesen Zugriff ablehnen; die fremde Buchung darf nicht verändert werden.
+
+**Akzeptanzkriterien:**
+
+| ID | Gegeben | Wenn | Dann |
+|---|---|---|---|
+| AK-05.1 | Nutzer A und Nutzer B haben jeweils eine Buchung. | Nutzer A öffnet seine Buchungsübersicht. | Nur die eigene Buchung von A wird mit Halle, Datum und Zeitfenster angezeigt. |
+| AK-05.2 | Nutzer A ist angemeldet und besitzt eine Buchung. | Er storniert seine Buchung. | Die Buchung erscheint nicht mehr in seiner Übersicht und das Zeitfenster wird wieder frei. |
+| AK-05.3 | Nutzer A ist angemeldet; eine Buchung gehört Nutzer B. | A versucht direkt auf diese fremde Buchung zuzugreifen oder sie zu stornieren. | Der Zugriff wird abgelehnt, die Buchung bleibt erhalten und belegt das Zeitfenster weiterhin. |
+
+## 4. Priorisierung nach MoSCoW
+
+Must = zwingend im MVP; Should = wichtig, aber verzichtbar; Could = optional; Won't = nicht Bestandteil dieser Projektversion. In diesem bewusst kleinen MVP sind bisher keine Should- oder Could-Anforderungen festgelegt. Die Prioritäten beruhen auf dem Projektplan und sind zu validieren.
+
+| ID | Anforderung | Priorität | Begründung (Rationale) |
+|---|---|---|---|
+| REQ-01 | Mit vorhandenem Konto anmelden | Must | Buchungen und Stornierungen müssen einer Identität zugeordnet werden können. |
+| REQ-02 | Hallen anzeigen und nach Stadt filtern | Must | Eine passende Halle muss vor der Buchung gefunden werden können. |
+| REQ-03 | Freie Zeitfenster für Halle und Datum anzeigen | Must | Die Sichtbarkeit der Verfügbarkeit ist Grundlage der Buchung. |
+| REQ-04 | Freies Zeitfenster buchen und Doppelbuchungen verhindern | Must | Die verlässliche Buchung ist der zentrale Nutzen des Systems. |
+| REQ-05 | Eigene Buchungen ansehen und stornieren | Must | Nutzer brauchen Übersicht und müssen nicht benötigte Zeitfenster wieder freigeben können. |
+| REQ-06 | Registrierung neuer Nutzer | Won't | Vorhandene Testkonten genügen für den geplanten Funktionsnachweis. |
+| REQ-07 | Hallenverwaltung durch den Hallenverwalter | Won't | Hallen werden zunächst als Startdaten bereitgestellt. |
+| REQ-08 | Bezahlung, E-Mail und Kartenansicht | Won't | Diese Funktionen liegen außerhalb des begrenzten Semesterumfangs. |
+
+Die Unteranforderungen REQ-01.1 bis REQ-05.3 übernehmen jeweils die Priorität der übergeordneten Anforderung. Die jeweiligen Gründe ergeben sich aus der zugehörigen Story und der konkretisierten Funktion (gültige Anmeldung, gezielte Suche, sichtbare Verfügbarkeit, Konfliktvermeidung bzw. eigene Buchungsverwaltung).
+
+## 5. Übersicht der Querverweise
+
+| Epic | Story | Anforderung | Ziel(e) | Geplanter Use Case | Akzeptanzkriterien |
+|---|---|---|---|---|---|---|
+| E-1 | US-01 | REQ-01 | Z-2 | UC-01 | AK-01.1 bis AK-01.2 |
+| E-2 | US-02 | REQ-02 | Z-1 | UC-02 | AK-02.1 bis AK-02.2 |
+| E-2 | US-03 | REQ-03 | Z-1 | UC-03 | AK-03.1 bis AK-03.2 |
+| E-3 | US-04 | REQ-04 | Z-2, Z-2.1, Z-3, Z-3.1 | UC-04 | AK-04.1 bis AK-04.4 |
+| E-3 | US-05 | REQ-05 | Z-2 | UC-05, UC-06 | AK-05.1 bis AK-05.3 |
+
+Die Won't-Anforderungen erhalten keine Implementierungs- oder Testzuordnung für diese Projektversion. Akzeptanztest-IDs (AT-…) werden später aus den AK-IDs abgeleitet und in der [Traceability-Matrix](../traceability.md) verknüpft.
+
+## 6. Offene Punkte und Validierung
+
+- [ ] Echte Interviewantworten auswerten und passende Aussagen mit IDs (z. B. I-01-A1) zuordnen. Keine Quellen-IDs ohne tatsächlich dokumentierte Aussage vergeben.
+- [ ] Anforderungen, Prioritäten, feste Zeitfenster und Zielbezüge überprüfen; Abweichungen dokumentieren.
+- [ ] Akzeptanzkriterien auf Eindeutigkeit, Vollständigkeit und Prüfbarkeit kontrollieren.
+- [ ] Use-Case-Diagramm und Beschreibungen erstellen (Issue #10); Querverweise prüfen.
+- [ ] Nichtfunktionale Anforderungen separat dokumentieren (Issue #11).
+- [ ] Traceability-Matrix ergänzen (Issue #12), zentrale KI-Dokumentation aktualisieren und Validierung vor v0.1 abschließen (Issue #13).
+
+## Quellen
+
+- Offizielle Projektaufgabe Software Engineering WS 2026/27, Kai Petersen, S. 2, Abschnitt 3, Artefakt 1 (Anforderungen).
+- Claude-Gesamtplan vom 28.11.2026, S. 2–3 und 10 (MVP, Epics, User Stories, Satzschablone, Priorisierung).
+- Musterlösung Übungsblatt 2, S. 3–4, Aufgabe 3 (User-Story-Vorlage und detaillierte Anforderungen).
+
+---
+**KI-Nutzung:** Entwurf mit ChatGPT (01.12.2026). Prompt sinngemäß: Im laufenden HallenBuchung-Projekt mit Epics, User Stories, Akzeptanzkriterien und funktionalen Anforderungen gemäß Projektplan fortfahren. ChatGPT hat die vorhandenen REQ-IDs beibehalten, Unter-IDs und AK-IDs zur eindeutigen Zuordnung vorgeschlagen und die Prüfbedingungen formuliert. Eigene Prüfung und Änderungen durch den Projektverantwortlichen: noch offen. Details: [KI-Protokoll](../ki-nutzung.md).
