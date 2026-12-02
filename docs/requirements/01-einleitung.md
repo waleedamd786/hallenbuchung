@@ -1,25 +1,25 @@
 # 01 – Einleitung und Produktvision
 
 **Status:** Nach dem Abgleich mit zwei anonymisierten Interviews
-aktualisiert. Beide Interviewpartner haben die zusammengefassten
-Antworten bestätigt und der anonymisierten Verwendung zugestimmt. Die
-MVP-Abgrenzung wurde anschließend festgelegt.
+überarbeitet (02.12.2026). Beide Interviewpartner haben ihre
+zusammengefassten Antworten bestätigt und der anonymisierten Verwendung
+zugestimmt. Die MVP-Abgrenzung wurde anschließend festgelegt.
 
 ## Produktvision
 
 Sportgruppen, Vereine und Schulen benötigen passende Hallenzeiten für
 ihre sportlichen Aktivitäten. Die Interviews zeigen unterschiedliche
-heutige Abläufe: Hallenzeiten werden teilweise über einen Verein
-vergeben, teilweise bestehen feste Hallenzeiten ohne individuelle
-Buchung. Eine zentrale Übersicht über verfügbare Zeiten ist dabei nicht
-überall vorhanden. Außerdem wurde von hoher Auslastung und gleichzeitig
-zeitweisem Leerstand berichtet.
+heutige Abläufe: Teilweise werden Hallenzeiten über einen Verein
+organisiert, teilweise bestehen feste Hallenzeiten ohne individuelle
+Buchung. Eine zentrale Übersicht über verfügbare Zeiten ist nicht
+überall vorhanden. Zudem wurden sowohl hohe Auslastung als auch
+zeitweiliger Leerstand angesprochen.
 
 HallenBuchung soll eine Web-Anwendung bereitstellen, in der Nutzer
 städtische Sport- und Schulturnhallen finden, freie feste Zeitfenster
 für ein Datum einsehen und online buchen können. Nutzer sollen ihre
-eigenen Buchungen übersichtlich anzeigen und stornieren können.
-Doppelbuchungen sollen verhindert werden.
+eigenen Buchungen anzeigen und stornieren können. Doppelbuchungen sollen
+verhindert werden.
 
 ## Projektumfang (MVP)
 
@@ -32,11 +32,11 @@ Doppelbuchungen sollen verhindert werden.
 | REQ-05 | Eigene Buchungen anzeigen und stornieren                | Must      |
 | REQ-06 | Registrierung neuer Nutzer                              | Won’t     |
 | REQ-07 | Hallenverwaltung durch den Hallenverwalter              | Won’t     |
-| REQ-08 | Bezahlung, E-Mail, Kartenansicht                        | Won’t     |
+| REQ-08 | Bezahlung, E-Mail-Benachrichtigungen und Kartenansicht  | Won’t     |
 
 Hallen und Zeitfenster werden für den ersten Stand als Startdaten
-bereitgestellt. Die Buchung erfolgt über feste Zeitfenster. Ein
-Zeitfenster kann pro Halle und Tag nur einmal gebucht werden.
+bereitgestellt. Die Anmeldung erfolgt mit einem bereits vorhandenen
+Konto; eine Registrierung neuer Nutzer ist nicht Teil des MVP.
 
 ### Feste Zeitfenster im MVP
 
@@ -49,91 +49,89 @@ Für den ersten Stand sind fünf feste Zeitfenster zwischen 17:00 und
 - 20:00–21:00 Uhr
 - 21:00–22:00 Uhr
 
-Jedes Zeitfenster dauert 60 Minuten. Diese Festlegung begrenzt die
-Komplexität der Buchungs- und Konfliktprüfung. Sie passt außerdem zum in
-beiden Interviews bestätigten grundsätzlichen Wunsch nach festen
-Zeitfenstern.
+Jedes Zeitfenster dauert 60 Minuten. Die festen Zeitfenster halten die
+Buchungslogik im MVP überschaubar. Ein Zeitfenster kann pro Halle und
+Tag nur einmal gebucht werden; die konkrete Konfliktprüfung wird in den
+funktionalen Anforderungen und Tests spezifiziert.
 
-## Erkenntnisse aus den Interviews und Abgrenzung
+## Interviewerkenntnisse und MVP-Abgrenzung
 
-Die folgenden Angaben stammen aus den beiden anonymisierten und von den
-Interviewpartnern bestätigten Interviews. Die Aussagen werden getrennt
-dargestellt, damit unterschiedliche Nutzungssituationen nicht zu einer
-vermeintlich einheitlichen Nutzung zusammengefasst werden.
+Die folgenden Punkte fassen die zwei anonymisierten und bestätigten
+Interviews zusammen. Sie unterscheiden beobachtete heutige Abläufe von
+Wünschen für eine mögliche zukünftige Nutzung.
 
-### I-01 – Fußball / Vereinsnutzung
+### I-01 – Fußball / Vereins- und Gruppennutzung
 
-- Hallenzeiten werden bisher meist offiziell über den Verein
-  organisiert. Eine zentrale Buchungsplattform wurde nicht beschrieben.
-- Wichtig sind eine Übersicht zu Kosten beziehungsweise Preisen,
-  Verfügbarkeit und Buchungsablauf sowie Angaben zur Personenanzahl.
-- Für eine zukünftige Nutzung wurden zweimal pro Woche jeweils 90
-  Minuten genannt, besonders im Winter.
-- Bevorzugt werden feste Zeitfenster. Außerdem wurde eine Grenze von
-  maximal drei Stunden pro Tag genannt.
-- **Berücksichtigung im MVP:** Die zentrale Anzeige freier Zeitfenster
-  und die Online-Buchung werden berücksichtigt. Preisübersicht,
-  Personenanzahl und eine Begrenzung der täglichen Buchungsdauer sind
-  zunächst nicht Bestandteil des MVP und bleiben als spätere Prüfpunkte
-  dokumentiert.
+- Als Sportart wurde Fußball genannt. Zur bisherigen Nutzung wurden eine
+  geringe Nutzung beziehungsweise eine wöchentliche zweistündige
+  Schulveranstaltung beschrieben.
+- Eine individuelle Buchung findet derzeit nicht beziehungsweise nur
+  offiziell über einen Verein statt. Eine feste zentrale
+  Buchungsplattform wurde als fehlend beschrieben.
+- Als wichtige Informationen wurden Kosten beziehungsweise eine
+  Preisübersicht, Verfügbarkeit und der Buchungsablauf genannt. Auch die
+  Personenanzahl wurde als möglicher relevanter Punkt erwähnt.
+- Für eine mögliche Nutzung mit Kollegen wurden zweimal pro Woche
+  jeweils 90 Minuten genannt, besonders im Winter.
+- Feste Zeitfenster wurden bevorzugt. Zusätzlich wurde vorgeschlagen,
+  die tägliche Buchungsdauer beispielsweise auf höchstens drei Stunden
+  zu begrenzen.
+- **Berücksichtigung im MVP:** Die Anzeige freier Zeitfenster und die
+  Online-Buchung werden berücksichtigt. Preisübersicht, Personenanzahl
+  und eine tägliche Buchungsgrenze werden als mögliche spätere
+  Anforderungen dokumentiert.
 
-### I-02 – Badminton / Schulsport
+### I-02 – Badminton / Schulsport und Veranstaltungsorganisation
 
-- Die Nutzung findet sechsmal pro Woche statt. Bisher bestehen feste
-  Hallenzeiten statt einer individuellen Buchung.
-- Als Problem wurden fehlende Flexibilität sowie starke Frequentierung
-  und zeitweiliger Leerstand genannt.
-- Wichtig sind Hallengröße und verfügbare Materialien.
+- Genannt wurden Badminton und Schulsport sowie eine Nutzung an sechs
+  Tagen pro Woche.
+- Bisher bestehen feste Hallenzeiten; eine individuelle Buchung findet
+  nicht statt.
+- Als Problem wurden fehlende Flexibilität sowie starke Auslastung und
+  zeitweiliger Leerstand genannt.
+- Wichtig sind die Hallengröße und die verfügbaren Materialien.
 - Die Nutzung findet privat abends und beruflich morgens statt. Als
-  gewünschte Dauer wurden 90 Minuten genannt.
-- Gewünscht wurden Slot-Buchungen, geteilte Hallennutzung
+  gewünschte Nutzungsdauer wurden 90 Minuten genannt.
+- Gewünscht wurden buchbare Zeitfenster, geteilte Hallennutzung
   (beispielsweise eine Hallenhälfte für Tischtennis und eine für
-  Badminton), eine intelligente Verteilung und flexible Angebote bei
-  kurzfristigem Entfall.
+  Badminton), eine intelligentere Abstimmung der Verteilung und flexible
+  Angebote bei kurzfristigem Entfall.
 - **Berücksichtigung im MVP:** Hallensuche und feste buchbare
   Zeitfenster werden berücksichtigt. Hallengröße und Materialien,
   geteilte Nutzung, intelligente Verteilung, kurzfristige Ersatzangebote
   und zusätzliche Morgenzeiten bleiben mögliche Erweiterungen.
 
-### Gemeinsame Erkenntnisse
+### Bewusste MVP-Entscheidung: 60 statt 90 Minuten
 
-Beide Interviewpartner haben eine Nutzungsdauer von 90 Minuten und
-grundsätzlich feste Zeitfenster bestätigt. Die Antworten wurden von
-beiden Interviewpartnern geprüft und bestätigt. Die anonymisierte
-Verwendung wurde von beiden erlaubt.
+Beide Interviewpartner nannten eine gewünschte Nutzungsdauer von 90
+Minuten und bevorzugten grundsätzlich feste Zeitfenster. Für das MVP
+bleiben dennoch die fünf festgelegten Zeitfenster von jeweils 60 Minuten
+zwischen 17:00 und 22:00 Uhr bestehen.
 
-### Bewusste MVP-Abgrenzung: 90 Minuten
+Der 90-Minuten-Wunsch wird ausdrücklich als zukünftiger
+Erweiterungsbedarf dokumentiert und nicht verworfen. Eine spätere
+Umsetzung müsste klären, wie längere Buchungen mit den festen
+Zeitfenstern und der Vermeidung von Überschneidungen vereinbart werden
+können.
 
-Der Wunsch nach 90-minütigen Nutzungszeiten wird ausdrücklich
-dokumentiert und nicht verworfen. Für das MVP bleiben dennoch die fünf
-festgelegten Zeitfenster von jeweils 60 Minuten bestehen. Damit bleibt
-die Buchungslogik im ersten Projektstand überschaubar und eindeutig
-testbar.
+### Weitere mögliche Erweiterungen
 
-Die Unterstützung von 90-minütigen Buchungen wird als möglicher
-Erweiterungsbedarf für eine spätere Version festgehalten. Eine spätere
-Umsetzung müsste unter anderem klären, wie 90 Minuten mit den festen
-Zeitfenstern und der Vermeidung von Überschneidungen vereinbart werden.
+Die folgenden Punkte wurden in den Interviews angesprochen, gehören aber
+nicht zum festgelegten MVP:
 
-### Weitere Erweiterungsbedarfe
-
-Nicht Bestandteil des aktuellen MVP, aber durch die Interviews als
-mögliche spätere Bedarfe erkennbar, sind:
-
-- Buchung mit Angaben zur Personenanzahl und Anzeige von Kosten
-  beziehungsweise Preisen.
-- Anzeige zusätzlicher Halleninformationen, insbesondere Größe und
-  verfügbare Materialien.
-- Nutzung am Morgen zusätzlich zu den zunächst vorgesehenen Abendzeiten.
+- Preis- beziehungsweise Kostenübersicht und Angaben zur Personenanzahl.
+- Weitere Halleninformationen, insbesondere Hallengröße und verfügbare
+  Materialien.
+- Buchungsmöglichkeiten am Morgen.
 - Geteilte Nutzung einer Halle.
-- Unterstützung einer bedarfsgerechteren Verteilung bei gleichzeitiger
-  hoher Auslastung und Leerstand.
+- Unterstützung einer bedarfsgerechteren Verteilung bei hoher Auslastung
+  und zeitweisem Leerstand.
 - Flexible Angebote, wenn eine Hallenzeit kurzfristig entfällt.
 - Prüfung einer Begrenzung der täglichen Buchungsdauer.
-- Unterstützung von 90-minütigen Nutzungszeiten.
+- Buchung von 90-minütigen Nutzungszeiten.
 
-Diese Punkte sind dokumentierte Interviewwünsche beziehungsweise
-Prüfpunkte. Sie sind keine zugesagten Funktionen des aktuellen MVP.
+Diese Punkte sind dokumentierte Wünsche beziehungsweise Prüfpunkte. Sie
+sind keine zugesagten Funktionen des aktuellen MVP.
 
 ## Quellen und Verweise
 
@@ -142,13 +140,14 @@ Prüfpunkte. Sie sind keine zugesagten Funktionen des aktuellen MVP.
   Verwendung zugestimmt.
 - HallenBuchung-Gesamtplan vom 28.11.2026, insbesondere zum vorgesehenen
   MVP-Umfang und zu den festen Zeitfenstern.
-- [Stakeholder](02-stakeholder.md) · [Ziele](03-ziele.md) ·
-  [Glossar](glossar.md)
+- [Stakeholderanalyse](02-stakeholder.md)
+- [Ziele und Zielbaum](03-ziele.md)
+- [Glossar](glossar.md)
 
 ------------------------------------------------------------------------
 
 **KI-Nutzung:** Überarbeitung mit ChatGPT am 02.12.2026 auf Grundlage
-der bestätigten anonymisierten Interviewergebnisse und der gemeinsam
+der bestätigten anonymisierten Interviewantworten und der gemeinsam
 festgelegten MVP-Abgrenzung. Die fachliche Prüfung des vollständigen
-Diffs und die Freigabe vor dem Commit erfolgen durch den
+Diffs und die Freigabe vor dem Merge erfolgen durch den
 Projektverantwortlichen. Details: [KI-Protokoll](../ki-nutzung.md).
