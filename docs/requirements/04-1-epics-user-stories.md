@@ -11,7 +11,7 @@ HallenBuchung unterscheidet die Rollen **Gast** (ohne Anmeldung) und **Nutzer** 
 **Geplanter Ausgangsstand:** Pro Halle und Datum gibt es fünf feste Zeitfenster von je einer Stunde (17–18, 18–19, 19–20, 20–21 und 21–22 Uhr). Ein Zeitfenster darf je Halle und Datum höchstens einmal gebucht werden. Hallen und Testkonten werden als Startdaten bereitgestellt.
 
 
-**Quellenschlüssel:** P = Claude-Gesamtplan vom 28.11.2026, S. 2–3 und 10. I-01 und I-02 = zwei anonymisierte und von den Interviewpartnern bestätigte Interviews. „Die Interviewbezüge zu den fünf User Stories wurden ergänzt.
+**Quellenschlüssel:** P = Claude-Gesamtplan vom 28.11.2026, S. 2–3 und 10. I-01 und I-02 = zwei anonymisierte und von den Interviewpartnern bestätigte Interviews. Die Interviewbezüge zu den fünf User Stories wurden ergänzt.
 Die Zuordnung konkreter Einzelaussagen mit Antwort-IDs wird im nächsten Bearbeitungsschritt weiter präzisiert. Konkrete MVP-Ausgestaltungen, die nicht ausdrücklich in den Interviews genannt wurden, werden als Projektentscheidungen gekennzeichnet. Die Zuordnungen zu Stakeholdern, Zielen und Use Cases werden mit den jeweiligen Dokumentationen abgeglichen.
 
 
