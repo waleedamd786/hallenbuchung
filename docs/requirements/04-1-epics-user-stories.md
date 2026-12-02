@@ -110,7 +110,7 @@ Als angemeldeter Nutzer möchte ich ein freies Zeitfenster buchen, um eine verl�
 | AK-04.1 | Nutzer A ist angemeldet; Halle A ist am 10.12.2026 von 18–19 Uhr frei. | Nutzer A bucht dieses Zeitfenster. | Genau eine Buchung für Nutzer A entsteht, eine Bestätigung erscheint und das Zeitfenster ist belegt. |
 | AK-04.2 | Nutzer A und Nutzer B sind angemeldet. Nutzer A hat das Zeitfenster bereits gebucht. | Nutzer B versucht, dieselbe Halle am selben Datum im selben Zeitfenster zu buchen. | Die zweite Buchung wird abgelehnt und ein verständlicher Hinweis angezeigt. Die erste Buchung bleibt unverändert. |
 | AK-04.3 | Ein Gast ist nicht angemeldet und das Zeitfenster ist frei. | Der Gast versucht eine Buchung auszulösen. | Es wird keine Buchung angelegt. |
-| AK-04.4 | Zwei angemeldete Nutzer versuchen gleichzeitig, dasselbe freie Zeitfenster derselben Halle am selben Datum zu buchen. | Beide Buchungsversuche werden verarbeitet. | Genau eine Buchung entsteht; der andere Versuch wird abgelehnt. |
+| AK-04.4 | Zwei angemeldete Nutzer versuchen gleichzeitig, dasselbe freie Zeitfenster derselben Halle am selben Datum zu buchen. | Beide Buchungsversuche werden verarbeitet. | Genau eine Buchung entsteht. Der andere Buchungsversuch wird abgelehnt und der betroffene Nutzer erhält einen verständlichen Hinweis. |
 
 ### US-05 – Eigene Buchungen verwalten (REQ-05)
 
