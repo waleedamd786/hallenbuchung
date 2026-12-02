@@ -100,7 +100,7 @@ Als angemeldeter Nutzer möchte ich ein freies Zeitfenster buchen, um eine verl�
 **Detaillierte Anforderungen:**
 
 - **REQ-04.1:** Das System muss dem angemeldeten Nutzer die Möglichkeit bieten, ein freies Zeitfenster einer Halle an einem Datum zu buchen und die erfolgreiche Buchung zu bestätigen.
-- **REQ-04.2:** Falls das ausgewählte Zeitfenster für dieselbe Halle und dasselbe Datum bereits gebucht ist, muss das System die weitere Buchung ablehnen und einen verständlichen Hinweis anzeigen.
+- **REQ-04.2:** Falls ein Zeitfenster für dieselbe Halle und dasselbe Datum bereits gebucht ist oder mehrere Buchungsversuche gleichzeitig eingehen, muss das System höchstens eine Buchung speichern und alle weiteren Buchungsversuche ablehnen sowie einen verständlichen Hinweis anzeigen.
 - **REQ-04.3:** Falls eine Person nicht angemeldet ist, muss das System deren Buchungsversuch ablehnen. Es darf keine Buchung entstehen.
 
 **Akzeptanzkriterien:**
@@ -108,7 +108,7 @@ Als angemeldeter Nutzer möchte ich ein freies Zeitfenster buchen, um eine verl�
 | ID | Gegeben | Wenn | Dann |
 |---|---|---|---|
 | AK-04.1 | Nutzer A ist angemeldet; Halle A ist am 10.12.2026 von 18–19 Uhr frei. | Nutzer A bucht dieses Zeitfenster. | Genau eine Buchung für Nutzer A entsteht, eine Bestätigung erscheint und das Zeitfenster ist belegt. |
-| AK-04.2 | Nutzer A hat das Zeitfenster bereits gebucht. | Nutzer B versucht dieselbe Halle am selben Datum im selben Zeitfenster zu buchen. | Die zweite Buchung wird mit einem Hinweis abgelehnt; die erste Buchung bleibt unverändert. |
+| AK-04.2 | Nutzer A und Nutzer B sind angemeldet. Nutzer A hat das Zeitfenster bereits gebucht. | Nutzer B versucht, dieselbe Halle am selben Datum im selben Zeitfenster zu buchen. | Die zweite Buchung wird abgelehnt und ein verständlicher Hinweis angezeigt. Die erste Buchung bleibt unverändert. |
 | AK-04.3 | Ein Gast ist nicht angemeldet und das Zeitfenster ist frei. | Der Gast versucht eine Buchung auszulösen. | Es wird keine Buchung angelegt. |
 | AK-04.4 | Zwei angemeldete Nutzer versuchen gleichzeitig, dasselbe freie Zeitfenster derselben Halle am selben Datum zu buchen. | Beide Buchungsversuche werden verarbeitet. | Genau eine Buchung entsteht; der andere Versuch wird abgelehnt. |
 
