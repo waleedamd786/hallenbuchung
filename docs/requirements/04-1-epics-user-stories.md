@@ -1,6 +1,8 @@
 # 04.1 – Epics, User Stories und funktionale Anforderungen
 
-**Status:** Arbeitsentwurf vor der Interviewvalidierung (01.12.2026). Bezug: Issues #8 und #9. Die Anforderungen beruhen auf dem geplanten MVP, nicht auf bestätigten Interviewaussagen. Alle Akzeptanzkriterien sind geplante Prüfbedingungen, keine Testergebnisse.
+
+**Status:** Arbeitsstand nach dem Abgleich mit zwei anonymisierten und bestätigten Interviews (02.12.2026). Die MVP-Abgrenzung und die fachlichen Grundlagen wurden unter Berücksichtigung der Interviewergebnisse weiterentwickelt. Die detaillierte Validierung der fünf User Stories, funktionalen Unteranforderungen, Akzeptanzkriterien und Quellenzuordnungen steht noch aus. Alle Akzeptanzkriterien sind geplante Prüfbedingungen und keine Testergebnisse.
+
 
 ## 1. Grundlagen
 
