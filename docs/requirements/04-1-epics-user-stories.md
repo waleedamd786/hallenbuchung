@@ -117,7 +117,7 @@ Als angemeldeter Nutzer möchte ich ein freies Zeitfenster buchen, um eine verl�
 Als angemeldeter Nutzer möchte ich meine eigenen Buchungen ansehen und stornieren, um meine Trainingszeiten im Blick zu behalten und bei Planänderungen Hallenzeiten wieder freizugeben.
 
 
-**Zuordnung:** E-3 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-05 (stornieren), UC-06 (ansehen) · Quelle P und MVP-Entscheidung; eine persönliche Buchungsübersicht und die Stornierung eigener Buchungen wurden in I-01/I-02 nicht ausdrücklich als konkrete Funktionen genannt.
+**Zuordnung:** E-3 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-05 (Stornieren), UC-06 (Ansehen) · Quelle P und MVP-Entscheidung. Eine persönliche Buchungsübersicht und die Stornierung eigener Buchungen wurden in I-01/I-02 nicht ausdrücklich als Funktionen gefordert. I-02-A6 nennt flexible Angebote bei kurzfristigem Entfall als verwandten, aber nicht gleichbedeutenden Erweiterungsbedarf.
 
 
 **Detaillierte Anforderungen:**
