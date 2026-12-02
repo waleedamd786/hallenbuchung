@@ -84,6 +84,11 @@ und der anonymisierten Verwendung zugestimmt.
   Hallenverwalter ist nicht Bestandteil des aktuellen MVP und wurde in
   den beiden Interviews nicht als notwendiger Ablauf bestätigt.
 
+## Grafischer Zielbaum
+
+![Zielbaum – HallenBuchung](ziele.drawio.svg)
+
+
 ## 4. MVP-Entscheidungen und Abgrenzung
 
 ### Feste Zeitfenster und gewünschte Nutzungsdauer
