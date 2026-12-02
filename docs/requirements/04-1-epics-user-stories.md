@@ -32,7 +32,9 @@ Die detaillierten Anforderungen verwenden die Satzschablone „Das System muss �
 
 Als Gast möchte ich mich mit meinem vorhandenen Benutzerkonto anmelden, um Hallenzeiten buchen und meine Buchungen verwalten zu können.
 
-**Zuordnung:** E-1 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-01 · Quelle P (Interviewquelle offen).
+
+**Zuordnung:** E-1 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-01 · Quelle P; die Anmeldung mit vorhandenem Konto ist eine MVP-Entscheidung und wurde in I-01/I-02 nicht ausdrücklich als Bedarf genannt.
+
 
 **Detaillierte Anforderungen:**
 
@@ -50,7 +52,9 @@ Als Gast möchte ich mich mit meinem vorhandenen Benutzerkonto anmelden, um Hall
 
 Als Gast möchte ich die verfügbaren Hallen anzeigen und nach Stadt filtern, um eine Halle in einem passenden Ort zu finden.
 
-**Zuordnung:** E-2 · Ziel Z-1 · Stakeholder S-01/S-02 · UC-02 · Quelle P (Interviewquelle offen).
+
+**Zuordnung:** E-2 · Ziel Z-1 · Stakeholder S-01/S-02 · UC-02 · Quelle P; I-01 und I-02 stützen den allgemeinen Bedarf, passende Hallen und Hallenzeiten zu finden. Der Stadtfilter ist eine MVP-Ausgestaltung und wurde nicht ausdrücklich als Interviewwunsch genannt.
+
 
 **Detaillierte Anforderungen:**
 
@@ -68,7 +72,9 @@ Als Gast möchte ich die verfügbaren Hallen anzeigen und nach Stadt filtern, um
 
 Als Gast möchte ich die freien Zeitfenster einer Halle an einem gewählten Datum sehen, um meine Sportaktivität planen zu können.
 
-**Zuordnung:** E-2 · Ziel Z-1 · Stakeholder S-01/S-02 · UC-03 · Quelle P (Interviewquelle offen).
+
+**Zuordnung:** E-2 · Ziel Z-1 · Stakeholder S-01/S-02 · UC-03 · Quelle P; I-01 bevorzugt feste Zeitfenster und I-02 wünscht buchbare Zeitfenster. Die fünf Zeitfenster von jeweils 60 Minuten zwischen 17:00 und 22:00 Uhr sind eine MVP-Entscheidung. Beide Interviewpartner nannten 90 Minuten als gewünschte Nutzungsdauer.
+
 
 **Detaillierte Anforderungen:**
 
@@ -86,7 +92,9 @@ Als Gast möchte ich die freien Zeitfenster einer Halle an einem gewählten Datu
 
 Als angemeldeter Nutzer möchte ich ein freies Zeitfenster buchen, um eine verlässliche Hallenzeit für mein Training zu haben.
 
-**Zuordnung:** E-3 · Ziele Z-2, Z-2.1, Z-3, Z-3.1 · Stakeholder S-01/S-02 · UC-04 · Quelle P (Interviewquelle offen).
+
+**Zuordnung:** E-3 · Ziele Z-2, Z-2.1, Z-3, Z-3.1 · Stakeholder S-01/S-02 · UC-04 · Quelle P und MVP-Entscheidung; I-01 und I-02 stützen den Bedarf an buchbaren Hallenzeiten beziehungsweise Zeitfenstern. Die automatische Verfügbarkeitsprüfung und der Ausschluss von Doppelbuchungen sind festgelegte MVP-Lösungen und keine ausdrücklich bestätigten Interviewanforderungen.
+
 
 **Detaillierte Anforderungen:**
 
@@ -107,7 +115,9 @@ Als angemeldeter Nutzer möchte ich ein freies Zeitfenster buchen, um eine verl�
 
 Als angemeldeter Nutzer möchte ich meine eigenen Buchungen ansehen und stornieren, um meine Trainingszeiten im Blick zu behalten und bei Planänderungen Hallenzeiten wieder freizugeben.
 
-**Zuordnung:** E-3 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-05 (stornieren), UC-06 (ansehen) · Quelle P (Interviewquelle offen).
+
+**Zuordnung:** E-3 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-05 (stornieren), UC-06 (ansehen) · Quelle P und MVP-Entscheidung; eine persönliche Buchungsübersicht und die Stornierung eigener Buchungen wurden in I-01/I-02 nicht ausdrücklich als konkrete Funktionen genannt.
+
 
 **Detaillierte Anforderungen:**
 
