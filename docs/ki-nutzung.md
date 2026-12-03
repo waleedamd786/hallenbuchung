@@ -35,3 +35,18 @@ der Anforderungen liegen beim Projektverantwortlichen.
 - Prompt sinngemäß: Erstelle messbare Qualitätsszenarien und verknüpfe diese mit den Architekturmaßnahmen.
 - Eigene Prüfung: Abgleich mit den bestehenden NFRs und Architekturentscheidungen vor dem Merge vorgesehen.
 - Die bestehenden Anforderungen bleiben unverändert.
+
+- ## Sprint 3 – Detailentwurf (v0.3)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 03.12.2026 | Klassendiagramm (#19) | ChatGPT: Klassenmodellierung | Klassen und Schnittstellen aus der Architektur ableiten | Klassen und Beziehungen prüfen |
+| 03.12.2026 | Sequenzdiagramm (#20) | ChatGPT: Ablaufmodellierung | UC-04 einschließlich Buchungskonflikten darstellen | Ablauf prüfen |
+| 03.12.2026 | Aktivitätsdiagramm (#21) | ChatGPT: Ablaufmodellierung | UC-05 mit Berechtigungsprüfung darstellen | Ablauf prüfen |
+| 03.12.2026 | ER-Diagramm (#22) | ChatGPT: Datenmodellierung | Tabellen, Schlüssel und Beziehungen definieren | Datenmodell prüfen |
+| 03.12.2026 | Entwurfsprinzipien (#23) | ChatGPT: Dokumentation | Entwurfsprinzipien und Repository-Muster erläutern | Nachvollziehbarkeit prüfen |
+| 03.12.2026 | Traceability-Matrix (#24) | ChatGPT: Querverweise | Anforderungen mit Detailentwurf verknüpfen | Zuordnungen prüfen |
+| 03.12.2026 | CHANGELOG (#24) | ChatGPT: Release-Dokumentation | Release v0.3 vorbereiten | Vor Veröffentlichung prüfen |
+
+Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
+
