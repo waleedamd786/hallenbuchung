@@ -1,0 +1,321 @@
+# Detailentwurf – HallenBuchung (v0.3)
+
+**Status:** Entwurf zur fachlichen Prüfung, 03.12.2026. Grundlage: Anforderungen v0.1 und Architektur v0.2 einschließlich QS-01 bis QS-06. Die Modelle beschreiben die geplante Implementierung; sie sind kein Nachweis bereits lauffähiger Software.
+
+## 1. Grundlagen und Abgrenzung
+
+- [Funktionale Anforderungen](../requirements/04-1-epics-user-stories.md): REQ-01 bis REQ-05 (Must).
+- [Use Cases](../requirements/04-2-use-cases.md): UC-01 bis UC-08.
+- [Nichtfunktionale Anforderungen](../requirements/05-nfr.md) und [Qualitätsszenarien](../architecture/qualitaetsszenarien.md).
+- [Softwarearchitektur](../architecture/architektur.md), [ADR-01](../architecture/adr/ADR-01-schichten.md), [ADR-02](../architecture/adr/ADR-02-sqlite.md), [ADR-03](../architecture/adr/ADR-03-zeitfenster.md).
+
+Der geschichtete Monolith verwendet Python, Flask, Jinja und SQLite. Es gibt weiterhin fünf Zeitfenster à 60 Minuten von 17 bis 22 Uhr. Registrierung, Hallenverwaltung, Zahlung, E-Mail und Kartenansicht bleiben außerhalb des MVP. Eine andere Zeitfenstereinteilung wird nur als separater Änderbarkeitsnachweis betrachtet, sofern keine fachliche Änderung beschlossen wird.
+
+## 2. Klassendiagramm – zentrale Klassen
+
+**Bezug:** REQ-01 bis REQ-05, UC-01 bis UC-08; insbesondere ADR-01 und NFR-05. Die Fachklassen sind als unveränderliche Python-Datenklassen (`dataclass(frozen=True)`) vorgesehen. Attribute sind mit Sichtbarkeit und Typ angegeben; `+` bedeutet öffentlich, `-` privat (in Python durch einen führenden Unterstrich gekennzeichnet). Fachliche Beziehungen sind als Assoziationen dargestellt, SQL-Fremdschlüssel stehen im ER-Diagramm.
+
+```mermaid
+classDiagram
+    direction TB
+    class Nutzer {
+        +id : int
+        +email : str
+        +passwort_hash : str
+    }
+    class Halle {
+        +id : int
+        +name : str
+        +stadt : str
+    }
+    class Zeitfenster {
+        +nummer : int
+        +beginn : time
+        +ende : time
+    }
+    class Buchung {
+        +id : Optional~int~
+        +datum : date
+    }
+    class AnmeldungService {
+        -_nutzer_repository : NutzerRepository
+        +anmelden(email: str, passwort: str) Optional~Nutzer~
+    }
+    class HallenService {
+        -_halle_repository : HalleRepository
+        -_zeitfenster_repository : ZeitfensterRepository
+        -_buchung_repository : BuchungRepository
+        +hallen_anzeigen(stadt: Optional~str~) list~Halle~
+        +zeitfenster_anzeigen(halle_id: int, datum: date) list~Zeitfenster~
+        +ist_belegt(halle_id: int, datum: date, nummer: int) bool
+    }
+    class BuchungService {
+        -_halle_repository : HalleRepository
+        -_zeitfenster_repository : ZeitfensterRepository
+        -_repository : BuchungRepository
+        +buche(nutzer_id: int, halle_id: int, datum: date, nummer: int) Buchung
+        +eigene_buchungen(nutzer_id: int) list~Buchung~
+        +storniere(buchung_id: int, nutzer_id: int) None
+    }
+    class NutzerRepository {
+        <<abstract>>
+        +finde_nach_email(email: str) Optional~Nutzer~
+    }
+    class HalleRepository {
+        <<abstract>>
+        +liste(stadt: Optional~str~) list~Halle~
+        +finde(halle_id: int) Optional~Halle~
+    }
+    class ZeitfensterRepository {
+        <<abstract>>
+        +liste() list~Zeitfenster~
+        +finde(nummer: int) Optional~Zeitfenster~
+    }
+    class BuchungRepository {
+        <<abstract>>
+        +ist_belegt(halle_id: int, datum: date, nummer: int) bool
+        +speichere(buchung: Buchung) Buchung
+        +liste_fuer_nutzer(nutzer_id: int) list~Buchung~
+        +loesche_eigene(buchung_id: int, nutzer_id: int) bool
+    }
+    class SqliteNutzerRepository {
+        -_db_pfad : str
+    }
+    class SqliteHalleRepository {
+        -_db_pfad : str
+    }
+    class SqliteZeitfensterRepository {
+        -_db_pfad : str
+    }
+    class SqliteBuchungRepository {
+        -_db_pfad : str
+    }
+    Nutzer "1" -- "0..*" Buchung : nutzer
+    Halle "1" -- "0..*" Buchung : halle
+    Zeitfenster "1" -- "0..*" Buchung : zeitfenster
+    AnmeldungService --> NutzerRepository
+    HallenService --> HalleRepository
+    HallenService --> ZeitfensterRepository
+    HallenService --> BuchungRepository
+    BuchungService --> HalleRepository
+    BuchungService --> ZeitfensterRepository
+    BuchungService --> BuchungRepository
+    SqliteNutzerRepository --|> NutzerRepository
+    SqliteHalleRepository --|> HalleRepository
+    SqliteZeitfensterRepository --|> ZeitfensterRepository
+    SqliteBuchungRepository --|> BuchungRepository
+```
+
+### 2.1 Fachobjekte und Schnittstellen
+
+- `Buchung` enthält die Beziehungen `nutzer`, `halle` und `zeitfenster` zu den jeweiligen Fachobjekten bzw. deren eindeutiger Identität. Im Python-Entwurf wird für `nutzer` die verifizierte Identität `nutzer_id` übergeben; ein vollständiges Nutzerobjekt einschließlich Passwort-Hash ist für die Buchungsverarbeitung nicht nötig. Für die Persistenz werden die IDs der Beziehungen verwendet. Eine neue Buchung hat zunächst `id=None`; nach dem Einfügen liefert `speichere` ein neues unveränderliches Objekt mit vergebener ID. Die konkrete Abbildung dieser Beziehungen auf die Datenklasse wird bei der Implementierung konsistent gehalten.
+- `Optional[T]` bezeichnet einen Wert vom Typ T oder `None`. Die Repository-Klassen sind abstrakte Basisklassen (`ABC`, `abstractmethod`); die SQLite-Klassen implementieren deren Operationen. Die öffentliche Methodensignatur bleibt in der Implementierung gleich.
+- `HallenService.zeitfenster_anzeigen` liest die hinterlegten Zeitfenster; `ist_belegt` ermittelt den Status je Halle, Datum und Nummer. Die Route kombiniert beides für die Darstellung. Eine bloße Anzeige begründet noch kein exklusives Buchungsrecht.
+- `AnmeldungService.anmelden` sucht ein vorhandenes Konto und vergleicht den Hash mit `check_password_hash`. Bei Erfolg speichert die Route ausschließlich die Nutzer-ID in der geprüften Flask-Session; bei Misserfolg bleibt die Person Gast. Der Hash wird nicht an die HTML-Oberfläche übergeben.
+- `BuchungService.buche` erhält die Nutzer-ID ausschließlich aus einer gültigen Session (nie aus einer frei übermittelten Formular-Nutzer-ID), prüft Halle, Zeitfenster und Datum und delegiert die Persistenz an `BuchungRepository`. Die Route prüft die Anmeldung vor dem Service-Aufruf.
+- `BuchungService.eigene_buchungen` liest nur Datensätze der angemeldeten Person. `storniere` löscht nur eine Buchung mit passender Nutzer-ID. Bei `False` von `loesche_eigene` wird der Vorgang ohne Datenänderung abgelehnt.
+- Vorgesehene fachliche Fehler: `ZeitfensterBelegtError` bei Buchungskonflikt, `UngueltigeAuswahlError` bei ungültigen Eingaben und `BuchungNichtVerfuegbarError` bei fehlender oder fremder Buchung. Technische Datenbankfehler werden getrennt behandelt; keine vertraulichen internen Details an den Browser ausgeben.
+
+### 2.2 Zuordnung zu den geplanten Modulen
+
+| Modul / Ordner (unter `src/hallenbuchung/`) | Verantwortung |
+|---|---|
+| `models.py` | Nutzer, Halle, Zeitfenster, Buchung |
+| `services/` | AnmeldungService, HallenService, BuchungService |
+| `repositories/` | Vier abstrakte Repository-Klassen und ihre SQLite-Implementierungen |
+| `routes.py`, `templates/` | HTTP-Anfragen, Session, Formulare, Hallenliste, Zeitfenster, Bestätigungen, eigene Buchungen |
+| `schema.sql` | Tabellen, Schlüssel, Integritätsregeln |
+| `__init__.py` | `create_app()`; Konfiguration und Zusammenbau der konkreten Repositorys und Services |
+
+Die genauen Python-Dateinamen innerhalb von `services/` und `repositories/` werden vor dem ersten Code-Commit abgestimmt. Es gibt keine direkte SQL-Abhängigkeit in den Services oder Routen.
+
+## 3. sd Zeitfenster buchen (UC-04)
+
+**Bezug:** REQ-04.1 bis REQ-04.3, UC-04 und UC-07, AK-04.1 bis AK-04.4; ADR-02, NFR-04 / QS-04.
+
+```mermaid
+sequenceDiagram
+    actor U as Nutzer
+    participant R as :Route buchen()
+    participant S as :BuchungService
+    participant H as :HalleRepository
+    participant Z as :ZeitfensterRepository
+    participant B as :BuchungRepository
+    U->>R: Freies Zeitfenster wählen und buchen
+    R->>R: Session und Eingaben prüfen
+    alt Keine gültige Anmeldung
+        R-->>U: Anmeldung erforderlich
+    else Gültige Anmeldung
+        R->>S: buche(nutzer_id, halle_id, datum, nummer)
+        S->>H: finde(halle_id)
+        H-->>S: Halle oder None
+        S->>Z: finde(nummer)
+        Z-->>S: Zeitfenster oder None
+        alt Ungültige Auswahl
+            S-->>R: UngueltigeAuswahlError
+            R-->>U: Verständlicher Hinweis
+        else Gültige Auswahl
+            S->>B: ist_belegt(halle_id, datum, nummer)
+            B-->>S: true oder false
+            alt Bereits belegt
+                S-->>R: ZeitfensterBelegtError
+                R-->>U: Hinweis, anderes Zeitfenster wählen
+            else Noch frei
+                S->>B: speichere(buchung)
+                B->>B: INSERT und Transaktion mit UNIQUE
+                alt Speicherung erfolgreich
+                    B-->>S: Gespeicherte Buchung
+                    S-->>R: Buchung
+                    R-->>U: Bestätigung und aktualisierte Belegung
+                else Gleichzeitige Buchung, UNIQUE-Konflikt
+                    B->>B: Fehlgeschlagenen Schreibvorgang zurückrollen
+                    B-->>S: ZeitfensterBelegtError
+                    S-->>R: ZeitfensterBelegtError
+                    R-->>U: Hinweis, anderes Zeitfenster wählen
+                else Anderer Datenbankfehler
+                    B-->>S: Technischer Fehler
+                    S-->>R: Technischer Fehler
+                    R-->>U: Allgemeiner Fehlerhinweis
+                end
+            end
+        end
+    end
+```
+
+Die Vorprüfung allein reicht nicht aus. `speichere` verwendet einen kurzen atomaren Schreibvorgang mit UNIQUE-Regel. SQLite-Schreibsperren werden mit einer begrenzten Wartezeit und ggf. einer gezielten Wiederholung bei vorübergehender Sperre behandelt. Bei endgültigem technischem Fehler darf keine erfolgreiche Buchung gemeldet werden. Das konkrete Verhalten bei zwei gleichzeitig gestarteten gültigen Buchungsanfragen wird später mit getrennten Datenbankverbindungen getestet. Eine abgelehnte Anfrage darf keine andere Buchung überschreiben oder löschen.
+
+## 4. Aktivitätsdiagramm – Buchung stornieren (UC-05)
+
+**Bezug:** REQ-05.2 und REQ-05.3, UC-05, AK-05.2 und AK-05.3; Z-2, ADR-01 und ADR-02. Die Anmeldung und Berechtigungsprüfung erfolgen serverseitig.
+
+```mermaid
+flowchart TD
+    A([Start]) --> B[Eigene Buchungsübersicht oder Stornierungsanfrage]
+    B --> C[Buchung zur Stornierung auswählen]
+    C --> D{Gültige Anmeldung?}
+    D -- Nein --> E[Anmeldung erforderlich anzeigen]
+    D -- Ja --> F[BuchungService.storniere aufrufen]
+    F --> G[Repository: eigene Buchung atomar löschen]
+    G --> H{Ergebnis des Löschvorgangs?}
+    H -- Eine eigene Buchung gelöscht --> I[Buchungsübersicht und Verfügbarkeit aktualisieren]
+    H -- Keine passende eigene Buchung --> J[Zugriff ablehnen oder nicht verfügbar anzeigen]
+    H -- Technischer Fehler --> K[Allgemeinen Fehlerhinweis anzeigen]
+    I --> L[Stornierung bestätigen]
+    L --> M([Ende])
+    E --> M
+    J --> M
+    K --> M
+```
+
+`loesche_eigene` führt ein `DELETE` mit den Bedingungen `id = ? AND nutzer_id = ?` in einer Transaktion aus. Nur wenn genau eine passende Zeile gelöscht und die Transaktion abgeschlossen wurde, ist die Stornierung erfolgreich. Ist die Buchung fremd oder fehlt sie, wird nichts geändert. Dadurch werden Prüfung und Löschung nicht durch einen getrennten, ungeschützten Schreibvorgang voneinander entkoppelt. Eine zusätzliche Frist wie „nur vor Beginn stornierbar“ ist nicht in REQ-05 festgelegt und wird deshalb nicht neu eingeführt.
+
+## 5. ER-Diagramm und Datenmodell
+
+**Bezug:** REQ-01 bis REQ-05, UC-01 bis UC-08; ADR-02, ADR-03, NFR-01, NFR-03, NFR-04 und NFR-06.
+
+```mermaid
+erDiagram
+    NUTZER ||--o{ BUCHUNG : besitzt
+    HALLE ||--o{ BUCHUNG : betrifft
+    ZEITFENSTER ||--o{ BUCHUNG : bezeichnet
+    NUTZER {
+        int id PK
+        string email UK
+        string passwort_hash
+    }
+    HALLE {
+        int id PK
+        string name
+        string stadt
+    }
+    ZEITFENSTER {
+        int nummer PK
+        string beginn
+        string ende
+    }
+    BUCHUNG {
+        int id PK
+        int nutzer_id FK
+        int halle_id FK
+        string datum
+        int zeitfenster_nummer FK
+    }
+```
+
+### 5.1 Relationales Schema (Entwurf)
+
+| Tabelle | Felder und SQL-Typen | Regeln |
+|---|---|---|
+| `nutzer` | `id INTEGER`, `email TEXT`, `passwort_hash TEXT` | PK `id`; UNIQUE `email`; E-Mail und Hash NOT NULL |
+| `halle` | `id INTEGER`, `name TEXT`, `stadt TEXT` | PK `id`; Name und Stadt NOT NULL |
+| `zeitfenster` | `nummer INTEGER`, `beginn TEXT`, `ende TEXT` | PK `nummer`; Zeiten NOT NULL; gültige Uhrzeiten `HH:MM`, Beginn vor Ende; Startdaten dürfen sich nicht überschneiden |
+| `buchung` | `id INTEGER`, `nutzer_id INTEGER`, `halle_id INTEGER`, `datum TEXT`, `zeitfenster_nummer INTEGER` | PK `id`; drei NOT-NULL-Fremdschlüssel; Datum NOT NULL; zusammengesetztes UNIQUE wie unten |
+
+**Zentrale Integritätsregel aus ADR-02:**
+
+```sql
+UNIQUE (halle_id, datum, zeitfenster_nummer)
+```
+
+Die drei Fremdschlüssel referenzieren `nutzer(id)`, `halle(id)` und `zeitfenster(nummer)`. SQLite-Fremdschlüssel werden pro Verbindung mit `PRAGMA foreign_keys = ON` aktiviert. Datum und Uhrzeit werden in Python als `date` und `time` verwendet und kanonisch als ISO-Datum `YYYY-MM-DD` bzw. `HH:MM` gespeichert. SQL-Anweisungen verwenden gebundene Parameter. Buchungs-ID und Fremdschlüssel sind Ganzzahlen; keine Speicherung von Klartextpasswörtern. Die UNIQUE-Regel betrifft die Kombination, nicht die einzelnen Spalten. Ein Slot darf somit an verschiedenen Tagen oder in verschiedenen Hallen jeweils einmal gebucht werden.
+
+### 5.2 Startdaten und Änderbarkeit
+
+Vorgesehen sind drei Hallen in zwei Städten, zwei vorhandene Testkonten mit Passwort-Hashes und fünf Zeitfenster:
+
+| Nummer | Beginn | Ende |
+|---|---|---|
+| 1 | 17:00 | 18:00 |
+| 2 | 18:00 | 19:00 |
+| 3 | 19:00 | 20:00 |
+| 4 | 20:00 | 21:00 |
+| 5 | 21:00 | 22:00 |
+
+Die UI liest die Anzahl und Zeiten aus der Tabelle. Für NFR-06 / QS-06 ist eine separate Testdatenbank mit alternativen gültigen Startdaten vorgesehen. Die bestehende Zeitfenstereinteilung wird nicht stillschweigend geändert; reale bestehende Buchungen dürfen bei einer späteren Umstellung nicht unbemerkt andere Uhrzeiten erhalten. Die konkrete Migration wäre Teil einer tatsächlich freigegebenen Änderungsanforderung.
+
+## 6. Entwurfsprinzipien und Entwurfsmuster
+
+| Prinzip | Konkrete Umsetzung | Bezug |
+|---|---|---|
+| Hohe Kohäsion | AnmeldungService, HallenService und BuchungService bündeln jeweils zusammengehörige Aufgaben. | REQ-01 bis REQ-05 |
+| Lose Kopplung / Dependency Inversion (DIP) | Services verwenden abstrakte Repository-Klassen; konkrete SQLite-Repositorys werden über `create_app()` eingebunden. | ADR-01, NFR-05 |
+| Information Hiding | Datenbankpfad und Repository-Abhängigkeiten bleiben intern; SQL und Transaktionsdetails liegen in Repositorys. | ADR-01, ADR-02 |
+| Separation of Concerns | Routen verarbeiten HTTP und Session; Services treffen fachliche Entscheidungen; Repositorys speichern Daten. | ADR-01 |
+| DRY | Die Konfliktregel liegt zentral in der Buchungslogik und wird durch die Datenbank abgesichert; Zeitfenster werden aus einer gemeinsamen Datenquelle gelesen. | ADR-02, ADR-03 |
+
+**Repository-Muster:** Repositorys bieten der Geschäftslogik fachlich benannte Operationen zum Laden und Speichern, ohne die konkrete Datenbanktechnologie offenzulegen. Die abstrakten Klassen ermöglichen austauschbare Implementierungen und Testattrappen, während die SQLite-Implementierungen die Persistenz und Integritätsregeln kapseln.
+
+## 7. Geplante Qualitätsnachweise und UI-Entwurf
+
+| Qualitätsbezug | Konkretisierung für Implementierung und Test |
+|---|---|
+| NFR-01 / QS-01 | Anzeige der Belegung nach gültiger Hallen- und Datumsauswahl im Browser messen (bis vollständige Anzeige, höchstens 1 Sekunde). Testumgebung und Datenbestand dokumentieren. |
+| NFR-02 / QS-02 | Vorgesehener kurzer Ablauf: Nach Anmeldung Hallenübersicht öffnen lassen; Halle auswählen, Datum mit einer direkten Auswahl ändern falls nötig, Buchungsbutton am freien Slot betätigen. Datumsauswahl und Zahl aller nötigen Klicks müssen im späteren UI praktisch geprüft werden; keine zusätzliche Bestätigungsseite. Eine Datumsauswahl, die weitere Klicks benötigt, darf nicht aus der Messung herausgerechnet werden. Das 3-Klick-Ziel ist noch nicht nachgewiesen. |
+| NFR-03 / QS-03 | Testkonten mit Werkzeug-Hashes anlegen; gespeicherte Werte und Anmeldeverhalten prüfen. Keine echten Zugangsdaten veröffentlichen. |
+| NFR-04 / QS-04 | TC-21: UNIQUE-Regel in SQLite prüfen; AK-04.4: zwei gleichzeitig eintreffende gültige Anfragen für dasselbe freie Zeitfenster; genau eine erfolgreiche Buchung. |
+| NFR-05 / QS-05 | Unit-Tests mit Repository-Testattrappen; Zweigüberdeckung im BuchungService separat auswerten, Ziel mindestens 80 %. |
+| NFR-06 / QS-06 | Alternative Startdaten laden und Tests anpassen, ohne Änderung an Klassen oder Methoden; Anzeige, Validierung und Buchung prüfen. |
+
+## 8. Querverweise und Entwurfsreview
+
+Die [Traceability-Matrix](../traceability.md) wird um die Entwurfszuordnungen ergänzt. Die folgende Übersicht ist die Grundlage:
+
+| Anforderung | Entwurfsbezug |
+|---|---|
+| REQ-01 / UC-01 | Abschnitt 2 (AnmeldungService, NutzerRepository); Abschnitt 5 (nutzer); Abschnitt 7 (QS-03) |
+| REQ-02 / UC-02, UC-08 | Abschnitt 2 (HallenService, HalleRepository); Abschnitt 5 (halle) |
+| REQ-03 / UC-03 | Abschnitt 2 (HallenService, ZeitfensterRepository, BuchungRepository); Abschnitt 5; Abschnitt 7 |
+| REQ-04 / UC-04, UC-07 | Abschnitte 2, 3, 5 und 7 |
+| REQ-05 / UC-05, UC-06 | Abschnitte 2, 4 und 5 |
+
+Vor Release v0.3 prüfen: Mermaid-Darstellung aller vier Diagramme in GitHub; Typen, Sichtbarkeiten und Multiplizitäten; Übereinstimmung der Operationen und Datenbeziehungen; fachliche Fehlerfälle und Querverweise; Übereinstimmung mit v0.1 und v0.2; KI-Dokumentation. Keine technischen Testergebnisse vorwegnehmen.
+
+## Quellen
+
+- Offizielle Projektaufgabe Software Engineering WS 2026/27, Kai Petersen, S. 3, Artefakt 3.
+- HallenBuchung-Gesamtplan, 28.11.2026, S. 13–15 (Detailentwurf).
+- Verlinkte Anforderungs- und Architekturdokumentation des Projekts.
+
+---
+
+**KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 beim Entwurf der Klassen, vier Mermaid-Diagramme, Datenregeln und Entwurfsprinzipien auf Grundlage des Gesamtplans sowie der vorhandenen REQs, UCs, NFRs und ADRs. Prompt sinngemäß: Mit v0.3 fortfahren und einen konsistenten, implementierbaren Detailentwurf erstellen. Gegenüber dem Beispiel des Gesamtplans wurden die Schnittstellen für Anmeldung, Hallen und Buchungsverwaltung konkretisiert, der konkurrierende Buchungsfall ergänzt und die nicht vereinbarte Stornierungsfrist weggelassen. Eigene fachliche Prüfung, Kontrolle der Mermaid-Darstellung und Freigabe stehen noch aus. Details: [KI-Nutzungsdokumentation](../ki-nutzung.md).
