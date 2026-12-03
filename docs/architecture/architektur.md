@@ -1,6 +1,6 @@
 # Softwarearchitektur – HallenBuchung
 
-**Status:** Architekturentwurf für v0.2, 03.12.2026. Grundlage ist die Anforderungsdokumentation aus v0.1. Die Diagramme und die drei ADRs werden in diesem Sprint ergänzt. Die Architektur beschreibt die geplante Lösung, nicht bereits implementierte oder gemessene Eigenschaften.
+**Status:** Architekturentwurf für v0.2, 03.12.2026. Grundlage ist die Anforderungsdokumentation aus v0.1. Die beiden UML-Diagramme und drei ADRs sind in diesem Arbeitsstand verknüpft. Die fachliche Freigabe erfolgt im Architekturreview vor dem Release v0.2. Die Architektur beschreibt die geplante Lösung, nicht bereits implementierte oder gemessene Eigenschaften.
 
 ## 1. Ausgangslage und Architekturziele
 
@@ -44,7 +44,15 @@ Die Präsentation greift nicht direkt auf SQLite zu. Die Services verwenden Repo
 
 ## 4. Komponentensicht
 
-Das UML-Komponentendiagramm wird als `komponenten.drawio.svg` ergänzt. Es stellt die folgenden logischen Komponenten und ihre bereitgestellten bzw. benötigten Schnittstellen dar. Die Komponenten sind Teile derselben Flask-Anwendung, keine unabhängig deployten Microservices.
+Das folgende UML-Komponentendiagramm visualisiert die geplante Komponentenstruktur.
+
+![UML-Komponentendiagramm – HallenBuchung](komponenten.drawio.svg)
+
+[Komponentendiagramm als SVG öffnen](komponenten.drawio.svg).
+
+**Anforderungsbezug:** REQ-01 bis REQ-05, UC-01 bis UC-08, NFR-01 bis NFR-06.
+
+Es stellt die folgenden logischen Komponenten und ihre bereitgestellten bzw. benötigten Schnittstellen dar. Die Komponenten sind Teile derselben Flask-Anwendung, keine unabhängig deployten Microservices.
 
 | Komponente | Aufgabe | Bereitgestellte Schnittstelle (Entwurfsname) | Benötigte Schnittstellen | Anforderungsbezug |
 |---|---|---|---|---|
@@ -60,7 +68,13 @@ Das Komponentendiagramm verwendet bereitgestellte Schnittstellen als Lollipop un
 
 ## 5. Verteilungssicht
 
-Das UML-Verteilungsdiagramm wird als `verteilung.drawio.svg` ergänzt. Es zeigt zwei Ausführungsknoten und den Kommunikationspfad zwischen ihnen.
+Das folgende UML-Verteilungsdiagramm zeigt zwei Ausführungsknoten und den Kommunikationspfad zwischen ihnen.
+
+![UML-Verteilungsdiagramm – HallenBuchung](verteilung.drawio.svg)
+
+[Verteilungsdiagramm als SVG öffnen](verteilung.drawio.svg).
+
+**Anforderungsbezug:** REQ-01 bis REQ-05; unterstützt NFR-01, NFR-04 durch serverseitigen lokalen Datenzugriff.
 
 | Knoten | Darauf ausgeführte bzw. gespeicherte Elemente |
 |---|---|
@@ -90,20 +104,20 @@ Eine vorherige Verfügbarkeitsprüfung allein reicht bei konkurrierenden Buchung
 
 | ID | Entscheidung | Zugeordnete NFRs | Anforderungs- und Zielbezug |
 |---|---|---|---|
-| ADR-01 | Schichtenarchitektur statt Geschäftslogik direkt in den Seiten | NFR-05 | REQ-01 bis REQ-05; unterstützt Z-0 |
-| ADR-02 | SQLite mit Eindeutigkeitsregel für Halle, Datum und Zeitfenster | NFR-04, NFR-01 | REQ-03, REQ-04; Z-1, Z-3, Z-3.1 |
-| ADR-03 | Zeitfenster als Daten statt fest im Programmcode | NFR-06 | REQ-03, REQ-04; unterstützt Z-1 und Z-2 |
+| [ADR-01](adr/ADR-01-schichten.md) | Schichtenarchitektur statt Geschäftslogik direkt in den Seiten | NFR-05 | REQ-01 bis REQ-05; unterstützt Z-0 |
+| [ADR-02](adr/ADR-02-sqlite.md) | SQLite mit Eindeutigkeitsregel für Halle, Datum und Zeitfenster | NFR-04, NFR-01 | REQ-03, REQ-04; Z-1, Z-3, Z-3.1 |
+| [ADR-03](adr/ADR-03-zeitfenster.md) | Zeitfenster als Daten statt fest im Programmcode | NFR-06 | REQ-03, REQ-04; unterstützt Z-1 und Z-2 |
 
-Die drei ADRs werden jeweils separat im Ordner `adr/` mit Kontext, betrachteten Alternativen, Entscheidung, Status und positiven sowie negativen Konsequenzen dokumentiert. Die Tabelle enthält die geplanten Entscheidungen gemäß Gesamtplan, deren fachliche Freigabe mit v0.2 erfolgt.
+Die drei ADRs sind separat im Ordner `adr/` mit Kontext, betrachteten Alternativen, Entscheidung, Status und positiven sowie negativen Konsequenzen dokumentiert. Sie stehen bis zur fachlichen Freigabe im Architekturreview auf „Vorgeschlagen“. Die technischen Nachweise folgen in späteren Phasen.
 
 Eine spätere Änderung des Zeitfenstermodells ist kein Bestandteil dieses Architekturentwurfs. Die fünf einstündigen Zeitfenster bleiben gültig. Der Nachweis der Änderbarkeit bleibt unabhängig davon vorgesehen, ob das im Gesamtplan beschriebene Änderungsbeispiel CR-01 später tatsächlich umgesetzt wird.
 
-## 8. Querverweise und offene Aufgaben
+## 8. Querverweise und Architekturreview
 
-- [Traceability-Matrix](../traceability.md): Architekturspalte nach Erstellung der Diagramme und ADRs ergänzen.
-- UML-Komponentendiagramm und UML-Verteilungsdiagramm erstellen, prüfen und in dieses Dokument einbinden.
-- Drei ADR-Dateien erstellen und mit ihren NFRs, REQs und Zielen verknüpfen.
-- Architektur mit den Anforderungen aus v0.1 abgleichen und anschließend v0.2 vorbereiten.
+- [Traceability-Matrix](../traceability.md): Architekturzuordnungen zu allen fünf Must-Anforderungen und sechs NFRs ergänzt.
+- Beide UML-Diagramme sind in Abschnitt 4 und 5 eingebunden; die Darstellung in GitHub sowie die Übereinstimmung der Schnittstellen sind bei der Eigenprüfung zu kontrollieren.
+- Drei ADR-Dateien sind in Abschnitt 7 verlinkt; fachliche Freigabe und Statuswechsel erfolgen nach dem Architekturreview.
+- Anforderungen aus v0.1 bleiben unverändert. Detailentwurf, Implementierung und technische Qualitätsnachweise sind Gegenstand der folgenden Phasen.
 
 ## Quellen
 
@@ -113,4 +127,4 @@ Eine spätere Änderung des Zeitfenstermodells ist kein Bestandteil dieses Archi
 
 ---
 
-**KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 bei der Formulierung des Architekturentwurfs auf Grundlage des Claude-Gesamtplans und der vorhandenen Anforderungsdokumentation. Ergänzt wurden die konkreten Verantwortlichkeiten, vorgeschlagene Schnittstellennamen und Maßnahmen zur Umsetzung der NFRs. Die fachliche Eigenprüfung, die Diagrammprüfung und die endgültige Freigabe durch den Projektverantwortlichen stehen noch aus. Details: [KI-Nutzungsdokumentation](../ki-nutzung.md).
+**KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 bei der Formulierung des Architekturentwurfs auf Grundlage des Claude-Gesamtplans und der vorhandenen Anforderungsdokumentation. Ergänzt wurden die konkreten Verantwortlichkeiten, vorgeschlagene Schnittstellennamen und Maßnahmen zur Umsetzung der NFRs. ChatGPT unterstützte zusätzlich bei der Einbindung der UML-Diagramme und ADRs und beim Abgleich mit der Traceability-Matrix. Die fachliche Eigenprüfung, die Kontrolle der Diagramme im Repository und die endgültige Freigabe durch den Projektverantwortlichen stehen noch aus. Details: [KI-Nutzungsdokumentation](../ki-nutzung.md).
