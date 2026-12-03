@@ -94,6 +94,8 @@ Der Browser kommuniziert mit der Flask-Anwendung über HTTP in der lokalen Demon
 | NFR-05 – Testbarkeit | Trennung der Schichten und Verwendung von Repository-Schnittstellen (ADR-01). | Mindestens 80 % Zweigüberdeckung im BuchungService messen. |
 | NFR-06 – Änderbarkeit | Zeitfenster mit Nummer, Beginn und Ende als Daten speichern; Anzeige und Gültigkeitsprüfung aus gespeicherten Zeitfenstern ableiten (ADR-03). | Andere Zeitfenster durch geänderte Startdaten und angepasste Tests ohne Änderung an Klassen oder Methoden nachweisen. |
 
+Die sechs [Qualitätsszenarien QS-01 bis QS-06](qualitaetsszenarien.md) konkretisieren die Auslöser, erwarteten Reaktionen und messbaren Reaktionsmaße und verknüpfen diese mit den vorgesehenen Taktiken und dem Architekturmuster. Die Ergänzung steht zur fachlichen Prüfung; die bisherige Architekturfreigabe bleibt unverändert.
+
 Die Maßnahmen unterstützen die NFRs, ersetzen aber keinen Nachweis. Die genaue Ausgestaltung der Tests erfolgt in den späteren Phasen.
 
 ### Schutz vor Doppelbuchungen
@@ -127,4 +129,4 @@ Eine spätere Änderung des Zeitfenstermodells ist kein Bestandteil dieses Archi
 
 ---
 
-**KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 bei der Formulierung des Architekturentwurfs auf Grundlage des Claude-Gesamtplans und der vorhandenen Anforderungsdokumentation. Ergänzt wurden die konkreten Verantwortlichkeiten, vorgeschlagene Schnittstellennamen und Maßnahmen zur Umsetzung der NFRs. ChatGPT unterstützte zusätzlich bei der Einbindung der UML-Diagramme und ADRs und beim Abgleich mit der Traceability-Matrix. Der Projektverantwortliche hat die Eigenprüfung, die Diagrammkontrolle und die fachliche Freigabe am 03.12.2026 bestätigt. ChatGPT unterstützte bei der anschließenden Aktualisierung der Statusangaben. Details: [KI-Nutzungsdokumentation](../ki-nutzung.md).
+**KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 bei der Formulierung des Architekturentwurfs auf Grundlage des Claude-Gesamtplans und der vorhandenen Anforderungsdokumentation. Ergänzt wurden die konkreten Verantwortlichkeiten, vorgeschlagene Schnittstellennamen und Maßnahmen zur Umsetzung der NFRs. ChatGPT unterstützte zusätzlich bei der Einbindung der UML-Diagramme und ADRs und beim Abgleich mit der Traceability-Matrix. Der Projektverantwortliche hat die Eigenprüfung, die Diagrammkontrolle und die fachliche Freigabe am 03.12.2026 bestätigt. ChatGPT unterstützte bei der anschließenden Aktualisierung der Statusangaben. ChatGPT ergänzte die Querverweise zu den Qualitätsszenarien; diese Ergänzung ist noch fachlich zu prüfen. Details: [KI-Nutzungsdokumentation](../ki-nutzung.md).
