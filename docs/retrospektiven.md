@@ -51,3 +51,28 @@ Datum: 03.12.2026
 
 ChatGPT unterstützte die Formulierung der Retrospektive.
 
+## Sprint 3 – Detailentwurf (v0.3)
+
+Datum: 03.12.2026
+
+### Was lief gut?
+
+- Die vorhandene Architektur erleichterte den Detailentwurf.
+- Vier Diagramme wurden in einer gemeinsamen Markdown-Datei dokumentiert.
+- Anforderungen und Entwurfsartefakte wurden miteinander verknüpft.
+
+### Was lief nicht optimal?
+
+- Die genaue Abbildung der Buchungsbeziehungen auf Python-Datenobjekte muss vor der Implementierung konkretisiert werden.
+
+### Was verbessere ich im nächsten Sprint?
+
+- Klassennamen und Methodensignaturen aus dem Entwurf einhalten.
+- Funktionen gemeinsam mit den zugehörigen Tests entwickeln.
+- Abweichungen zwischen Entwurf und Implementierung dokumentieren.
+
+### KI-Nutzung
+
+ChatGPT unterstützte die Formulierung der Retrospektive.
+
+
