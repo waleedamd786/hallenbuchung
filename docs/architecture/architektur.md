@@ -1,6 +1,6 @@
 # Softwarearchitektur – HallenBuchung
 
-**Status:** Architekturentwurf für v0.2, 03.12.2026. Grundlage ist die Anforderungsdokumentation aus v0.1. Die beiden UML-Diagramme und drei ADRs sind in diesem Arbeitsstand verknüpft. Die fachliche Freigabe erfolgt im Architekturreview vor dem Release v0.2. Die Architektur beschreibt die geplante Lösung, nicht bereits implementierte oder gemessene Eigenschaften.
+**Status:** Freigegebener Architekturentwurf für v0.2, 03.12.2026. Grundlage ist die Anforderungsdokumentation aus v0.1. Die beiden UML-Diagramme und drei ADRs sind in diesem Arbeitsstand verknüpft. Der Projektverantwortliche hat das Architekturreview und die Freigabe am 03.12.2026 bestätigt. Die Architektur beschreibt die geplante Lösung, nicht bereits implementierte oder gemessene Eigenschaften.
 
 ## 1. Ausgangslage und Architekturziele
 
@@ -108,15 +108,15 @@ Eine vorherige Verfügbarkeitsprüfung allein reicht bei konkurrierenden Buchung
 | [ADR-02](adr/ADR-02-sqlite.md) | SQLite mit Eindeutigkeitsregel für Halle, Datum und Zeitfenster | NFR-04, NFR-01 | REQ-03, REQ-04; Z-1, Z-3, Z-3.1 |
 | [ADR-03](adr/ADR-03-zeitfenster.md) | Zeitfenster als Daten statt fest im Programmcode | NFR-06 | REQ-03, REQ-04; unterstützt Z-1 und Z-2 |
 
-Die drei ADRs sind separat im Ordner `adr/` mit Kontext, betrachteten Alternativen, Entscheidung, Status und positiven sowie negativen Konsequenzen dokumentiert. Sie stehen bis zur fachlichen Freigabe im Architekturreview auf „Vorgeschlagen“. Die technischen Nachweise folgen in späteren Phasen.
+Die drei ADRs sind separat im Ordner `adr/` mit Kontext, betrachteten Alternativen, Entscheidung, Status und positiven sowie negativen Konsequenzen dokumentiert. Sie stehen nach der fachlichen Freigabe auf „Akzeptiert“. Die technischen Nachweise folgen in späteren Phasen.
 
 Eine spätere Änderung des Zeitfenstermodells ist kein Bestandteil dieses Architekturentwurfs. Die fünf einstündigen Zeitfenster bleiben gültig. Der Nachweis der Änderbarkeit bleibt unabhängig davon vorgesehen, ob das im Gesamtplan beschriebene Änderungsbeispiel CR-01 später tatsächlich umgesetzt wird.
 
 ## 8. Querverweise und Architekturreview
 
 - [Traceability-Matrix](../traceability.md): Architekturzuordnungen zu allen fünf Must-Anforderungen und sechs NFRs ergänzt.
-- Beide UML-Diagramme sind in Abschnitt 4 und 5 eingebunden; die Darstellung in GitHub sowie die Übereinstimmung der Schnittstellen sind bei der Eigenprüfung zu kontrollieren.
-- Drei ADR-Dateien sind in Abschnitt 7 verlinkt; fachliche Freigabe und Statuswechsel erfolgen nach dem Architekturreview.
+- Beide UML-Diagramme sind in Abschnitt 4 und 5 eingebunden; die Kontrolle der Diagramme wurde vom Projektverantwortlichen bestätigt.
+- Drei ADR-Dateien sind in Abschnitt 7 verlinkt; fachliche Freigabe und Statuswechsel sind dokumentiert.
 - Anforderungen aus v0.1 bleiben unverändert. Detailentwurf, Implementierung und technische Qualitätsnachweise sind Gegenstand der folgenden Phasen.
 
 ## Quellen
@@ -127,4 +127,4 @@ Eine spätere Änderung des Zeitfenstermodells ist kein Bestandteil dieses Archi
 
 ---
 
-**KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 bei der Formulierung des Architekturentwurfs auf Grundlage des Claude-Gesamtplans und der vorhandenen Anforderungsdokumentation. Ergänzt wurden die konkreten Verantwortlichkeiten, vorgeschlagene Schnittstellennamen und Maßnahmen zur Umsetzung der NFRs. ChatGPT unterstützte zusätzlich bei der Einbindung der UML-Diagramme und ADRs und beim Abgleich mit der Traceability-Matrix. Die fachliche Eigenprüfung, die Kontrolle der Diagramme im Repository und die endgültige Freigabe durch den Projektverantwortlichen stehen noch aus. Details: [KI-Nutzungsdokumentation](../ki-nutzung.md).
+**KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 bei der Formulierung des Architekturentwurfs auf Grundlage des Claude-Gesamtplans und der vorhandenen Anforderungsdokumentation. Ergänzt wurden die konkreten Verantwortlichkeiten, vorgeschlagene Schnittstellennamen und Maßnahmen zur Umsetzung der NFRs. ChatGPT unterstützte zusätzlich bei der Einbindung der UML-Diagramme und ADRs und beim Abgleich mit der Traceability-Matrix. Der Projektverantwortliche hat die Eigenprüfung, die Diagrammkontrolle und die fachliche Freigabe am 03.12.2026 bestätigt. ChatGPT unterstützte bei der anschließenden Aktualisierung der Statusangaben. Details: [KI-Nutzungsdokumentation](../ki-nutzung.md).

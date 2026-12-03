@@ -22,7 +22,7 @@ Die Verfügbarkeitsabfrage wird gezielt nach Halle und Datum ausgeführt. Die Ei
 
 ## Status
 
-Vorgeschlagen für v0.2 (03.12.2026); fachliche Freigabe durch den Projektverantwortlichen im Architekturreview. Umsetzung und Testnachweis folgen in späteren Phasen.
+Akzeptiert für v0.2 (03.12.2026) durch den Projektverantwortlichen im Architekturreview. Umsetzung und Testnachweis folgen in späteren Phasen.
 
 ## Konsequenzen
 
@@ -52,4 +52,4 @@ Geplanter Nachweis: TC-21 prüft die Eindeutigkeitsregel in einer echten SQLite-
 Grundlage: HallenBuchung-Gesamtplan vom 28.11.2026, S. 12–13 und 17; Kapitel 3.4.3 des Kursbuchs gemäß Gesamtplan.
 
 ---
-**KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 beim Formulieren dieses ADRs auf Grundlage des Gesamtplans, der Architekturdokumentation und der NFRs. Die fachliche Prüfung und Freigabe erfolgen durch den Projektverantwortlichen. Details: [KI-Nutzung](../../ki-nutzung.md).
+**KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 beim Formulieren dieses ADRs auf Grundlage des Gesamtplans, der Architekturdokumentation und der NFRs. Die fachliche Prüfung und Freigabe wurden vom Projektverantwortlichen am 03.12.2026 bestätigt. Details: [KI-Nutzung](../../ki-nutzung.md).
