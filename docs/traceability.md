@@ -1,6 +1,6 @@
 # Traceability-Matrix – HallenBuchung
 
-**Status:** Arbeitsstand für Release v0.1 (03.12.2026), Issue #12. Die fachlichen Zuordnungen sind vorbereitet. Die abschließende Konsistenzprüfung erfolgt in Issue #13. Architektur, Entwurf, Implementierung und Testnachweise werden in den folgenden Projektphasen ergänzt.
+**Status:** Arbeitsstand für Release v0.2 (03.12.2026). Die fachlichen Zuordnungen aus v0.1 (Issues #12 und #13) bleiben erhalten. Die Architekturspalte ist für alle fünf Must-Anforderungen und sechs NFRs ergänzt. Architekturreview und Freigabe stehen noch aus; Entwurf, Implementierung und Testnachweise folgen in späteren Phasen.
 
 ## 1. Zweck
 
@@ -10,11 +10,11 @@ Die Traceability-Matrix dokumentiert die Beziehungen zwischen Quellen, Zielen, A
 
 | Ziel | Quelle | Anforderung | User Story | Use Case | Architektur | Entwurf | Code | Test |
 |---|---|---|---|---|---|---|---|---|
-| Z-2 | P; I-01-A8, I-02-A8 (Kontoanmeldung akzeptiert); Testkonten: MVP-Entscheidung | REQ-01 | US-01 | UC-01 | offen | offen | offen | offen |
-| Z-1 | P; I-01-A3, I-01-A4, I-02-A4 (allgemeiner Informationsbedarf); Stadtfilter: MVP-Entscheidung | REQ-02 | US-02 | UC-02, UC-08 | offen | offen | offen | offen |
-| Z-1 | P; I-01-A4, I-01-A7, I-02-A6, I-02-A7 (Verfügbarkeit und feste Zeitfenster); Dauer und Uhrzeiten: MVP-Entscheidung | REQ-03 | US-03 | UC-03 | offen | offen | offen | offen |
-| Z-2, Z-2.1, Z-3, Z-3.1 | P; I-01-A2, I-01-A3, I-01-A4, I-02-A2, I-02-A6 (Buchungsbedarf); Doppelbuchungsschutz: MVP-Entscheidung | REQ-04 | US-04 | UC-04, UC-07 | offen | offen | offen | offen |
-| Z-2 | P; MVP-Entscheidung; I-02-A6 nur indirekter Bezug zu kurzfristigen Ausfällen | REQ-05 | US-05 | UC-05, UC-06 | offen | offen | offen | offen |
+| Z-2 | P; I-01-A8, I-02-A8 (Kontoanmeldung akzeptiert); Testkonten: MVP-Entscheidung | REQ-01 | US-01 | UC-01 | [Architektur](architecture/architektur.md) (Anmeldung); [Komponenten](architecture/komponenten.drawio.svg); [ADR-01](architecture/adr/ADR-01-schichten.md) | offen | offen | offen |
+| Z-1 | P; I-01-A3, I-01-A4, I-02-A4 (allgemeiner Informationsbedarf); Stadtfilter: MVP-Entscheidung | REQ-02 | US-02 | UC-02, UC-08 | [Architektur](architecture/architektur.md) (Hallen); [Komponenten](architecture/komponenten.drawio.svg); [ADR-01](architecture/adr/ADR-01-schichten.md) | offen | offen | offen |
+| Z-1 | P; I-01-A4, I-01-A7, I-02-A6, I-02-A7 (Verfügbarkeit und feste Zeitfenster); Dauer und Uhrzeiten: MVP-Entscheidung | REQ-03 | US-03 | UC-03 | [Architektur](architecture/architektur.md) (Hallen); [Komponenten](architecture/komponenten.drawio.svg); [ADR-01](architecture/adr/ADR-01-schichten.md), [ADR-02](architecture/adr/ADR-02-sqlite.md), [ADR-03](architecture/adr/ADR-03-zeitfenster.md) | offen | offen | offen |
+| Z-2, Z-2.1, Z-3, Z-3.1 | P; I-01-A2, I-01-A3, I-01-A4, I-02-A2, I-02-A6 (Buchungsbedarf); Doppelbuchungsschutz: MVP-Entscheidung | REQ-04 | US-04 | UC-04, UC-07 | [Architektur](architecture/architektur.md) (Buchung); [Komponenten](architecture/komponenten.drawio.svg); [ADR-01](architecture/adr/ADR-01-schichten.md), [ADR-02](architecture/adr/ADR-02-sqlite.md), [ADR-03](architecture/adr/ADR-03-zeitfenster.md) | offen | offen | offen |
+| Z-2 | P; MVP-Entscheidung; I-02-A6 nur indirekter Bezug zu kurzfristigen Ausfällen | REQ-05 | US-05 | UC-05, UC-06 | [Architektur](architecture/architektur.md) (Buchung); [Komponenten](architecture/komponenten.drawio.svg); [ADR-01](architecture/adr/ADR-01-schichten.md) | offen | offen | offen |
 
 Alle fünf Must-Anforderungen tragen mittelbar zum Oberziel Z-0 bei. Z-3.2 bleibt eine alternative Lösung außerhalb des MVP. UC-07 (Verfügbarkeit prüfen) und UC-08 (Stadtfilter anwenden) konkretisieren die bestehenden Anforderungen und sind keine zusätzlichen Kernfunktionen.
 
@@ -36,12 +36,12 @@ Die sechs NFRs stammen aus dem Gesamtplan vom 28.11.2026 und sind in [05-nfr.md]
 
 | Ziel / Bezug | Quelle | Anforderung | User Story | Use Case | Architektur | Entwurf | Code | Test |
 |---|---|---|---|---|---|---|---|---|
-| Z-1 | P | NFR-01 – Zeitverhalten | US-03 | UC-03 | offen | offen | offen | offen |
-| Z-2.1 | P | NFR-02 – Bedienbarkeit | US-04 | UC-04 | offen | offen | offen | offen |
-| Z-2 (unterstützend) | P | NFR-03 – Sicherheit | US-01 | UC-01 | offen | offen | offen | offen |
-| Z-3, Z-3.1 | P | NFR-04 – Korrektheit | US-04 | UC-04, UC-07 | offen | offen | offen | offen |
-| Querschnitt (Buchungslogik) | P | NFR-05 – Testbarkeit | – | – | offen | offen | offen | offen |
-| Querschnitt (Zeitfenstermodell) | P | NFR-06 – Änderbarkeit | US-03, US-04 (betroffen) | UC-03, UC-04 (betroffen) | offen | offen | offen | offen |
+| Z-1 | P | NFR-01 – Zeitverhalten | US-03 | UC-03 | [ADR-02](architecture/adr/ADR-02-sqlite.md); [Architektur](architecture/architektur.md) (Abschnitt 6); [Verteilung](architecture/verteilung.drawio.svg) | offen | offen | offen |
+| Z-2.1 | P | NFR-02 – Bedienbarkeit | US-04 | UC-04 | [Architektur](architecture/architektur.md) (Abschnitt 6, Web-Oberfläche) | offen | offen | offen |
+| Z-2 (unterstützend) | P | NFR-03 – Sicherheit | US-01 | UC-01 | [Architektur](architecture/architektur.md) (Abschnitt 6, Passwort-Hashing) | offen | offen | offen |
+| Z-3, Z-3.1 | P | NFR-04 – Korrektheit | US-04 | UC-04, UC-07 | [ADR-02](architecture/adr/ADR-02-sqlite.md); [Architektur](architecture/architektur.md) (Abschnitt 6, Doppelbuchungsschutz) | offen | offen | offen |
+| Querschnitt (Buchungslogik) | P | NFR-05 – Testbarkeit | – | – | [ADR-01](architecture/adr/ADR-01-schichten.md); [Architektur](architecture/architektur.md) (Abschnitt 2 und 6) | offen | offen | offen |
+| Querschnitt (Zeitfenstermodell) | P | NFR-06 – Änderbarkeit | US-03, US-04 (betroffen) | UC-03, UC-04 (betroffen) | [ADR-03](architecture/adr/ADR-03-zeitfenster.md); [Architektur](architecture/architektur.md) (Abschnitt 6) | offen | offen | offen |
 
 ### Vorgesehene Qualitätsnachweise
 
@@ -54,7 +54,7 @@ Die sechs NFRs stammen aus dem Gesamtplan vom 28.11.2026 und sind in [05-nfr.md]
 | NFR-05 | Mindestens 80 % Zweigüberdeckung im BuchungService anhand des Testberichts nachweisen. |
 | NFR-06 | Neue Zeitfenstereinteilung durch geänderte Startdaten und angepasste Tests ohne Änderung an Klassen oder Methoden nachweisen. |
 
-Die geplanten Architekturentscheidungen und Testverweise stehen in der NFR-Dokumentation. Ihre konkrete Verknüpfung erfolgt in den jeweiligen Projektphasen. NFR-04 konkretisiert die bereits vorhandene funktionale Korrektheitsregel; NFR-05 ist zugleich ein Qualitätssicherungsziel. Die IDs bleiben gemäß Gesamtplan erhalten. Für die NFRs ist keine gesonderte MoSCoW-Priorisierung vorgesehen.
+Die Architekturentscheidungen sind in der Architekturspalte verknüpft. Die Verweise dokumentieren geplante Architekturmaßnahmen, keine bereits erreichte Qualität. Konkrete Entwurfs-, Code- und Testverweise werden in den jeweiligen Projektphasen ergänzt. NFR-04 konkretisiert die bereits vorhandene funktionale Korrektheitsregel; NFR-05 ist zugleich ein Qualitätssicherungsziel. Die IDs bleiben gemäß Gesamtplan erhalten. Für die NFRs ist keine gesonderte MoSCoW-Priorisierung vorgesehen.
 
 ## 4. MVP-Abgrenzung
 
@@ -69,6 +69,10 @@ Für REQ-06 bis REQ-08 sind in dieser Projektversion keine Implementierungs- ode
 Der MVP-Ausgangsstand umfasst fünf feste Zeitfenster von je 60 Minuten zwischen 17:00 und 22:00 Uhr. Beide Interviewpartner nannten 90 Minuten als gewünschte Nutzungsdauer (I-01-A5, I-02-A5). Dieser Wunsch bleibt ein dokumentierter Erweiterungsbedarf und ändert den aktuellen Ausgangsstand nicht. Eine frühere 90-Minuten-Variante ist kein verbindlicher Bestandteil dieser Matrix. Weitere Interviewwünsche werden in der Erhebung dokumentiert, ohne sie als verbindliche MVP-Anforderungen auszugeben.
 
 ## 5. Quellen und Verweise
+
+- [Softwarearchitektur](architecture/architektur.md)
+- [UML-Komponentendiagramm](architecture/komponenten.drawio.svg) und [UML-Verteilungsdiagramm](architecture/verteilung.drawio.svg)
+- [ADR-01](architecture/adr/ADR-01-schichten.md), [ADR-02](architecture/adr/ADR-02-sqlite.md), [ADR-03](architecture/adr/ADR-03-zeitfenster.md)
 
 - **P:** HallenBuchung-Gesamtplan vom 28.11.2026 (aktuelle Fassung mit sechs NFRs).
 - [Produktvision](requirements/01-einleitung.md)
@@ -91,8 +95,8 @@ I-01-A… und I-02-A… bezeichnen die jeweiligen dokumentierten Interviewantwor
 - **v0.9:** Implementierung und Testfälle zuordnen.
 - **v1.0:** Vollständigkeit und Konsistenz prüfen.
 
-`offen` bezeichnet eine erst in einer späteren Projektphase zu konkretisierende Zuordnung. `–` bedeutet, dass für den betreffenden Bezug keine eigene Zuordnung erforderlich ist. Bei Änderungen werden alle betroffenen Verweise aktualisiert. Der endgültige Abgleich mit den aktuellen Dateien im Repository, insbesondere der Interviewauswertung, den User Stories und den Use Cases, erfolgt vor Release v0.1.
+`offen` bezeichnet eine erst in einer späteren Projektphase zu konkretisierende Zuordnung. `–` bedeutet, dass für den betreffenden Bezug keine eigene Zuordnung erforderlich ist. Bei Änderungen werden alle betroffenen Verweise aktualisiert. Die Architekturzuordnungen sind vor Release v0.2 mit den aktuellen Diagrammen und ADRs im Repository abzugleichen. Die ADRs stehen bis zur fachlichen Freigabe auf „Vorgeschlagen“.
 
 ---
 
-**KI-Nutzung:** Erstellung und Überarbeitung der Matrix mit ChatGPT anhand des Gesamtplans, der dokumentierten Interviews und der vorhandenen Anforderungsartefakte. Die fachlichen NFR-Bezüge und die vorgesehenen Prüfungen wurden als nachvollziehbare Zuordnungsvorschläge ergänzt. Die fachliche Prüfung und Freigabe erfolgen durch den Projektverantwortlichen. Details: [KI-Nutzung](ki-nutzung.md).
+**KI-Nutzung:** Erstellung und Überarbeitung der Matrix mit ChatGPT anhand des Gesamtplans, der dokumentierten Interviews und der vorhandenen Anforderungsartefakte. Die fachlichen NFR-Bezüge und die vorgesehenen Prüfungen wurden als nachvollziehbare Zuordnungsvorschläge ergänzt. Am 03.12.2026 ergänzte ChatGPT die Architekturspalte auf Grundlage von architektur.md und ADR-01 bis ADR-03. Die fachliche Prüfung und Freigabe erfolgen durch den Projektverantwortlichen. Details: [KI-Nutzung](ki-nutzung.md).

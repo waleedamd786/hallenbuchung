@@ -14,3 +14,14 @@
 Die Interviewantworten wurden nicht durch KI erzeugt.
 Die fachliche Verantwortung und endgültige Freigabe
 der Anforderungen liegen beim Projektverantwortlichen.
+
+## Architekturphase v0.2
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 03.12.2026 | architektur.md | ChatGPT: Architekturentwurf | Architektur gemäß Gesamtplan erstellen | Architekturreview |
+| 03.12.2026 | Komponentendiagramm | ChatGPT: UML-Modellierung | Komponenten und Schnittstellen darstellen | Diagramm kontrollieren |
+| 03.12.2026 | Verteilungsdiagramm | ChatGPT: UML-Modellierung | Client-Server-Verteilung darstellen | Diagramm kontrollieren |
+| 03.12.2026 | ADR-01 bis ADR-03 | ChatGPT: Architekturentscheidungen | Entscheidungen und Alternativen dokumentieren | Fachliche Freigabe |
+| 03.12.2026 | Traceability-Matrix | ChatGPT: Querverweise | Architekturzuordnungen ergänzen | Verknüpfungen kontrollieren |
+| 03.12.2026 | CHANGELOG | ChatGPT: Release-Dokumentation | Release v0.2 vorbereiten | Vor Veröffentlichung prüfen |

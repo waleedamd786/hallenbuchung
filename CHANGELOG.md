@@ -6,9 +6,37 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 - Noch keine weiteren Änderungen für die nächste Version dokumentiert.
 
+## [v0.2] – 2026-12-03
+
+**Release:** Softwarearchitektur. Der Eintrag ist zur Veröffentlichung nach Architekturreview und Merge vorbereitet. Der tatsächliche Veröffentlichungszeitpunkt ergibt sich aus dem GitHub-Release; bei späterer Veröffentlichung ist das Datum entsprechend anzupassen.
+
+### Hinzugefügt
+
+- Schichtenarchitektur im Client-Server-Modell mit Python, Flask und SQLite dokumentiert.
+- Gewählten Architekturstil mit einem unstrukturierten Monolithen und Microservices verglichen und den Trade-off begründet.
+- UML-Komponentendiagramm mit fünf Komponenten, bereitgestellten und benötigten Schnittstellen erstellt.
+- UML-Verteilungsdiagramm für Browser, Flask-Anwendung und SQLite-Datenbank erstellt.
+- ADR-01: Schichtenarchitektur und abstrahierter Datenzugriff.
+- ADR-02: SQLite mit Eindeutigkeitsregel für Halle, Datum und Zeitfenster.
+- ADR-03: Zeitfenster als Daten statt fest im Programmcode.
+- Architekturmaßnahmen für NFR-01 bis NFR-06 beschrieben.
+- Retrospektive der Anforderungsphase dokumentiert.
+
+### Geändert
+
+- Architekturdokumentation um Diagramme und ADR-Verweise ergänzt.
+- Traceability-Matrix um die Architekturzuordnungen für REQ-01 bis REQ-05 sowie NFR-01 bis NFR-06 erweitert.
+- KI-Nutzung für die Architekturphase dokumentiert.
+
+### Bekannte Einschränkungen und Ausblick
+
+- Die Architektur beschreibt eine geplante Demonstrationsanwendung, keinen nachgewiesenen Produktivbetrieb.
+- Der MVP mit fünf festen Zeitfenstern à 60 Minuten (17:00 bis 22:00 Uhr) bleibt unverändert.
+- Detailentwurf, Implementierung, Messungen und Testnachweise folgen in späteren Phasen. Insbesondere sind die geforderte Antwortzeit, Klickzahl, Zweigüberdeckung und das Verhalten bei konkurrierenden Buchungen noch nachzuweisen.
+
 ## [v0.1] – 2026-12-03
 
-**Release:** Anforderungen und Projektorganisation. Dieser Eintrag wird für das geplante Release v0.1 vorbereitet; die Veröffentlichung erfolgt über GitHub Releases nach Prüfung und Merge.
+**Release:** Anforderungen und Projektorganisation. Siehe [Release v0.1](https://github.com/waleedamd786/hallenbuchung/releases/tag/v0.1) und Pull Request #58.
 
 ### Hinzugefügt
 
@@ -38,11 +66,9 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - v0.1 dokumentiert die Anforderungen; die vollständige Anwendung ist noch nicht implementiert.
 - GitHub Actions meldete beim Einrichtungs-Pull-Request zwei erfolgreiche Prüfungen. Bei fehlenden Testdateien überspringt der Workflow die Testausführung. Daraus folgt noch kein Nachweis der funktionalen Anforderungen oder der geforderten Testabdeckung.
 - Architektur-, Entwurfs-, Implementierungs- und Testnachweise werden in den folgenden Projektphasen ergänzt.
-- Die endgültige Freigabe der Anforderungsdokumentation erfolgt im Rahmen von Issue #13.
 
-## Geplante Releases
+## Weitere geplante Releases
 
-- v0.2 – Architektur
 - v0.3 – Detailentwurf
 - v0.9 – Implementierung und Tests
 - v1.0 – Abschluss und Abgabe
@@ -50,4 +76,4 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 Die Zieltermine stehen im [README](README.md).
 
 ---
-**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung von Release v0.1 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe des Release-Eintrags erfolgen durch den Projektverantwortlichen. Details: [KI-Protokoll](docs/ki-nutzung.md).
+**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung der Releases v0.1 und v0.2 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe der Release-Einträge erfolgen durch den Projektverantwortlichen. Details: [KI-Protokoll](docs/ki-nutzung.md).
