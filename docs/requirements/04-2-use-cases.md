@@ -1,6 +1,6 @@
 # 04.2 – Use Cases
 
-**Status:** Arbeitsentwurf (01.12.2026), vor der Interviewvalidierung. Bezug: Issue #10, Milestone v0.1. Die Use Cases beschreiben das geplante Verhalten der Anwendung, nicht bereits implementierte Funktionen.
+**Status:** Überarbeiteter Arbeitsstand für v0.1 (03.12.2026), Issue #10. Die acht Use-Case-Beschreibungen sind mit dem aktuellen MVP, den funktionalen Anforderungen und den dokumentierten Interviewaussagen abgeglichen. Die abschließende Gesamtvalidierung erfolgt in Issue #13. Die Use Cases beschreiben geplantes Verhalten, keine bereits implementierten oder getesteten Funktionen.
 
 ## 1. Systemgrenze und Akteure
 
@@ -16,11 +16,11 @@ Die Stakeholder S-01 (Sportgruppe) und S-02 (Vereinstrainer) können je nach Anm
 
 ## 2. Use-Case-Diagramm und Beziehungen
 
-**Diagrammstatus:** Erstellt und eingebunden. Die abschließende Interviewvalidierung steht noch aus.
+**Diagrammstatus:** Erstellt und eingebunden. Die vorhandene Diagrammstruktur mit acht Use Cases bleibt unverändert. Die finale Kontrolle der im Repository gespeicherten SVG-Datei erfolgt vor dem Release v0.1.
 
 ![UML-Use-Case-Diagramm von HallenBuchung](use-cases.drawio.svg)
 
-Geplante UML-Beziehungen:
+Modellierte UML-Beziehungen:
 
 | Beziehung | Richtung | Begründung |
 |---|---|---|
@@ -35,7 +35,7 @@ UC-07 und UC-08 konkretisieren vorhandene Anforderungen (REQ-04.2 und REQ-02.2);
 
 ## 3. Übersicht und Querverweise
 
-Alle aufgeführten Use Cases gehören zu Must-Anforderungen des MVP. Quellen sind der Claude-Gesamtplan (28.11.2026, S. 2–3, 10–11) und die bisherige [Anforderungsdokumentation](04-1-epics-user-stories.md). Interviewquellen sind noch offen.
+Alle aufgeführten Use Cases konkretisieren Must-Anforderungen des MVP. Grundlage sind der Claude-Gesamtplan (28.11.2026, S. 2–3, 10–11), die [funktionalen Anforderungen](04-1-epics-user-stories.md) und die beiden bestätigten Interviewprotokolle. Die Interviewbezüge stützen den fachlichen Bedarf; konkrete MVP-Ausgestaltungen bleiben Projektentscheidungen. Die Bestätigung der Interviewaussagen ist keine Freigabe sämtlicher Use Cases durch die Interviewpartner.
 
 | ID | Name | User Story | Anforderungen | Akzeptanzkriterien | Ziele |
 |---|---|---|---|---|---|
@@ -47,6 +47,20 @@ Alle aufgeführten Use Cases gehören zu Must-Anforderungen des MVP. Quellen sin
 | UC-06 | Eigene Buchungen ansehen | US-05 | REQ-05.1, REQ-05.3 | AK-05.1, AK-05.3 | Z-2 |
 | UC-07 | Verfügbarkeit prüfen | US-04 | REQ-04.2 | AK-04.1, AK-04.2, AK-04.4 | Z-3, Z-3.1 |
 | UC-08 | Stadtfilter anwenden | US-02 | REQ-02.2 | AK-02.2 | Z-1 |
+
+### Interviewbezüge und Projektentscheidungen
+
+| Use Case | Quellen / fachliche Einordnung |
+|---|---|
+| UC-01 | I-01-A8 und I-02-A8: Kontoanmeldung akzeptiert. Vorhandene Testkonten sind eine MVP-Entscheidung. |
+| UC-02 | I-01-A3, I-01-A4 und I-02-A4: allgemeiner Bedarf nach einer Übersicht bzw. Halleninformationen. Name und Stadt sind die festgelegten MVP-Angaben; weitere gewünschte Halleninformationen bleiben außerhalb des MVP. |
+| UC-03 | I-01-A4, I-01-A7, I-02-A6 und I-02-A7: Verfügbarkeit, buchbare und feste Zeitfenster. Fünf Slots à 60 Minuten sind eine MVP-Entscheidung; I-01-A5 und I-02-A5 nennen 90 Minuten als Wunsch. |
+| UC-04 | I-01-A2, I-01-A3, I-01-A4, I-02-A2 und I-02-A6: Bedarf bzw. Ausgangslage für eine Online-Buchung. Die automatische Konfliktprüfung ist eine MVP-Entscheidung. |
+| UC-05, UC-06 | Eigene Buchungsverwaltung und Stornierung sind MVP-Entscheidungen. I-02-A6 hat nur einen indirekten Bezug zu kurzfristigen Ausfällen. |
+| UC-07 | MVP-Entscheidung zur Vermeidung von Doppelbuchungen (Z-3, Z-3.1, REQ-04.2, NFR-04). Kein ausdrücklich bestätigter Interviewwunsch. |
+| UC-08 | Stadtfilter als MVP-Ausgestaltung von REQ-02.2, nicht ausdrücklich in den Interviews gefordert. |
+
+Die Quellen sind in [I-01](erhebung/interview-01.md), [I-02](erhebung/interview-02.md) und der [Interviewauswertung](erhebung/auswertung.md) dokumentiert. Die Anforderungsbeziehungen werden in der [Traceability-Matrix](../traceability.md) zusammengeführt. Qualitätsbezüge: UC-03 zu NFR-01, UC-04 zu NFR-02 und NFR-04, UC-01 zu NFR-03 sowie UC-03/UC-04 zu NFR-06; NFR-05 betrifft die Testbarkeit der Buchungslogik. Siehe [NFR-Dokumentation](05-nfr.md).
 
 ## 4. Use-Case-Beschreibungen
 
@@ -137,7 +151,7 @@ Die folgenden Vorlagen verwenden die Felder aus der Musterlösung des Professors
 **Alternativ- und Fehlerszenarien:**
 - 2a – Anmeldung fehlt oder ist nicht mehr gültig: Das System lehnt den Buchungsversuch ab. Es wird keine Buchung angelegt. Eine neue Anmeldung kann separat über UC-01 erfolgen (AK-04.3).
 - 3a – Zeitfenster bereits belegt: Das System lehnt die Buchung mit einem verständlichen Hinweis ab. Der Nutzer kann die Zeitfensterübersicht aktualisieren und selbst ein anderes Zeitfenster wählen (AK-04.2).
-- 4a – Gleichzeitige Buchungsversuche: Nur ein Versuch darf erfolgreich sein. Der andere Versuch wird abgelehnt; die erfolgreiche Buchung bleibt erhalten (AK-04.4).
+- 4a – Gleichzeitige Buchungsversuche: Bei zwei gleichzeitigen gültigen Buchungsversuchen für dasselbe freie Zeitfenster entsteht genau eine Buchung. Der andere Versuch wird abgelehnt; der betroffene Nutzer erhält einen verständlichen Hinweis. Die erfolgreiche Buchung bleibt erhalten (REQ-04.2, AK-04.4, NFR-04).
 
 ### UC-05 – Buchung stornieren
 
@@ -220,13 +234,15 @@ Die folgenden Vorlagen verwenden die Felder aus der Musterlösung des Professors
 
 ## 5. Validierung und offene Aufgaben
 
-- [ ] UML-Diagramm mit Systemgrenze, Akteuren, Assoziationen, Generalisierung, «include» und «extend» erstellen und einbinden.
-- [ ] Diagramm und alle acht Vorlagen auf konsistente IDs und Beziehungsrichtungen prüfen.
-- [ ] Interviewaussagen zu den Use Cases zuordnen und Anforderungen, Akzeptanzkriterien und Szenarien gemeinsam validieren.
-- [ ] Vorgeschlagene Fehlerbehandlungen und Randfälle prüfen; ggf. fehlende Akzeptanzkriterien in 04-1 ergänzen.
-- [ ] Traceability-Matrix und zentrale KI-Nutzungsdokumentation ergänzen.
+- [x] UML-Diagramm erstellen und in die Dokumentation einbinden.
+- [x] Acht Use-Case-Vorlagen mit IDs, Akteuren, Szenarien und Anforderungsbezügen dokumentieren.
+- [x] Interviewbezüge und MVP-Entscheidungen für die Use Cases dokumentieren.
+- [x] Querverweise zur Traceability-Matrix vorbereiten.
+- [ ] Aktuelle SVG-Darstellung im Repository sowie Konsistenz aller Artefakte vor Release v0.1 prüfen (Issue #13).
+- [ ] Vorgesehene Randfälle und Fehlerbehandlungen bei der Gesamtvalidierung beurteilen und bei Bedarf durch Akzeptanzkriterien konkretisieren.
+- [ ] Eigene Prüfung und zentrale KI-Nutzungsdokumentation abschließen.
 
-Die fünf einstündigen Zeitfenster bleiben der geplante Ausgangsstand. Aufgrund der Stud.IP-Mitteilung des Professors vom 01.12.2026 wird keine separate künstliche Änderungsanforderung zur Umstellung auf zwei Stunden modelliert. Fachliche Anpassungen aufgrund der tatsächlichen Interviews bleiben möglich.
+Die fünf einstündigen Zeitfenster zwischen 17:00 und 22:00 Uhr bleiben der Ausgangsstand des MVP. Die von beiden Interviewpartnern genannten 90 Minuten werden als Erweiterungsbedarf dokumentiert, nicht als bereits beschlossene Änderung. Der bisherige Dokumentationsstand sieht aufgrund der mitgeteilten Stud.IP-Nachricht des Professors vom 01.12.2026 keine künstliche Änderungsanforderung zur Umstellung auf zwei Stunden vor. Da der Gesamtplan und die NFR-Dokumentation noch auf CR-01 verweisen, ist die Behandlung dieses Nachweises bei der Gesamtvalidierung zu klären. Der Nachweis der Änderbarkeit (NFR-06) bleibt vorgesehen.
 
 ## 6. Quellen
 
@@ -236,4 +252,4 @@ Die fünf einstündigen Zeitfenster bleiben der geplante Ausgangsstand. Aufgrund
 - [Epics, User Stories und funktionale Anforderungen](04-1-epics-user-stories.md) · [Ziele](03-ziele.md) · [Stakeholder](02-stakeholder.md) · [Traceability-Matrix](../traceability.md)
 
 ---
-**KI-Nutzung:** Entwurf mit ChatGPT (01.12.2026). Prompt sinngemäß: Mit Issue #10 (Use Cases und Use-Case-Diagramm) für HallenBuchung fortfahren und auf fachliche Qualität achten. ChatGPT hat die vorhandenen sechs Use-Case-IDs beibehalten, zwei Teil-Use-Cases sowie einen abstrakten Oberakteur vorgeschlagen, die Vorlagen formuliert und die Beziehungen gegenüber dem Plan angepasst. Eigene Prüfung und Änderungen durch den Projektverantwortlichen: noch offen. Details: [KI-Protokoll](../ki-nutzung.md).
+**KI-Nutzung:** Entwurf mit ChatGPT (01.12.2026). Prompt sinngemäß: Mit Issue #10 (Use Cases und Use-Case-Diagramm) für HallenBuchung fortfahren und auf fachliche Qualität achten. ChatGPT hat die vorhandenen sechs Use-Case-IDs beibehalten, zwei Teil-Use-Cases sowie einen abstrakten Oberakteur vorgeschlagen, die Vorlagen formuliert und die Beziehungen gegenüber dem Plan angepasst. Überarbeitung mit ChatGPT am 03.12.2026: Abgleich der acht Beschreibungen mit den bekannten Anforderungen und Interviewbezügen, Aktualisierung des Status und Ergänzung der Rückmeldung bei konkurrierenden Buchungen. Die Prüfung der aktuellen SVG-Datei und die eigene fachliche Freigabe durch den Projektverantwortlichen bleiben offen. Details: [KI-Protokoll](../ki-nutzung.md).

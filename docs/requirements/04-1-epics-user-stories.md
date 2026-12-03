@@ -1,6 +1,8 @@
 # 04.1 – Epics, User Stories und funktionale Anforderungen
 
-**Status:** Arbeitsentwurf vor der Interviewvalidierung (01.12.2026). Bezug: Issues #8 und #9. Die Anforderungen beruhen auf dem geplanten MVP, nicht auf bestätigten Interviewaussagen. Alle Akzeptanzkriterien sind geplante Prüfbedingungen, keine Testergebnisse.
+
+**Status:** Arbeitsstand nach dem Abgleich mit zwei anonymisierten und bestätigten Interviews (02.12.2026). Die MVP-Abgrenzung und die fachlichen Grundlagen wurden unter Berücksichtigung der Interviewergebnisse weiterentwickelt. Die detaillierte Validierung der fünf User Stories, funktionalen Unteranforderungen, Akzeptanzkriterien und Quellenzuordnungen steht noch aus. Alle Akzeptanzkriterien sind geplante Prüfbedingungen und keine Testergebnisse.
+
 
 ## 1. Grundlagen
 
@@ -8,7 +10,10 @@ HallenBuchung unterscheidet die Rollen **Gast** (ohne Anmeldung) und **Nutzer** 
 
 **Geplanter Ausgangsstand:** Pro Halle und Datum gibt es fünf feste Zeitfenster von je einer Stunde (17–18, 18–19, 19–20, 20–21 und 21–22 Uhr). Ein Zeitfenster darf je Halle und Datum höchstens einmal gebucht werden. Hallen und Testkonten werden als Startdaten bereitgestellt.
 
-**Quellenschlüssel:** P = Claude-Gesamtplan vom 28.11.2026, S. 2–3 und 10, abgeglichen mit [Produktvision](01-einleitung.md), [Stakeholderanalyse](02-stakeholder.md) und [Zielen](03-ziele.md). Interviewquellen sind für alle Stories noch offen. Die UC-IDs sind geplante Verweise auf die noch zu erstellende Use-Case-Dokumentation.
+
+**Quellenschlüssel:** P = Claude-Gesamtplan vom 28.11.2026, S. 2–3 und 10. I-01 und I-02 = zwei anonymisierte und von den Interviewpartnern bestätigte Interviews. Die Interviewbezüge zu den fünf User Stories wurden ergänzt.
+Die Zuordnung konkreter Einzelaussagen mit Antwort-IDs wird im nächsten Bearbeitungsschritt weiter präzisiert. Konkrete MVP-Ausgestaltungen, die nicht ausdrücklich in den Interviews genannt wurden, werden als Projektentscheidungen gekennzeichnet. Die Zuordnungen zu Stakeholdern, Zielen und Use Cases werden mit den jeweiligen Dokumentationen abgeglichen.
+
 
 ## 2. Epics
 
@@ -28,7 +33,9 @@ Die detaillierten Anforderungen verwenden die Satzschablone „Das System muss �
 
 Als Gast möchte ich mich mit meinem vorhandenen Benutzerkonto anmelden, um Hallenzeiten buchen und meine Buchungen verwalten zu können.
 
-**Zuordnung:** E-1 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-01 · Quelle P (Interviewquelle offen).
+
+**Zuordnung:** E-1 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-01 · Quelle P; die Anmeldung mit vorhandenem Konto ist eine MVP-Entscheidung und wurde in I-01/I-02 nicht ausdrücklich als Bedarf genannt.
+
 
 **Detaillierte Anforderungen:**
 
@@ -46,7 +53,9 @@ Als Gast möchte ich mich mit meinem vorhandenen Benutzerkonto anmelden, um Hall
 
 Als Gast möchte ich die verfügbaren Hallen anzeigen und nach Stadt filtern, um eine Halle in einem passenden Ort zu finden.
 
-**Zuordnung:** E-2 · Ziel Z-1 · Stakeholder S-01/S-02 · UC-02 · Quelle P (Interviewquelle offen).
+
+**Zuordnung:** E-2 · Ziel Z-1 · Stakeholder S-01/S-02 · UC-02 · Quelle P; I-01 und I-02 stützen den allgemeinen Bedarf, passende Hallen und Hallenzeiten zu finden. Der Stadtfilter ist eine MVP-Ausgestaltung und wurde nicht ausdrücklich als Interviewwunsch genannt.
+
 
 **Detaillierte Anforderungen:**
 
@@ -64,7 +73,9 @@ Als Gast möchte ich die verfügbaren Hallen anzeigen und nach Stadt filtern, um
 
 Als Gast möchte ich die freien Zeitfenster einer Halle an einem gewählten Datum sehen, um meine Sportaktivität planen zu können.
 
-**Zuordnung:** E-2 · Ziel Z-1 · Stakeholder S-01/S-02 · UC-03 · Quelle P (Interviewquelle offen).
+
+**Zuordnung:** E-2 · Ziel Z-1 · Stakeholder S-01/S-02 · UC-03 · Quelle P; I-01 bevorzugt feste Zeitfenster und I-02 wünscht buchbare Zeitfenster. Die fünf Zeitfenster von jeweils 60 Minuten zwischen 17:00 und 22:00 Uhr sind eine MVP-Entscheidung. Beide Interviewpartner nannten 90 Minuten als gewünschte Nutzungsdauer.
+
 
 **Detaillierte Anforderungen:**
 
@@ -82,12 +93,14 @@ Als Gast möchte ich die freien Zeitfenster einer Halle an einem gewählten Datu
 
 Als angemeldeter Nutzer möchte ich ein freies Zeitfenster buchen, um eine verlässliche Hallenzeit für mein Training zu haben.
 
-**Zuordnung:** E-3 · Ziele Z-2, Z-2.1, Z-3, Z-3.1 · Stakeholder S-01/S-02 · UC-04 · Quelle P (Interviewquelle offen).
+
+**Zuordnung:** E-3 · Ziele Z-2, Z-2.1, Z-3, Z-3.1 · Stakeholder S-01/S-02 · UC-04 · Quelle P und MVP-Entscheidung; I-01 und I-02 stützen den Bedarf an buchbaren Hallenzeiten beziehungsweise Zeitfenstern. Die automatische Verfügbarkeitsprüfung und der Ausschluss von Doppelbuchungen sind festgelegte MVP-Lösungen und keine ausdrücklich bestätigten Interviewanforderungen.
+
 
 **Detaillierte Anforderungen:**
 
 - **REQ-04.1:** Das System muss dem angemeldeten Nutzer die Möglichkeit bieten, ein freies Zeitfenster einer Halle an einem Datum zu buchen und die erfolgreiche Buchung zu bestätigen.
-- **REQ-04.2:** Falls das ausgewählte Zeitfenster für dieselbe Halle und dasselbe Datum bereits gebucht ist, muss das System die weitere Buchung ablehnen und einen verständlichen Hinweis anzeigen.
+- **REQ-04.2:** Falls ein Zeitfenster für dieselbe Halle und dasselbe Datum bereits gebucht ist oder mehrere Buchungsversuche gleichzeitig eingehen, muss das System höchstens eine Buchung speichern und alle weiteren Buchungsversuche ablehnen sowie einen verständlichen Hinweis anzeigen.
 - **REQ-04.3:** Falls eine Person nicht angemeldet ist, muss das System deren Buchungsversuch ablehnen. Es darf keine Buchung entstehen.
 
 **Akzeptanzkriterien:**
@@ -95,15 +108,17 @@ Als angemeldeter Nutzer möchte ich ein freies Zeitfenster buchen, um eine verl�
 | ID | Gegeben | Wenn | Dann |
 |---|---|---|---|
 | AK-04.1 | Nutzer A ist angemeldet; Halle A ist am 10.12.2026 von 18–19 Uhr frei. | Nutzer A bucht dieses Zeitfenster. | Genau eine Buchung für Nutzer A entsteht, eine Bestätigung erscheint und das Zeitfenster ist belegt. |
-| AK-04.2 | Nutzer A hat das Zeitfenster bereits gebucht. | Nutzer B versucht dieselbe Halle am selben Datum im selben Zeitfenster zu buchen. | Die zweite Buchung wird mit einem Hinweis abgelehnt; die erste Buchung bleibt unverändert. |
+| AK-04.2 | Nutzer A und Nutzer B sind angemeldet. Nutzer A hat das Zeitfenster bereits gebucht. | Nutzer B versucht, dieselbe Halle am selben Datum im selben Zeitfenster zu buchen. | Die zweite Buchung wird abgelehnt und ein verständlicher Hinweis angezeigt. Die erste Buchung bleibt unverändert. |
 | AK-04.3 | Ein Gast ist nicht angemeldet und das Zeitfenster ist frei. | Der Gast versucht eine Buchung auszulösen. | Es wird keine Buchung angelegt. |
-| AK-04.4 | Zwei angemeldete Nutzer versuchen gleichzeitig, dasselbe freie Zeitfenster derselben Halle am selben Datum zu buchen. | Beide Buchungsversuche werden verarbeitet. | Genau eine Buchung entsteht; der andere Versuch wird abgelehnt. |
+| AK-04.4 | Zwei angemeldete Nutzer versuchen gleichzeitig, dasselbe freie Zeitfenster derselben Halle am selben Datum zu buchen. | Beide Buchungsversuche werden verarbeitet. | Genau eine Buchung entsteht. Der andere Buchungsversuch wird abgelehnt und der betroffene Nutzer erhält einen verständlichen Hinweis. |
 
 ### US-05 – Eigene Buchungen verwalten (REQ-05)
 
 Als angemeldeter Nutzer möchte ich meine eigenen Buchungen ansehen und stornieren, um meine Trainingszeiten im Blick zu behalten und bei Planänderungen Hallenzeiten wieder freizugeben.
 
-**Zuordnung:** E-3 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-05 (stornieren), UC-06 (ansehen) · Quelle P (Interviewquelle offen).
+
+**Zuordnung:** E-3 · Ziel Z-2 · Stakeholder S-01/S-02 · UC-05 (Stornieren), UC-06 (Ansehen) · Quelle P und MVP-Entscheidung. Eine persönliche Buchungsübersicht und die Stornierung eigener Buchungen wurden in I-01/I-02 nicht ausdrücklich als Funktionen gefordert. I-02-A6 nennt flexible Angebote bei kurzfristigem Entfall als verwandten, aber nicht gleichbedeutenden Erweiterungsbedarf.
+
 
 **Detaillierte Anforderungen:**
 
