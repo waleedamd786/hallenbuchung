@@ -1,0 +1,46 @@
+# KI-Unterstützung: ChatGPT, 03.12.2026
+# Bezug: Issue #2, automatische Qualitätsprüfung
+
+name: Continuous Integration
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+
+    env:
+      PYTHONPATH: src
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v6
+
+      - name: Python einrichten
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Abhängigkeiten installieren
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          pip install flask ruff pytest pytest-cov
+
+      - name: Codequalität prüfen
+        run: ruff check .
+
+      - name: Automatische Tests und Zweigüberdeckung
+        if: ${{ hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != '' }}
+        run: pytest --cov=hallenbuchung --cov-branch
+
+      - name: Hinweis bei fehlenden Tests
+        if: ${{ hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') == '' }}
+        run: echo "::warning::Noch keine automatisierten Tests vorhanden."
