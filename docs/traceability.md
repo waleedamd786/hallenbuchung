@@ -36,12 +36,12 @@ Die sechs NFRs stammen aus dem Gesamtplan vom 28.11.2026 und sind in [05-nfr.md]
 
 | Ziel / Bezug | Quelle | Anforderung | User Story | Use Case | Architektur | Entwurf | Code | Test |
 |---|---|---|---|---|---|---|---|---|
-| Z-1 | P | NFR-01 – Zeitverhalten | US-03 | UC-03 | [ADR-02](architecture/adr/ADR-02-sqlite.md); [Architektur](architecture/architektur.md) (Abschnitt 6); [Verteilung](architecture/verteilung.drawio.svg) | offen | offen | offen |
-| Z-2.1 | P | NFR-02 – Bedienbarkeit | US-04 | UC-04 | [Architektur](architecture/architektur.md) (Abschnitt 6, Web-Oberfläche) | offen | offen | offen |
-| Z-2 (unterstützend) | P | NFR-03 – Sicherheit | US-01 | UC-01 | [Architektur](architecture/architektur.md) (Abschnitt 6, Passwort-Hashing) | offen | offen | offen |
-| Z-3, Z-3.1 | P | NFR-04 – Korrektheit | US-04 | UC-04, UC-07 | [ADR-02](architecture/adr/ADR-02-sqlite.md); [Architektur](architecture/architektur.md) (Abschnitt 6, Doppelbuchungsschutz) | offen | offen | offen |
-| Querschnitt (Buchungslogik) | P | NFR-05 – Testbarkeit | – | – | [ADR-01](architecture/adr/ADR-01-schichten.md); [Architektur](architecture/architektur.md) (Abschnitt 2 und 6) | offen | offen | offen |
-| Querschnitt (Zeitfenstermodell) | P | NFR-06 – Änderbarkeit | US-03, US-04 (betroffen) | UC-03, UC-04 (betroffen) | [ADR-03](architecture/adr/ADR-03-zeitfenster.md); [Architektur](architecture/architektur.md) (Abschnitt 6) | offen | offen | offen |
+| Z-1 | P | NFR-01 – Zeitverhalten | US-03 | UC-03 | [ADR-02](architecture/adr/ADR-02-sqlite.md); [Architektur](architecture/architektur.md) (Abschnitt 6); [Verteilung](architecture/verteilung.drawio.svg); [QS-01](architecture/qualitaetsszenarien.md#qs-01--zeitverhalten) | offen | offen | offen |
+| Z-2.1 | P | NFR-02 – Bedienbarkeit | US-04 | UC-04 | [Architektur](architecture/architektur.md) (Abschnitt 6, Web-Oberfläche); [QS-02](architecture/qualitaetsszenarien.md#qs-02--bedienbarkeit) | offen | offen | offen |
+| Z-2 (unterstützend) | P | NFR-03 – Sicherheit | US-01 | UC-01 | [Architektur](architecture/architektur.md) (Abschnitt 6, Passwort-Hashing); [QS-03](architecture/qualitaetsszenarien.md#qs-03--sicherheit) | offen | offen | offen |
+| Z-3, Z-3.1 | P | NFR-04 – Korrektheit | US-04 | UC-04, UC-07 | [ADR-02](architecture/adr/ADR-02-sqlite.md); [Architektur](architecture/architektur.md) (Abschnitt 6, Doppelbuchungsschutz); [QS-04](architecture/qualitaetsszenarien.md#qs-04--korrektheit) | offen | offen | offen |
+| Querschnitt (Buchungslogik) | P | NFR-05 – Testbarkeit | – | – | [ADR-01](architecture/adr/ADR-01-schichten.md); [Architektur](architecture/architektur.md) (Abschnitt 2 und 6); [QS-05](architecture/qualitaetsszenarien.md#qs-05--testbarkeit) | offen | offen | offen |
+| Querschnitt (Zeitfenstermodell) | P | NFR-06 – Änderbarkeit | US-03, US-04 (betroffen) | UC-03, UC-04 (betroffen) | [ADR-03](architecture/adr/ADR-03-zeitfenster.md); [Architektur](architecture/architektur.md) (Abschnitt 6); [QS-06](architecture/qualitaetsszenarien.md#qs-06--änderbarkeit) | offen | offen | offen |
 
 ### Vorgesehene Qualitätsnachweise
 
@@ -54,7 +54,7 @@ Die sechs NFRs stammen aus dem Gesamtplan vom 28.11.2026 und sind in [05-nfr.md]
 | NFR-05 | Mindestens 80 % Zweigüberdeckung im BuchungService anhand des Testberichts nachweisen. |
 | NFR-06 | Neue Zeitfenstereinteilung durch geänderte Startdaten und angepasste Tests ohne Änderung an Klassen oder Methoden nachweisen. |
 
-Die Architekturentscheidungen sind in der Architekturspalte verknüpft. Die Verweise dokumentieren geplante Architekturmaßnahmen, keine bereits erreichte Qualität. Konkrete Entwurfs-, Code- und Testverweise werden in den jeweiligen Projektphasen ergänzt. NFR-04 konkretisiert die bereits vorhandene funktionale Korrektheitsregel; NFR-05 ist zugleich ein Qualitätssicherungsziel. Die IDs bleiben gemäß Gesamtplan erhalten. Für die NFRs ist keine gesonderte MoSCoW-Priorisierung vorgesehen.
+Die Architekturentscheidungen und die ergänzenden [Qualitätsszenarien](architecture/qualitaetsszenarien.md) sind in der Architekturspalte verknüpft. Die Szenarioergänzung steht zur fachlichen Prüfung. Die Verweise dokumentieren geplante Architekturmaßnahmen, keine bereits erreichte Qualität. Konkrete Entwurfs-, Code- und Testverweise werden in den jeweiligen Projektphasen ergänzt. NFR-04 konkretisiert die bereits vorhandene funktionale Korrektheitsregel; NFR-05 ist zugleich ein Qualitätssicherungsziel. Die IDs bleiben gemäß Gesamtplan erhalten. Für die NFRs ist keine gesonderte MoSCoW-Priorisierung vorgesehen.
 
 ## 4. MVP-Abgrenzung
 
@@ -99,4 +99,4 @@ I-01-A… und I-02-A… bezeichnen die jeweiligen dokumentierten Interviewantwor
 
 ---
 
-**KI-Nutzung:** Erstellung und Überarbeitung der Matrix mit ChatGPT anhand des Gesamtplans, der dokumentierten Interviews und der vorhandenen Anforderungsartefakte. Die fachlichen NFR-Bezüge und die vorgesehenen Prüfungen wurden als nachvollziehbare Zuordnungsvorschläge ergänzt. Am 03.12.2026 ergänzte ChatGPT die Architekturspalte auf Grundlage von architektur.md und ADR-01 bis ADR-03. Die fachliche Prüfung und Freigabe wurden vom Projektverantwortlichen am 03.12.2026 bestätigt. ChatGPT unterstützte bei der Statusaktualisierung. Details: [KI-Nutzung](ki-nutzung.md).
+**KI-Nutzung:** Erstellung und Überarbeitung der Matrix mit ChatGPT anhand des Gesamtplans, der dokumentierten Interviews und der vorhandenen Anforderungsartefakte. Die fachlichen NFR-Bezüge und die vorgesehenen Prüfungen wurden als nachvollziehbare Zuordnungsvorschläge ergänzt. Am 03.12.2026 ergänzte ChatGPT die Architekturspalte auf Grundlage von architektur.md und ADR-01 bis ADR-03. Die fachliche Prüfung und Freigabe wurden vom Projektverantwortlichen am 03.12.2026 bestätigt. ChatGPT unterstützte bei der Statusaktualisierung. ChatGPT ergänzte am 03.12.2026 die sechs Szenarioverweise; die Ergänzung ist noch fachlich zu prüfen. Details: [KI-Nutzung](ki-nutzung.md).
