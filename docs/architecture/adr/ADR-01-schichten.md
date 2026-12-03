@@ -22,7 +22,7 @@ Diese Lösung unterstützt NFR-05 und ist für die begrenzte Demonstrationsanwen
 
 ## Status
 
-Vorgeschlagen für v0.2 (03.12.2026); fachliche Freigabe durch den Projektverantwortlichen im Architekturreview. Umsetzung und Testnachweis folgen in späteren Phasen.
+Akzeptiert für v0.2 (03.12.2026) durch den Projektverantwortlichen im Architekturreview. Umsetzung und Testnachweis folgen in späteren Phasen.
 
 ## Konsequenzen
 
@@ -50,4 +50,4 @@ Geplanter Nachweis: Unit-Tests des BuchungService mit Testattrappen; Zweigüberd
 Grundlage: HallenBuchung-Gesamtplan vom 28.11.2026, S. 12–13; Kapitel 3.4.3 des Kursbuchs gemäß Gesamtplan.
 
 ---
-**KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 beim Formulieren dieses ADRs auf Grundlage des Gesamtplans und der Architekturdokumentation. Die fachliche Prüfung und Freigabe erfolgen durch den Projektverantwortlichen. Details: [KI-Nutzung](../../ki-nutzung.md).
+**KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 beim Formulieren dieses ADRs auf Grundlage des Gesamtplans und der Architekturdokumentation. Die fachliche Prüfung und Freigabe wurden vom Projektverantwortlichen am 03.12.2026 bestätigt. Details: [KI-Nutzung](../../ki-nutzung.md).

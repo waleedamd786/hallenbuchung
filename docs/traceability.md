@@ -1,6 +1,6 @@
 # Traceability-Matrix – HallenBuchung
 
-**Status:** Arbeitsstand für Release v0.2 (03.12.2026). Die fachlichen Zuordnungen aus v0.1 (Issues #12 und #13) bleiben erhalten. Die Architekturspalte ist für alle fünf Must-Anforderungen und sechs NFRs ergänzt. Architekturreview und Freigabe stehen noch aus; Entwurf, Implementierung und Testnachweise folgen in späteren Phasen.
+**Status:** Arbeitsstand für Release v0.2 (03.12.2026). Die fachlichen Zuordnungen aus v0.1 (Issues #12 und #13) bleiben erhalten. Die Architekturspalte ist für alle fünf Must-Anforderungen und sechs NFRs ergänzt. Architekturreview und Freigabe wurden vom Projektverantwortlichen am 03.12.2026 bestätigt; Entwurf, Implementierung und Testnachweise folgen in späteren Phasen.
 
 ## 1. Zweck
 
@@ -95,8 +95,8 @@ I-01-A… und I-02-A… bezeichnen die jeweiligen dokumentierten Interviewantwor
 - **v0.9:** Implementierung und Testfälle zuordnen.
 - **v1.0:** Vollständigkeit und Konsistenz prüfen.
 
-`offen` bezeichnet eine erst in einer späteren Projektphase zu konkretisierende Zuordnung. `–` bedeutet, dass für den betreffenden Bezug keine eigene Zuordnung erforderlich ist. Bei Änderungen werden alle betroffenen Verweise aktualisiert. Die Architekturzuordnungen sind vor Release v0.2 mit den aktuellen Diagrammen und ADRs im Repository abzugleichen. Die ADRs stehen bis zur fachlichen Freigabe auf „Vorgeschlagen“.
+`offen` bezeichnet eine erst in einer späteren Projektphase zu konkretisierende Zuordnung. `–` bedeutet, dass für den betreffenden Bezug keine eigene Zuordnung erforderlich ist. Bei Änderungen werden alle betroffenen Verweise aktualisiert. Die Prüfung der Architekturzuordnungen wurde vom Projektverantwortlichen am 03.12.2026 bestätigt. Die ADRs stehen auf „Akzeptiert“.
 
 ---
 
-**KI-Nutzung:** Erstellung und Überarbeitung der Matrix mit ChatGPT anhand des Gesamtplans, der dokumentierten Interviews und der vorhandenen Anforderungsartefakte. Die fachlichen NFR-Bezüge und die vorgesehenen Prüfungen wurden als nachvollziehbare Zuordnungsvorschläge ergänzt. Am 03.12.2026 ergänzte ChatGPT die Architekturspalte auf Grundlage von architektur.md und ADR-01 bis ADR-03. Die fachliche Prüfung und Freigabe erfolgen durch den Projektverantwortlichen. Details: [KI-Nutzung](ki-nutzung.md).
+**KI-Nutzung:** Erstellung und Überarbeitung der Matrix mit ChatGPT anhand des Gesamtplans, der dokumentierten Interviews und der vorhandenen Anforderungsartefakte. Die fachlichen NFR-Bezüge und die vorgesehenen Prüfungen wurden als nachvollziehbare Zuordnungsvorschläge ergänzt. Am 03.12.2026 ergänzte ChatGPT die Architekturspalte auf Grundlage von architektur.md und ADR-01 bis ADR-03. Die fachliche Prüfung und Freigabe wurden vom Projektverantwortlichen am 03.12.2026 bestätigt. ChatGPT unterstützte bei der Statusaktualisierung. Details: [KI-Nutzung](ki-nutzung.md).
