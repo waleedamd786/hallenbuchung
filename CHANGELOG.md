@@ -6,9 +6,33 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 - Noch keine weiteren Änderungen für die nächste Version dokumentiert.
 
+## [v0.3] – 2026-12-03
+
+**Release:** Detailentwurf. Dieser Eintrag ist zur Veröffentlichung nach Entwurfsreview und Merge vorbereitet. Bei späterer Veröffentlichung ist das Datum entsprechend anzupassen.
+
+### Hinzugefügt
+
+- UML-Klassendiagramm mit zentralen Fachklassen, Schnittstellen, Attributen, Methoden und Beziehungen (#19).
+- Sequenzdiagramm zu UC-04 (Zeitfenster buchen) einschließlich konkurrierender Buchungsanfragen (#20).
+- Aktivitätsdiagramm zu UC-05 (Buchung stornieren) einschließlich Berechtigungsprüfung (#21).
+- ER-Diagramm und relationales Datenmodell mit Primär- und Fremdschlüsseln sowie Eindeutigkeitsregel gegen Doppelbuchungen (#22).
+- Entwurfsprinzipien und Repository-Muster dokumentiert (#23).
+
+### Geändert
+
+- Traceability-Matrix um Entwurfszuordnungen für REQ-01 bis REQ-05 und NFR-01 bis NFR-06 erweitert (#24).
+- KI-Nutzung der Detailentwurfsphase dokumentiert.
+- Architektur- und Anforderungsbezüge sowie geplante Qualitätsnachweise im Detailentwurf konkretisiert.
+
+### Bekannte Einschränkungen und Ausblick
+
+- Der Detailentwurf beschreibt die geplante Umsetzung; eine lauffähige Implementierung und technische Testnachweise liegen damit noch nicht vor.
+- Die fachliche Freigabe und Diagrammprüfung erfolgen vor Veröffentlichung (#24).
+- Der MVP mit fünf einstündigen Zeitfenstern von 17:00 bis 22:00 Uhr bleibt unverändert. Eine tatsächliche Änderungsanforderung wird gesondert behandelt; CR-01 ist weiterhin ein Planbeispiel.
+
 ## [v0.2] – 2026-12-03
 
-**Release:** Softwarearchitektur. Der Eintrag ist zur Veröffentlichung nach Architekturreview und Merge vorbereitet. Der tatsächliche Veröffentlichungszeitpunkt ergibt sich aus dem GitHub-Release; bei späterer Veröffentlichung ist das Datum entsprechend anzupassen.
+**Release:** Softwarearchitektur. Siehe [Release v0.2](https://github.com/waleedamd786/hallenbuchung/releases/tag/v0.2).
 
 ### Hinzugefügt
 
@@ -20,6 +44,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - ADR-02: SQLite mit Eindeutigkeitsregel für Halle, Datum und Zeitfenster.
 - ADR-03: Zeitfenster als Daten statt fest im Programmcode.
 - Architekturmaßnahmen für NFR-01 bis NFR-06 beschrieben.
+- Qualitätsszenarien QS-01 bis QS-06 mit messbaren Reaktionsmaßen und Zuordnung zu Architekturmaßnahmen ergänzt.
 - Retrospektive der Anforderungsphase dokumentiert.
 
 ### Geändert
@@ -27,6 +52,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Architekturdokumentation um Diagramme und ADR-Verweise ergänzt.
 - Traceability-Matrix um die Architekturzuordnungen für REQ-01 bis REQ-05 sowie NFR-01 bis NFR-06 erweitert.
 - KI-Nutzung für die Architekturphase dokumentiert.
+- Architekturreview und fachliche Freigabe der drei ADRs dokumentiert (#18).
 
 ### Bekannte Einschränkungen und Ausblick
 
@@ -69,11 +95,10 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 ## Weitere geplante Releases
 
-- v0.3 – Detailentwurf
 - v0.9 – Implementierung und Tests
 - v1.0 – Abschluss und Abgabe
 
 Die Zieltermine stehen im [README](README.md).
 
 ---
-**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung der Releases v0.1 und v0.2 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe der Release-Einträge erfolgen durch den Projektverantwortlichen. Details: [KI-Protokoll](docs/ki-nutzung.md).
+**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung der Releases v0.1, v0.2 und v0.3 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe der Release-Einträge erfolgen durch den Projektverantwortlichen. Details: [KI-Protokoll](docs/ki-nutzung.md).
