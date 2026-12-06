@@ -58,6 +58,59 @@
 - AT-01 zählt keine Klicks. Der Nachweis zu NFR-02 (höchstens 3 Klicks bis zur Buchung) folgt mit #29.
 - Der Teil von AK-01.1 „darf die Buchungsfunktionen aufrufen“ wird erst mit #29 prüfbar.
 
+## AT-02 – Hallenübersicht und Stadtfilter (REQ-02)
+
+| Angabe | Inhalt |
+|---|---|
+| Bezug | REQ-02.1, REQ-02.2; AK-02.1, AK-02.2; US-02; UC-02 (Besucher ohne Anmeldung) und UC-08 mit Alternativszenario 3a (leere Ergebnisliste); Issue #27 |
+| Automatisierte Entsprechung | TC-58 bis TC-67 ([testfaelle.md](testfaelle.md), Abschnitt 3.2) |
+| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Vorbedingung | Anwendung wie im README gestartet; nicht angemeldet (Gast); Startdaten unverändert |
+| Testdaten | Demo-Hallen aus den Startdaten: „Demo-Halle Nord“ und „Demo-Halle Süd“ (Flensburg), „Demo-Halle West“ (Heide); „Kiel“ als Stadt ohne Halle |
+
+| Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|
+| 1 | `http://127.0.0.1:5000/` als Gast öffnen | Hallenübersicht ohne Weiterleitung zur Anmeldung; Kopfzeile zeigt den Link „Anmelden“ (UC-02) | offen | offen |
+| 2 | Liste ansehen | Drei Hallen mit Name und Stadt; Auswahlfeld „Stadt“ steht auf „Alle Städte“ (AK-02.1) | offen | offen |
+| 3 | Im Feld „Stadt“ „Flensburg“ wählen und „Filtern“ betätigen | Adresse endet auf `/?stadt=Flensburg`; „Flensburg“ bleibt ausgewählt | offen | offen |
+| 4 | Liste ansehen | Nur „Demo-Halle Nord“ und „Demo-Halle Süd“; Link „Filter zurücksetzen“ sichtbar (AK-02.2) | offen | offen |
+| 5 | „Heide“ wählen und „Filtern“ betätigen | Adresse endet auf `/?stadt=Heide`; „Heide“ bleibt ausgewählt | offen | offen |
+| 6 | Liste ansehen | Nur „Demo-Halle West“ (AK-02.2) | offen | offen |
+| 7 | „Filter zurücksetzen“ betätigen | Adresse `/`; wieder alle drei Hallen; „Alle Städte“ ausgewählt | offen | offen |
+| 8 | `http://127.0.0.1:5000/?stadt=Kiel` aufrufen | Keine Hallenzeile; verständlicher Hinweis „Keine Halle gefunden …“; Filter „Kiel“ genannt; Link „Filter zurücksetzen“ (UC-08 3a) | offen | offen |
+
+| Gesamturteil | Prüfer | Datum | Anmerkungen |
+|---|---|---|---|
+| offen | offen | offen | – |
+
+### AT-02 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
+
+| Angabe | Inhalt |
+|---|---|
+| Durchführung | Claude Code (Opus), 06.12.2026, 23:43 Uhr Ortszeit |
+| Browser | Google Chrome 158.0.8127.108 im Headless-Modus (`--headless=new`) mit eigenem, temporärem Profil; gesteuert über das Chrome DevTools Protocol |
+| Werkzeug | Skript nur mit der Python-Standardbibliothek (Grundgerüst aus dem Lauf zu AT-01), außerhalb des Repositorys im Scratchpad; keine neue Projektabhängigkeit. Die Stadt wird per JavaScript im Auswahlfeld gesetzt, danach werden „Filtern“ bzw. „Filter zurücksetzen“ angeklickt; Schritt 8 über die Adresse |
+| Umgebung | Windows 10, Python 3.12.10 (`.venv`), Flask 3.1.3; Start mit `flask --app hallenbuchung run` (Port 5058); zufälliger `HALLENBUCHUNG_SECRET_KEY`; neue, isolierte Datenbank im Scratchpad über `HALLENBUCHUNG_DATENBANK` |
+| Codestand | Branch `req-02-hallenuebersicht`, nicht committeter Arbeitsstand auf Basis `620e354` (entspricht dem Prüfgegenstand im [Reviewprotokoll #27](reviewprotokoll-27.md)) |
+
+| Schritt | Beobachtetes Ergebnis | Erwartung erfüllt |
+|---|---|---|
+| 1 | Adresse `/`, keine Weiterleitung; Link „Anmelden“ sichtbar, kein Anmeldestatus | ja |
+| 2 | Tabellenzeilen: Demo-Halle Nord / Flensburg, Demo-Halle Süd / Flensburg, Demo-Halle West / Heide; Auswahl „Alle Städte“; Optionen Alle Städte, Flensburg, Heide | ja |
+| 3 | Adresse `/?stadt=Flensburg`; Auswahl bleibt „Flensburg“ | ja |
+| 4 | Zeilen: Demo-Halle Nord / Flensburg, Demo-Halle Süd / Flensburg; Link „Filter zurücksetzen“ sichtbar | ja |
+| 5 | Adresse `/?stadt=Heide`; Auswahl bleibt „Heide“ | ja |
+| 6 | Zeile: Demo-Halle West / Heide | ja |
+| 7 | Adresse `/`; Auswahl „Alle Städte“; drei Hallen; kein Zurücksetzen-Link | ja |
+| 8 | Adresse `/?stadt=Kiel`; keine Hallenzeile; Hinweis „Keine Halle gefunden. Bitte eine andere Stadt wählen oder den Filter zurücksetzen.“; Link „Filter zurücksetzen“ sichtbar | ja |
+
+**Ergebnis des automatisierten Laufs:** 8 von 8 Schritten wie erwartet. Die menschliche Ausführung im sichtbaren Browser (Tabelle oben) bleibt offen.
+
+**Hinweise:**
+- Der automatisierte Lauf ersetzt nicht den Blick einer Person auf Darstellung und Verständlichkeit.
+- Die Startdaten enthalten keine Stadt ohne Halle. Das leere Ergebnis (Schritt 8) ist deshalb nur über die Adresse erreichbar, nicht über das Auswahlfeld.
+- AT-02 misst keine Antwortzeiten; NFR-01 betrifft die Zeitfensteranzeige (#28).
+
 ---
 
-**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
+**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.

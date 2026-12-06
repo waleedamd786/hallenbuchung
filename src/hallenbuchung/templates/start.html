@@ -1,16 +1,49 @@
 {#
-  Vorlage start.html: vorläufige Startseite bis zur Hallenübersicht
-  (Issue #27). Autor: waleedamd786; erstellt: 06.12.2026; Bezug:
-  REQ-01, Issue #26. KI-Unterstützung: Claude Code (Opus). Prüfung
-  durch den Projektverantwortlichen steht aus.
-#}
+  Vorlage start.html: Hallenübersicht mit Stadtfilter als Startseite
+  (UC-02, UC-08). Autor: waleedamd786; erstellt: 06.12.2026 (Issue
+  #26, vorläufige Startseite); überarbeitet: 06.12.2026, Issue #27.
+  Bezug: REQ-02.1, REQ-02.2, AK-02.1, AK-02.2. Frei zugänglich, ohne
+  Anmeldung. Der Filter nutzt GET, weil er nichts ändert; daher kein
+  CSRF-Token. Die Städte der Auswahl kommen aus den Hallendaten.
+  KI-Unterstützung: Claude Code (Opus). Prüfung durch den
+  Projektverantwortlichen steht aus.
+-#}
 {% extends "base.html" %}
+{% block titel %}Hallenübersicht – HallenBuchung{% endblock %}
 {% block inhalt %}
-  <h1>HallenBuchung</h1>
-  {% if g.nutzer %}
-    <p>Sie sind angemeldet.</p>
-  {% else %}
-    <p>Sie sind als Gast unterwegs. Zum Buchen bitte anmelden.</p>
+  <h1>Hallenübersicht</h1>
+  <form method="get" action="{{ url_for('web.start') }}">
+    <label for="stadt">Stadt</label>
+    <select id="stadt" name="stadt">
+      <option value="">Alle Städte</option>
+      {% for name in staedte %}
+        <option value="{{ name }}"
+                {%- if name == stadt %} selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filtern</button>
+    {% if stadt %}
+      <a id="filter-zuruecksetzen"
+         href="{{ url_for('web.start') }}">Filter zurücksetzen</a>
+    {% endif %}
+  </form>
+  {% if stadt %}
+    <p id="aktiver-filter">Gefiltert nach Stadt: {{ stadt }}</p>
   {% endif %}
-  <p>Die Hallenübersicht folgt in einem späteren Ausbauschritt.</p>
+  {% if hallen %}
+    <table id="hallen">
+      <thead>
+        <tr><th scope="col">Halle</th><th scope="col">Stadt</th></tr>
+      </thead>
+      <tbody>
+        {% for halle in hallen %}
+          <tr><td>{{ halle.name }}</td><td>{{ halle.stadt }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    {# Alternativszenario 3a von UC-02/UC-08: leere Ergebnisliste. #}
+    <p id="keine-hallen">Keine Halle gefunden. Bitte eine andere Stadt
+      wählen oder den Filter zurücksetzen.</p>
+  {% endif %}
 {% endblock %}

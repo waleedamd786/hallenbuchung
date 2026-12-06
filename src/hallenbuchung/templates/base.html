@@ -2,7 +2,8 @@
   Vorlage base.html: Grundlayout mit Anmeldestatus und Abmeldeformular.
   Autor: waleedamd786; erstellt: 06.12.2026; Bezug: REQ-01, Issue #26.
   Zeigt vom Nutzer nur die E-Mail-Adresse, nie den Passwort-Hash
-  (NFR-03). KI-Unterstützung: Claude Code (Opus). Prüfung durch den
+  (NFR-03). Überarbeitet 06.12.2026, #27: Endpunkte "web.*".
+  KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
 <!DOCTYPE html>
@@ -14,16 +15,16 @@
 </head>
 <body>
   <header>
-    <a href="{{ url_for('anmeldung.start') }}">HallenBuchung</a>
+    <a href="{{ url_for('web.start') }}">HallenBuchung</a>
     <nav>
       {% if g.nutzer %}
         <span>Angemeldet als {{ g.nutzer.email }}</span>
-        <form method="post" action="{{ url_for('anmeldung.abmelden') }}">
+        <form method="post" action="{{ url_for('web.abmelden') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit">Abmelden</button>
         </form>
       {% else %}
-        <a href="{{ url_for('anmeldung.anmeldeformular') }}">Anmelden</a>
+        <a href="{{ url_for('web.anmeldeformular') }}">Anmelden</a>
       {% endif %}
     </nav>
   </header>

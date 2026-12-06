@@ -13,6 +13,8 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Anmeldung mit vorhandenen Testkonten (REQ-01): `create_app()` mit Konfiguration über Umgebungsvariablen, `AnmeldungService`, Routen `/anmelden` und `/abmelden`, vorläufige Startseite und Templates; CSRF-Schutz mit Flask-WTF; neutrale Fehlermeldung und Dummy-Hashprüfung gegen das Ermitteln registrierter Konten (#26).
 - Abmelden als ergänzende Funktion ohne eigene Anforderung (#26).
 - Unit-Tests TC-45 bis TC-50 und Integrationstests TC-51 bis TC-57 (#26); Akzeptanztest AT-01 in `docs/testing/akzeptanztests.md` (automatisierter Browserlauf in Headless Chrome 8/8 wie erwartet, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-26.md`; Abschnitt J (Web, Session, Formulare) in der Review-Checkliste.
+- Hallenübersicht mit Stadtfilter (REQ-02): `HallenService` mit `hallen_anzeigen`, Startseite `/` mit allen Hallen (Name, Stadt), Stadtfilter über den GET-Parameter `stadt`, Zurücksetzen und Hinweis bei leerem Ergebnis; ohne Anmeldung nutzbar (#27).
+- Unit-Tests TC-58 bis TC-61 und Integrationstests TC-62 bis TC-67 (#27); Akzeptanztest AT-02 (automatisierter Browserlauf in Headless Chrome 8/8 wie erwartet, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-27.md`.
 
 ### Geändert
 
@@ -26,6 +28,8 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - `NutzerRepository` um `finde(nutzer_id)` erweitert, um den angemeldeten Nutzer aus der Session zu laden; Klassendiagramm im Detailentwurf entsprechend ergänzt (#26).
 - `requirements.txt`: Flask-WTF 1.3.0 und WTForms 3.3.2 ergänzt (#26).
 - Schlüssel des AnmeldungService in `app.extensions` nur noch an einer Stelle definiert (Befund R26-11, #26).
+- Vorläufige Startseite durch die Hallenübersicht ersetzt; Blueprint von `anmeldung` in `web` umbenannt, Pfade unverändert (R27-01, #27).
+- Detailentwurf: Umsetzungsschritt des HallenService für REQ-02 vermerkt, Klassendiagramm unverändert (R27-04, #27).
 - Befund S-17 (`__init__.py` mit `create_app()`) behoben; Traceability für REQ-01 und NFR-03, README und Testdokumentation aktualisiert (#26).
 
 ## [v0.3] – 2026-12-03
