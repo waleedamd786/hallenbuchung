@@ -9,9 +9,11 @@ Entwurf §2.2 und §6, Dependency Inversion).
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 06.12.2026
 Bezug: REQ-01; NFR-03; ADR-01; Entwurf §2.2; Befund S-17; Issue #26
+Überarbeitet: 06.12.2026, Issue #27: HallenService mit
+SqliteHalleRepository zusammengebaut (REQ-02; UC-02, UC-08).
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
-freigegebenen Implementierungsplan. Prüfung durch den
-Projektverantwortlichen steht aus.
+freigegebenen Implementierungsplan (#26) und dem Arbeitsauftrag
+(#27). Prüfung durch den Projektverantwortlichen steht aus.
 """
 
 import os
@@ -23,11 +25,13 @@ from flask_wtf.csrf import CSRFProtect
 
 from hallenbuchung.repositories.datenbank import initialisiere_datenbank
 from hallenbuchung.repositories.sqlite_repository import (
+    SqliteHalleRepository,
     SqliteNutzerRepository,
 )
-from hallenbuchung.routes import ANMELDUNG_SERVICE
+from hallenbuchung.routes import ANMELDUNG_SERVICE, HALLEN_SERVICE
 from hallenbuchung.routes import bp as routen
 from hallenbuchung.services.anmeldung_service import AnmeldungService
+from hallenbuchung.services.hallen_service import HallenService
 
 # Namen der Umgebungsvariablen für die lokale Konfiguration.
 UMGEBUNG_SECRET_KEY = "HALLENBUCHUNG_SECRET_KEY"
@@ -84,5 +88,7 @@ def create_app(test_config: Mapping[str, Any] | None = None) -> Flask:
     app.extensions[ANMELDUNG_SERVICE] = AnmeldungService(
         nutzer_repository
     )
+    halle_repository = SqliteHalleRepository(app.config["DATENBANK"])
+    app.extensions[HALLEN_SERVICE] = HallenService(halle_repository)
     app.register_blueprint(routen)
     return app

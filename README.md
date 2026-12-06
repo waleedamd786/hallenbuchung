@@ -19,7 +19,8 @@ Gäste dürfen Hallen und Zeitfenster ansehen. Angemeldete Nutzer dürfen zusät
 - **Umgesetzte Anmeldung** (Stand 06.12.2026, #26): Flask mit Jinja-Templates, Flask-WTF für den CSRF-Schutz der Formulare, Werkzeug für den Passwortvergleich.
 - **Entwicklungs- und Testwerkzeuge:** pytest und pytest-cov (Tests, Zeilen- und Zweigüberdeckung) sowie Ruff (statische Codeanalyse). In den Tests wird `werkzeug.security.check_password_hash` verwendet, um die gespeicherten Passwort-Hashes der fiktiven Testkonten zu prüfen.
 - **Automatische Prüfungen:** Der GitHub-Actions-Workflow `.github/workflows/ci.yml` führt Ruff und pytest aus. Ein Lauf mit der aktuellen Konfiguration dieses Branches steht noch aus.
-- **Vorgesehen, noch nicht umgesetzt:** Hallenübersicht, Zeitfenster, Buchen und eigene Buchungen (REQ-02 bis REQ-05).
+- **Umgesetzte Hallenübersicht** (Stand 06.12.2026, #27): Startseite mit allen Hallen und Stadtfilter, ohne Anmeldung nutzbar; keine zusätzliche Abhängigkeit.
+- **Vorgesehen, noch nicht umgesetzt:** Zeitfenster, Buchen und eigene Buchungen (REQ-03 bis REQ-05).
 
 ## Projektstand
 Repository, Labels, Milestones, Project und 45 Issues wurden am 30.11.2026 angelegt. Die Releases v0.1 (Anforderungen), v0.2 (Architektur) und v0.3 (Detailentwurf) sind veröffentlicht; Details im [CHANGELOG](CHANGELOG.md). Eine lauffähige Anwendung liegt noch nicht vor.
@@ -28,8 +29,10 @@ Stand 05.12.2026 (Release v0.9 in Arbeit): Auf dem Branch `datenbank-repositorie
 
 Stand 06.12.2026: Auf dem Branch `req-01-anmeldung` ist die Anmeldung (REQ-01, #26) mit Abmelden und vorläufiger Startseite umgesetzt; 77 automatisierte Testfälle bestehen. Die Hallenübersicht und die Buchungsfunktionen folgen.
 
+Stand 06.12.2026: Auf dem Branch `req-02-hallenuebersicht` ist die Hallenübersicht mit Stadtfilter (REQ-02, #27) als Startseite umgesetzt; 93 automatisierte Testfälle bestehen. Zeitfenster und Buchungsfunktionen folgen.
+
 ## Installation und Start
-Lauffähig ist bisher die Anmeldung mit vorläufiger Startseite (Stand 06.12.2026, Windows, Python 3.12.10). Hallenübersicht und Buchungsfunktionen fehlen noch.
+Lauffähig sind bisher die Anmeldung und die Hallenübersicht mit Stadtfilter (Stand 06.12.2026, Windows, Python 3.12.10). Zeitfenster und Buchungsfunktionen fehlen noch.
 
 Entwicklungsumgebung einrichten und Prüfungen ausführen (PowerShell, im Projektverzeichnis):
 
@@ -50,7 +53,7 @@ $env:HALLENBUCHUNG_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; 
 .\.venv\Scripts\flask.exe --app hallenbuchung run
 ```
 
-Danach im Browser `http://127.0.0.1:5000/anmelden` öffnen. Die Datenbank entsteht beim Start automatisch unter `src/instance/hallenbuchung.db` (von Git ignoriert); ein anderer Pfad kann über die Umgebungsvariable `HALLENBUCHUNG_DATENBANK` gesetzt werden.
+Danach im Browser `http://127.0.0.1:5000/` öffnen: Die Startseite zeigt die Hallenübersicht mit Stadtfilter, auch ohne Anmeldung. Die Anmeldung ist unter `http://127.0.0.1:5000/anmelden` erreichbar. Die Datenbank entsteht beim Start automatisch unter `src/instance/hallenbuchung.db` (von Git ignoriert); ein anderer Pfad kann über die Umgebungsvariable `HALLENBUCHUNG_DATENBANK` gesetzt werden.
 
 Hinweis: Lokale SQLite-Datenbanken aus Versionen vor dem 04.12.2026 enthalten weder die Datumsprüfung noch die aktuellen Demo-Hashes. Sie sollten gelöscht und neu angelegt werden.
 
@@ -73,7 +76,7 @@ Die Anmeldung (REQ-01) ist seit #26 umgesetzt. Die E-Mail-Adresse wird ohne Leer
 - [Versionsänderungen](CHANGELOG.md)
 - [KI-Nutzung](docs/ki-nutzung.md)
 - [Coding-Standard](docs/coding-standard.md)
-- [Testfälle](docs/testing/testfaelle.md), [Akzeptanztests](docs/testing/akzeptanztests.md) und Reviewprotokolle zu [#25/#31](docs/testing/reviewprotokoll-25-31.md) und [#26](docs/testing/reviewprotokoll-26.md)
+- [Testfälle](docs/testing/testfaelle.md), [Akzeptanztests](docs/testing/akzeptanztests.md) und Reviewprotokolle zu [#25/#31](docs/testing/reviewprotokoll-25-31.md), [#26](docs/testing/reviewprotokoll-26.md) und [#27](docs/testing/reviewprotokoll-27.md)
 
 ## Projektphasen
 
@@ -106,4 +109,5 @@ Offizielle Abgabe: 18.12.2026, 23:59 Uhr. Bei privatem Repository muss der Lehre
 - Überarbeitung mit Claude Code (Opus) am 05.12.2026: Projektstand, Installation und Prüfbefehle, fiktive Testzugänge, Dokumentationslinks und Release-Status; am 06.12.2026 Abschnitt „Technik“ und dieser Vermerk.
 - Zusätzliches KI-Review durch ChatGPT (05.12.2026, gemeldet): Prüfung der damals 21 geänderten und neuen Dateien, darunter der damalige Stand dieses README.
 - Überarbeitung mit Claude Code (Opus) am 06.12.2026 für #26: Technik, Projektstand, Startanleitung, Testzugänge und Dokumentationslinks.
+- Überarbeitung mit Claude Code (Opus) am 06.12.2026 für #27: Technik, Projektstand, Startanleitung und Dokumentationslinks.
 - Persönliche Prüfung der Überarbeitung durch den Projektverantwortlichen: **ausstehend**. Details: [KI-Protokoll](docs/ki-nutzung.md).

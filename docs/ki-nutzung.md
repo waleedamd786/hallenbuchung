@@ -107,3 +107,23 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 - Die Laufzeitmessung zur Dummy-Hashprüfung ist eine informative Einzelmessung, kein Nachweis gleicher Antwortzeiten (R26-04).
 - Der automatisierte Browserlauf von AT-01 wurde von Claude Code gesteuert und ist keine menschliche Prüfung.
 - Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-26.md`), menschliche Ausführung von AT-01 und der GitHub-Actions-Lauf nach dem Push.
+
+## Implementierung v0.9 – Hallenübersicht und Stadtfilter (#27)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 06.12.2026 | Git-Vorbereitung: Branch `req-02-hallenuebersicht` von `main` (`620e354`) | Claude Code (Opus): `fetch`, Abgleich `main` = `origin/main`, Branch angelegt | Arbeitsstand prüfen und Branch für #27 anlegen | Vorgabe des Projektverantwortlichen; keine Dateiänderung |
+| 06.12.2026 | `services/hallen_service.py`, `routes.py`, `__init__.py`, `templates/start.html`, Endpunktnamen in `base.html` und `anmelden.html` | Claude Code (Opus): Implementierung nach dem Arbeitsauftrag | REQ-02 (Hallenübersicht, Stadtfilter per GET) mit vorhandenem HalleRepository umsetzen, ohne SQL in Service und Route, ohne REQ-03-Methoden | Persönliche Quellcodeprüfung ausstehend; Abstimmung zu R27-01 und R27-04 ausstehend |
+| 06.12.2026 | TC-58 bis TC-67 (`tests/unit/test_hallen_service.py`, `tests/integration/test_hallen_routen.py`) | Claude Code (Opus): Testentwurf und Implementierung; Werkzeuglauf: Ruff ohne Befunde, pytest 93 passed in 21,68 s, Zeilen 264/264, Zweige 24/24; zwei Wirksamkeitsproben | Unit-Tests mit Testattrappe und Integrationstests mit Orakel aus der Spezifikation; IDs ab TC-58 | Persönliche Testausführung ausstehend |
+| 06.12.2026 | AT-02 als automatisierter Browserlauf | Claude Code (Opus): Headless Chrome 158 über das DevTools-Protokoll mit einem Standardbibliotheks-Skript außerhalb des Repositorys; 8/8 Schritte wie erwartet | AT-02 mit echter Browserautomatisierung ausführen, ohne neue Abhängigkeiten | Kein Ersatz für die menschliche Ausführung; diese steht aus |
+| 06.12.2026 | `reviewprotokoll-27.md`, `akzeptanztests.md` (AT-02), `testfaelle.md`, `docs/testing/README.md`, Traceability, Entwurf (Umsetzungsschritt REQ-02), README, CHANGELOG, `src/README.md`, `tests/README.md` | Claude Code (Opus): KI-Review nach Checkliste A–J (R27-01 bis R27-09) und Dokumentation | Review mit getrennter Spalte für die menschliche Prüfung; Befunde selbst beheben | Menschliche Prüfung ausstehend |
+
+**Aufgabenstellung (sinngemäß, Projektverantwortlicher, 06.12.2026):** Issue #27 (REQ-02) auf Branch `req-02-hallenuebersicht` selbstständig umsetzen: HallenService mit `hallen_anzeigen`, Hallenübersicht mit Stadtfilter, Unit- und Integrationstests, automatisierter Browsertest AT-02, Review nach Checkliste A–J mit IDs R27-xx, Dokumentation. Keine menschliche Prüfung behaupten; kein Commit, Push, Pull Request oder Merge ohne Freigabe.
+
+**Transparenzhinweise zu #27:**
+
+- Der erweiterte Ruff-Lauf meldete zwei mehrdeutige Gedankenstriche in Docstrings; behoben (R27-02).
+- Die Umbenennung des Blueprints (R27-01) und der schrittweise Konstruktor des HallenService (R27-04) sind Entscheidungen von Claude Code innerhalb des Auftrags; sie sind dokumentiert und mit dem Projektverantwortlichen noch abzustimmen.
+- Das Issue selbst konnte nicht auf GitHub gelesen werden (keine `gh`-CLI); Grundlage waren der Arbeitsauftrag und die Anforderungsdokumente.
+- Der automatisierte Browserlauf von AT-02 wurde von Claude Code gesteuert und ist keine menschliche Prüfung.
+- Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-27.md`), menschliche Ausführung von AT-02 und der GitHub-Actions-Lauf nach dem Push.
