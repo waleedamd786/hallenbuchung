@@ -9,9 +9,10 @@ sich nur so kurz wie nötig gegenseitig sperren (ADR-02).
 
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 03.12.2026 (Commit 75d448c)
-Überarbeitet: 04.12.2026 (Dokumentation, Lesbarkeit nach Review)
+Überarbeitet: 04.12.2026 (Dokumentation, Lesbarkeit nach Review);
+06.12.2026 (SqliteNutzerRepository.finde, #26)
 Bezug: REQ-01 bis REQ-05; NFR-04, NFR-06; ADR-01 bis ADR-03;
-Issues #25, #31
+Issues #25, #26, #31
 KI-Unterstützung: ChatGPT bei der Implementierung; Claude Code
 (Opus) beim Review und bei der Überarbeitung von Dokumentation,
 Zeilenumbrüchen und Hilfsfunktionen. Prüfung durch den
@@ -94,6 +95,23 @@ class SqliteNutzerRepository(NutzerRepository):
                 "SELECT id, email, passwort_hash FROM nutzer "
                 "WHERE email = ?",
                 (email,),
+            ).fetchone()
+        return _nutzer(row) if row is not None else None
+
+    def finde(self, nutzer_id: int) -> Nutzer | None:
+        """Suche ein Konto anhand seiner ID.
+
+        Args:
+            nutzer_id: ID des Kontos.
+
+        Returns:
+            Das Konto oder ``None``, wenn keines existiert.
+        """
+        with verbindung(self._db_pfad) as conn:
+            row = conn.execute(
+                "SELECT id, email, passwort_hash FROM nutzer "
+                "WHERE id = ?",
+                (nutzer_id,),
             ).fetchone()
         return _nutzer(row) if row is not None else None
 

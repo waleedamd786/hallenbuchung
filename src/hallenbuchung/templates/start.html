@@ -1,0 +1,16 @@
+{#
+  Vorlage start.html: vorläufige Startseite bis zur Hallenübersicht
+  (Issue #27). Autor: waleedamd786; erstellt: 06.12.2026; Bezug:
+  REQ-01, Issue #26. KI-Unterstützung: Claude Code (Opus). Prüfung
+  durch den Projektverantwortlichen steht aus.
+#}
+{% extends "base.html" %}
+{% block inhalt %}
+  <h1>HallenBuchung</h1>
+  {% if g.nutzer %}
+    <p>Sie sind angemeldet.</p>
+  {% else %}
+    <p>Sie sind als Gast unterwegs. Zum Buchen bitte anmelden.</p>
+  {% endif %}
+  <p>Die Hallenübersicht folgt in einem späteren Ausbauschritt.</p>
+{% endblock %}

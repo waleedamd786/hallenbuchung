@@ -8,8 +8,10 @@ jede Testattrappe einhalten muss.
 
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 03.12.2026 (Commit 75d448c)
-Überarbeitet: 04.12.2026 (Dokumentation nach Review)
-Bezug: REQ-01 bis REQ-05; NFR-04, NFR-05; ADR-01; Issues #25, #31
+Überarbeitet: 04.12.2026 (Dokumentation nach Review); 06.12.2026
+(NutzerRepository.finde für die Anmeldung, #26)
+Bezug: REQ-01 bis REQ-05; NFR-04, NFR-05; ADR-01;
+Issues #25, #26, #31
 KI-Unterstützung: ChatGPT bei der Implementierung gemäß
 Klassendiagramm; Claude Code (Opus) beim Review und bei der
 Überarbeitung der Dokumentation. Prüfung durch den
@@ -31,6 +33,20 @@ class NutzerRepository(ABC):
 
         Args:
             email: Exakte E-Mail-Adresse des Kontos.
+
+        Returns:
+            Das Konto oder ``None``, wenn keines existiert.
+        """
+
+    @abstractmethod
+    def finde(self, nutzer_id: int) -> Nutzer | None:
+        """Suche ein Konto anhand seiner ID.
+
+        Dient dazu, den angemeldeten Nutzer aus der in der Session
+        gespeicherten ID zu laden (Entwurf §2.1, #26).
+
+        Args:
+            nutzer_id: ID des Kontos.
 
         Returns:
             Das Konto oder ``None``, wenn keines existiert.

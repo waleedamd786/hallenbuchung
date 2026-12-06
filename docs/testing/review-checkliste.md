@@ -67,6 +67,15 @@ Diese Datei ist eine **leere, wiederverwendbare Vorlage** mit 36 Prüfpunkten (A
 - [ ] I2 Alle Tests bestehen; Zeilen- und Zweigüberdeckung getrennt ausgewiesen.
 - [ ] I3 Traceability, KI-Nutzung und CHANGELOG aktualisiert; nur vorhandene Artefakte eingetragen.
 
+## J. Web, Session und Formulare (ergänzt 06.12.2026, #26)
+
+- [ ] J1 Jedes zustandsändernde Formular (POST) ist durch ein CSRF-Token geschützt; Anfragen ohne gültiges Token werden abgewiesen.
+- [ ] J2 Die Session enthält als einzige Identitätsangabe die Nutzer-ID und wird bei Anmeldung und Abmeldung vollständig geleert.
+- [ ] J3 Keine Geheimnisse im Repository; der `SECRET_KEY` kommt nur aus der Umgebung, ohne festen oder zufälligen Ersatzwert.
+- [ ] J4 Fehlgeschlagene Anmeldungen erhalten eine neutrale Meldung; unbekannte Konten sind weder an der Meldung noch an einem fehlenden Hashvergleich erkennbar.
+- [ ] J5 Keine Passwort-Hashes oder internen Fehlerdetails in Templates und Antworten; Jinja-Autoescaping aktiv.
+- [ ] J6 Keine offenen Weiterleitungen über frei übergebene Ziele (z. B. `next`).
+
 ---
 
-**KI-Nutzung:** Checkliste erstellt mit Claude Code (Opus) am 05.12.2026 auf Grundlage von CLAUDE.md und Coding-Standard. Prüfung durch den Projektverantwortlichen steht aus.
+**KI-Nutzung:** Checkliste erstellt mit Claude Code (Opus) am 05.12.2026 auf Grundlage von CLAUDE.md und Coding-Standard; Abschnitt J am 06.12.2026 für #26 ergänzt. Prüfung durch den Projektverantwortlichen steht aus.

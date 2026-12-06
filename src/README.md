@@ -13,4 +13,4 @@ Die genaue Struktur wird im Rahmen der Architektur und des Detailentwurfs festge
 
 ## Status
 
-Projektgerüst: Die Implementierung steht noch aus. Automatisierte Tests werden im Ordner `tests/` im Hauptverzeichnis abgelegt.
+Stand 06.12.2026: Umgesetzt sind die Datenzugriffsschicht (`hallenbuchung/models.py`, `fehler.py`, `schema.sql`, `repositories/`, #25) und die Anmeldung (`hallenbuchung/__init__.py` mit `create_app()`, `services/`, `routes.py`, `templates/`, #26). Hallenübersicht und Buchungsfunktionen folgen. Die automatisierten Tests liegen im Ordner `tests/` im Hauptverzeichnis.
