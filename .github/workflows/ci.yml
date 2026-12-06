@@ -14,9 +14,7 @@ jobs:
   quality:
     runs-on: ubuntu-latest
 
-    env:
-      PYTHONPATH: src
-
+    # PYTHONPATH ist nicht nötig: pyproject.toml setzt pythonpath = src.
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v6
@@ -29,10 +27,8 @@ jobs:
       - name: Abhängigkeiten installieren
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then
-            pip install -r requirements.txt
-          fi
-          pip install flask ruff pytest pytest-cov
+          # Gepinnte Versionen wie in der lokalen .venv (Issue #31).
+          pip install -r requirements-dev.txt
 
       - name: Codequalität prüfen
         run: ruff check .

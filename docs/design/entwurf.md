@@ -108,7 +108,7 @@ classDiagram
 
 ### 2.1 Fachobjekte und Schnittstellen
 
-- `Buchung` enthält die Beziehungen `nutzer`, `halle` und `zeitfenster` zu den jeweiligen Fachobjekten bzw. deren eindeutiger Identität. Im Python-Entwurf wird für `nutzer` die verifizierte Identität `nutzer_id` übergeben; ein vollständiges Nutzerobjekt einschließlich Passwort-Hash ist für die Buchungsverarbeitung nicht nötig. Für die Persistenz werden die IDs der Beziehungen verwendet. Eine neue Buchung hat zunächst `id=None`; nach dem Einfügen liefert `speichere` ein neues unveränderliches Objekt mit vergebener ID. Die konkrete Abbildung dieser Beziehungen auf die Datenklasse wird bei der Implementierung konsistent gehalten.
+- `Buchung` enthält die Beziehungen `nutzer`, `halle` und `zeitfenster` zu den jeweiligen Fachobjekten bzw. deren eindeutiger Identität. Im Python-Entwurf wird für `nutzer` die verifizierte Identität `nutzer_id` übergeben; ein vollständiges Nutzerobjekt einschließlich Passwort-Hash ist für die Buchungsverarbeitung nicht nötig. Für die Persistenz werden die IDs der Beziehungen verwendet. Eine neue Buchung hat zunächst `id=None`; nach dem Einfügen liefert `speichere` ein neues unveränderliches Objekt mit vergebener ID. Die Beziehungen werden in der unveränderlichen Python-Datenklasse `Buchung` durch die fachlichen Identitäten `nutzer_id: int`, `halle_id: int` und `zeitfenster_nummer: int` repräsentiert. Die UML-Assoziationen zeigen dieselben Beziehungen; im ER-Diagramm stehen die zugehörigen Fremdschlüssel.
 - `Optional[T]` bezeichnet einen Wert vom Typ T oder `None`. Die Repository-Klassen sind abstrakte Basisklassen (`ABC`, `abstractmethod`); die SQLite-Klassen implementieren deren Operationen. Die öffentliche Methodensignatur bleibt in der Implementierung gleich.
 - `HallenService.zeitfenster_anzeigen` liest die hinterlegten Zeitfenster; `ist_belegt` ermittelt den Status je Halle, Datum und Nummer. Die Route kombiniert beides für die Darstellung. Eine bloße Anzeige begründet noch kein exklusives Buchungsrecht.
 - `AnmeldungService.anmelden` sucht ein vorhandenes Konto und vergleicht den Hash mit `check_password_hash`. Bei Erfolg speichert die Route ausschließlich die Nutzer-ID in der geprüften Flask-Session; bei Misserfolg bleibt die Person Gast. Der Hash wird nicht an die HTML-Oberfläche übergeben.
@@ -127,7 +127,7 @@ classDiagram
 | `schema.sql` | Tabellen, Schlüssel, Integritätsregeln |
 | `__init__.py` | `create_app()`; Konfiguration und Zusammenbau der konkreten Repositorys und Services |
 
-Die genauen Python-Dateinamen innerhalb von `services/` und `repositories/` werden vor dem ersten Code-Commit abgestimmt. Es gibt keine direkte SQL-Abhängigkeit in den Services oder Routen.
+Die Datenzugriffsschicht wird in `repositories/schnittstellen.py` (abstrakte Klassen), `repositories/sqlite_repository.py` (SQLite-Implementierungen) und `repositories/datenbank.py` (Verbindungen und Initialisierung) konkretisiert. Fachliche Ausnahmen liegen in `fehler.py`. Die Service-Dateinamen werden bei der jeweiligen Implementierung festgelegt. Es gibt keine direkte SQL-Abhängigkeit in den Services oder Routen.
 
 ## 3. sd Zeitfenster buchen (UC-04)
 
@@ -319,3 +319,6 @@ Vor Release v0.3 prüfen: Mermaid-Darstellung aller vier Diagramme in GitHub; Ty
 ---
 
 **KI-Nutzung:** ChatGPT unterstützte am 03.12.2026 beim Entwurf der Klassen, vier Mermaid-Diagramme, Datenregeln und Entwurfsprinzipien auf Grundlage des Gesamtplans sowie der vorhandenen REQs, UCs, NFRs und ADRs. Prompt sinngemäß: Mit v0.3 fortfahren und einen konsistenten, implementierbaren Detailentwurf erstellen. Gegenüber dem Beispiel des Gesamtplans wurden die Schnittstellen für Anmeldung, Hallen und Buchungsverwaltung konkretisiert, der konkurrierende Buchungsfall ergänzt und die nicht vereinbarte Stornierungsfrist weggelassen. Eigene fachliche Prüfung, Kontrolle der Mermaid-Darstellung und Freigabe stehen noch aus. Details: [KI-Nutzungsdokumentation](../ki-nutzung.md).
+
+
+**Konkretisierung für v0.9:** ChatGPT unterstützte die Festlegung der Buchungsidentitäten und Repository-Dateinamen für den ersten Implementierungsschritt. Die UML-Assoziationen, öffentlichen Operationen und Anforderungen bleiben unverändert.

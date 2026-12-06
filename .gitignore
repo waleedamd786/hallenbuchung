@@ -211,6 +211,21 @@ tempCodeRunnerFile.py
 # Ruff stuff:
 .ruff_cache/
 
+# HallenBuchung: lokale SQLite-Datenbanken und Journale nicht
+# committen; die Datenbank entsteht aus src/hallenbuchung/schema.sql.
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
 # PyPI configuration file
 .pypirc
 

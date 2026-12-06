@@ -14,14 +14,43 @@ HallenBuchung soll Sportgruppen dabei unterstützen, städtische Sport- und Schu
 
 Gäste dürfen Hallen und Zeitfenster ansehen. Angemeldete Nutzer dürfen zusätzlich buchen und eigene Buchungen verwalten. Registrierung, Hallenverwaltung, Bezahlung, E-Mail und Kartenansicht sind nicht Teil des geplanten Semesterumfangs.
 
-## Technik (geplant)
-Python ab 3.12, Flask, Jinja/HTML, SQLite, pytest, pytest-cov und Ruff. GitHub Actions soll die automatischen Prüfungen ausführen.
+## Technik
+- **Umgesetzte Datenzugriffsschicht** (Stand 05.12.2026): Python 3.12 und SQLite (Modul `sqlite3` der Standardbibliothek).
+- **Entwicklungs- und Testwerkzeuge:** pytest und pytest-cov (Tests, Zeilen- und Zweigüberdeckung) sowie Ruff (statische Codeanalyse). In den Tests wird `werkzeug.security.check_password_hash` verwendet, um die gespeicherten Passwort-Hashes der fiktiven Testkonten zu prüfen.
+- **Automatische Prüfungen:** Der GitHub-Actions-Workflow `.github/workflows/ci.yml` führt Ruff und pytest aus. Ein Lauf mit der aktuellen Konfiguration dieses Branches steht noch aus.
+- **Vorgesehen, noch nicht umgesetzt:** Flask und Jinja/HTML für Routen und Oberfläche. Flask ist in `requirements.txt` bereits mit fester Version eingetragen.
 
 ## Projektstand
-Stand: 30.11.2026. Repository, Labels, Milestones, Project und 45 Issues wurden laut eigener Projektmeldung angelegt. Die Anforderungen werden vorbereitet; eine lauffähige Anwendung und Testergebnisse sind noch nicht nachgewiesen.
+Repository, Labels, Milestones, Project und 45 Issues wurden am 30.11.2026 angelegt. Die Releases v0.1 (Anforderungen), v0.2 (Architektur) und v0.3 (Detailentwurf) sind veröffentlicht; Details im [CHANGELOG](CHANGELOG.md). Eine lauffähige Anwendung liegt noch nicht vor.
+
+Stand 05.12.2026 (Release v0.9 in Arbeit): Auf dem Branch `datenbank-repositories` ist die Datenzugriffsschicht (#25) mit 55 bestandenen Integrationstests umgesetzt. Services, Routen und Oberfläche sind noch nicht implementiert.
 
 ## Installation und Start
-Die verifizierte Installations- und Bedienungsanleitung wird nach der technischen Einrichtung bzw. Implementierung ergänzt. Derzeit ist die Anwendung noch nicht als lauffähig dokumentiert.
+Die Web-Anwendung ist noch nicht lauffähig; Services, Routen und Oberfläche fehlen noch. Vorhanden und geprüft ist die Datenzugriffsschicht mit automatisierten Tests (Stand 05.12.2026, Windows, Python 3.12.10).
+
+Entwicklungsumgebung einrichten und Prüfungen ausführen (PowerShell, im Projektverzeichnis):
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m pytest --cov=hallenbuchung --cov-branch
+```
+
+`requirements.txt` enthält die Laufzeitabhängigkeiten, `requirements-dev.txt` zusätzlich die Prüfwerkzeuge, jeweils mit festen Versionen. `pyproject.toml` konfiguriert Ruff und pytest; `PYTHONPATH` muss nicht gesetzt werden. Die GitHub-Actions-CI verwendet dieselben Dateien.
+
+Hinweis: Lokale SQLite-Datenbanken aus Versionen vor dem 04.12.2026 enthalten weder die Datumsprüfung noch die aktuellen Demo-Hashes. Sie sollten gelöscht und neu angelegt werden.
+
+### Fiktive Testzugänge (REQ-01)
+
+Die Testkonten sind ausschließlich fiktive Demo-Daten und keine echten Zugangsdaten. In der Datenbank werden nur Werkzeug-Passwort-Hashes gespeichert (NFR-03).
+
+| E-Mail | Passwort |
+|---|---|
+| `demo1@example.test` | `Demo1-Passwort!` |
+| `demo2@example.test` | `Demo2-Passwort!` |
+
+Die Anmeldung selbst (REQ-01) ist noch nicht implementiert. Bisher prüfen die Tests TC-36 und TC-37, dass die gespeicherten Hashes zu diesen Passwörtern passen und falsche Passwörter ablehnen.
 
 ## Dokumentation
 - [Produktvision](docs/requirements/01-einleitung.md)
@@ -30,6 +59,9 @@ Die verifizierte Installations- und Bedienungsanleitung wird nach der technische
 - [Glossar](docs/requirements/glossar.md)
 - [Versionsänderungen](CHANGELOG.md)
 - [KI-Nutzung](docs/ki-nutzung.md)
+- [Coding-Standard](docs/coding-standard.md)
+- [Testfälle](docs/testing/testfaelle.md) und [Reviewprotokoll](docs/testing/reviewprotokoll-25-31.md)
+
 ## Projektphasen
 
 | Phase | Beschreibung |
@@ -42,16 +74,22 @@ Die verifizierte Installations- und Bedienungsanleitung wird nach der technische
 | 5 – Änderung und Testing | Änderungsanforderung, Tests und Qualitätssicherung |
 | 6 – Abschluss | Dokumentation, Reflexion und Abgabe |
 
-## Releases (geplant)
-| Version | Inhalt | Zieltermin |
-|---|---|---|
-| v0.1 | Anforderungen | 03.12.2026 |
-| v0.2 | Architektur | 06.12.2026 |
-| v0.3 | Detailentwurf | 09.12.2026 |
-| v0.9 | Implementierung und Tests | 15.12.2026 |
-| v1.0 | Abschluss | 17.12.2026 |
+## Releases
+| Version | Inhalt | Ursprünglicher Zieltermin (Planung) | Status |
+|---|---|---|---|
+| v0.1 | Anforderungen | 03.12.2026 | veröffentlicht |
+| v0.2 | Architektur | 06.12.2026 | veröffentlicht |
+| v0.3 | Detailentwurf | 09.12.2026 | veröffentlicht |
+| v0.9 | Implementierung und Tests | 15.12.2026 | in Arbeit |
+| v1.0 | Abschluss | 17.12.2026 | geplant |
+
+Die Zieltermine sind die ursprünglichen Planwerte; die Veröffentlichungen sind im [CHANGELOG](CHANGELOG.md) und als GitHub-Releases dokumentiert.
 
 Offizielle Abgabe: 18.12.2026, 23:59 Uhr. Bei privatem Repository muss der Lehrende Lesezugriff erhalten.
 
 ---
-**KI-Nutzung:** Entwurf mit ChatGPT (30.11.2026), Prompt P-01: Markdown-Dateien für HallenBuchung erstellen. Eigene Prüfung und Änderungen: noch offen. Details: [KI-Protokoll](docs/ki-nutzung.md).
+**KI-Nutzung:**
+- Erstentwurf mit ChatGPT (30.11.2026), Prompt P-01: Markdown-Dateien für HallenBuchung erstellen. Eigene Prüfung und Änderungen: noch offen.
+- Überarbeitung mit Claude Code (Opus) am 05.12.2026: Projektstand, Installation und Prüfbefehle, fiktive Testzugänge, Dokumentationslinks und Release-Status; am 06.12.2026 Abschnitt „Technik“ und dieser Vermerk.
+- Zusätzliches KI-Review durch ChatGPT (05.12.2026, gemeldet): Prüfung der damals 21 geänderten und neuen Dateien, darunter der damalige Stand dieses README.
+- Persönliche Prüfung der Überarbeitung durch den Projektverantwortlichen: **ausstehend**. Details: [KI-Protokoll](docs/ki-nutzung.md).
