@@ -40,6 +40,7 @@ classDiagram
     class AnmeldungService {
         -_nutzer_repository : NutzerRepository
         +anmelden(email: str, passwort: str) Optional~Nutzer~
+        +angemeldeter_nutzer(nutzer_id: int) Optional~Nutzer~
     }
     class HallenService {
         -_halle_repository : HalleRepository
@@ -60,6 +61,7 @@ classDiagram
     class NutzerRepository {
         <<abstract>>
         +finde_nach_email(email: str) Optional~Nutzer~
+        +finde(nutzer_id: int) Optional~Nutzer~
     }
     class HalleRepository {
         <<abstract>>
@@ -322,3 +324,5 @@ Vor Release v0.3 prüfen: Mermaid-Darstellung aller vier Diagramme in GitHub; Ty
 
 
 **Konkretisierung für v0.9:** ChatGPT unterstützte die Festlegung der Buchungsidentitäten und Repository-Dateinamen für den ersten Implementierungsschritt. Die UML-Assoziationen, öffentlichen Operationen und Anforderungen bleiben unverändert.
+
+**Erweiterung für REQ-01 (Issue #26, 06.12.2026, vom Projektverantwortlichen freigegeben):** Die Session speichert nur die Nutzer-ID (§2.1). Um daraus den angemeldeten Nutzer zu laden und ungültige IDs zu erkennen, wurden `NutzerRepository.finde(nutzer_id)` (analog zu `HalleRepository.finde`) und `AnmeldungService.angemeldeter_nutzer(nutzer_id)` ergänzt. Bestehende Signaturen bleiben unverändert. Der Service liegt in `services/anmeldung_service.py`. `anmelden` normalisiert die E-Mail-Adresse (Leerzeichen am Rand, Kleinschreibung) und prüft bei unbekannter oder leerer Adresse einen Dummy-Hash, damit die Antwortzeit kein Konto verrät. Abmelden ist eine ergänzende Funktion ohne eigene Anforderung. Umsetzung mit Claude Code (Opus); Prüfung durch den Projektverantwortlichen steht aus.

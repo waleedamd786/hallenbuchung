@@ -1,0 +1,25 @@
+{#
+  Vorlage anmelden.html: Anmeldeformular mit CSRF-Token (UC-01).
+  Autor: waleedamd786; erstellt: 06.12.2026; Bezug: REQ-01.1,
+  REQ-01.2, AK-01.2, Issue #26. "fehler" ist immer dieselbe neutrale
+  Meldung. KI-Unterstützung: Claude Code (Opus). Prüfung durch den
+  Projektverantwortlichen steht aus.
+#}
+{% extends "base.html" %}
+{% block titel %}Anmelden – HallenBuchung{% endblock %}
+{% block inhalt %}
+  <h1>Anmelden</h1>
+  {% if fehler %}
+    <p role="alert">{{ fehler }}</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('anmeldung.anmelden') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">E-Mail-Adresse</label>
+    <input id="email" name="email" type="email" autocomplete="username"
+           value="{{ email or '' }}" required>
+    <label for="passwort">Passwort</label>
+    <input id="passwort" name="passwort" type="password"
+           autocomplete="current-password" required>
+    <button type="submit">Anmelden</button>
+  </form>
+{% endblock %}

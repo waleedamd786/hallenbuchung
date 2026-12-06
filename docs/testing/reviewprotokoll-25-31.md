@@ -60,7 +60,7 @@ Während der Überarbeitung meldete Ruff im neuen Testcode SIM117, RUF007, RUF00
 | ID | Grad | Befund (Kurzform) | Durchgeführte Korrektur | Status |
 |---|---|---|---|---|
 | S-16 | Mittel | Keine reproduzierbaren Abhängigkeiten | `requirements.txt`, `requirements-dev.txt`, `pyproject.toml`; CI installiert `requirements-dev.txt`; README-Anleitung | behoben |
-| S-17 | Niedrig | Kein `__init__.py` | Folgt mit `create_app()` in #26 (Entwurf §2.2) | offen (#26) |
+| S-17 | Niedrig | Kein `__init__.py` | `__init__.py` mit `create_app()` in #26 umgesetzt (Entwurf §2.2); Nachweis in [reviewprotokoll-26.md](reviewprotokoll-26.md) | behoben (#26) |
 | S-18 | Hinweis | Namen und Typen konsistent | – | konform |
 | S-19 | Hinweis | Identische Konstruktoren | Bewusst keine Basisklasse (Entwurfstreue, Vorgabe des Projektverantwortlichen) | keine Änderung |
 | S-20 | Niedrig | `**dict(row)` koppelt implizit | Explizite Hilfsfunktionen `_nutzer`, `_halle` | behoben |
@@ -160,7 +160,7 @@ Ergebnis der KI-, werkzeug- und skriptgestützten Bewertung: 36 von 36 Punkten e
 ## 5. Offene Punkte
 
 1. Menschliche Quellcodeprüfung durch den Projektverantwortlichen und Ausfüllen der Spalte „Menschliche Prüfung“ (36 Punkte); formale Inspektion, falls vorgesehen. Die persönliche Ausführung des Endstands ist am 06.12.2026 erfolgt (55/55, siehe Abschnitt 3).
-2. S-17 `__init__.py` / `create_app()` mit #26.
+2. ~~S-17 `__init__.py` / `create_app()` mit #26.~~ Mit #26 behoben, siehe [reviewprotokoll-26.md](reviewprotokoll-26.md).
 3. S-21 Basisausnahme bei #29/#30 bewerten.
 4. D-08 / AK-04.4, TC-01–10, TC-22, NFR-01/02/05 mit Services und Routen.
 5. GitHub-Actions-Lauf nach dem Push; lokal ist nur die Konfiguration geprüft.

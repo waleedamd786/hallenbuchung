@@ -1,6 +1,6 @@
 # Testfälle – HallenBuchung
 
-**Stand:** Testfälle 05.12.2026, Abschlusslauf 06.12.2026; Branch `datenbank-repositories` (Issues #25, #35). Diese Datei beschreibt die automatisierten Testfälle mit ID, Anforderungsbezug, Vorbedingung/Eingabe, erwartetem Ergebnis (Testorakel), tatsächlichem Ergebnis und Urteil.
+**Stand:** Testfälle TC-20 bis TC-44 vom 05.12.2026 (Branch `datenbank-repositories`, Issues #25, #35); Testfälle TC-45 bis TC-57 vom 06.12.2026 (Branch `req-01-anmeldung`, Issue #26). Diese Datei beschreibt die automatisierten Testfälle mit ID, Anforderungsbezug, Vorbedingung/Eingabe, erwartetem Ergebnis (Testorakel), tatsächlichem Ergebnis und Urteil.
 
 ## 1. Vorgehen
 
@@ -8,7 +8,7 @@
 - **Blackbox:** Äquivalenzklassen und Grenzwerte, pro negativem Testfall genau eine ungültige Klasse (parametrisierte Fälle).
 - **Whitebox:** Zweigüberdeckung mit `pytest --cov=hallenbuchung --cov-branch`; gezielter Test des zuvor ungedeckten Fehlerzweigs (TC-25).
 - **Umgebung:** Windows 10, Python 3.12.10 in `.venv`, pytest 9.2.0, pytest-cov 7.1.0, SQLite 3.49.1. Jeder Test verwendet eine eigene temporäre Datenbank (`tmp_path`).
-- **Teststufe:** Alle hier ausgeführten Fälle sind Integrationstests der Datenzugriffsschicht mit echter SQLite-Datenbank ([test_sqlite_repository.py](../../tests/integration/test_sqlite_repository.py)). Services, Routen und Oberfläche existieren noch nicht.
+- **Teststufe:** TC-20 bis TC-44 sind Integrationstests der Datenzugriffsschicht mit echter SQLite-Datenbank ([test_sqlite_repository.py](../../tests/integration/test_sqlite_repository.py)). Seit #26: TC-45 bis TC-50 sind Unit-Tests des AnmeldungService mit einer Testattrappe des `NutzerRepository` ([test_anmeldung_service.py](../../tests/unit/test_anmeldung_service.py)); TC-51 bis TC-57 sind Integrationstests über den Flask-Testclient mit isolierter SQLite-Datenbank und aktivem CSRF-Schutz ([test_anmeldung_routen.py](../../tests/integration/test_anmeldung_routen.py)). Der manuelle Akzeptanztest AT-01 steht in [akzeptanztests.md](akzeptanztests.md).
 
 ## 2. ID-Vergabe
 
@@ -21,6 +21,8 @@
 | UNIQUE-Regel verhindert Doppelbuchungen | TC-21 | ausgeführt (Gesamtplan) |
 | Buchungsseite über Flask-Testclient | TC-22 | geplant, offen (Gesamtplan) |
 | Ergänzende Repository-Integrationstests | TC-23 bis TC-44 | neu am 04.12.2026, fortlaufend vergeben |
+| Anmeldung REQ-01: Unit-Tests AnmeldungService | TC-45 bis TC-50 | neu am 06.12.2026 (#26), ausgeführt |
+| Anmeldung REQ-01: Integrationstests Flask-Testclient | TC-51 bis TC-57 | neu am 06.12.2026 (#26), ausgeführt |
 
 TC-11 bis TC-19 werden nicht verwendet, um Überschneidungen mit dem Gesamtplan auszuschließen.
 
@@ -67,6 +69,32 @@ Die Spalte „Tatsächliches Ergebnis“ gilt für beide Abschlussläufe (05.12.
 
 TC-44 ist ein separater Änderbarkeitsnachweis. Der MVP bleibt bei fünf Zeitfenstern à 60 Minuten von 17 bis 22 Uhr.
 
+### 3.1 Anmeldung (REQ-01, Issue #26)
+
+Testorakel: AK-01.1/AK-01.2, UC-01, Entwurf §2.1 und die Entscheidungen des Projektverantwortlichen zu #26 (CSRF mit Flask-WTF, Abmelden, E-Mail-Normalisierung, neutrale Meldung, SECRET_KEY nur aus der Umgebung). Negativfälle enthalten je Variante genau eine ungültige Klasse.
+
+**Abschlusslauf am 06.12.2026** (Claude Code, Branch `req-01-anmeldung`, `.venv` mit Python 3.12.10, Flask 3.1.3, Flask-WTF 1.3.0): Ruff ohne Befunde (Exitcode 0); `pytest -p no:cacheprovider --cov=hallenbuchung --cov-branch --cov-report=term-missing` → **77 passed in 19,42 s**, 0 fehlgeschlagen, Exitcode 0. Davon sind 55 Ausführungen die unveränderten Fälle TC-20 bis TC-44 und 22 Ausführungen die neuen Fälle TC-45 bis TC-57.
+
+**Zählweise:** 13 neue Testfunktionen mit 22 Ausführungen (6 Unit-Funktionen mit 12, 7 Integrationsfunktionen mit 10 Ausführungen). Gesamt: 37 Testfunktionen, 77 Ausführungen. Eine persönliche Ausführung durch den Projektverantwortlichen steht für diesen Stand aus.
+
+| ID | Bezug | Vorbedingung / Eingabe | Erwartetes Ergebnis (Quelle) | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|---|
+| TC-45 | REQ-01.1, AK-01.1 | Attrappe mit zwei Konten; korrekte E-Mail und korrektes Passwort | Das passende Konto wird zurückgegeben (AK-01.1) | wie erwartet | bestanden |
+| TC-46 | REQ-01.2, AK-01.2, NFR-03 | Konto demo1; Passwort leer, falsche Groß-/Kleinschreibung, Passwort des anderen Kontos, unvollständig (4 Fälle) | `None` (AK-01.2) | 4/4 wie erwartet | bestanden |
+| TC-47 | REQ-01.2, Entscheidung 4 | E-Mail unbekannt, leer, nur Leerzeichen (3 Fälle); Spion auf `check_password_hash` | `None` ohne Ausnahme; genau eine Hashprüfung gegen den Dummy-Hash | 3/3 wie erwartet | bestanden |
+| TC-48 | Entscheidung 3 | `" Demo1@Example.TEST "` mit korrektem Passwort | Konto demo1; Repository mit `demo1@example.test` abgefragt | wie erwartet | bestanden |
+| TC-49 | Entscheidung 3 (Grenzfall) | korrektes Passwort mit angehängtem Leerzeichen | `None`; das Passwort wird nicht normalisiert | wie erwartet | bestanden |
+| TC-50 | Entwurf §2.1, Erweiterung #26 | `angemeldeter_nutzer` mit ID 1 bzw. 999 (2 Fälle) | Konto demo1 bzw. `None` | 2/2 wie erwartet | bestanden |
+| TC-51 | UC-01 Schritt 1 | Gast, `GET /anmelden` | 200; Felder `email`, `passwort` und verstecktes CSRF-Token | wie erwartet | bestanden |
+| TC-52 | REQ-01.1, AK-01.1 (teilweise) | demo1 meldet sich über `/anmelden?next=https://example.org` an | 302 auf `/` (kein `next`); Session mit `nutzer_id = 1`, ohne E-Mail und Hash; Startseite zeigt „Angemeldet als demo1@example.test“; erneutes `GET /anmelden` → 302 auf `/` | wie erwartet | bestanden |
+| TC-53 | REQ-01.2, AK-01.2, Entscheidung 4, NFR-03 | Falsches Passwort bzw. unbekannte E-Mail (2 Fälle) | 200; dieselbe neutrale Meldung; keine `nutzer_id`; kein Hash (`pbkdf2:`) in der Antwort | 2/2 wie erwartet | bestanden |
+| TC-54 | CSRF (Entscheidung 1), HTTP-Methode | `POST /anmelden` ohne Token (Gast); `POST /abmelden` ohne Token (angemeldet); `GET /abmelden` (angemeldet) (3 Fälle) | 400 bzw. 400 bzw. 405; Anmeldestatus jeweils unverändert | 3/3 wie erwartet | bestanden |
+| TC-55 | Abmelden (Entscheidung 2) | Angemeldet; `POST /abmelden` mit gültigem Token | 302 auf `/`; Session leer; Startseite zeigt Gaststatus und Link „Anmelden“ | wie erwartet | bestanden |
+| TC-56 | Entwurf §2.1, Erweiterung #26 | Session mit `nutzer_id = 999` (Konto existiert nicht) | Gaststatus; `nutzer_id` aus der Session entfernt | wie erwartet | bestanden |
+| TC-57 | Entscheidung 5 | `create_app()` ohne `HALLENBUCHUNG_SECRET_KEY` und ohne Testkonfiguration; Datenbankpfad unter `tmp_path` | `RuntimeError`; weder Datenbankdatei noch Verzeichnis angelegt (Prüfung vor der Initialisierung) | wie erwartet | bestanden |
+
+**Grenzen:** Gleiche Antwortzeiten werden nicht automatisiert getestet, weil solche Tests zeitabhängig und unzuverlässig wären. TC-47 weist nur nach, dass die Dummy-Prüfung ausgeführt wird; eine informative Messung steht im [Reviewprotokoll #26](reviewprotokoll-26.md). AK-01.1 („darf die Buchungsfunktionen aufrufen“) ist nur für den Anmeldestatus nachgewiesen; die Buchungsfunktionen folgen mit #29.
+
 ## 4. Überdeckung
 
 | Maß | Abschlusslauf 05.12.2026 | Abschlusslauf 06.12.2026 | Bezug |
@@ -75,7 +103,18 @@ TC-44 ist ein separater Änderbarkeitsnachweis. Der MVP bleibt bei fünf Zeitfen
 | Reine Zweigüberdeckung | 6 von 6 = 100 % | 6 von 6 = 100 % | alle `if`-Zweige; bedingte Ausdrücke (`x if … else None`) zählt coverage.py nicht als Zweige, deshalb prüfen TC-31/TC-33 beide Ausgänge gezielt |
 | Kombiniert (coverage.py-Anzeige) | (145 + 6) / (145 + 6) = 100 % | (145 + 6) / (145 + 6) = 100 % | – |
 
-Die Überdeckung betrifft in beiden Läufen das bisherige Paket `hallenbuchung` (Modelle, Fehler und Repositorys). Der BuchungService ist darin noch nicht enthalten. **NFR-05** (mindestens 80 % Zweigüberdeckung im BuchungService) ist deshalb noch **nicht messbar**.
+**Abschlusslauf #26 am 06.12.2026** (77 Testfälle, Paket `hallenbuchung` einschließlich App-Factory, Routen und AnmeldungService):
+
+| Modul | Zeilen | Zweige |
+|---|---|---|
+| `__init__.py` (create_app) | 26 / 26 | 4 / 4 |
+| `routes.py` | 38 / 38 | 8 / 8 |
+| `services/anmeldung_service.py` | 25 / 25 | 6 / 6 |
+| `repositories/sqlite_repository.py` | 78 / 78 | 6 / 6 |
+| übrige Module (`fehler.py`, `models.py`, `datenbank.py`, `schnittstellen.py`) | 73 / 73 | 0 / 0 |
+| **Gesamt** | **240 / 240 = 100 %** | **24 / 24 = 100 %** |
+
+Die Überdeckung der Läufe vom 05.12. und 06.12. (vor #26) betrifft das damalige Paket `hallenbuchung` (Modelle, Fehler und Repositorys); der Lauf zu #26 zusätzlich App-Factory, Routen und AnmeldungService. Der BuchungService ist in keinem Lauf enthalten. **NFR-05** (mindestens 80 % Zweigüberdeckung im BuchungService) ist deshalb noch **nicht messbar**.
 
 ## 5. Wirksamkeitsprobe
 
@@ -89,9 +128,9 @@ S-30 (aus dem ChatGPT-Review): Am 05.12.2026 nachgestellt. Mit der Datumsregel o
 
 - TC-01 bis TC-10 (Service-Unit-Tests mit Testattrappen) und NFR-05.
 - TC-22 (Flask-Testclient) und AK-04.4 auf Service-/Request-Ebene.
-- Anmeldung (REQ-01, AK-01.1/01.2) über AnmeldungService und Route; TC-36/TC-37 prüfen nur die gespeicherten Hashes.
+- Anmeldung (REQ-01): automatisiert mit TC-45 bis TC-57 nachgewiesen (06.12.2026); offen sind der manuelle Akzeptanztest AT-01 im Browser ([akzeptanztests.md](akzeptanztests.md)) und der Teil von AK-01.1, der die Buchungsfunktionen betrifft (#29).
 - NFR-01 (Zeitverhalten) und NFR-02 (Klickzahl) erst mit der Oberfläche.
 
 ---
 
-**KI-Nutzung:** Testentwurf, Implementierung von TC-23 bis TC-44 und diese Dokumentation erstellt mit Claude Code (Opus) am 04./05.12.2026 nach Freigabe durch den Projektverantwortlichen; Ergänzungen zu TC-27, TC-28 und TC-35 nach einem zusätzlichen ChatGPT-Review; Abschlusslauf vom 06.12.2026 durch Claude Code ergänzt. Die Ergebnisse stammen aus tatsächlichen Testläufen. Die menschliche Prüfung des Quellcodes steht aus.
+**KI-Nutzung:** Testentwurf, Implementierung von TC-23 bis TC-44 und diese Dokumentation erstellt mit Claude Code (Opus) am 04./05.12.2026 nach Freigabe durch den Projektverantwortlichen; Ergänzungen zu TC-27, TC-28 und TC-35 nach einem zusätzlichen ChatGPT-Review; Abschlusslauf vom 06.12.2026 durch Claude Code ergänzt. TC-45 bis TC-57 (#26) am 06.12.2026 mit Claude Code (Opus) nach dem freigegebenen Implementierungsplan entworfen, implementiert und dokumentiert. Die Ergebnisse stammen aus tatsächlichen Testläufen. Die menschliche Prüfung des Quellcodes steht aus.

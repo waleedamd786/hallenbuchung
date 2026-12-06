@@ -18,4 +18,4 @@ Testfälle, Akzeptanztests und Testergebnisse werden in [docs/testing](../docs/t
 
 ## Aktueller Stand
 
-Der Ordner wurde im Rahmen der Projekteinrichtung (Issue #1) vorbereitet. Die automatisierten Tests werden im weiteren Projektverlauf erstellt und ausgeführt. Es liegen hier noch keine Testergebnisse vor.
+Der Ordner wurde im Rahmen der Projekteinrichtung (Issue #1) vorbereitet. Stand 06.12.2026: `integration/` enthält die Integrationstests der Datenzugriffsschicht (TC-20, TC-21, TC-23 bis TC-44) und der Anmeldung über den Flask-Testclient (TC-51 bis TC-57); `unit/` enthält die Unit-Tests des AnmeldungService mit Testattrappe (TC-45 bis TC-50). Ergebnisse stehen in [docs/testing/testfaelle.md](../docs/testing/testfaelle.md).

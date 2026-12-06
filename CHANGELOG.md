@@ -10,6 +10,9 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Integrationstests TC-20, TC-21 und TC-23 bis TC-44 mit Testfalldokumentation in `docs/testing/testfaelle.md` (#25, #35).
 - Review-Checkliste und KI-unterstütztes Reviewprotokoll in `docs/testing/` (#31, #35).
 - `pyproject.toml` (Ruff mit 79/72 Zeichen, E501 und W505; pytest-Konfiguration), `requirements.txt` und `requirements-dev.txt` mit festen Versionen (#31).
+- Anmeldung mit vorhandenen Testkonten (REQ-01): `create_app()` mit Konfiguration über Umgebungsvariablen, `AnmeldungService`, Routen `/anmelden` und `/abmelden`, vorläufige Startseite und Templates; CSRF-Schutz mit Flask-WTF; neutrale Fehlermeldung und Dummy-Hashprüfung gegen das Ermitteln registrierter Konten (#26).
+- Abmelden als ergänzende Funktion ohne eigene Anforderung (#26).
+- Unit-Tests TC-45 bis TC-50 und Integrationstests TC-51 bis TC-57 (#26); manueller Akzeptanztest AT-01 in `docs/testing/akzeptanztests.md` (Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-26.md`; Abschnitt J (Web, Session, Formulare) in der Review-Checkliste.
 
 ### Geändert
 
@@ -20,6 +23,9 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - GitHub Actions installiert die gepinnten Abhängigkeiten aus `requirements-dev.txt` und setzt kein `PYTHONPATH` mehr; der Pfad kommt aus `pyproject.toml` (#31).
 - `.gitignore`: Ignore-Muster für SQLite-Begleitdateien (-journal, -wal, -shm) ergänzt.
 - Traceability-Matrix um teilweise umgesetzte Code- und Testnachweise der Datenzugriffsschicht ergänzt; KI-Nutzung dokumentiert.
+- `NutzerRepository` um `finde(nutzer_id)` erweitert, um den angemeldeten Nutzer aus der Session zu laden; Klassendiagramm im Detailentwurf entsprechend ergänzt (#26).
+- `requirements.txt`: Flask-WTF 1.3.0 und WTForms 3.3.2 ergänzt (#26).
+- Befund S-17 (`__init__.py` mit `create_app()`) behoben; Traceability für REQ-01 und NFR-03, README und Testdokumentation aktualisiert (#26).
 
 ## [v0.3] – 2026-12-03
 
