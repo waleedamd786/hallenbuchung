@@ -63,7 +63,7 @@ Die Testkonten sind ausschließlich fiktive Demo-Daten und keine echten Zugangsd
 | `demo1@example.test` | `Demo1-Passwort!` |
 | `demo2@example.test` | `Demo2-Passwort!` |
 
-Die Anmeldung (REQ-01) ist seit #26 umgesetzt. Die E-Mail-Adresse wird ohne Leerzeichen am Rand und in Kleinschreibung geprüft; bei falschen Zugangsdaten erscheint immer dieselbe neutrale Meldung. TC-36 und TC-37 prüfen die gespeicherten Hashes, TC-45 bis TC-57 die Anmeldung und Abmeldung; der manuelle Akzeptanztest AT-01 steht aus.
+Die Anmeldung (REQ-01) ist seit #26 umgesetzt. Die E-Mail-Adresse wird ohne Leerzeichen am Rand und in Kleinschreibung geprüft; bei falschen Zugangsdaten erscheint immer dieselbe neutrale Meldung. TC-36 und TC-37 prüfen die gespeicherten Hashes, TC-45 bis TC-57 die Anmeldung und Abmeldung. Der Akzeptanztest AT-01 lief automatisiert in Headless Chrome ohne Abweichung; die Ausführung durch den Projektverantwortlichen steht aus.
 
 ## Dokumentation
 - [Produktvision](docs/requirements/01-einleitung.md)

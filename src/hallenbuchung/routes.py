@@ -30,6 +30,11 @@ from hallenbuchung.services.anmeldung_service import AnmeldungService
 
 bp = Blueprint("anmeldung", __name__)
 
+# Schlüssel, unter dem create_app den Service in app.extensions
+# ablegt. Er steht hier, weil das Paket dieses Modul importiert und
+# ein Rückimport aus dem Paket zirkulär wäre.
+ANMELDUNG_SERVICE = "anmeldung_service"
+
 # Session-Schlüssel der einzigen gespeicherten Identitätsangabe.
 SESSION_NUTZER_ID = "nutzer_id"
 
@@ -40,7 +45,7 @@ MELDUNG_UNGUELTIG = "E-Mail-Adresse oder Passwort ist nicht korrekt."
 
 def _anmeldung_service() -> AnmeldungService:
     """Liefere den in ``create_app`` erzeugten AnmeldungService."""
-    return current_app.extensions["anmeldung_service"]
+    return current_app.extensions[ANMELDUNG_SERVICE]
 
 
 @bp.before_app_request

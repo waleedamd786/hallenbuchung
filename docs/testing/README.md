@@ -11,13 +11,13 @@ Dieser Ordner dokumentiert die Qualitätssicherung der Web-Anwendung HallenBuchu
 | [`review-checkliste.md`](review-checkliste.md) | Checkliste der statischen QS | vorhanden |
 | [`reviewprotokoll-25-31.md`](reviewprotokoll-25-31.md) | KI-unterstütztes Review zu #25/#31/#35 mit Befund-IDs, Korrekturen und offenen Punkten | vorhanden; menschliche Prüfung ausstehend |
 | [`reviewprotokoll-26.md`](reviewprotokoll-26.md) | KI-unterstütztes Review zu #26 (Anmeldung) mit Befunden R26-xx und Checkliste A–J | vorhanden; menschliche Prüfung ausstehend |
-| [`akzeptanztests.md`](akzeptanztests.md) | Akzeptanztestfälle mit Bezug zu Anforderungen und Akzeptanzkriterien sowie erwarteten und tatsächlichen Ergebnissen | AT-01 (REQ-01) beschrieben, Ausführung offen |
+| [`akzeptanztests.md`](akzeptanztests.md) | Akzeptanztestfälle mit Bezug zu Anforderungen und Akzeptanzkriterien sowie erwarteten und tatsächlichen Ergebnissen | AT-01 (REQ-01): automatisierter Browserlauf 8/8, menschliche Ausführung offen |
 | `testbericht.md` | Testvorgehen, Ergebnisse der Teststufen, Testabdeckung, bekannte Fehler und abschließendes Urteil | geplant |
 
 Die automatisierten Unit- und Integrationstests werden im Ordner `tests/` abgelegt. Für die automatisierten Tests sind pytest und für die Messung der Testabdeckung pytest-cov vorgesehen.
 
 ## Status
-Dieses Inhaltsverzeichnis gehört zum Projektgerüst (Issue #1). Stand 05.12.2026: Für die Datenzugriffsschicht (#25) liegen Integrationstests mit tatsächlichen Ergebnissen vor (55/55 bestanden, siehe `testfaelle.md`). Service-, Routen-, System- und Akzeptanztests folgen mit den weiteren Issues bis Release v0.9. Stand 06.12.2026 (#26): Für die Anmeldung liegen Unit-Tests (TC-45 bis TC-50) und Integrationstests über den Flask-Testclient (TC-51 bis TC-57) vor; insgesamt 77/77 bestanden. Der Akzeptanztest AT-01 ist beschrieben, aber noch nicht ausgeführt.
+Dieses Inhaltsverzeichnis gehört zum Projektgerüst (Issue #1). Stand 05.12.2026: Für die Datenzugriffsschicht (#25) liegen Integrationstests mit tatsächlichen Ergebnissen vor (55/55 bestanden, siehe `testfaelle.md`). Service-, Routen-, System- und Akzeptanztests folgen mit den weiteren Issues bis Release v0.9. Stand 06.12.2026 (#26): Für die Anmeldung liegen Unit-Tests (TC-45 bis TC-50) und Integrationstests über den Flask-Testclient (TC-51 bis TC-57) vor; insgesamt 77/77 bestanden. Der Akzeptanztest AT-01 lief automatisiert in Headless Chrome (8/8 wie erwartet); die menschliche Ausführung steht aus.
 
 ## Weitere Dokumentation
 - [Anforderungsdokumentation](../requirements/README.md)

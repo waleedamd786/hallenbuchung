@@ -25,15 +25,13 @@ from hallenbuchung.repositories.datenbank import initialisiere_datenbank
 from hallenbuchung.repositories.sqlite_repository import (
     SqliteNutzerRepository,
 )
+from hallenbuchung.routes import ANMELDUNG_SERVICE
 from hallenbuchung.routes import bp as routen
 from hallenbuchung.services.anmeldung_service import AnmeldungService
 
 # Namen der Umgebungsvariablen für die lokale Konfiguration.
 UMGEBUNG_SECRET_KEY = "HALLENBUCHUNG_SECRET_KEY"
 UMGEBUNG_DATENBANK = "HALLENBUCHUNG_DATENBANK"
-
-# Schlüssel, unter dem der Service in app.extensions liegt.
-ANMELDUNG_SERVICE = "anmeldung_service"
 
 DATENBANK_DATEINAME = "hallenbuchung.db"
 
@@ -75,7 +73,7 @@ def create_app(test_config: Mapping[str, Any] | None = None) -> Flask:
     # ist bewusst nicht vorgesehen (Entscheidung zu #26).
     if not app.config["SECRET_KEY"]:
         raise RuntimeError(
-            f"Kein SECRET_KEY gesetzt. Bitte die Umgebungsvariable "
+            "Kein SECRET_KEY gesetzt. Bitte die Umgebungsvariable "
             f"{UMGEBUNG_SECRET_KEY} setzen."
         )
 

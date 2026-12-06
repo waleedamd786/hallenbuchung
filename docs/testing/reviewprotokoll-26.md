@@ -1,14 +1,16 @@
 # Reviewprotokoll – Anmeldung REQ-01 (Issue #26)
 
 > **Prüfarten, klar getrennt:**
-> - **KI-unterstütztes Review:** Claude Code (Opus), 06.12.2026, während und nach der Implementierung anhand der [Review-Checkliste](review-checkliste.md), Abschnitte A–J.
+> - **KI-unterstütztes Review 1:** Claude Code (Opus), 06.12.2026, während und nach der Implementierung anhand der [Review-Checkliste](review-checkliste.md), Abschnitte A–J (R26-01 bis R26-10).
+> - **KI-unterstütztes Review 2:** Claude Code (Opus), 06.12.2026, erneute unabhängige Prüfung des Commits `b12437b` anhand derselben Checkliste (R26-11 bis R26-14).
+> - **Automatisierter Browserlauf AT-01:** Claude Code mit Headless Chrome 158 über das DevTools-Protokoll, 8/8 Schritte wie erwartet ([akzeptanztests.md](akzeptanztests.md)); keine menschliche Prüfung.
 > - **Werkzeugläufe:** Ruff (Projektkonfiguration und erweiterter, informativer Lauf) sowie pytest mit Zweigüberdeckung, ausgeführt durch Claude Code (Abschnitte 1 und 3).
 > - **Skriptgestützte Analysen:** Token-Analyse auf Inline-Kommentare, Zeilenlängen der Templates, Laufzeitmessung der Anmeldung, Start über die Flask-CLI (Claude Code, 06.12.2026; die Skripte liegen nicht im Repository).
-> - **Menschliche Quellcodeprüfung, persönliche Testausführung und Akzeptanztest AT-01:** **ausstehend**. Die Spalte „Menschliche Prüfung“ in Abschnitt 4 füllt der Projektverantwortliche selbst aus.
+> - **Menschliche Quellcodeprüfung, persönliche Testausführung und menschliche Ausführung von AT-01:** **ausstehend**. Die Spalte „Menschliche Prüfung“ in Abschnitt 4 füllt der Projektverantwortliche selbst aus.
 
 | Angabe | Inhalt |
 |---|---|
-| Prüfgegenstand | Arbeitsstand auf Branch `req-01-anmeldung` (Basis `06b0a52`), noch nicht committet |
+| Prüfgegenstand | Review 1: Arbeitsstand auf Branch `req-01-anmeldung` (Basis `06b0a52`), daraus Commit `b12437b`. Review 2: Commit `b12437b`; die Korrekturen R26-11 und R26-12 sind noch nicht committet |
 | Dateien (Code) | `src/hallenbuchung/__init__.py`, `routes.py`, `services/anmeldung_service.py`, `templates/base.html`, `anmelden.html`, `start.html`; Erweiterung in `repositories/schnittstellen.py` und `repositories/sqlite_repository.py`; `requirements.txt` |
 | Dateien (Tests) | `tests/unit/test_anmeldung_service.py` (TC-45 bis TC-50), `tests/integration/test_anmeldung_routen.py` (TC-51 bis TC-57) |
 | Grundlage | Freigegebener Implementierungsplan Fassung 2; REQ-01, UC-01, AK-01.1/01.2, NFR-03/QS-03; Entwurf §2, §2.1, §2.2; ADR-01; CLAUDE.md; [Coding-Standard](../coding-standard.md); Vorlesung Kapitel 5 (Kommentare, Verständlichkeit) |
@@ -41,6 +43,10 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in Abschn
 | R26-08 | Hinweis | Ohne SECRET_KEY bricht `flask run` mit Traceback ab; die letzte Zeile enthält die verständliche Meldung (Flask-CLI-Probe) | Entspricht Entscheidung 5 (kontrollierter Abbruch); AT-01 Schritt 8 prüft die Meldung | dokumentiert |
 | R26-09 | Hinweis | Das Paket `hallenbuchung` importiert seit `__init__.py` Flask; auch die Repository-Tests laden Flask mit | Ohne Auswirkung; die 55 bestehenden Testfälle bestehen unverändert | konform |
 | R26-10 | Hinweis | Entwurfserweiterung `NutzerRepository.finde` und `AnmeldungService.angemeldeter_nutzer` | Vom Projektverantwortlichen freigegeben; in [entwurf.md](../design/entwurf.md) §2 (Klassendiagramm) und im Abschnitt „Erweiterung für REQ-01“ dokumentiert | dokumentiert |
+| R26-11 | Niedrig | Der Schlüssel `"anmeldung_service"` stand doppelt: als Konstante `ANMELDUNG_SERVICE` in `__init__.py` und als Literal in `routes.py` (`_anmeldung_service`). Eine Umbenennung an nur einer Stelle hätte erst zur Laufzeit einen `KeyError` ausgelöst (Checkliste A3, D1) | Konstante nach `routes.py` verschoben, dort verwendet und in `__init__.py` importiert; Blockkommentar begründet den Ort (Vermeidung eines zirkulären Imports). Nachweis: Ruff 0 Meldungen, 77 passed | behoben (nicht committet) |
+| R26-12 | Hinweis | `__init__.py`: erster Teil der Fehlermeldung als f-String ohne Platzhalter | `f`-Präfix entfernt; Meldungstext unverändert (TC-57, AT-01 Schritt 8) | behoben (nicht committet) |
+| R26-13 | Hinweis | Die E-Mail-Normalisierung setzt voraus, dass gespeicherte Adressen kleingeschrieben sind; `schema.sql` erzwingt das nicht | Für den MVP ausreichend: Es gibt nur die zwei kleingeschriebenen Demo-Konten und keine Registrierung. Keine Schemaänderung (außerhalb von #26) | dokumentiert |
+| R26-14 | Niedrig | Protokollkopf beschrieb den Prüfgegenstand nach dem Commit noch als „nicht committet“ | Kopf und Prüfarten aktualisiert | behoben |
 
 ## 3. Dynamische Prüfung (Abschlusslauf 06.12.2026)
 
@@ -51,6 +57,10 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in Abschn
 | Zeilenüberdeckung | 240 / 240 = 100 % (u. a. `__init__.py` 26/26, `routes.py` 38/38, `anmeldung_service.py` 25/25) |
 | Zweigüberdeckung | 24 / 24 = 100 % (`__init__.py` 4/4, `routes.py` 8/8, `anmeldung_service.py` 6/6, `sqlite_repository.py` 6/6) |
 | Flask-CLI-Probe | `flask --app hallenbuchung routes` mit gesetztem Schlüssel und Datenbank im Scratchpad: vier Routen (`/`, `GET`/`POST /anmelden`, `POST /abmelden`), Exitcode 0. Ohne Schlüssel: `RuntimeError`, kein Datenbankverzeichnis angelegt |
+
+**Kombinierter Kontrolllauf nach Review 2** (06.12.2026, Befehle wie in CLAUDE.md: `ruff check .`, danach `pytest --cov=hallenbuchung --cov-branch --cov-report=term-missing`): Ruff „All checks passed!“; **77 passed in 17,11 s**, Exitcode 0; Zeilen 241 / 241 = 100 % (`routes.py` jetzt 39 Anweisungen wegen R26-11), Zweige 24 / 24 = 100 %; keine nicht abgedeckten Zeilen. Der erweiterte Ruff-Lauf ergab ebenfalls 0 Meldungen.
+
+**Automatisierter Browserlauf AT-01** (06.12.2026, Headless Chrome 158.0.8127.108, DevTools-Protokoll): 8 von 8 Schritten wie erwartet; Session-Cookie mit `HttpOnly` und `SameSite=Lax`. Einzelheiten: [akzeptanztests.md](akzeptanztests.md).
 
 NFR-05 betrifft den BuchungService und ist weiterhin nicht messbar. Einzelheiten zu den Testfällen: [testfaelle.md](testfaelle.md), Abschnitt 3.1.
 
@@ -75,7 +85,7 @@ Spalte **Menschliche Prüfung**: vom Projektverantwortlichen nach eigener Quellc
 | C2 | erfüllt | Namenskonventionen; Ruff `N` 0 Meldungen | Werkzeug | ausstehend |
 | C3 | erfüllt | Deutsche Fachbezeichner wie im Entwurf (`AnmeldungService`, `anmelden`, `angemeldeter_nutzer`, `finde`) | KI | ausstehend |
 | C4 | erfüllt | Typangaben an allen öffentlichen Schnittstellen; Ruff `ANN` 0 Meldungen (R26-03) | KI, Werkzeug | ausstehend |
-| D1 | erfüllt | Keine vermeidbaren Wiederholungen; SQL von `finde` folgt dem Muster von `finde_nach_email` | KI | ausstehend |
+| D1 | erfüllt | Keine vermeidbaren Wiederholungen mehr nach R26-11; SQL von `finde` folgt dem Muster von `finde_nach_email` | KI | ausstehend |
 | D2 | erfüllt | Klare Verantwortungen: Route (HTTP, Session), Service (Prüfung), Repository (Daten) | KI | ausstehend |
 | D3 | erfüllt | Explizite Zeilenzuordnung über vorhandenen Konverter `_nutzer` | KI | ausstehend |
 | E1 | erfüllt | Ablehnung ist kein Fehlerfall (`None`); keine neue Fehlerklasse; technische Datenbankfehler unverändert | KI | ausstehend |
@@ -96,7 +106,7 @@ Spalte **Menschliche Prüfung**: vom Projektverantwortlichen nach eigener Quellc
 | I2 | erfüllt | 77/77; Zeilen- und Zweigüberdeckung je Modul ausgewiesen (Abschnitt 3) | Werkzeug | ausstehend |
 | I3 | erfüllt | Traceability, Testfälle, Akzeptanztest, README, CHANGELOG, KI-Nutzung aktualisiert | KI | ausstehend |
 | J1 | erfüllt | `CSRFProtect` zentral; Token in Anmelde- und Abmeldeformular; TC-54 (ohne Token 400) | KI, Werkzeug | ausstehend |
-| J2 | erfüllt | Nur `nutzer_id` als Identitätsangabe; `session.clear()` bei Anmeldung, Abmeldung und unbekannter ID; TC-52, TC-55, TC-56. Das `csrf_token` von Flask-WTF liegt technisch bedingt zusätzlich in der Session | KI, Werkzeug | ausstehend |
+| J2 | erfüllt | Nur `nutzer_id` als Identitätsangabe; `session.clear()` bei Anmeldung, Abmeldung und unbekannter ID; TC-52, TC-55, TC-56. Das `csrf_token` von Flask-WTF liegt technisch bedingt zusätzlich in der Session. Im Browserlauf: Cookie `HttpOnly`, `SameSite=Lax` | KI, Werkzeug, Browserlauf | ausstehend |
 | J3 | erfüllt | SECRET_KEY nur aus `HALLENBUCHUNG_SECRET_KEY`, Prüfung vor der Datenbankinitialisierung, kein Ersatzwert; TC-57. Testschlüssel nur in der Testdatei | KI, Werkzeug | ausstehend |
 | J4 | erfüllt mit Hinweis | Eine neutrale Meldung (TC-53); Dummy-Hashprüfung (TC-47); Grenzen in R26-04 | KI, Werkzeug, Skript | ausstehend |
 | J5 | erfüllt | Templates erhalten nur `g.nutzer.email`; Autoescaping aktiv; TC-52/TC-53 prüfen, dass kein Hash ausgegeben wird | KI, Werkzeug | ausstehend |
@@ -108,11 +118,11 @@ Ergebnis der KI-, werkzeug- und skriptgestützten Bewertung: Alle betroffenen Pu
 
 1. Menschliche Quellcodeprüfung durch den Projektverantwortlichen; Spalte „Menschliche Prüfung“ ausfüllen.
 2. Persönliche Ausführung von Ruff und pytest auf diesem Stand.
-3. Manueller Akzeptanztest AT-01 im Browser ([akzeptanztests.md](akzeptanztests.md)).
+3. Menschliche Ausführung von AT-01 im Browser ([akzeptanztests.md](akzeptanztests.md)); der automatisierte Browserlauf (8/8) ersetzt sie nicht.
 4. R26-05: verständliche Fehlerseite bei abgelaufenem CSRF-Token (Vorschlag, nicht beauftragt).
 5. GitHub-Actions-Lauf nach dem Push (Installation von Flask-WTF und WTForms aus `requirements.txt`).
 6. AK-01.1 „Buchungsfunktionen aufrufen“ mit #29.
 
 ---
 
-**KI-Nutzung:** Review, Werkzeugläufe und Protokoll mit Claude Code (Opus) am 06.12.2026. Alle Messwerte stammen aus tatsächlichen Läufen; eine menschliche Prüfung wird nicht behauptet.
+**KI-Nutzung:** Reviews 1 und 2, Werkzeugläufe, automatisierter Browserlauf und Protokoll mit Claude Code (Opus) am 06.12.2026. Alle Messwerte stammen aus tatsächlichen Läufen; eine menschliche Prüfung wird nicht behauptet.

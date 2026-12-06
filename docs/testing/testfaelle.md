@@ -75,6 +75,8 @@ Testorakel: AK-01.1/AK-01.2, UC-01, Entwurf §2.1 und die Entscheidungen des Pro
 
 **Abschlusslauf am 06.12.2026** (Claude Code, Branch `req-01-anmeldung`, `.venv` mit Python 3.12.10, Flask 3.1.3, Flask-WTF 1.3.0): Ruff ohne Befunde (Exitcode 0); `pytest -p no:cacheprovider --cov=hallenbuchung --cov-branch --cov-report=term-missing` → **77 passed in 19,42 s**, 0 fehlgeschlagen, Exitcode 0. Davon sind 55 Ausführungen die unveränderten Fälle TC-20 bis TC-44 und 22 Ausführungen die neuen Fälle TC-45 bis TC-57.
 
+**Kontrolllauf nach Review 2** (06.12.2026, Claude Code; Korrekturen R26-11/R26-12): Ruff ohne Befunde; `pytest --cov=hallenbuchung --cov-branch --cov-report=term-missing` → **77 passed in 17,11 s**, Exitcode 0; Zeilen 241 / 241, Zweige 24 / 24 (`routes.py` 39 / 39).
+
 **Zählweise:** 13 neue Testfunktionen mit 22 Ausführungen (6 Unit-Funktionen mit 12, 7 Integrationsfunktionen mit 10 Ausführungen). Gesamt: 37 Testfunktionen, 77 Ausführungen. Eine persönliche Ausführung durch den Projektverantwortlichen steht für diesen Stand aus.
 
 | ID | Bezug | Vorbedingung / Eingabe | Erwartetes Ergebnis (Quelle) | Tatsächliches Ergebnis | Urteil |
@@ -92,6 +94,8 @@ Testorakel: AK-01.1/AK-01.2, UC-01, Entwurf §2.1 und die Entscheidungen des Pro
 | TC-55 | Abmelden (Entscheidung 2) | Angemeldet; `POST /abmelden` mit gültigem Token | 302 auf `/`; Session leer; Startseite zeigt Gaststatus und Link „Anmelden“ | wie erwartet | bestanden |
 | TC-56 | Entwurf §2.1, Erweiterung #26 | Session mit `nutzer_id = 999` (Konto existiert nicht) | Gaststatus; `nutzer_id` aus der Session entfernt | wie erwartet | bestanden |
 | TC-57 | Entscheidung 5 | `create_app()` ohne `HALLENBUCHUNG_SECRET_KEY` und ohne Testkonfiguration; Datenbankpfad unter `tmp_path` | `RuntimeError`; weder Datenbankdatei noch Verzeichnis angelegt (Prüfung vor der Initialisierung) | wie erwartet | bestanden |
+
+**Browserprüfung:** AT-01 wurde zusätzlich automatisiert in Headless Chrome 158 ausgeführt (8/8 Schritte wie erwartet); die menschliche Ausführung ist offen ([akzeptanztests.md](akzeptanztests.md)).
 
 **Grenzen:** Gleiche Antwortzeiten werden nicht automatisiert getestet, weil solche Tests zeitabhängig und unzuverlässig wären. TC-47 weist nur nach, dass die Dummy-Prüfung ausgeführt wird; eine informative Messung steht im [Reviewprotokoll #26](reviewprotokoll-26.md). AK-01.1 („darf die Buchungsfunktionen aufrufen“) ist nur für den Anmeldestatus nachgewiesen; die Buchungsfunktionen folgen mit #29.
 
@@ -114,6 +118,8 @@ Testorakel: AK-01.1/AK-01.2, UC-01, Entwurf §2.1 und die Entscheidungen des Pro
 | übrige Module (`fehler.py`, `models.py`, `datenbank.py`, `schnittstellen.py`) | 73 / 73 | 0 / 0 |
 | **Gesamt** | **240 / 240 = 100 %** | **24 / 24 = 100 %** |
 
+Im Kontrolllauf nach Review 2 hat `routes.py` durch die Konstante aus R26-11 39 Anweisungen; Gesamt 241 / 241 Zeilen und 24 / 24 Zweige, weiterhin 100 %.
+
 Die Überdeckung der Läufe vom 05.12. und 06.12. (vor #26) betrifft das damalige Paket `hallenbuchung` (Modelle, Fehler und Repositorys); der Lauf zu #26 zusätzlich App-Factory, Routen und AnmeldungService. Der BuchungService ist in keinem Lauf enthalten. **NFR-05** (mindestens 80 % Zweigüberdeckung im BuchungService) ist deshalb noch **nicht messbar**.
 
 ## 5. Wirksamkeitsprobe
@@ -128,7 +134,7 @@ S-30 (aus dem ChatGPT-Review): Am 05.12.2026 nachgestellt. Mit der Datumsregel o
 
 - TC-01 bis TC-10 (Service-Unit-Tests mit Testattrappen) und NFR-05.
 - TC-22 (Flask-Testclient) und AK-04.4 auf Service-/Request-Ebene.
-- Anmeldung (REQ-01): automatisiert mit TC-45 bis TC-57 nachgewiesen (06.12.2026); offen sind der manuelle Akzeptanztest AT-01 im Browser ([akzeptanztests.md](akzeptanztests.md)) und der Teil von AK-01.1, der die Buchungsfunktionen betrifft (#29).
+- Anmeldung (REQ-01): automatisiert mit TC-45 bis TC-57 und einem automatisierten Browserlauf von AT-01 nachgewiesen (06.12.2026); offen sind die menschliche Ausführung von AT-01 ([akzeptanztests.md](akzeptanztests.md)) und der Teil von AK-01.1, der die Buchungsfunktionen betrifft (#29).
 - NFR-01 (Zeitverhalten) und NFR-02 (Klickzahl) erst mit der Oberfläche.
 
 ---
