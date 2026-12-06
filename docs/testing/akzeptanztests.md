@@ -111,6 +111,64 @@
 - Die Startdaten enthalten keine Stadt ohne Halle. Das leere Ergebnis (Schritt 8) ist deshalb nur über die Adresse erreichbar, nicht über das Auswahlfeld.
 - AT-02 misst keine Antwortzeiten; NFR-01 betrifft die Zeitfensteranzeige (#28).
 
+## AT-03 – Zeitfenster und Belegungsstatus (REQ-03)
+
+| Angabe | Inhalt |
+|---|---|
+| Bezug | REQ-03.1, REQ-03.2; AK-03.1, AK-03.2; US-03; UC-03 mit Alternativszenario 3a und Nachbedingung „keine Buchung“; NFR-01 (informativ); Issue #28 |
+| Automatisierte Entsprechung | TC-68 bis TC-85 ([testfaelle.md](testfaelle.md), Abschnitt 3.3) |
+| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK`; nicht angemeldet (Gast). Testbuchungen werden mit einem SQLite-Werkzeug direkt in diese Testdatenbank geschrieben, weil das Buchen erst mit #29 umgesetzt wird |
+| Testdaten | Demo-Halle Nord (Halle 1) und Demo-Halle Süd (Halle 2); 10.12.2026 und 11.12.2026; Testbuchungen für Halle 1 am 10.12.2026 |
+
+| Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|
+| 1 | `http://127.0.0.1:5000/` als Gast öffnen | Hallenübersicht; je Halle ein Link „Zeitfenster anzeigen“ | offen | offen |
+| 2 | Bei „Demo-Halle Nord“ „Zeitfenster anzeigen“ wählen | Seite „Zeitfenster: Demo-Halle Nord (Flensburg)“ mit Datumsfeld und Hinweis „Bitte ein Datum wählen.“ | offen | offen |
+| 3 | Datum 10.12.2026 wählen und „Anzeigen“ betätigen | Adresse endet auf `?datum=2026-12-10`; „Datum: 10.12.2026“ | offen | offen |
+| 4 | Zeitfenster ansehen | Fünf Zeitfenster 17:00–18:00 bis 21:00–22:00, alle „frei“ (AK-03.1) | offen | offen |
+| 5 | Testbuchung Halle 1, 10.12.2026, Zeitfenster 2 in die Testdatenbank schreiben | Eine Buchung vorhanden | offen | offen |
+| 6 | Seite neu laden | 18:00–19:00 „belegt“ (AK-03.2) | offen | offen |
+| 7 | Übrige Zeitfenster ansehen | Die anderen vier „frei“ | offen | offen |
+| 8 | Zeitfenster 1, 3, 4 und 5 ebenso buchen, Seite neu laden | Alle fünf „belegt“, keine Fehlermeldung (UC-03 3a) | offen | offen |
+| 9 | Demo-Halle Süd am 10.12.2026 und Demo-Halle Nord am 11.12.2026 öffnen | Jeweils alle fünf „frei“ | offen | offen |
+| 10 | Buchungen in der Testdatenbank vor und nach weiteren Abrufen vergleichen | Unverändert fünf Buchungen; die Anzeige ändert nichts | offen | offen |
+
+| Gesamturteil | Prüfer | Datum | Anmerkungen |
+|---|---|---|---|
+| offen | offen | offen | – |
+
+### AT-03 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
+
+| Angabe | Inhalt |
+|---|---|
+| Durchführung | Claude Code (Opus), 07.12.2026, 00:22 Uhr Ortszeit |
+| Browser | Google Chrome 158.0.8127.108 im Headless-Modus (`--headless=new`) mit eigenem, temporärem Profil; gesteuert über das Chrome DevTools Protocol |
+| Werkzeug | Skript nur mit der Python-Standardbibliothek (Grundgerüst aus AT-01/AT-02), außerhalb des Repositorys im Scratchpad; keine neue Projektabhängigkeit. Klicks auf den Hallenlink und „Anzeigen“, Datum per JavaScript im Datumsfeld gesetzt; Testbuchungen mit `sqlite3` direkt in die isolierte Datenbank geschrieben |
+| Umgebung | Windows 10, Python 3.12.10 (`.venv`), Flask 3.1.3; Start mit `flask --app hallenbuchung run` (Port 5059); zufälliger `HALLENBUCHUNG_SECRET_KEY`; neue, isolierte Datenbank im Scratchpad über `HALLENBUCHUNG_DATENBANK` |
+| Codestand | Branch `req-03-zeitfenster`, Arbeitsstand vor dem Commit auf Basis `8c28c23` (Prüfgegenstand im [Reviewprotokoll #28](reviewprotokoll-28.md)) |
+
+| Schritt | Beobachtetes Ergebnis | Erwartung erfüllt |
+|---|---|---|
+| 1 | Gaststatus; Titel „Hallenübersicht“; Links `/hallen/1/zeitfenster`, `/hallen/2/zeitfenster`, `/hallen/3/zeitfenster` | ja |
+| 2 | Adresse `/hallen/1/zeitfenster`; Titel „Zeitfenster: Demo-Halle Nord (Flensburg)“; Hinweis „Bitte ein Datum wählen.“ | ja |
+| 3 | Adresse `/hallen/1/zeitfenster?datum=2026-12-10`; „Datum: 10.12.2026“; 0 Buchungen in der Datenbank | ja |
+| 4 | Zeiten 17:00–18:00, 18:00–19:00, 19:00–20:00, 20:00–21:00, 21:00–22:00; alle „frei“ | ja |
+| 5 | Testbuchung Halle 1, 10.12.2026, Zeitfenster 2 geschrieben | ja |
+| 6 | Nach dem Neuladen 18:00–19:00 „belegt“ | ja |
+| 7 | Status frei, belegt, frei, frei, frei | ja |
+| 8 | Nach vier weiteren Testbuchungen alle fünf „belegt“; keine Fehlermeldung | ja |
+| 9 | Demo-Halle Süd am 10.12.2026 und Demo-Halle Nord am 11.12.2026: jeweils alle fünf „frei“ | ja |
+| 10 | Fünf Buchungen vor und nach drei weiteren Abrufen (gültig, ungültiges Datum, unbekannte Halle) identisch | ja |
+
+**Zusätzliche Beobachtungen:** `?datum=2026-02-30` zeigt „Ungültiges Datum. Bitte ein Datum im Format JJJJ-MM-TT wählen.“ ohne Zeitfenster; Halle 999 zeigt „Diese Halle gibt es nicht.“ ohne Zeitfenster. **Informative Browsermessung NFR-01:** Nach Auffüllen auf 1.000 Buchungen zehnmal neu geladen; Navigation bis `loadEventEnd` Median 9,7 ms, Maximum 10,3 ms (Einzelwerte im [Reviewprotokoll #28](reviewprotokoll-28.md), Abschnitt 4).
+
+**Ergebnis des automatisierten Laufs:** 10 von 10 Schritten wie erwartet. Die menschliche Ausführung im sichtbaren Browser (Tabelle oben) bleibt offen.
+
+**Hinweise:**
+- Der automatisierte Lauf ersetzt nicht den Blick einer Person auf Darstellung und Verständlichkeit.
+- Testbuchungen entstehen bis #29 nur direkt in der Testdatenbank, nie in einer lokal genutzten Datenbank.
+
 ---
 
-**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
+**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.

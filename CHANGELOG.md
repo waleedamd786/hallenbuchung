@@ -15,6 +15,8 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Unit-Tests TC-45 bis TC-50 und Integrationstests TC-51 bis TC-57 (#26); Akzeptanztest AT-01 in `docs/testing/akzeptanztests.md` (automatisierter Browserlauf in Headless Chrome 8/8 wie erwartet, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-26.md`; Abschnitt J (Web, Session, Formulare) in der Review-Checkliste.
 - Hallenübersicht mit Stadtfilter (REQ-02): `HallenService` mit `hallen_anzeigen`, Startseite `/` mit allen Hallen (Name, Stadt), Stadtfilter über den GET-Parameter `stadt`, Zurücksetzen und Hinweis bei leerem Ergebnis; ohne Anmeldung nutzbar (#27).
 - Unit-Tests TC-58 bis TC-61 und Integrationstests TC-62 bis TC-67 (#27); Akzeptanztest AT-02 (automatisierter Browserlauf in Headless Chrome 8/8 wie erwartet, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-27.md`.
+- Zeitfenster mit Belegungsstatus (REQ-03): `HallenService.zeitfenster_anzeigen`, `ist_belegt` und `halle_anzeigen`; Route `/hallen/<id>/zeitfenster?datum=JJJJ-MM-TT` mit Status frei oder belegt, verständlichen Hinweisen bei unbekannter Halle oder ungültigem Datum und Link je Halle in der Übersicht; ohne Anmeldung nutzbar, rein lesend (#28).
+- Unit-Tests TC-68 bis TC-72 und Integrationstests TC-73 bis TC-85 einschließlich NFR-06-Nachweis in der Anzeige (TC-84) und Zeitmessung NFR-01 bei 1.000 Buchungen (TC-85); Akzeptanztest AT-03 (automatisierter Browserlauf 10/10, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-28.md` mit Qualitätsnachweis NFR-01 (#28).
 
 ### Geändert
 
@@ -30,6 +32,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Schlüssel des AnmeldungService in `app.extensions` nur noch an einer Stelle definiert (Befund R26-11, #26).
 - Vorläufige Startseite durch die Hallenübersicht ersetzt; Blueprint von `anmeldung` in `web` umbenannt, Pfade unverändert (R27-01, #27).
 - Detailentwurf: Umsetzungsschritt des HallenService für REQ-02 vermerkt, Klassendiagramm unverändert (R27-04, #27).
+- HallenService-Konstruktor um Zeitfenster- und Buchungs-Repository vervollständigt; Klassendiagramm um `halle_anzeigen` ergänzt (R28-04); Tests zu #27 an Konstruktor und dritte Tabellenspalte angepasst, Orakel unverändert (R28-10, #28).
 - Befund S-17 (`__init__.py` mit `create_app()`) behoben; Traceability für REQ-01 und NFR-03, README und Testdokumentation aktualisiert (#26).
 
 ## [v0.3] – 2026-12-03

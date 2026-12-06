@@ -1,0 +1,52 @@
+{#
+  Vorlage zeitfenster.html: Zeitfenster einer Halle mit Status frei
+  oder belegt für ein gewähltes Datum (UC-03). Autor: waleedamd786;
+  erstellt: 07.12.2026; Bezug: REQ-03.1, REQ-03.2, AK-03.1, AK-03.2,
+  ADR-03, Issue #28. Anzahl und Uhrzeiten kommen nur aus den Daten
+  ("eintraege"), nie aus dieser Vorlage. Rein lesend, deshalb ein
+  GET-Formular ohne CSRF-Token. Ohne "halle" ist nur "fehler"
+  gesetzt (unbekannte Halle). KI-Unterstützung: Claude Code (Opus).
+  Prüfung durch den Projektverantwortlichen steht aus.
+-#}
+{% extends "base.html" %}
+{% block titel %}Zeitfenster – HallenBuchung{% endblock %}
+{% block inhalt %}
+  {% if halle %}
+    <h1>Zeitfenster: {{ halle.name }} ({{ halle.stadt }})</h1>
+    <form method="get"
+          action="{{ url_for('web.zeitfenster', halle_id=halle.id) }}">
+      <label for="datum">Datum</label>
+      <input id="datum" name="datum" type="date"
+             value="{{ datum.isoformat() if datum else '' }}" required>
+      <button type="submit">Anzeigen</button>
+    </form>
+  {% else %}
+    <h1>Zeitfenster</h1>
+  {% endif %}
+  {% if fehler %}
+    <p role="alert">{{ fehler }}</p>
+  {% endif %}
+  {% if datum %}
+    <p id="gewaehltes-datum">Datum: {{ datum.strftime('%d.%m.%Y') }}</p>
+    <table id="zeitfenster">
+      <thead>
+        <tr><th scope="col">Zeit</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody>
+        {% for fenster, belegt in eintraege %}
+          <tr data-nummer="{{ fenster.nummer }}"
+              data-status="{{ 'belegt' if belegt else 'frei' }}">
+            <td>{{ fenster.beginn.strftime('%H:%M') }}–
+              {{- fenster.ende.strftime('%H:%M') }}</td>
+            <td>{{ 'belegt' if belegt else 'frei' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="2">Keine Zeitfenster hinterlegt.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% elif halle and not fehler %}
+    <p id="datum-waehlen">Bitte ein Datum wählen.</p>
+  {% endif %}
+  <p><a href="{{ url_for('web.start') }}">Zur Hallenübersicht</a></p>
+{% endblock %}

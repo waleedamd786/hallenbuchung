@@ -1,34 +1,61 @@
-"""Modul hallen_service: Hallenübersicht und Stadtfilter.
+"""Modul hallen_service: Hallenübersicht, Zeitfenster und Belegung.
 
 Der HallenService liefert die vorhandenen Hallen, auf Wunsch nur die
-Hallen einer Stadt. Er kennt nur die abstrakte Schnittstelle
-``HalleRepository`` und enthält weder SQL noch HTTP-Logik (ADR-01).
-Zeitfenster und Belegungsstatus (REQ-03) folgen mit Issue #28; erst
-dann erhält der Service die weiteren Repositorys aus Entwurf §2.
+Hallen einer Stadt (REQ-02), und für eine Halle und ein Datum die
+hinterlegten Zeitfenster mit ihrem Belegungsstatus (REQ-03). Er
+kennt nur die abstrakten Repository-Schnittstellen und enthält weder
+SQL noch HTTP-Logik (ADR-01). Anzahl und Uhrzeiten der Zeitfenster
+stammen ausschließlich aus den Startdaten (ADR-03, NFR-06).
 
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 06.12.2026
 Bezug: REQ-02.1, REQ-02.2; US-02; UC-02, UC-08; AK-02.1, AK-02.2;
-NFR-01 (Rahmen, Nachweis mit #28); ADR-01; Entwurf §2; Issue #27
-KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
-Arbeitsauftrag zu Issue #27. Prüfung durch den
+ADR-01; Entwurf §2; Issue #27
+Überarbeitet: 07.12.2026, Issue #28: Zeitfenster und Belegungsstatus
+(REQ-03.1, REQ-03.2; US-03; UC-03; AK-03.1, AK-03.2; NFR-01, NFR-06;
+ADR-02, ADR-03); Konstruktor um ZeitfensterRepository und
+BuchungRepository ergänzt (freigegebener Umsetzungsschritt R27-04).
+KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach den
+Arbeitsaufträgen zu #27 und #28. Prüfung durch den
 Projektverantwortlichen steht aus.
 """
 
-from hallenbuchung.models import Halle
-from hallenbuchung.repositories.schnittstellen import HalleRepository
+from datetime import date
+
+from hallenbuchung.fehler import UngueltigeAuswahlError
+from hallenbuchung.models import Halle, Zeitfenster
+from hallenbuchung.repositories.schnittstellen import (
+    BuchungRepository,
+    HalleRepository,
+    ZeitfensterRepository,
+)
 
 
 class HallenService:
-    """Zeigt Hallen an und filtert sie nach Stadt (REQ-02)."""
+    """Zeigt Hallen, Zeitfenster und deren Belegung an (REQ-02, 03).
 
-    def __init__(self, halle_repository: HalleRepository) -> None:
+    Alle Operationen sind rein lesend; der Service legt keine
+    Buchung an und verändert keine (UC-03, Nachbedingung).
+    """
+
+    def __init__(
+        self,
+        halle_repository: HalleRepository,
+        zeitfenster_repository: ZeitfensterRepository,
+        buchung_repository: BuchungRepository,
+    ) -> None:
         """Initialisiere den Service.
 
         Args:
             halle_repository: Lesender Zugriff auf Hallen.
+            zeitfenster_repository: Lesender Zugriff auf die
+                hinterlegten Zeitfenster.
+            buchung_repository: Zugriff auf Buchungen; hier nur
+                für die lesende Belegungsprüfung genutzt.
         """
         self._halle_repository = halle_repository
+        self._zeitfenster_repository = zeitfenster_repository
+        self._buchung_repository = buchung_repository
 
     def hallen_anzeigen(self, stadt: str | None) -> list[Halle]:
         """Liefere alle Hallen oder nur die Hallen einer Stadt.
@@ -48,3 +75,62 @@ class HallenService:
         # der Gesamtübersicht, deshalb gilt es als "kein Filter".
         stadtfilter = stadt.strip() if stadt is not None else ""
         return self._halle_repository.liste(stadtfilter or None)
+
+    def halle_anzeigen(self, halle_id: int) -> Halle:
+        """Liefere die gewählte Halle für die Zeitfensteransicht.
+
+        Args:
+            halle_id: ID der gewählten Halle.
+
+        Returns:
+            Die Halle mit Name und Stadt.
+
+        Raises:
+            UngueltigeAuswahlError: Wenn keine Halle mit dieser ID
+                existiert (Vorbedingung von UC-03).
+        """
+        halle = self._halle_repository.finde(halle_id)
+        if halle is None:
+            raise UngueltigeAuswahlError(f"Unbekannte Halle {halle_id}")
+        return halle
+
+    def zeitfenster_anzeigen(
+        self, halle_id: int, datum: date
+    ) -> list[Zeitfenster]:
+        """Liefere die Zeitfenster einer Halle für ein Datum.
+
+        Die Zeitfenster gelten für alle Hallen und Tage gleich; das
+        Datum ist Teil der Auswahl aus UC-03 und wird für die
+        Belegung mit ``ist_belegt`` gebraucht.
+
+        Args:
+            halle_id: ID der gewählten Halle.
+            datum: Gewählter Tag.
+
+        Returns:
+            Alle hinterlegten Zeitfenster in zeitlicher Reihenfolge,
+            ohne fest kodierte Anzahl oder Uhrzeit (ADR-03).
+
+        Raises:
+            UngueltigeAuswahlError: Wenn die Halle nicht existiert.
+        """
+        self.halle_anzeigen(halle_id)
+        return self._zeitfenster_repository.liste()
+
+    def ist_belegt(self, halle_id: int, datum: date, nummer: int) -> bool:
+        """Prüfe, ob ein Zeitfenster an einem Tag gebucht ist.
+
+        Vorbedingung: Halle und Nummer stammen aus einer gültigen
+        Auswahl, z. B. aus ``zeitfenster_anzeigen``. Das Ergebnis
+        ist eine Momentaufnahme für die Anzeige und kein
+        exklusives Buchungsrecht (Entwurf §2.1).
+
+        Args:
+            halle_id: ID der Halle.
+            datum: Gewählter Tag.
+            nummer: Nummer des Zeitfensters.
+
+        Returns:
+            ``True``, wenn eine Buchung existiert, sonst ``False``.
+        """
+        return self._buchung_repository.ist_belegt(halle_id, datum, nummer)
