@@ -127,3 +127,24 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 - Das Issue selbst konnte nicht auf GitHub gelesen werden (keine `gh`-CLI); Grundlage waren der Arbeitsauftrag und die Anforderungsdokumente.
 - Der automatisierte Browserlauf von AT-02 wurde von Claude Code gesteuert und ist keine menschliche Prüfung.
 - Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-27.md`), menschliche Ausführung von AT-02 und der GitHub-Actions-Lauf nach dem Push.
+
+## Implementierung v0.9 – Zeitfenster und Belegungsstatus (#28)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 07.12.2026 | Git-Vorbereitung: Merge von PR #67 in `origin/main` geprüft, Branch `req-03-zeitfenster` von `main` (`8c28c23`) | Claude Code (Opus): `fetch`, Abstammung geprüft, `pull --ff-only`, Branch angelegt | Arbeitsstand prüfen und Branch für #28 anlegen | Vorgabe des Projektverantwortlichen; keine Dateiänderung |
+| 07.12.2026 | `services/hallen_service.py`, `routes.py`, `__init__.py`, `templates/zeitfenster.html`, Link in `start.html` | Claude Code (Opus): Implementierung nach dem Arbeitsauftrag | REQ-03 mit vorhandenen Repositorys datengetrieben umsetzen, ohne SQL in Service und Route, ohne Buchungsfunktion | Persönliche Quellcodeprüfung ausstehend; Abstimmung zu R28-04 ausstehend |
+| 07.12.2026 | TC-68 bis TC-85 (`tests/unit/test_hallen_service.py`, `tests/integration/test_zeitfenster_routen.py`); Anpassung `test_hallen_routen.py` | Claude Code (Opus): Testentwurf und Implementierung; Werkzeuglauf: Ruff ohne Befunde, pytest 122 passed, Zeilen 309/309, Zweige 32/32; drei Wirksamkeitsproben | Unit-, Integrations-, NFR-06- und NFR-01-Tests mit Orakel aus der Spezifikation; IDs ab TC-68 | Persönliche Testausführung ausstehend |
+| 07.12.2026 | Qualitätsnachweis NFR-01 | Claude Code (Opus): Zeitmessung mit 1.000 Buchungen über den Flask-Testclient (TC-85) und im Browser | Reproduzierbare Messung mit Einzelwerten, Median und Maximum; Grenzwert unverändert | Ergebnisse aus tatsächlichen Läufen; persönliche Wiederholung ausstehend |
+| 07.12.2026 | AT-03 als automatisierter Browserlauf | Claude Code (Opus): Headless Chrome 158 über das DevTools-Protokoll mit einem Standardbibliotheks-Skript außerhalb des Repositorys; 10/10 Schritte wie erwartet | AT-03 mit echter Browserautomatisierung ausführen, ohne neue Abhängigkeiten | Kein Ersatz für die menschliche Ausführung; diese steht aus |
+| 07.12.2026 | `reviewprotokoll-28.md`, `akzeptanztests.md` (AT-03), `testfaelle.md`, `docs/testing/README.md`, Traceability, Entwurf (Klassendiagramm, Umsetzung REQ-03), README, CHANGELOG, `src/README.md`, `tests/README.md` | Claude Code (Opus): KI-Review nach Checkliste A–J (R28-01 bis R28-13) und Dokumentation | Review mit getrennter Spalte für die menschliche Prüfung; Befunde selbst beheben | Menschliche Prüfung ausstehend |
+
+**Aufgabenstellung (sinngemäß, Projektverantwortlicher, 07.12.2026):** Issue #28 (REQ-03) auf Branch `req-03-zeitfenster` vollständig und selbstständig umsetzen: HallenService erweitern, Zeitfensteransicht, Unit- und Integrationstests, NFR-01-Messung bei 1.000 Buchungen, NFR-06-Nachweis, automatisierter Browsertest AT-03, Review nach Checkliste A–J mit IDs R28-xx, Dokumentation, Commit und Push. Keine menschliche Prüfung behaupten; kein Pull Request, kein Merge.
+
+**Transparenzhinweise zu #28:**
+
+- Ruff meldete nach der Implementierung drei zu lange Zeilen, der erweiterte Lauf mehrdeutige Gedankenstriche und eine Testfunktion mit sechs Parametern; alles behoben (R28-01 bis R28-03).
+- Die Service-Methode `halle_anzeigen` ist eine Entwurfserweiterung von Claude Code innerhalb des Auftrags (R28-04); ihre Abstimmung mit dem Projektverantwortlichen steht aus.
+- Das Issue selbst konnte nicht auf GitHub gelesen werden (keine `gh`-CLI); Grundlage waren der Arbeitsauftrag und die Anforderungsdokumente.
+- Der automatisierte Browserlauf von AT-03 und die Zeitmessungen wurden von Claude Code ausgeführt und sind keine menschliche Prüfung.
+- Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-28.md`), menschliche Ausführung von AT-03 und der GitHub-Actions-Lauf nach dem Push.

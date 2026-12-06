@@ -1,4 +1,4 @@
-"""Modul routes: HTTP-Routen für Hallenübersicht und Anmeldung.
+"""Modul routes: HTTP-Routen für Hallen, Zeitfenster und Anmeldung.
 
 Die Routen verarbeiten Formulare, Session und Weiterleitungen und
 delegieren die fachliche Arbeit an AnmeldungService und HallenService.
@@ -13,10 +13,16 @@ ADR-01; Entwurf §2.1, §2.2; Issue #26
 als Startseite (REQ-02.1, REQ-02.2; UC-02, UC-08; AK-02.1, AK-02.2);
 Blueprint von "anmeldung" in "web" umbenannt, weil er nun mehr als
 die Anmeldung umfasst.
+Überarbeitet: 07.12.2026, Issue #28: Zeitfensteransicht mit
+Belegungsstatus je Halle und Datum (REQ-03.1, REQ-03.2; UC-03;
+AK-03.1, AK-03.2; NFR-01).
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
-freigegebenen Implementierungsplan (#26) und dem Arbeitsauftrag
-(#27). Prüfung durch den Projektverantwortlichen steht aus.
+freigegebenen Implementierungsplan (#26) und den Arbeitsaufträgen
+(#27, #28). Prüfung durch den Projektverantwortlichen steht aus.
 """
+
+from datetime import date
+from http import HTTPStatus
 
 from flask import (
     Blueprint,
@@ -30,6 +36,7 @@ from flask import (
 )
 from werkzeug.wrappers import Response
 
+from hallenbuchung.fehler import UngueltigeAuswahlError
 from hallenbuchung.models import Halle
 from hallenbuchung.services.anmeldung_service import AnmeldungService
 from hallenbuchung.services.hallen_service import HallenService
@@ -45,6 +52,15 @@ HALLEN_SERVICE = "hallen_service"
 # Name des GET-Parameters für den Stadtfilter (UC-08). GET, weil der
 # Filter nichts ändert und die gefilterte Ansicht verlinkbar bleibt.
 PARAMETER_STADT = "stadt"
+
+# GET-Parameter für den Tag der Zeitfensteransicht (UC-03). Erwartet
+# wird das Format JJJJ-MM-TT, das Datumsfelder im Browser senden.
+PARAMETER_DATUM = "datum"
+
+MELDUNG_UNBEKANNTE_HALLE = "Diese Halle gibt es nicht."
+MELDUNG_UNGUELTIGES_DATUM = (
+    "Ungültiges Datum. Bitte ein Datum im Format JJJJ-MM-TT wählen."
+)
 
 # Session-Schlüssel der einzigen gespeicherten Identitätsangabe.
 SESSION_NUTZER_ID = "nutzer_id"
@@ -67,6 +83,35 @@ def _hallen_service() -> HallenService:
 def _staedte(hallen: list[Halle]) -> list[str]:
     """Liefere die Städte der Hallen alphabetisch und ohne Doppel."""
     return sorted({halle.stadt for halle in hallen})
+
+
+def _datum_aus_text(text: str) -> date | None:
+    """Wandle eine Datumsangabe JJJJ-MM-TT in ein Datum um.
+
+    Args:
+        text: Wert des GET-Parameters ``datum``.
+
+    Returns:
+        Das Datum oder ``None``, wenn der Text kein gültiger
+        Kalendertag in genau diesem Format ist.
+    """
+    try:
+        datum = date.fromisoformat(text)
+    except ValueError:
+        return None
+    # fromisoformat akzeptiert seit Python 3.11 auch Formen wie
+    # "20261210" oder "2026-W50-4". Zugelassen ist nur die
+    # kanonische Schreibweise, die auch die Datenbank speichert.
+    if datum.isoformat() != text:
+        return None
+    return datum
+
+
+def _zeitfensterseite(
+    status: HTTPStatus, **werte: object
+) -> tuple[str, int]:
+    """Rendere die Zeitfensterseite mit dem passenden HTTP-Status."""
+    return render_template("zeitfenster.html", **werte), status
 
 
 @bp.before_app_request
@@ -108,6 +153,50 @@ def start() -> str:
         hallen=hallen,
         staedte=_staedte(alle_hallen),
         stadt=stadt,
+    )
+
+
+@bp.get("/hallen/<int:halle_id>/zeitfenster")
+def zeitfenster(halle_id: int) -> tuple[str, int]:
+    """Zeige die Zeitfenster einer Halle mit Belegungsstatus (UC-03).
+
+    Frei zugänglich für Gäste und angemeldete Nutzer und rein
+    lesend: Es wird keine Buchung angelegt oder verändert. Ohne
+    Datum erscheint nur die Datumsauswahl.
+
+    Args:
+        halle_id: ID der gewählten Halle aus dem Pfad.
+
+    Returns:
+        Die Seite und den HTTP-Status: 200 bei gültiger Auswahl
+        oder fehlendem Datum, 400 bei ungültigem Datum, 404 bei
+        unbekannter Halle.
+    """
+    service = _hallen_service()
+    try:
+        halle = service.halle_anzeigen(halle_id)
+    except UngueltigeAuswahlError:
+        return _zeitfensterseite(
+            HTTPStatus.NOT_FOUND, fehler=MELDUNG_UNBEKANNTE_HALLE
+        )
+    datum_text = request.args.get(PARAMETER_DATUM, "").strip()
+    if not datum_text:
+        return _zeitfensterseite(HTTPStatus.OK, halle=halle)
+    datum = _datum_aus_text(datum_text)
+    if datum is None:
+        return _zeitfensterseite(
+            HTTPStatus.BAD_REQUEST,
+            halle=halle,
+            fehler=MELDUNG_UNGUELTIGES_DATUM,
+        )
+    # Entwurf §2.1: Der Service liefert Zeitfenster und Status
+    # getrennt, die Route kombiniert beides für die Darstellung.
+    eintraege = [
+        (fenster, service.ist_belegt(halle.id, datum, fenster.nummer))
+        for fenster in service.zeitfenster_anzeigen(halle.id, datum)
+    ]
+    return _zeitfensterseite(
+        HTTPStatus.OK, halle=halle, datum=datum, eintraege=eintraege
     )
 
 

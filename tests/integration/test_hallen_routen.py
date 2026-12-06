@@ -12,6 +12,9 @@ Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 06.12.2026
 Bezug: REQ-02.1, REQ-02.2; US-02; UC-02, UC-08; AK-02.1, AK-02.2;
 Issue #27
+Überarbeitet: 07.12.2026, Issue #28: Muster der Tabellenzeile an die
+zusätzliche Spalte mit dem Zeitfenster-Link angepasst; Prüfungen
+unverändert.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #27. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -35,7 +38,9 @@ NORD = ("Demo-Halle Nord", "Flensburg")
 SUED = ("Demo-Halle Süd", "Flensburg")
 WEST = ("Demo-Halle West", "Heide")
 
-TABELLENZEILE = re.compile(r"<tr><td>(.*?)</td><td>(.*?)</td></tr>")
+# Die ersten beiden Zellen einer Hallenzeile; seit #28 folgt eine
+# dritte Zelle mit dem Link zu den Zeitfenstern.
+TABELLENZEILE = re.compile(r"<tr><td>(.*?)</td><td>(.*?)</td>")
 GEWAEHLTE_OPTION = re.compile(r'<option value="([^"]*)" selected>')
 HINWEIS_LEER = 'id="keine-hallen"'
 LINK_ZURUECKSETZEN = 'id="filter-zuruecksetzen"'
