@@ -4,11 +4,26 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 ## [Unreleased]
 
-- Noch keine weiteren Änderungen für die nächste Version dokumentiert.
+### Hinzugefügt
+
+- SQLite-Schema, Fachmodelle, fachliche Ausnahmen, abstrakte Repository-Schnittstellen und SQLite-Repositorys für die Datenzugriffsschicht (#25).
+- Integrationstests TC-20, TC-21 und TC-23 bis TC-44 mit Testfalldokumentation in `docs/testing/testfaelle.md` (#25, #35).
+- Review-Checkliste und KI-unterstütztes Reviewprotokoll in `docs/testing/` (#31, #35).
+- `pyproject.toml` (Ruff mit 79/72 Zeichen, E501 und W505; pytest-Konfiguration), `requirements.txt` und `requirements-dev.txt` mit festen Versionen (#31).
+
+### Geändert
+
+- Quellcodedokumentation nach Review überarbeitet: Modulköpfe, Google-Docstrings, Blockkommentare, benannte Konstanten (#31).
+- Datenbankregel für gültige Kalenderdaten ergänzt, einschließlich Untergrenze Jahr 0001 (S-30); Demo-Passwort-Hashes mit Werkzeug neu erzeugt und fiktive Testzugänge im README dokumentiert (#25).
+- Coding-Standard erweitert (#31). Reichweite der Ruff-Prüfungen präzisiert (S-31): E501 prüft Python-Zeilen einschließlich Inline-Kommentaren auf höchstens 79 Zeichen, W505 Docstrings und eigenständige Kommentarzeilen auf höchstens 72 Zeichen. Die 72-Zeichen-Grenze wird für Inline-Kommentartext und SQL-Kommentare nicht automatisch geprüft; diese werden im Review manuell kontrolliert (Checkliste C1). Die Ruff-Konfiguration bleibt unverändert.
+- Indirekte Abhängigkeiten in `requirements.txt` und `requirements-dev.txt` vollständig gepinnt (#31).
+- GitHub Actions installiert die gepinnten Abhängigkeiten aus `requirements-dev.txt` und setzt kein `PYTHONPATH` mehr; der Pfad kommt aus `pyproject.toml` (#31).
+- `.gitignore`: Ignore-Muster für SQLite-Begleitdateien (-journal, -wal, -shm) ergänzt.
+- Traceability-Matrix um teilweise umgesetzte Code- und Testnachweise der Datenzugriffsschicht ergänzt; KI-Nutzung dokumentiert.
 
 ## [v0.3] – 2026-12-03
 
-**Release:** Detailentwurf. Dieser Eintrag ist zur Veröffentlichung nach Entwurfsreview und Merge vorbereitet. Bei späterer Veröffentlichung ist das Datum entsprechend anzupassen.
+**Release:** Detailentwurf. Veröffentlicht; siehe [Release v0.3](https://github.com/waleedamd786/hallenbuchung/releases/tag/v0.3).
 
 ### Hinzugefügt
 
@@ -27,7 +42,6 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 ### Bekannte Einschränkungen und Ausblick
 
 - Der Detailentwurf beschreibt die geplante Umsetzung; eine lauffähige Implementierung und technische Testnachweise liegen damit noch nicht vor.
-- Die fachliche Freigabe und Diagrammprüfung erfolgen vor Veröffentlichung (#24).
 - Der MVP mit fünf einstündigen Zeitfenstern von 17:00 bis 22:00 Uhr bleibt unverändert. Eine tatsächliche Änderungsanforderung wird gesondert behandelt; CR-01 ist weiterhin ein Planbeispiel.
 
 ## [v0.2] – 2026-12-03
@@ -101,4 +115,4 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 Die Zieltermine stehen im [README](README.md).
 
 ---
-**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung der Releases v0.1, v0.2 und v0.3 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe der Release-Einträge erfolgen durch den Projektverantwortlichen. Details: [KI-Protokoll](docs/ki-nutzung.md).
+**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung der Releases v0.1, v0.2 und v0.3 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe der Release-Einträge erfolgen durch den Projektverantwortlichen. Stand 05.12.2026: Die Releases v0.1, v0.2 und v0.3 sind veröffentlicht. Details: [KI-Protokoll](docs/ki-nutzung.md).

@@ -1,0 +1,26 @@
+# Werkzeugkonfiguration für HallenBuchung (Ruff, pytest).
+# Autor: waleedamd786; erstellt: 04.12.2026; Issue #31.
+#
+# Zeilenlänge gemäß Vorlesung Kapitel 5, Folie 39:
+# - E501: jede Python-Zeile einschließlich Inline-Kommentar
+#   höchstens 79 Zeichen.
+# - W505: Docstrings und eigenständige Kommentarzeilen höchstens
+#   72 Zeichen. Inline-Kommentare erfasst W505 nicht.
+# Inline-Kommentartext und SQL-Kommentare (schema.sql, von Ruff nicht
+# geprüft) werden im Review manuell kontrolliert (Checkliste C1).
+# Ruffs Standardregeln (E4, E7, E9, F) bleiben unverändert aktiv.
+
+[tool.ruff]
+line-length = 79
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = ["E501", "W505"]
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 72
+
+[tool.pytest.ini_options]
+# Ersetzt das manuelle Setzen von PYTHONPATH=src für lokale Läufe.
+pythonpath = ["src"]
+testpaths = ["tests"]

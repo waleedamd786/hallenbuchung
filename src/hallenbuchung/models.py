@@ -1,6 +1,18 @@
-"""Unveränderliche Fachobjekte für REQ-01 bis REQ-05.
+"""Modul models: unveränderliche Fachobjekte von HallenBuchung.
 
-KI: ChatGPT unterstützte den Entwurf und die Implementierung.
+Die Datenklassen bilden die Fachklassen des Klassendiagramms
+(Entwurf §2) ab. Sie sind ``frozen``, damit geladene Objekte nicht
+unbemerkt verändert werden; Änderungen erzeugen neue Objekte, z. B.
+``dataclasses.replace`` beim Speichern einer Buchung.
+
+Autor: waleedamd786 (Projektverantwortlicher)
+Erstellt: 03.12.2026 (Commit 75d448c)
+Überarbeitet: 04.12.2026 (Dokumentation nach Review)
+Bezug: REQ-01 bis REQ-05; NFR-03, NFR-06; ADR-01, ADR-03;
+Issues #25, #31
+KI-Unterstützung: ChatGPT beim Entwurf und bei der Implementierung;
+Claude Code (Opus) beim Review und bei der Überarbeitung der
+Dokumentation. Prüfung durch den Projektverantwortlichen steht aus.
 """
 
 from dataclasses import dataclass
@@ -9,7 +21,14 @@ from datetime import date, time
 
 @dataclass(frozen=True)
 class Nutzer:
-    """Vorhandenes Nutzerkonto mit gehashtem Passwort."""
+    """Vorhandenes Nutzerkonto (REQ-01).
+
+    Attributes:
+        id: Eindeutige Nutzer-ID.
+        email: Eindeutige E-Mail-Adresse zur Anmeldung.
+        passwort_hash: Werkzeug-Passwort-Hash, nie Klartext
+            (NFR-03).
+    """
 
     id: int
     email: str
@@ -18,7 +37,13 @@ class Nutzer:
 
 @dataclass(frozen=True)
 class Halle:
-    """Buchbare Sporthalle."""
+    """Buchbare Sporthalle (REQ-02).
+
+    Attributes:
+        id: Eindeutige Hallen-ID.
+        name: Anzeigename der Halle.
+        stadt: Stadt, nach der gefiltert werden kann.
+    """
 
     id: int
     name: str
@@ -27,7 +52,16 @@ class Halle:
 
 @dataclass(frozen=True)
 class Zeitfenster:
-    """Eine aus Startdaten geladene Zeitspanne."""
+    """Aus den Startdaten geladene Zeitspanne (ADR-03, NFR-06).
+
+    Anzahl und Uhrzeiten stehen nicht im Code, sondern in der
+    Tabelle ``zeitfenster``.
+
+    Attributes:
+        nummer: Fachliche Nummer des Zeitfensters.
+        beginn: Startzeit.
+        ende: Endzeit; liegt nach ``beginn``.
+    """
 
     nummer: int
     beginn: time
@@ -36,7 +70,19 @@ class Zeitfenster:
 
 @dataclass(frozen=True)
 class Buchung:
-    """Buchung mit Identitäten ihrer drei fachlichen Beziehungen."""
+    """Buchung mit den Identitäten ihrer drei Beziehungen.
+
+    Statt vollständiger Objekte werden nur IDs gehalten; für die
+    Buchungslogik genügt die verifizierte Nutzer-ID (Entwurf §2.1).
+
+    Attributes:
+        id: Buchungs-ID; ``None`` bei einer noch nicht
+            gespeicherten Buchung. Die ID vergibt die Datenbank.
+        datum: Gebuchter Tag.
+        nutzer_id: ID des buchenden Nutzers aus der Session.
+        halle_id: ID der gebuchten Halle.
+        zeitfenster_nummer: Nummer des gebuchten Zeitfensters.
+    """
 
     id: int | None
     datum: date

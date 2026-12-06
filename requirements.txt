@@ -1,0 +1,14 @@
+# Laufzeitabhängigkeiten von HallenBuchung (lokal geprüfte Versionen,
+# Python 3.12.10, 04.12.2026). Werkzeug liefert das Passwort-Hashing.
+# Indirekte Abhängigkeiten sind mit festgelegt, damit lokal und in der
+# CI exakt dieselben Versionen installiert werden.
+Flask==3.1.3
+Werkzeug==3.1.9
+
+# Indirekt über Flask
+blinker==1.9.0
+click==8.5.1
+itsdangerous==2.2.0
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+colorama==0.4.6; sys_platform == "win32"
