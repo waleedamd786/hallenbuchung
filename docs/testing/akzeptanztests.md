@@ -37,7 +37,7 @@
 | Browser | Google Chrome 158.0.8127.108 im Headless-Modus (`--headless=new`) mit eigenem, temporärem Profil; gesteuert über das Chrome DevTools Protocol |
 | Werkzeug | Skript nur mit der Python-Standardbibliothek (WebSocket-Client, `subprocess`), außerhalb des Repositorys im Scratchpad; keine neue Projektabhängigkeit. Eingaben über `Input.insertText` und Klicks auf die Formularschaltflächen |
 | Umgebung | Windows 10, Python 3.12.10 (`.venv`), Flask 3.1.3, Flask-WTF 1.3.0; Start mit `flask --app hallenbuchung run` (Port 5057); zufälliger `HALLENBUCHUNG_SECRET_KEY`; neue, isolierte Datenbank im Scratchpad über `HALLENBUCHUNG_DATENBANK` |
-| Codestand | Commit `b12437b` zuzüglich der noch nicht committeten Korrekturen R26-11/R26-12 (siehe [Reviewprotokoll #26](reviewprotokoll-26.md)) |
+| Codestand | Commit `b12437b` zuzüglich der Korrekturen R26-11/R26-12, die mit Commit `7852340` committet wurden; der geprüfte Quellcode entspricht damit Commit `7852340` (siehe [Reviewprotokoll #26](reviewprotokoll-26.md)) |
 
 | Schritt | Beobachtetes Ergebnis | Erwartung erfüllt |
 |---|---|---|

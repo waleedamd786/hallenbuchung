@@ -10,7 +10,7 @@
 
 | Angabe | Inhalt |
 |---|---|
-| Prüfgegenstand | Review 1: Arbeitsstand auf Branch `req-01-anmeldung` (Basis `06b0a52`), daraus Commit `b12437b`. Review 2: Commit `b12437b`; die Korrekturen R26-11 und R26-12 sind noch nicht committet |
+| Prüfgegenstand | Review 1: Arbeitsstand auf Branch `req-01-anmeldung` (Basis `06b0a52`), daraus Commit `b12437b`. Review 2: Commit `b12437b`; die Korrekturen R26-11 und R26-12 sind mit Commit `7852340` committet |
 | Dateien (Code) | `src/hallenbuchung/__init__.py`, `routes.py`, `services/anmeldung_service.py`, `templates/base.html`, `anmelden.html`, `start.html`; Erweiterung in `repositories/schnittstellen.py` und `repositories/sqlite_repository.py`; `requirements.txt` |
 | Dateien (Tests) | `tests/unit/test_anmeldung_service.py` (TC-45 bis TC-50), `tests/integration/test_anmeldung_routen.py` (TC-51 bis TC-57) |
 | Grundlage | Freigegebener Implementierungsplan Fassung 2; REQ-01, UC-01, AK-01.1/01.2, NFR-03/QS-03; Entwurf §2, §2.1, §2.2; ADR-01; CLAUDE.md; [Coding-Standard](../coding-standard.md); Vorlesung Kapitel 5 (Kommentare, Verständlichkeit) |
@@ -43,8 +43,8 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in Abschn
 | R26-08 | Hinweis | Ohne SECRET_KEY bricht `flask run` mit Traceback ab; die letzte Zeile enthält die verständliche Meldung (Flask-CLI-Probe) | Entspricht Entscheidung 5 (kontrollierter Abbruch); AT-01 Schritt 8 prüft die Meldung | dokumentiert |
 | R26-09 | Hinweis | Das Paket `hallenbuchung` importiert seit `__init__.py` Flask; auch die Repository-Tests laden Flask mit | Ohne Auswirkung; die 55 bestehenden Testfälle bestehen unverändert | konform |
 | R26-10 | Hinweis | Entwurfserweiterung `NutzerRepository.finde` und `AnmeldungService.angemeldeter_nutzer` | Vom Projektverantwortlichen freigegeben; in [entwurf.md](../design/entwurf.md) §2 (Klassendiagramm) und im Abschnitt „Erweiterung für REQ-01“ dokumentiert | dokumentiert |
-| R26-11 | Niedrig | Der Schlüssel `"anmeldung_service"` stand doppelt: als Konstante `ANMELDUNG_SERVICE` in `__init__.py` und als Literal in `routes.py` (`_anmeldung_service`). Eine Umbenennung an nur einer Stelle hätte erst zur Laufzeit einen `KeyError` ausgelöst (Checkliste A3, D1) | Konstante nach `routes.py` verschoben, dort verwendet und in `__init__.py` importiert; Blockkommentar begründet den Ort (Vermeidung eines zirkulären Imports). Nachweis: Ruff 0 Meldungen, 77 passed | behoben (nicht committet) |
-| R26-12 | Hinweis | `__init__.py`: erster Teil der Fehlermeldung als f-String ohne Platzhalter | `f`-Präfix entfernt; Meldungstext unverändert (TC-57, AT-01 Schritt 8) | behoben (nicht committet) |
+| R26-11 | Niedrig | Der Schlüssel `"anmeldung_service"` stand doppelt: als Konstante `ANMELDUNG_SERVICE` in `__init__.py` und als Literal in `routes.py` (`_anmeldung_service`). Eine Umbenennung an nur einer Stelle hätte erst zur Laufzeit einen `KeyError` ausgelöst (Checkliste A3, D1) | Konstante nach `routes.py` verschoben, dort verwendet und in `__init__.py` importiert; Blockkommentar begründet den Ort (Vermeidung eines zirkulären Imports). Nachweis: Ruff 0 Meldungen, 77 passed | behoben (Commit `7852340`) |
+| R26-12 | Hinweis | `__init__.py`: erster Teil der Fehlermeldung als f-String ohne Platzhalter | `f`-Präfix entfernt; Meldungstext unverändert (TC-57, AT-01 Schritt 8) | behoben (Commit `7852340`) |
 | R26-13 | Hinweis | Die E-Mail-Normalisierung setzt voraus, dass gespeicherte Adressen kleingeschrieben sind; `schema.sql` erzwingt das nicht | Für den MVP ausreichend: Es gibt nur die zwei kleingeschriebenen Demo-Konten und keine Registrierung. Keine Schemaänderung (außerhalb von #26) | dokumentiert |
 | R26-14 | Niedrig | Protokollkopf beschrieb den Prüfgegenstand nach dem Commit noch als „nicht committet“ | Kopf und Prüfarten aktualisiert | behoben |
 
