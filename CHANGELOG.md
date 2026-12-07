@@ -24,6 +24,9 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Unit-Tests TC-01 bis TC-08 (BuchungService, 100 % Zweigüberdeckung, NFR-05) und Integrationstests TC-22, TC-86 bis TC-98 einschließlich wiederholter Gleichzeitigkeitstests (NFR-04) und Buchen mit anderer Zeitfenstereinteilung (NFR-06); Akzeptanztest AT-04 (automatisierter Browserlauf 10/10 mit 3 Klicks, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-29.md` (#29).
 - Eigene Buchungen anzeigen und stornieren (REQ-05): `BuchungService.eigene_buchungen` und `storniere` (atomares Löschen nur eigener Buchungen über `loesche_eigene`, `BuchungNichtVerfuegbarError` für fehlende und fremde Buchungen); Seite „Meine Buchungen“ unter `/buchungen` mit Halle, Datum, Zeitfenster und Button „Stornieren“, Hinweis bei leerer Liste; Menüpunkt nur für Angemeldete; Route `POST /buchungen/<id>/stornieren` mit CSRF-Schutz, Nutzer-ID nur aus der Session und Post/Redirect/Get; keine Stornierungsfrist (#30).
 - Unit-Tests TC-09, TC-10, TC-106 bis TC-109 und Integrationstests TC-110 bis TC-124 einschließlich gleichzeitiger Stornierungen und NFR-06 in der Übersicht; Akzeptanztest AT-05 (automatisierter Browserlauf mit getrennten Browser-Kontexten 12/12, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-30.md` (#30).
+- 30 reale Sporthallen in Flensburg, Heide, Husum, Kiel, Rendsburg und Neumünster mit Postleitzahl und Adresse in den Startdaten (feste IDs 4 bis 33); Quellenverzeichnis `docs/requirements/hallendaten-quellen.md`. Nachträgliche, vom Projektverantwortlichen freigegebene Erweiterung; die Verteilung wurde mangels belegbarer Anschriften begründet angepasst (Flensburg 3, Heide 5, Husum 1, Kiel 6, Rendsburg 7, Neumünster 8) (#71).
+- Hinweis auf jeder Seite: „Diese Anwendung ist ein Studienprojekt. Die Hallenstandorte sind real, die Verfügbarkeiten und Buchungen werden ausschließlich simuliert.“ sowie, dass keine Kooperation mit den Hallenbetreibern besteht (#71).
+- Integrationstests TC-130 bis TC-145 (Startdaten, Eindeutigkeit, PLZ und Adresse, neue und bestehende Datenbank, Stadtfilter, Zeitfenster, Buchen und Stornieren realer Hallen, Hinweis, NFR-01 der Übersicht); Akzeptanztest AT-06 (automatisierter Browserlauf 8/8, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-71.md` (#71).
 
 ### Geändert
 
@@ -49,6 +52,9 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Befund S-17 (`__init__.py` mit `create_app()`) behoben; Traceability für REQ-01 und NFR-03, README und Testdokumentation aktualisiert (#26).
 - Rückfrage „Möchtest du diese Buchung wirklich stornieren?“ vor dem Absenden des Stornieren-Formulars (`confirm()`, ohne neue Abhängigkeit); CSRF-Schutz und serverseitige Eigentümerprüfung unverändert (R30-09, #30).
 - Übersicht „Meine Buchungen“: Zusammenführen der Anzeigedaten in der Route vom Projektverantwortlichen unter Bedingungen akzeptiert, Bedingungen geprüft (R30-04, #30).
+- `Halle` um die optionalen Attribute `plz` und `adresse` erweitert; Tabelle `halle` um die Spalten `plz` (Text, genau fünf Ziffern) und `adresse` sowie einen eindeutigen Index auf Name und Stadt ergänzt. `initialisiere_datenbank` ergänzt die Spalten in bestehenden Datenbanken, ohne Hallen, Nutzer oder Buchungen zu verändern; wiederholte Initialisierung erzeugt keine Duplikate (#71).
+- Hallenübersicht mit den Spalten „PLZ“ und „Adresse“; fiktive Demo-Hallen als solche gekennzeichnet (#71).
+- Tests zu REQ-02 (TC-29, TC-30, TC-62 bis TC-67) arbeiten auf einer Testdatenbank nur mit den Demo-Hallen; TC-43 vergleicht mit dem vollständigen Bestand vor der erneuten Initialisierung (Orakel unverändert bzw. strenger, #71).
 
 ### Behoben
 

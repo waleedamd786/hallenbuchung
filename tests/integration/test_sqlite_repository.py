@@ -17,6 +17,9 @@ Erstellt: 03.12.2026 (Commit 75d448c)
 Überarbeitet: 04.12.2026 (Testfall-IDs, neue Testfälle nach Review)
 Überarbeitet: 07.12.2026, Issue #30: Hinweis zur ID-Vergabe
 aktualisiert (nur Kommentar)
+Überarbeitet: 07.12.2026, Issue #71: TC-29/TC-30 auf einer
+Testdatenbank nur mit den Demo-Hallen; TC-43 vergleicht mit dem
+Bestand vor der erneuten Initialisierung (Orakel nicht abgeschwächt)
 Bezug: REQ-01 bis REQ-05; NFR-03, NFR-04, NFR-06; ADR-02, ADR-03;
 Issues #25, #35
 KI-Unterstützung: ChatGPT bei Ableitung und Implementierung der
@@ -49,8 +52,10 @@ from hallenbuchung.repositories.sqlite_repository import (
 )
 
 # Orakel aus der Spezifikation (Entwurf §5.2, 04-1 Ausgangsstand):
-# drei Hallen in zwei Städten, fünf Zeitfenster à 60 Minuten von
-# 17 bis 22 Uhr, zwei Testkonten.
+# drei Demo-Hallen in zwei Städten, fünf Zeitfenster à 60 Minuten von
+# 17 bis 22 Uhr, zwei Testkonten. Die 30 realen Hallen aus #71 prüft
+# test_reale_hallen.py; TC-29 und TC-30 arbeiten auf einer
+# Testdatenbank nur mit den Demo-Hallen (Fixture demo_db_pfad).
 ERWARTETE_HALLEN = [
     Halle(1, "Demo-Halle Nord", "Flensburg"),
     Halle(2, "Demo-Halle Süd", "Flensburg"),
@@ -315,12 +320,28 @@ def test_tc28_gueltige_grenzdaten_speicherbar(
 # --- REQ-02: Hallen und Stadtfilter ---
 
 
-def test_tc29_hallen_ungefiltert(db_pfad: str) -> None:
+@pytest.fixture
+def demo_db_pfad(db_pfad: str) -> str:
+    """Liefere die Testdatenbank nur mit den drei Demo-Hallen.
+
+    Die realen Hallen aus #71 werden entfernt, damit TC-29 und TC-30
+    das Filtern mit einem kleinen, festen Bestand prüfen und nicht von
+    den realen Startdaten abhängen (Überarbeitung #71).
+    """
+    with verbindung(db_pfad) as conn:
+        conn.execute(
+            "DELETE FROM halle WHERE id NOT IN (?, ?, ?)",
+            [halle.id for halle in ERWARTETE_HALLEN],
+        )
+    return db_pfad
+
+
+def test_tc29_hallen_ungefiltert(demo_db_pfad: str) -> None:
     """TC-29 (REQ-02.1, AK-02.1, Entwurf §5.2): alle Hallen.
 
     Erwartet: drei Hallen in zwei Städten mit Name und Stadt.
     """
-    assert SqliteHalleRepository(db_pfad).liste() == ERWARTETE_HALLEN
+    assert SqliteHalleRepository(demo_db_pfad).liste() == ERWARTETE_HALLEN
 
 
 @pytest.mark.parametrize(
@@ -329,13 +350,13 @@ def test_tc29_hallen_ungefiltert(db_pfad: str) -> None:
     ids=["zwei-treffer", "ein-treffer", "kein-treffer"],
 )
 def test_tc30_stadtfilter(
-    db_pfad: str, stadt: str, erwartete_ids: list[int]
+    demo_db_pfad: str, stadt: str, erwartete_ids: list[int]
 ) -> None:
     """TC-30 (REQ-02.2, AK-02.2): nur Hallen der gewählten Stadt.
 
     Äquivalenzklassen: mehrere, genau ein und kein Treffer.
     """
-    hallen = SqliteHalleRepository(db_pfad).liste(stadt)
+    hallen = SqliteHalleRepository(demo_db_pfad).liste(stadt)
     assert [halle.id for halle in hallen] == erwartete_ids
     assert all(halle.stadt == stadt for halle in hallen)
 
@@ -551,12 +572,18 @@ def test_tc43_initialisierung_erhaelt_buchungen(
     """TC-43 (Entwurf §5.2): erneute Initialisierung ist sicher.
 
     Erwartet: vorhandene Buchungen und Startdaten bleiben
-    unverändert, nichts wird doppelt angelegt.
+    unverändert, nichts wird doppelt angelegt. Seit #71 ist das
+    Orakel für die Hallen der Bestand vor der erneuten
+    Initialisierung (strenger als eine feste Liste); die Demo-Hallen
+    stehen weiterhin unverändert am Anfang.
     """
+    hallen = SqliteHalleRepository(db_pfad)
+    vorher = hallen.liste()
     buchung = buchungen.speichere(_neu())
     initialisiere_datenbank(db_pfad)
     assert buchungen.liste_fuer_nutzer(NUTZER_A) == [buchung]
-    assert SqliteHalleRepository(db_pfad).liste() == ERWARTETE_HALLEN
+    assert hallen.liste() == vorher
+    assert vorher[: len(ERWARTETE_HALLEN)] == ERWARTETE_HALLEN
     assert (
         SqliteZeitfensterRepository(db_pfad).liste()
         == ERWARTETE_ZEITFENSTER

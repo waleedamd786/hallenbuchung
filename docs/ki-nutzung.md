@@ -216,3 +216,33 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 - Die Screenshots stammen aus der tatsächlich laufenden Anwendung (Start wie im README, isolierte Datenbank) und liegen nicht im Repository.
 - Das Issue selbst konnte nicht auf GitHub gelesen werden (keine `gh`-CLI); Grundlage waren der Arbeitsauftrag und die Anforderungsdokumente.
 - Alle Ergebnisse stammen aus tatsächlichen Läufen von Claude Code; eine menschliche Prüfung wird nicht behauptet. Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-30.md`), menschliche Ausführung von AT-05 und der GitHub-Actions-Lauf nach dem Push.
+
+## Nachträgliche Erweiterung – Reale Hallenstandorte (#71)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 07.12.2026 | Git-Vorbereitung: Merge von PR #70 geprüft (`f1a2892`), `pull --ff-only` auf `main`, Branch `reale-hallendaten` | Claude Code (Opus) | Arbeitsstand prüfen und Branch für #71 anlegen | Vorgabe des Projektverantwortlichen; keine Dateiänderung |
+| 07.12.2026 | Recherche der 30 Hallen; `docs/requirements/hallendaten-quellen.md` | Claude Code (Opus): Websuche und Abruf der Quellseiten (Webabruf-Agenten), lokale Textextraktion von PDF-Dateien, Abgleich von Name, PLZ und Adresse; Auswahl nur bei vollständig belegter Anschrift; begründete Anpassung der Verteilung | 30 reale Sporthallen in Schleswig-Holstein recherchieren, bevorzugt offizielle Quellen, keine Namen, Adressen oder Quellen erfinden | Verteilung vom Projektverantwortlichen am 07.12.2026 akzeptiert (R71-01); Stichprobe der Quellen ausstehend |
+| 07.12.2026 | `models.py`, `schema.sql`, `repositories/datenbank.py`, `repositories/sqlite_repository.py`, `templates/start.html`, `templates/base.html` | Claude Code (Opus): Implementierung nach dem Auftrag | Datenmodell minimal erweitern, PLZ als Text, bestehende IDs, Buchungen und Datenbanken erhalten, wiederholbare Aktualisierung ohne Duplikate, Anzeige und Hinweis | Menschliche Quellcodeprüfung ausstehend |
+| 07.12.2026 | `tests/integration/test_reale_hallen.py` (TC-130 bis TC-145); begründete Anpassung von `test_hallen_routen.py` und `test_sqlite_repository.py` | Claude Code (Opus): Testentwurf und Implementierung; Ruff (Projekt und erweitert) ohne Befunde; pytest 240 passed, 439/439 Anweisungen, 58/58 Zweige, BuchungService aus Unit-Tests 10/10; Wirksamkeitsproben M25 bis M33 | Neue Tests für alle im Auftrag genannten Fälle; Testdaten von den realen Startdaten entkoppeln; Tests nicht abschwächen | Ergebnisse aus tatsächlichen Läufen; persönliche Testausführung ausstehend |
+| 07.12.2026 | AT-06 automatisiert; AT-04 und AT-05 als Regression; Start mit `flask run` auf einer Datenbank im Stand vor #71 mit Screenshots | Claude Code (Opus): Headless Chrome 158 über das DevTools-Protokoll; AT-06 8/8, AT-04 13/13, AT-05 13/13; Aktualisierung der bestehenden Datenbank 4/4 | Browserprüfung der erweiterten Übersicht, des Stadtfilters sowie Buchen und Stornieren einer neuen Halle; Screenshot | Kein Ersatz für die menschliche Ausführung |
+| 07.12.2026 | `reviewprotokoll-71.md`, `testfaelle.md`, `akzeptanztests.md`, `docs/testing/README.md`, Entwurf, `04-1-epics-user-stories.md`, `docs/requirements/README.md`, Traceability, README, CHANGELOG, `src/README.md`, `tests/README.md`, diese Datei | Claude Code (Opus): KI-Review nach Checkliste A–J (R71-01 bis R71-10) und Dokumentation | Erweiterung als nachträgliche, freigegebene Verbesserung dokumentieren; keine menschliche Prüfung vortäuschen | Menschliche Prüfung ausstehend |
+
+**Aufgabenstellung (sinngemäß, Projektverantwortlicher, 07.12.2026):** Implementierungsauftrag zu Issue #71. Die Hallendatenbank wird um 30 reale Sporthallen in Schleswig-Holstein mit Name, Stadt, PLZ, Adresse und Quelle erweitert; die Verteilung darf begründet angepasst werden. Zum Auftrag gehören:
+
+- Quellenverzeichnis unter `docs/`;
+- sichere, wiederholbare Aktualisierung bestehender Datenbanken ohne Verlust von Daten oder Buchungen;
+- Anzeige von PLZ und Adresse sowie ein Hinweis auf das Studienprojekt;
+- neue Tests, vollständige QS, Browserprüfungen und Dokumentation;
+- Commit und Push.
+
+Ausdrücklich ausgeschlossen: Pull Request, Merge und Schließen des Issues; PLZ- oder Umkreissuche, Karten und externe Schnittstellen.
+
+**Transparenzhinweise zu #71:**
+
+- **Herkunft:** Die Erweiterung ist eine nachträgliche, vom Projektverantwortlichen freigegebene Verbesserung. Sie stammt nicht aus den Interviews und nicht aus einer Vorgabe der Lehrveranstaltung.
+- **Quellenprüfung:** Claude Code hat die Hallendaten automatisiert recherchiert und mit den Quellen abgeglichen; eine menschliche Prüfung der Quellen hat nicht stattgefunden. Verworfene Kandidaten und die Gründe für die geänderte Verteilung stehen im Quellenverzeichnis.
+- **Port der Vorführung:** Port 5000 war durch einen anderen, lokal gestarteten Server belegt. Dieser wurde nicht beendet; der Start zur Prüfung lief auf Port 5001.
+- **Skriptfehler:** Beim Erstellen von Hilfsskripten im Scratchpad wurden Escape-Sequenzen durch die Shell verändert. Die Skripte wurden korrigiert; im Repository ist davon nichts betroffen.
+- **Nachtrag 07.12.2026:** Die Entscheidungen des Projektverantwortlichen zu R71-01 (Verteilung akzeptiert) und R71-06 (für das Webdesign-Issue vorgemerkt) hat Claude Code im Reviewprotokoll #71 (Abschnitt 2a), im Quellenverzeichnis und in AT-06 dokumentiert; keine funktionale Änderung. Prompt sinngemäß: Entscheidungen nachvollziehbar dokumentieren, Diff prüfen, Dokumentation committen und pushen.
+- **Ergebnisse:** Alle stammen aus tatsächlichen Läufen. Ausstehend sind die persönliche Testausführung, die menschliche Quellcodeprüfung, die menschliche Ausführung von AT-06 mit der Quellenstichprobe und der GitHub-Actions-Lauf nach dem Push.

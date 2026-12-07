@@ -8,6 +8,8 @@ Nur die Datenzugriffsschicht verwendet dieses Modul (ADR-01).
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 03.12.2026 (Commit 75d448c)
 Überarbeitet: 04.12.2026 (Dokumentation, Konstanten nach Review)
+Überarbeitet: 07.12.2026, Issue #71: Aktualisierung bestehender
+Datenbanken um die Hallenspalten ``plz`` und ``adresse``.
 Bezug: REQ-01 bis REQ-05; NFR-04, NFR-06; ADR-02, ADR-03;
 Issues #25, #31
 KI-Unterstützung: ChatGPT bei der Implementierung; Claude Code
@@ -31,6 +33,24 @@ SPERR_WARTEZEIT_SEKUNDEN = 5.0
 # Das Schema liegt im Paket neben den Modulen, damit es unabhängig
 # vom Arbeitsverzeichnis gefunden wird.
 SCHEMA_DATEI = Path(__file__).resolve().parents[1] / "schema.sql"
+
+# Spalten, die Issue #71 der Tabelle halle hinzugefügt hat, mit
+# derselben Definition wie in schema.sql. Datenbanken von vor #71
+# erhalten sie per ALTER TABLE; ``CREATE TABLE IF NOT EXISTS`` würde
+# eine vorhandene Tabelle sonst unverändert lassen, und das Einfügen
+# der realen Hallen schlüge fehl. Die Werte sind feste Konstanten,
+# keine Eingaben; deshalb ist das Zusammensetzen der Anweisung hier
+# unbedenklich (SQLite erlaubt für Spaltennamen keine Parameter).
+HALLE_NEUE_SPALTEN = (
+    (
+        "plz",
+        (
+            "TEXT CHECK (plz IS NULL OR "
+            "plz GLOB '[0-9][0-9][0-9][0-9][0-9]')"
+        ),
+    ),
+    ("adresse", "TEXT CHECK (adresse IS NULL OR trim(adresse) <> '')"),
+)
 
 
 @contextmanager
@@ -71,16 +91,42 @@ def initialisiere_datenbank(db_pfad: str) -> None:
     """Lege Schema und Demo-Startdaten an, ohne Buchungen zu löschen.
 
     Das Skript ist idempotent: Tabellen entstehen nur, wenn sie
-    fehlen, und vorhandene Startdaten bleiben unverändert. Fehlende
-    Elternverzeichnisse des Datenbankpfads werden angelegt.
+    fehlen, und vorhandene Startdaten bleiben unverändert. Eine
+    Datenbank von vor Issue #71 erhält vorher die neuen
+    Hallenspalten; Hallen, Nutzer und Buchungen bleiben erhalten.
+    Fehlende Elternverzeichnisse des Datenbankpfads werden angelegt.
 
     Args:
         db_pfad: Pfad zur SQLite-Datenbankdatei.
 
     Raises:
         sqlite3.Error: Wenn das Schema nicht angelegt werden kann;
-            dann bleibt die Datenbank unverändert.
+            dann bleiben Tabellen und Daten unverändert. Bereits
+            ergänzte leere Spalten bleiben bestehen und stören einen
+            erneuten Versuch nicht.
     """
     Path(db_pfad).parent.mkdir(parents=True, exist_ok=True)
     with verbindung(db_pfad) as conn:
+        _ergaenze_hallenspalten(conn)
         conn.executescript(SCHEMA_DATEI.read_text(encoding="utf-8"))
+
+
+def _ergaenze_hallenspalten(conn: sqlite3.Connection) -> None:
+    """Ergänze fehlende Spalten aus #71 in einer bestehenden Tabelle.
+
+    Bei einer neuen Datenbank gibt es die Tabelle noch nicht; dann
+    legt ``schema.sql`` sie vollständig an, und hier geschieht
+    nichts. Vorhandene Spalten werden nie verändert, sodass ein
+    wiederholter Aufruf wirkungslos bleibt.
+
+    Args:
+        conn: Offene Verbindung zur Datenbank.
+    """
+    vorhanden = {
+        zeile["name"] for zeile in conn.execute("PRAGMA table_info(halle)")
+    }
+    if not vorhanden:
+        return
+    for spalte, definition in HALLE_NEUE_SPALTEN:
+        if spalte not in vorhanden:
+            conn.execute(f"ALTER TABLE halle ADD COLUMN {spalte} {definition}")

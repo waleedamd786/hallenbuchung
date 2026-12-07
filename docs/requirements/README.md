@@ -14,6 +14,7 @@ Dieser Ordner enthält die Anforderungsdokumentation für die Web-Anwendung Hall
 | `04-2-use-cases.md` | Use Cases und Use-Case-Diagramm |
 | `05-nfr.md` | Nichtfunktionale Anforderungen und Randbedingungen |
 | `glossar.md` | Fachbegriffe |
+| `hallendaten-quellen.md` | Quellenverzeichnis der 30 realen Hallen in den Startdaten (nachträgliche Erweiterung, Issue #71) |
 | `erhebung/` | Interviewleitfaden und Erhebungsprotokolle |
 
 ## Status

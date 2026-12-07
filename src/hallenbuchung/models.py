@@ -8,6 +8,9 @@ unbemerkt verändert werden; Änderungen erzeugen neue Objekte, z. B.
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 03.12.2026 (Commit 75d448c)
 Überarbeitet: 04.12.2026 (Dokumentation nach Review)
+Überarbeitet: 07.12.2026, Issue #71: ``Halle`` um Postleitzahl und
+Adresse ergänzt (nachträgliche, vom Projektverantwortlichen
+freigegebene Erweiterung um reale Hallenstandorte).
 Bezug: REQ-01 bis REQ-05; NFR-03, NFR-06; ADR-01, ADR-03;
 Issues #25, #31
 KI-Unterstützung: ChatGPT beim Entwurf und bei der Implementierung;
@@ -39,15 +42,26 @@ class Nutzer:
 class Halle:
     """Buchbare Sporthalle (REQ-02).
 
+    Postleitzahl und Adresse haben nur die realen Hallenstandorte
+    aus #71. Die fiktiven Demo-Hallen besitzen keine Anschrift; die
+    Standardwerte ``None`` halten außerdem alle bisherigen Aufrufe
+    mit drei Werten gültig.
+
     Attributes:
         id: Eindeutige Hallen-ID.
         name: Anzeigename der Halle.
         stadt: Stadt, nach der gefiltert werden kann.
+        plz: Fünfstellige Postleitzahl als Zeichenkette, damit eine
+            führende Null erhalten bliebe; ``None`` bei Demo-Hallen.
+        adresse: Straße und Hausnummer wie in der Quelle angegeben;
+            ``None`` bei Demo-Hallen.
     """
 
     id: int
     name: str
     stadt: str
+    plz: str | None = None
+    adresse: str | None = None
 
 
 @dataclass(frozen=True)

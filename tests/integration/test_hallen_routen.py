@@ -2,7 +2,12 @@
 
 Jeder Test erzeugt die Anwendung mit ``create_app`` und einer eigenen
 temporären SQLite-Datenbank (pytest ``tmp_path``) mit den Demo-Hallen
-aus ``schema.sql``: Nord und Süd in Flensburg, West in Heide. Die
+aus ``schema.sql``: Nord und Süd in Flensburg, West in Heide. Seit
+#71 enthalten die Startdaten zusätzlich 30 reale Hallen; die
+Fixture entfernt sie aus der Testdatenbank, damit diese Tests das
+Verhalten von REQ-02 mit einem kleinen, festen Datenbestand prüfen
+und nicht von den realen Startdaten abhängen. Die realen Hallen
+prüft ``test_reale_hallen.py``. Die
 Testorakel stammen aus REQ-02, AK-02.1/AK-02.2 (04-1), UC-02 und
 UC-08 (Besucher ohne Anmeldung, Alternativszenario 3a) und den
 Startdaten, nicht aus dem Verhalten des Codes.
@@ -15,6 +20,8 @@ Issue #27
 Überarbeitet: 07.12.2026, Issue #28: Muster der Tabellenzeile an die
 zusätzliche Spalte mit dem Zeitfenster-Link angepasst; Prüfungen
 unverändert.
+Überarbeitet: 07.12.2026, Issue #71: Testdatenbank auf die drei
+Demo-Hallen beschränkt (siehe oben); Testorakel unverändert.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #27. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -29,9 +36,13 @@ from flask import Flask
 from flask.testing import FlaskClient
 
 from hallenbuchung import create_app
+from hallenbuchung.repositories.datenbank import verbindung
 from hallenbuchung.routes import SESSION_NUTZER_ID
 
 TEST_SECRET_KEY = "nur-fuer-tests"
+
+# IDs der fiktiven Demo-Hallen in schema.sql (Entwurf §5.2).
+DEMO_HALLEN_IDS = (1, 2, 3)
 
 # Erwartete Zeilen aus den Startdaten in schema.sql (Name, Stadt).
 NORD = ("Demo-Halle Nord", "Flensburg")
@@ -48,13 +59,22 @@ LINK_ZURUECKSETZEN = 'id="filter-zuruecksetzen"'
 
 @pytest.fixture
 def app(tmp_path: Path) -> Flask:
-    """Erzeuge die Anwendung mit isolierter Testdatenbank."""
-    return create_app(
+    """Erzeuge die Anwendung mit den drei Demo-Hallen als Bestand.
+
+    Die realen Hallen aus #71 werden nach der Initialisierung aus der
+    isolierten Testdatenbank entfernt (siehe Modulkommentar).
+    """
+    app = create_app(
         {
             "SECRET_KEY": TEST_SECRET_KEY,
             "DATENBANK": str(tmp_path / "hallenbuchung.db"),
         }
     )
+    with verbindung(app.config["DATENBANK"]) as conn:
+        conn.execute(
+            "DELETE FROM halle WHERE id NOT IN (?, ?, ?)", DEMO_HALLEN_IDS
+        )
+    return app
 
 
 @pytest.fixture
