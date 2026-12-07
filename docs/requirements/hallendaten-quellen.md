@@ -115,7 +115,7 @@ Quelle: Ortsseiten des SV Tungendorf von 1912 e.V.
 | Neumünster | 6 | 8 | +2 |
 | **Summe** | **30** | **30** | 0 |
 
-Der Auftrag erlaubt eine begründete Anpassung der Verteilung.
+Der Auftrag erlaubt eine begründete Anpassung der Verteilung. **Der Projektverantwortliche hat die angepasste Verteilung am 07.12.2026 akzeptiert** ([Reviewprotokoll #71](../testing/reviewprotokoll-71.md), R71-01, Abschnitt 2a).
 
 - **Gründe:** Für Flensburg und Husum ließen sich am 07.12.2026 nicht genug Hallen mit vollständig belegter Anschrift finden (Abschnitt 5). Erfundene oder geschätzte Postleitzahlen wären ausgeschlossen gewesen.
 - **Ausgleich:** Die fünf fehlenden Hallen kommen aus Rendsburg (+3) und Neumünster (+2). Dort nennen die Verzeichnisse je Halle eine vollständige Anschrift.
@@ -139,7 +139,7 @@ Der Auftrag erlaubt eine begründete Anpassung der Verteilung.
 
 - **Aktualität:** Die Daten geben den Stand der Quellen am 07.12.2026 wieder. Die städtische Hallenliste Flensburg stammt von 2017; die Schulwebseiten bestätigen die Anschriften jedoch aktuell.
 - **Keine Prüfung durch Betreiber:** Ob eine Halle tatsächlich vermietet wird, ist für das Studienprojekt unerheblich und wurde nicht geprüft. Die Belegung in der Anwendung ist simuliert.
-- **Menschliche Prüfung offen:** Der Projektverantwortliche sollte stichprobenartig mindestens eine Halle je Stadt anhand der verlinkten Quelle prüfen und das Ergebnis im [Reviewprotokoll #71](../testing/reviewprotokoll-71.md) eintragen.
+- **Menschliche Prüfung offen:** Der Projektverantwortliche sollte stichprobenartig mindestens eine Halle je Stadt anhand der verlinkten Quelle prüfen und das Ergebnis im [Reviewprotokoll #71](../testing/reviewprotokoll-71.md) eintragen. Diese Prüfung ist trotz der akzeptierten Verteilung weiterhin offen.
 - **Korrektur:** Änderungen an Namen oder Adressen erfolgen in `schema.sql` und hier. Bestehende Datenbanken übernehmen eine Korrektur nicht automatisch, weil das Einfügen mit `ON CONFLICT(id) DO NOTHING` vorhandene Zeilen unverändert lässt. Siehe Entwurf §5.2.
 
 **KI-Nutzung:** Recherche, Quellenabgleich und Text mit Claude Code (Opus) am 07.12.2026; Prüfung durch den Projektverantwortlichen steht aus. Details: [KI-Nutzung](../ki-nutzung.md).

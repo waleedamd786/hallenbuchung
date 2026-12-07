@@ -391,7 +391,7 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 
 **Ergebnis:** 8 von 8 Schritten wie erwartet. Schritt 9 (Quellenvergleich) ist eine menschliche Prüfung und wurde nicht automatisiert.
 
-**Beobachtung ohne Sollwert:** In der Smartphone-Emulation (390 × 844) ist die Übersicht durch die zusätzlichen Spalten breiter als der Bildschirm (472 Pixel); der Browser verkleinert die Darstellung. Für die Übersicht gibt es keine Anforderung an schmale Bildschirme, und eine Gestaltung war nicht beauftragt (R71-06).
+**Beobachtung ohne Sollwert:** In der Smartphone-Emulation (390 × 844) ist die Übersicht durch die zusätzlichen Spalten breiter als der Bildschirm (472 Pixel); der Browser verkleinert die Darstellung. Für die Übersicht gibt es keine Anforderung an schmale Bildschirme, und eine Gestaltung war nicht beauftragt (R71-06). Der Projektverantwortliche hat R71-06 am 07.12.2026 für das separate Issue zu professionellem und responsivem Webdesign vorgemerkt.
 
 **Regression:** AT-04 (13/13, 3 Klicks) und AT-05 (13/13 einschließlich Rückfrage) liefen mit dem Stand von #71 erneut wie erwartet.
 

@@ -35,12 +35,12 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in Abschn
 
 | ID | Schwere | Ort | Befund | Bewertung / Maßnahme | Status |
 |---|---|---|---|---|---|
-| R71-01 | Mittel | Hallendaten | Die vorgegebene Verteilung (Flensburg 5, Heide 5, Husum 4, Kiel 6, Rendsburg 4, Neumünster 6) war mit vollständig belegten Anschriften nicht erreichbar | Verteilung begründet angepasst: Flensburg 3, Heide 5, Husum 1, Kiel 6, Rendsburg 7, Neumünster 8, zusammen 30. Verworfene Kandidaten und Gründe stehen in hallendaten-quellen.md, Abschnitte 4 und 5. Keine Angabe geschätzt | angepasst, **Bestätigung durch den Projektverantwortlichen offen** |
+| R71-01 | Mittel | Hallendaten | Die vorgegebene Verteilung (Flensburg 5, Heide 5, Husum 4, Kiel 6, Rendsburg 4, Neumünster 6) war mit vollständig belegten Anschriften nicht erreichbar | Verteilung begründet angepasst: Flensburg 3, Heide 5, Husum 1, Kiel 6, Rendsburg 7, Neumünster 8, zusammen 30. Verworfene Kandidaten und Gründe stehen in hallendaten-quellen.md, Abschnitte 4 und 5. Keine Angabe geschätzt | angepasst; **vom Projektverantwortlichen am 07.12.2026 akzeptiert** (Abschnitt 2a) |
 | R71-02 | Mittel | `datenbank.py` | `CREATE TABLE IF NOT EXISTS` lässt eine vorhandene Tabelle `halle` unverändert. In einer Datenbank von vor #71 wäre das Einfügen der realen Hallen gescheitert, und die Anwendung hätte nicht starten können | `_ergaenze_hallenspalten` ergänzt fehlende Spalten vor dem Schema-Skript. Ein Zusammensetzen der SQL-Anweisung aus Konstanten ist begründet: SQLite erlaubt für Spaltennamen keine Parameter. Nachweis: TC-136, Mutation M25 und der Start der echten Anwendung (Abschnitt 4.3) | behoben |
 | R71-03 | Niedrig | `schema.sql`, `datenbank.py` | Die Spaltenregeln stehen zweimal: in `schema.sql` für neue und in `HALLE_NEUE_SPALTEN` für bestehende Datenbanken. Sie könnten auseinanderlaufen | Kommentar an beiden Stellen. TC-136 prüft beide Regeln in einer aktualisierten Datenbank (M32 erkannt), TC-134 die PLZ-Regel in einer neuen (M31 erkannt) | abgesichert |
 | R71-04 | Hinweis | `datenbank.py` | Die Spaltenergänzung wird sofort festgeschrieben, das Schema-Skript läuft danach in eigener Transaktion. Scheitert das Skript, bleiben leere Spalten zurück | Unschädlich: Der nächste Start ergänzt nichts doppelt und führt das Skript erneut aus. Im Docstring unter `Raises` beschrieben | akzeptiert |
 | R71-05 | Hinweis | `schema.sql` | Feste IDs mit `ON CONFLICT(id) DO NOTHING`. Eine Datenbank, die unter den IDs 4 bis 33 schon andere Hallen enthält, behält diese; eine spätere Korrektur einer realen Halle erreicht bestehende Datenbanken nicht automatisch. Bei gleichem Namen in gleicher Stadt unter anderer ID bricht die Initialisierung ab | Ohne Hallenverwaltung entstehen Hallen nur aus den Startdaten; der Fall ist nur bei manuell veränderten Datenbanken möglich. Der Abbruch ist kontrolliert, und die Transaktion des Schema-Skripts wird zurückgerollt. In Entwurf §5.2 und im Quellenverzeichnis dokumentiert | akzeptiert |
-| R71-06 | Niedrig | `start.html` | Mit fünf Spalten ist die Übersicht in Smartphone-Breite (390 px) breiter als der Bildschirm (472 px); der Browser verkleinert die Darstellung | Keine Anforderung an schmale Bildschirme für die Übersicht; Gestaltung war ausdrücklich nicht beauftragt. Vorschlag für ein späteres Gestaltungs-Issue | offen (Vorschlag) |
+| R71-06 | Niedrig | `start.html` | Mit fünf Spalten ist die Übersicht in Smartphone-Breite (390 px) breiter als der Bildschirm (472 px); der Browser verkleinert die Darstellung | Keine Anforderung an schmale Bildschirme für die Übersicht; Gestaltung war ausdrücklich nicht beauftragt. Vorschlag für ein späteres Gestaltungs-Issue | **vorgemerkt** für das separate Issue zu professionellem und responsivem Webdesign (Entscheidung vom 07.12.2026, Abschnitt 2a) |
 | R71-07 | Niedrig | `datenbank.py`, Test | ISC004 und RUF001 (Abschnitt 1) | Zeichenkette geklammert; Halbgeviertstrich im Test als `"–"` wie in den bestehenden Tests | behoben |
 | R71-08 | Hinweis | Projekt | `ruff format` würde mit Standardbreite 88 anders umbrechen | Der Formatter ist nicht Teil der Projektregeln und der CI; die Abweichungen bestehen teils schon vor #71. Keine Änderung ohne Auftrag | kein Handlungsbedarf |
 | R71-09 | Mittel | bestehende Tests | Nach dem Einfügen der realen Hallen schlugen 13 Ausführungen fehl (TC-29, TC-30, TC-43, TC-62 bis TC-66), weil sie den Bestand der Demo-Hallen voraussetzten | Testdaten entkoppelt: Fixtures beschränken die isolierte Testdatenbank auf die Demo-Hallen; Orakel unverändert. TC-43 vergleicht mit dem vollständigen Bestand vor der erneuten Initialisierung, also strenger als vorher. Kein Test gelöscht oder abgeschwächt ([testfaelle.md](testfaelle.md), Abschnitt 3.8) | behoben |
@@ -51,6 +51,17 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in Abschn
 - Der Hinweistext enthält den vorgegebenen Wortlaut und zusätzlich „Es besteht keine Kooperation mit den Hallenbetreibern.“; er behauptet keine Kooperation.
 - `start.html` erkennt Demo-Hallen an der fehlenden PLZ. Reale Hallen haben laut TC-132 immer PLZ und Adresse.
 - Hallennamen und Adressen aus fremden Quellen werden nur über Jinja-Autoescaping ausgegeben.
+
+## 2a. Entscheidungen des Projektverantwortlichen (07.12.2026)
+
+Der Projektverantwortliche hat nach dem ersten Abschlussbericht zu #71 die folgenden Entscheidungen mitgeteilt. Claude Code hat sie hier dokumentiert; es handelt sich um Entscheidungen zu den Befunden, nicht um eine menschliche Prüfung von Code, Quellen oder Tests.
+
+| Befund | Entscheidung | Folge |
+|---|---|---|
+| R71-01 (angepasste Verteilung) | Die geänderte regionale Verteilung der 30 realen Sporthallen (Flensburg 3, Heide 5, Husum 1, Kiel 6, Rendsburg 7, Neumünster 8) wird akzeptiert | Keine Änderung an Daten oder Tests; TC-130 prüft weiterhin diese Verteilung. Vermerk im [Quellenverzeichnis](../requirements/hallendaten-quellen.md), Abschnitt 4 |
+| R71-06 (Übersicht auf schmalen Bildschirmen) | Zur späteren Bearbeitung im separaten Issue für professionelles und responsives Webdesign vorgemerkt | Keine Änderung in #71; Vermerk in AT-06 ([akzeptanztests.md](akzeptanztests.md)) |
+
+**Ausdrücklich weiterhin offen:** die menschliche Quellenprüfung (Stichprobe), die menschliche Codeprüfung und die persönliche Ausführung von AT-06. Es wurden keine weiteren funktionalen Änderungen vorgenommen; der Nachtrag betrifft nur die Dokumentation.
 
 ## 3. Dynamische Prüfung
 
@@ -150,14 +161,14 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in Abschn
 ## 6. Offene Punkte
 
 1. Menschliche Quellcodeprüfung durch den Projektverantwortlichen; Spalte „Menschliche Prüfung“ ausfüllen.
-2. Stichprobe der Quellen, mindestens eine Halle je Stadt ([hallendaten-quellen.md](../requirements/hallendaten-quellen.md)), und Bestätigung der angepassten Verteilung (R71-01).
+2. Stichprobe der Quellen, mindestens eine Halle je Stadt ([hallendaten-quellen.md](../requirements/hallendaten-quellen.md)). ~~Bestätigung der angepassten Verteilung (R71-01)~~ – akzeptiert am 07.12.2026 (Abschnitt 2a).
 3. Persönliche Ausführung von Ruff und pytest auf diesem Stand.
 4. Menschliche Ausführung von AT-06 im Browser ([akzeptanztests.md](akzeptanztests.md)).
-5. R71-06: Darstellung der Übersicht auf schmalen Bildschirmen als Vorschlag für ein späteres Gestaltungs-Issue.
+5. R71-06: Darstellung der Übersicht auf schmalen Bildschirmen – vorgemerkt für das separate Issue zu professionellem und responsivem Webdesign (Abschnitt 2a); nicht Teil von #71.
 6. GitHub-Actions-Lauf nach dem Push.
 7. Ein bereits laufender lokaler Server zeigt die Erweiterung erst nach einem Neustart. Beim Neustart wird dessen Datenbank wie in Abschnitt 4.3 aktualisiert.
 8. Offene menschliche Prüfungen aus #25 bis #30 bleiben unverändert offen.
 
 ---
 
-**KI-Nutzung:** Review, Werkzeugläufe, Browserläufe und dieses Protokoll mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71. Keine menschliche Prüfung behauptet. Details: [KI-Nutzung](../ki-nutzung.md).
+**KI-Nutzung:** Review, Werkzeugläufe, Browserläufe und dieses Protokoll mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71; Abschnitt 2a nach den mitgeteilten Entscheidungen des Projektverantwortlichen ergänzt. Keine menschliche Prüfung behauptet. Details: [KI-Nutzung](../ki-nutzung.md).
