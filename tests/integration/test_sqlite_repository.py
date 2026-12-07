@@ -8,13 +8,15 @@ nicht aus dem beobachteten Verhalten des Codes. Testfall-IDs und
 Ergebnisse sind in ``docs/testing/testfaelle.md`` dokumentiert.
 
 ID-Vergabe: TC-20 und TC-21 stammen aus dem Gesamtplan; TC-22
-(Flask-Testclient) und TC-01 bis TC-10 (Service-Unit-Tests) folgen
-später. Zusätzliche Repository-Tests sind fortlaufend ab TC-23
-nummeriert.
+(Flask-Testclient) und TC-01 bis TC-10 (Service-Unit-Tests) stehen
+in eigenen Testdateien (#29, #30). Zusätzliche Repository-Tests sind
+fortlaufend ab TC-23 nummeriert.
 
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 03.12.2026 (Commit 75d448c)
 Überarbeitet: 04.12.2026 (Testfall-IDs, neue Testfälle nach Review)
+Überarbeitet: 07.12.2026, Issue #30: Hinweis zur ID-Vergabe
+aktualisiert (nur Kommentar)
 Bezug: REQ-01 bis REQ-05; NFR-03, NFR-04, NFR-06; ADR-02, ADR-03;
 Issues #25, #35
 KI-Unterstützung: ChatGPT bei Ableitung und Implementierung der

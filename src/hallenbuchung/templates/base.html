@@ -5,6 +5,8 @@
   (NFR-03). Überarbeitet 06.12.2026, #27: Endpunkte "web.*".
   Überarbeitet 07.12.2026, #29: Flash-Meldungen (Bestätigung und
   Hinweise nach Buchungsversuchen, REQ-04.1, REQ-04.2).
+  Überarbeitet 07.12.2026, #30: Menüpunkt "Meine Buchungen" nur für
+  Angemeldete (REQ-05.1).
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
@@ -20,6 +22,7 @@
     <a href="{{ url_for('web.start') }}">HallenBuchung</a>
     <nav>
       {% if g.nutzer %}
+        <a href="{{ url_for('web.meine_buchungen') }}">Meine Buchungen</a>
         <span>Angemeldet als {{ g.nutzer.email }}</span>
         <form method="post" action="{{ url_for('web.abmelden') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

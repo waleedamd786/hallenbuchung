@@ -2,15 +2,18 @@
   Vorlage fehler.html: allgemeiner Hinweis bei technischen Fehlern,
   z. B. wenn die Datenbank nicht erreichbar ist. Autor: waleedamd786;
   erstellt: 07.12.2026; Bezug: REQ-04, Entwurf §2.1 und §3, Issue #29.
-  Zeigt bewusst keine internen Details. KI-Unterstützung: Claude Code
-  (Opus). Prüfung durch den Projektverantwortlichen steht aus.
+  Zeigt bewusst keine internen Details. Überarbeitet 07.12.2026, #30:
+  Hinweis nennt auch "Meine Buchungen" (Stornieren, REQ-05.2).
+  KI-Unterstützung: Claude Code (Opus). Prüfung durch den
+  Projektverantwortlichen steht aus.
 -#}
 {% extends "base.html" %}
 {% block titel %}Fehler – HallenBuchung{% endblock %}
 {% block inhalt %}
   <h1>Technischer Fehler</h1>
   <p role="alert">Die Anfrage konnte gerade nicht verarbeitet werden.
-    Bitte prüfen Sie später in der Zeitfensteransicht, ob Ihre Buchung
-    besteht, bevor Sie es erneut versuchen.</p>
+    Bitte prüfen Sie später in der Zeitfensteransicht oder unter
+    „Meine Buchungen“, ob Ihre Buchung besteht, bevor Sie es erneut
+    versuchen.</p>
   <p><a href="{{ url_for('web.start') }}">Zur Hallenübersicht</a></p>
 {% endblock %}

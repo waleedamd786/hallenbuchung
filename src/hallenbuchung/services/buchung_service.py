@@ -1,11 +1,11 @@
-"""Modul buchung_service: Zeitfenster buchen ohne Doppelbuchungen.
+"""Modul buchung_service: Zeitfenster buchen und Buchungen verwalten.
 
 Der BuchungService prüft eine Buchungsanfrage fachlich (Datum,
 Halle, Zeitfenster, aktuelle Belegung) und speichert sie über die
 abstrakte Schnittstelle ``BuchungRepository``. Er enthält weder SQL
 noch HTTP-Logik (ADR-01); die Nutzer-ID erhält er von der Route aus
-der geprüften Session (Entwurf §2.1). Eigene Buchungen anzeigen und
-stornieren (REQ-05) folgen mit Issue #30.
+der geprüften Session (Entwurf §2.1). Außerdem liefert er die
+eigenen Buchungen und storniert eine eigene Buchung (REQ-05).
 
 Das Modul ist zugleich die zentrale Datumsquelle der Anwendung
 (Entwurf §2.2): Es legt die Anwendungszeitzone Europe/Berlin fest
@@ -20,9 +20,12 @@ Entwurf §2, §3; Issue #29
 Überarbeitet: 07.12.2026, Issue #29: vergangene Tage ablehnen,
 Datumsgeber in Europe/Berlin (REQ-04.4; UC-04 3a; AK-04.5 bis
 AK-04.7; Entwurf §2.1, §2.2)
+Überarbeitet: 07.12.2026, Issue #30: eigene Buchungen anzeigen und
+stornieren (REQ-05.1 bis REQ-05.3; US-05; UC-05, UC-06; AK-05.1 bis
+AK-05.3; Entwurf §2, §2.1, §4)
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach den
-Arbeitsaufträgen zu #29. Prüfung durch den Projektverantwortlichen
-steht aus.
+Arbeitsaufträgen zu #29 und #30. Prüfung durch den
+Projektverantwortlichen steht aus.
 """
 
 from collections.abc import Callable
@@ -30,6 +33,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from hallenbuchung.fehler import (
+    BuchungNichtVerfuegbarError,
     UngueltigeAuswahlError,
     VergangenerTagError,
     ZeitfensterBelegtError,
@@ -82,7 +86,10 @@ def heute_in_anwendungszeitzone() -> date:
 
 
 class BuchungService:
-    """Bucht freie Zeitfenster für angemeldete Nutzer (REQ-04)."""
+    """Bucht Zeitfenster und verwaltet eigene Buchungen.
+
+    Buchen gemäß REQ-04, Anzeigen und Stornieren gemäß REQ-05.
+    """
 
     def __init__(
         self,
@@ -173,3 +180,52 @@ class BuchungService:
             )
         neue_buchung = Buchung(None, datum, nutzer_id, halle_id, nummer)
         return self._repository.speichere(neue_buchung)
+
+    def eigene_buchungen(self, nutzer_id: int) -> list[Buchung]:
+        """Liefere ausschließlich die Buchungen des Nutzers (REQ-05.1).
+
+        Vorbedingung: ``nutzer_id`` stammt aus einer gültigen
+        Session; fremde Buchungen gibt das Repository nicht zurück
+        (REQ-05.3).
+
+        Args:
+            nutzer_id: ID des angemeldeten Nutzers.
+
+        Returns:
+            Die eigenen Buchungen, sortiert nach Datum und
+            Zeitfenster; leer, wenn keine existieren.
+
+        Raises:
+            sqlite3.Error: Bei technischen Datenbankfehlern.
+        """
+        return self._repository.liste_fuer_nutzer(nutzer_id)
+
+    def storniere(self, buchung_id: int, nutzer_id: int) -> None:
+        """Storniere eine eigene Buchung (REQ-05.2, REQ-05.3).
+
+        Nebenwirkung bei Erfolg: Die Buchung ist gelöscht und das
+        Zeitfenster wieder frei. Es gilt keine Stornierungsfrist;
+        die Datumsregel aus REQ-04.4 betrifft nur neue Buchungen.
+
+        Args:
+            buchung_id: ID der zu stornierenden Buchung.
+            nutzer_id: ID des angemeldeten Nutzers aus der Session.
+
+        Raises:
+            BuchungNichtVerfuegbarError: Wenn die Buchung nicht
+                (mehr) existiert oder einem anderen Nutzer gehört;
+                dann bleibt der Datenbestand unverändert.
+            sqlite3.Error: Bei technischen Datenbankfehlern; sie
+                werden bewusst nicht als fehlende Buchung gemeldet.
+        """
+        # Kein vorheriges Laden der Buchung: Eigentümerprüfung und
+        # Löschen geschehen in loesche_eigene in einer Anweisung
+        # (Entwurf §4). Ein getrenntes Prüfen und Löschen wäre nicht
+        # atomar; zwei gleichzeitige Stornierungen könnten sonst
+        # beide als erfolgreich gemeldet werden. Fehlend und fremd
+        # sind bewusst ein Fall, damit niemand erkennt, ob eine
+        # fremde Buchungs-ID existiert.
+        if not self._repository.loesche_eigene(buchung_id, nutzer_id):
+            raise BuchungNichtVerfuegbarError(
+                f"Buchung {buchung_id} nicht verfügbar"
+            )

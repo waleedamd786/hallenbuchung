@@ -253,7 +253,7 @@ Ergebnis der KI-, werkzeug- und skriptgestützten Bewertung: Alle betroffenen Pu
 
 Die Freigaben zu R29-02 und R28-04 sind Architektur- bzw. UI-Entscheidungen des Projektverantwortlichen; sie sind keine menschliche Quellcodeprüfung. Punkte 1, 2, 3 und 5 bleiben offen.
 7. GitHub-Actions-Lauf nach dem Push.
-8. REQ-05 mit TC-09/TC-10 folgt mit #30.
+8. ~~REQ-05 mit TC-09/TC-10 folgt mit #30.~~ Mit #30 umgesetzt, siehe [Reviewprotokoll #30](reviewprotokoll-30.md).
 
 ## 7. Ergänzung REQ-04.4 – vergangene Buchungstage (07.12.2026)
 

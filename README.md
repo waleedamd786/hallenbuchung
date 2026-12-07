@@ -22,7 +22,7 @@ Gäste dürfen Hallen und Zeitfenster ansehen. Angemeldete Nutzer dürfen zusät
 - **Umgesetzte Hallenübersicht** (Stand 06.12.2026, #27): Startseite mit allen Hallen und Stadtfilter, ohne Anmeldung nutzbar; keine zusätzliche Abhängigkeit.
 - **Umgesetzte Zeitfensteransicht** (Stand 07.12.2026, #28): je Halle und Datum alle hinterlegten Zeitfenster mit Status frei oder belegt, ohne Anmeldung nutzbar; Zeiten aus den Startdaten.
 - **Umgesetztes Buchen** (Stand 07.12.2026, #29): angemeldete Nutzer buchen ein freies Zeitfenster mit einem Klick auf „Buchen“; Doppelbuchungen schließt die Datenbankregel auch bei gleichzeitigen Anfragen aus; Buchen nur per POST mit CSRF-Schutz. Vergangene Kalendertage sind nicht buchbar, heute und zukünftige Tage schon; maßgeblich ist das Datum in der Zeitzone Europe/Berlin (REQ-04.4). Die Zeitzonendaten liefert das Paket `tzdata` aus `requirements.txt`, das unter Windows nötig ist.
-- **Vorgesehen, noch nicht umgesetzt:** eigene Buchungen anzeigen und stornieren (REQ-05).
+- **Umgesetzte Buchungsverwaltung** (Stand 07.12.2026, #30): Angemeldete Nutzer sehen unter „Meine Buchungen“ ausschließlich ihre eigenen Buchungen mit Halle, Datum und Zeitfenster und können eine eigene Buchung stornieren; das Zeitfenster ist danach wieder frei. Stornieren nur per POST mit CSRF-Schutz; fremde oder nicht vorhandene Buchungen werden mit demselben neutralen Hinweis abgelehnt. Es gibt keine Stornierungsfrist.
 
 ## Projektstand
 Repository, Labels, Milestones, Project und 45 Issues wurden am 30.11.2026 angelegt. Die Releases v0.1 (Anforderungen), v0.2 (Architektur) und v0.3 (Detailentwurf) sind veröffentlicht; Details im [CHANGELOG](CHANGELOG.md). Eine lauffähige Anwendung liegt noch nicht vor.
@@ -39,8 +39,10 @@ Stand 07.12.2026: Auf dem Branch `req-04-buchung` ist das Buchen freier Zeitfens
 
 Stand 07.12.2026 (Ergänzung #29): Buchungen für vergangene Tage werden serverseitig abgelehnt (REQ-04.4, Europe/Berlin); 171 automatisierte Testfälle bestehen, AK-04.5 bis AK-04.7 sind automatisiert nachgewiesen. Nach dem Aktualisieren des Branches die Abhängigkeiten erneut installieren (`pip install -r requirements-dev.txt`), damit `tzdata` vorhanden ist; sonst bricht der Start mit einem Hinweis ab.
 
+Stand 07.12.2026: Auf dem Branch `req-05-buchungsverwaltung` sind die eigene Buchungsübersicht und das Stornieren (REQ-05, #30) umgesetzt; 216 automatisierte Testfälle bestehen, AK-05.1 bis AK-05.3 sind automatisiert und in einem automatisierten Browserlauf (AT-05) nachgewiesen. Damit sind alle fünf funktionalen Must-Anforderungen REQ-01 bis REQ-05 umgesetzt; die menschlichen Prüfungen stehen aus.
+
 ## Installation und Start
-Lauffähig sind bisher die Anmeldung, die Hallenübersicht mit Stadtfilter, die Zeitfensteransicht und das Buchen (Stand 07.12.2026, Windows, Python 3.12.10). Eigene Buchungen und Stornieren fehlen noch.
+Lauffähig sind die Anmeldung, die Hallenübersicht mit Stadtfilter, die Zeitfensteransicht, das Buchen und die Verwaltung eigener Buchungen mit Stornieren (Stand 07.12.2026, Windows, Python 3.12.10).
 
 Entwicklungsumgebung einrichten und Prüfungen ausführen (PowerShell, im Projektverzeichnis):
 
@@ -61,7 +63,7 @@ $env:HALLENBUCHUNG_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; 
 .\.venv\Scripts\flask.exe --app hallenbuchung run
 ```
 
-Danach im Browser `http://127.0.0.1:5000/` öffnen: Die Startseite zeigt die Hallenübersicht mit Stadtfilter, auch ohne Anmeldung. Über „Zeitfenster anzeigen“ und ein Datum (Datumslink oder Datumsfeld) erscheinen die Zeitfenster der Halle mit Status frei oder belegt. Angemeldete Nutzer sehen an jedem freien Zeitfenster den Button „Buchen“. Die Anmeldung ist unter `http://127.0.0.1:5000/anmelden` erreichbar. Die Datenbank entsteht beim Start automatisch unter `src/instance/hallenbuchung.db` (von Git ignoriert); ein anderer Pfad kann über die Umgebungsvariable `HALLENBUCHUNG_DATENBANK` gesetzt werden.
+Danach im Browser `http://127.0.0.1:5000/` öffnen: Die Startseite zeigt die Hallenübersicht mit Stadtfilter, auch ohne Anmeldung. Über „Zeitfenster anzeigen“ und ein Datum (Datumslink oder Datumsfeld) erscheinen die Zeitfenster der Halle mit Status frei oder belegt. Angemeldete Nutzer sehen an jedem freien Zeitfenster den Button „Buchen“ und im Kopf den Menüpunkt „Meine Buchungen“ (`http://127.0.0.1:5000/buchungen`) mit ihren Buchungen und je einem Button „Stornieren“, der vor dem Absenden nachfragt. Die Anmeldung ist unter `http://127.0.0.1:5000/anmelden` erreichbar. Die Datenbank entsteht beim Start automatisch unter `src/instance/hallenbuchung.db` (von Git ignoriert); ein anderer Pfad kann über die Umgebungsvariable `HALLENBUCHUNG_DATENBANK` gesetzt werden.
 
 Hinweis: Lokale SQLite-Datenbanken aus Versionen vor dem 04.12.2026 enthalten weder die Datumsprüfung noch die aktuellen Demo-Hashes. Sie sollten gelöscht und neu angelegt werden.
 
@@ -84,7 +86,7 @@ Die Anmeldung (REQ-01) ist seit #26 umgesetzt. Die E-Mail-Adresse wird ohne Leer
 - [Versionsänderungen](CHANGELOG.md)
 - [KI-Nutzung](docs/ki-nutzung.md)
 - [Coding-Standard](docs/coding-standard.md)
-- [Testfälle](docs/testing/testfaelle.md), [Akzeptanztests](docs/testing/akzeptanztests.md) und Reviewprotokolle zu [#25/#31](docs/testing/reviewprotokoll-25-31.md), [#26](docs/testing/reviewprotokoll-26.md), [#27](docs/testing/reviewprotokoll-27.md), [#28](docs/testing/reviewprotokoll-28.md) und [#29](docs/testing/reviewprotokoll-29.md)
+- [Testfälle](docs/testing/testfaelle.md), [Akzeptanztests](docs/testing/akzeptanztests.md) und Reviewprotokolle zu [#25/#31](docs/testing/reviewprotokoll-25-31.md), [#26](docs/testing/reviewprotokoll-26.md), [#27](docs/testing/reviewprotokoll-27.md), [#28](docs/testing/reviewprotokoll-28.md), [#29](docs/testing/reviewprotokoll-29.md) und [#30](docs/testing/reviewprotokoll-30.md)
 
 ## Projektphasen
 

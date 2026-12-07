@@ -1,4 +1,4 @@
-"""Modul routes: HTTP-Routen für Hallen, Zeitfenster, Buchen, Anmeldung.
+"""Modul routes: HTTP-Routen für Hallen, Zeitfenster und Buchungen.
 
 Die Routen verarbeiten Formulare, Session und Weiterleitungen und
 delegieren die fachliche Arbeit an AnmeldungService, HallenService
@@ -24,9 +24,16 @@ NFR-04).
 Überarbeitet: 07.12.2026, Issue #29: Hinweis für vergangene Tage
 (REQ-04.4; UC-04 3a; AK-04.5); Datumslinks aus dem Datumsgeber des
 BuchungService statt aus ``date.today()``.
+Überarbeitet: 07.12.2026, Issue #30: Übersicht „Meine Buchungen“ und
+Stornieren per POST (REQ-05.1 bis REQ-05.3; UC-05, UC-06; AK-05.1
+bis AK-05.3; Entwurf §4).
+Überarbeitet: 07.12.2026, Issue #30 (Abschlusskorrekturen):
+Obergrenze für jede ID im Pfad, behebt den vorbestehenden HTTP-500
+der Routen aus #28/#29 (R30-03); Rückfrage vor dem Stornieren
+(R30-09).
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
 freigegebenen Implementierungsplan (#26) und den Arbeitsaufträgen
-(#27, #28, #29). Prüfung durch den Projektverantwortlichen steht aus.
+(#27 bis #30). Prüfung durch den Projektverantwortlichen steht aus.
 """
 
 from datetime import date, timedelta
@@ -46,11 +53,12 @@ from flask import (
 from werkzeug.wrappers import Response
 
 from hallenbuchung.fehler import (
+    BuchungNichtVerfuegbarError,
     UngueltigeAuswahlError,
     VergangenerTagError,
     ZeitfensterBelegtError,
 )
-from hallenbuchung.models import Halle
+from hallenbuchung.models import Buchung, Halle, Zeitfenster
 from hallenbuchung.services.anmeldung_service import AnmeldungService
 from hallenbuchung.services.buchung_service import BuchungService
 from hallenbuchung.services.hallen_service import HallenService
@@ -86,6 +94,33 @@ MELDUNG_UNGUELTIGE_AUSWAHL = (
 )
 # Wortlaut verbindlich festgelegt in AK-04.5 und UC-04 3a.
 MELDUNG_VERGANGENER_TAG = "Vergangene Tage können nicht gebucht werden."
+
+MELDUNG_STORNIERT = (
+    "Die Buchung wurde storniert. Das Zeitfenster ist wieder frei."
+)
+# Ein Wortlaut für fehlende und fremde Buchungen, damit niemand
+# erkennt, ob eine fremde Buchungs-ID existiert (REQ-05.3).
+MELDUNG_NICHT_VERFUEGBAR = (
+    "Diese Buchung kann nicht storniert werden. Sie besteht nicht "
+    "mehr oder gehört nicht zu Ihrem Konto."
+)
+MELDUNG_ANMELDUNG_VERWALTUNG = (
+    "Bitte zuerst anmelden, um Ihre Buchungen zu verwalten."
+)
+
+# Größter Wert, den SQLite als INTEGER speichern kann (64 Bit mit
+# Vorzeichen). Größere IDs aus dem Pfad lehnt schon die Route mit 404
+# ab; sqlite3 würde sonst einen OverflowError (HTTP 500) statt
+# "nicht gefunden" melden (R30-02, R30-03). Der Konverter gilt für
+# jede ID im Pfad: Halle, Zeitfenster-Nummer und Buchung.
+GROESSTE_ID = 2**63 - 1
+ID_IM_PFAD = f"int(max={GROESSTE_ID})"
+
+# Rückfrage vor dem Stornieren (R30-09, Wortlaut vom
+# Projektverantwortlichen vorgegeben). Sie schützt nur vor
+# versehentlichen Klicks und ist keine Sicherheitsgrenze: Der Server
+# prüft CSRF-Token und Eigentum unabhängig davon.
+RUECKFRAGE_STORNIEREN = "Möchtest du diese Buchung wirklich stornieren?"
 
 # Name des GET-Parameters für den Stadtfilter (UC-08). GET, weil der
 # Filter nichts ändert und die gefilterte Ansicht verlinkbar bleibt.
@@ -134,6 +169,51 @@ def _schnellauswahl() -> list[date]:
     return [
         heute + timedelta(days=abstand)
         for abstand in range(SCHNELLAUSWAHL_TAGE)
+    ]
+
+
+def _zur_anmeldung(meldung: str) -> Response:
+    """Leite Gäste mit einem Hinweis zum Anmeldeformular (303)."""
+    flash(meldung, KATEGORIE_FEHLER)
+    return redirect(
+        url_for("web.anmeldeformular"), code=HTTPStatus.SEE_OTHER
+    )
+
+
+def _buchungszeilen(
+    buchungen: list[Buchung],
+) -> list[tuple[Buchung, Halle, Zeitfenster]]:
+    """Ergänze jede Buchung um Halle und Zeitfenster für die Anzeige.
+
+    Eine Buchung enthält nur IDs (Entwurf §2.1). Name, Stadt und
+    Uhrzeiten liefert der HallenService; die Route kombiniert sie
+    wie in der Zeitfensteransicht für die Darstellung.
+
+    Args:
+        buchungen: Eigene Buchungen aus dem BuchungService.
+
+    Returns:
+        Je Buchung ein Tupel (Buchung, Halle, Zeitfenster) in der
+        Reihenfolge der Eingabe.
+    """
+    if not buchungen:
+        return []
+    service = _hallen_service()
+    hallen = {halle.id: halle for halle in service.hallen_anzeigen(None)}
+    # Die Zeitfenster gelten für alle Hallen und Tage gleich (Tabelle
+    # zeitfenster ohne Hallenbezug, ADR-03); deshalb genügt ein
+    # Aufruf mit einer beliebigen eigenen Buchung.
+    erste = buchungen[0]
+    fenster = {
+        eintrag.nummer: eintrag
+        for eintrag in service.zeitfenster_anzeigen(
+            erste.halle_id, erste.datum
+        )
+    }
+    return [
+        (buchung, hallen[buchung.halle_id],
+         fenster[buchung.zeitfenster_nummer])
+        for buchung in buchungen
     ]
 
 
@@ -227,7 +307,7 @@ def start() -> str:
     )
 
 
-@bp.get("/hallen/<int:halle_id>/zeitfenster")
+@bp.get(f"/hallen/<{ID_IM_PFAD}:halle_id>/zeitfenster")
 def zeitfenster(halle_id: int) -> tuple[str, int]:
     """Zeige die Zeitfenster einer Halle mit Belegungsstatus (UC-03).
 
@@ -241,7 +321,8 @@ def zeitfenster(halle_id: int) -> tuple[str, int]:
     Returns:
         Die Seite und den HTTP-Status: 200 bei gültiger Auswahl
         oder fehlendem Datum, 400 bei ungültigem Datum, 404 bei
-        unbekannter Halle.
+        unbekannter Halle. IDs über ``GROESSTE_ID`` lehnt schon
+        der Pfadkonverter mit 404 ab.
     """
     service = _hallen_service()
     try:
@@ -279,7 +360,10 @@ def zeitfenster(halle_id: int) -> tuple[str, int]:
     )
 
 
-@bp.post("/hallen/<int:halle_id>/zeitfenster/<int:nummer>/buchen")
+@bp.post(
+    f"/hallen/<{ID_IM_PFAD}:halle_id>/zeitfenster"
+    f"/<{ID_IM_PFAD}:nummer>/buchen"
+)
 def buchen(halle_id: int, nummer: int) -> Response:
     """Buche ein Zeitfenster für den angemeldeten Nutzer (UC-04).
 
@@ -298,14 +382,12 @@ def buchen(halle_id: int, nummer: int) -> Response:
     Returns:
         Eine Weiterleitung (303): für Gäste zur Anmeldung, sonst zur
         Zeitfensteransicht mit Bestätigung oder Hinweis und dem
-        aktuellen Belegungsstatus.
+        aktuellen Belegungsstatus. IDs über ``GROESSTE_ID`` lehnt
+        schon der Pfadkonverter mit 404 ab.
     """
     if g.nutzer is None:
         # UC-04, 2a: ablehnen, keine Buchung; Anmeldung separat.
-        flash(MELDUNG_ANMELDUNG_ERFORDERLICH, KATEGORIE_FEHLER)
-        return redirect(
-            url_for("web.anmeldeformular"), code=HTTPStatus.SEE_OTHER
-        )
+        return _zur_anmeldung(MELDUNG_ANMELDUNG_ERFORDERLICH)
     datum = _datum_aus_text(request.form.get(PARAMETER_DATUM, "").strip())
     if datum is None:
         flash(MELDUNG_UNGUELTIGES_DATUM, KATEGORIE_FEHLER)
@@ -323,6 +405,61 @@ def buchen(halle_id: int, nummer: int) -> Response:
     else:
         flash(MELDUNG_GEBUCHT, KATEGORIE_ERFOLG)
     return _zur_zeitfensterseite(halle_id, datum)
+
+
+@bp.get("/buchungen")
+def meine_buchungen() -> str | Response:
+    """Zeige die eigenen Buchungen des angemeldeten Nutzers (UC-06).
+
+    Die Nutzer-ID stammt ausschließlich aus der geprüften Session;
+    es gibt keinen Parameter, über den fremde Buchungen abgefragt
+    werden könnten (REQ-05.3).
+
+    Returns:
+        Die Übersicht mit Halle, Datum und Zeitfenster je Buchung
+        oder einem Hinweis bei leerer Liste; für Gäste eine
+        Weiterleitung (303) zur Anmeldung (UC-06 2a).
+    """
+    if g.nutzer is None:
+        return _zur_anmeldung(MELDUNG_ANMELDUNG_VERWALTUNG)
+    buchungen = _buchung_service().eigene_buchungen(g.nutzer.id)
+    return render_template(
+        "meine_buchungen.html",
+        zeilen=_buchungszeilen(buchungen),
+        rueckfrage=RUECKFRAGE_STORNIEREN,
+    )
+
+
+@bp.post(f"/buchungen/<{ID_IM_PFAD}:buchung_id>/stornieren")
+def stornieren(buchung_id: int) -> Response:
+    """Storniere eine eigene Buchung des angemeldeten Nutzers (UC-05).
+
+    Nur per POST mit gültigem CSRF-Token erreichbar. Ob die Buchung
+    dem Nutzer gehört, prüft das Repository beim Löschen; die
+    Nutzer-ID stammt nur aus der Session, ein Formularfeld
+    ``nutzer_id`` wird nie gelesen (REQ-05.3). Nebenwirkung bei
+    Erfolg: Die Buchung ist gelöscht, das Zeitfenster wieder frei.
+
+    Args:
+        buchung_id: ID der Buchung aus dem Pfad.
+
+    Returns:
+        Eine Weiterleitung (303): für Gäste zur Anmeldung (UC-05
+        2a), sonst zur Übersicht mit Bestätigung oder dem
+        neutralen Hinweis für fehlende und fremde Buchungen.
+    """
+    if g.nutzer is None:
+        return _zur_anmeldung(MELDUNG_ANMELDUNG_VERWALTUNG)
+    try:
+        _buchung_service().storniere(buchung_id, g.nutzer.id)
+    except BuchungNichtVerfuegbarError:
+        flash(MELDUNG_NICHT_VERFUEGBAR, KATEGORIE_FEHLER)
+    else:
+        flash(MELDUNG_STORNIERT, KATEGORIE_ERFOLG)
+    # PRG-Muster: Neuladen der Übersicht wiederholt nichts.
+    return redirect(
+        url_for("web.meine_buchungen"), code=HTTPStatus.SEE_OTHER
+    )
 
 
 @bp.app_errorhandler(HTTPStatus.INTERNAL_SERVER_ERROR)
