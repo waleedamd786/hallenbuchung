@@ -16,7 +16,7 @@ Die Stakeholder S-01 (Sportgruppe) und S-02 (Vereinstrainer) können je nach Anm
 
 ## 2. Use-Case-Diagramm und Beziehungen
 
-**Diagrammstatus:** Erstellt und eingebunden. Die vorhandene Diagrammstruktur mit acht Use Cases bleibt unverändert. Die finale Kontrolle der im Repository gespeicherten SVG-Datei erfolgt vor dem Release v0.1.
+**Diagrammstatus:** Erstellt und eingebunden. Die vorhandene Diagrammstruktur mit acht Use Cases bleibt unverändert. Die finale Kontrolle der im Repository gespeicherten SVG-Datei erfolgt vor dem Release v0.1. Seit #73 (07.12.2026) enthält das Diagramm zusätzlich UC-09; siehe Nachtrag unten.
 
 ![UML-Use-Case-Diagramm von HallenBuchung](use-cases.drawio.svg)
 
@@ -30,7 +30,7 @@ Modellierte UML-Beziehungen:
 | «extend» | UC-08 → UC-02 | Das Filtern nach Stadt ist optional. Bedingung: Der Besucher wählt eine Stadt aus. Erweiterungspunkt: Hallenliste eingrenzen. |
 | «extend» (seit #73) | UC-09 → UC-02 | Die Suche nach Postleitzahl ist optional und mit UC-08 kombinierbar. Bedingung: Der Besucher gibt eine Postleitzahl ein. Erweiterungspunkt: Hallenliste eingrenzen. |
 
-**Nachtrag 07.12.2026 (Issue #73):** UC-09 und seine Beziehungen sind nur in dieser Beschreibung ergänzt. Das Diagramm `use-cases.drawio.svg` zeigt weiterhin acht Use Cases; seine Aktualisierung ist offen, weil die Datei nicht als bearbeitbare Quelle im Repository liegt.
+**Nachtrag 07.12.2026 (Issue #73, Abschlusskorrekturen):** Das Diagramm zeigt UC-09 „Nach Postleitzahl suchen“ mit der Assoziation zum Besucher und «extend» UC-09 → UC-02 mit der Bedingung [Postleitzahl eingegeben] am Erweiterungspunkt „Hallenliste eingrenzen“. Alle bisherigen acht Use Cases, Akteure und Beziehungen sind unverändert enthalten; die unteren Elemente sind nur um 90 Pixel nach unten gerückt. Bearbeitbare Quelle ist `use-cases.drawio` (draw.io-Format) im selben Ordner; dasselbe Modell ist auch im SVG eingebettet. Die frühere Aussage, es gebe keine bearbeitbare Quelle, war falsch: Das SVG enthielt das Modell schon seit Commit `50b3cbe` im Attribut `content` (Reviewprotokoll #73, R73-08).
 
 Die Anmeldung (UC-01) ist ein eigenständiger Use Case. Ein gültiger Anmeldestatus ist Vorbedingung der Buchungsverwaltung. Daher wird keine verpflichtende erneute Anmeldung per «include» bei jedem Buchungs- oder Stornierungsvorgang modelliert. Diese Modellierungsentscheidung weicht bewusst vom Beispiel im Claude-Gesamtplan ab und hält Diagramm und Vorbedingungen konsistent.
 

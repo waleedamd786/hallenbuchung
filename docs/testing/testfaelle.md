@@ -430,7 +430,7 @@ Bestätigen und Abbrechen im echten Browser weist der automatisierte Lauf von AT
 | M39 | `AND` → `OR` im Repository | TC-155, TC-166, TC-167 |
 | M40 | `plz = ?` → Teilwortsuche mit `LIKE` | TC-156 |
 | M41 | Status 200 statt 400 bei ungültiger PLZ | TC-161, TC-162 |
-| M42 | Route übergibt bei ungültiger PLZ alle Hallen statt `[]` | **nicht erkannt, äquivalent:** Das Template prüft `plz_fehler` vor der Liste und zeigt sie nie an (R73-05) |
+| M42 | Route übergibt bei ungültiger PLZ alle Hallen statt `[]` | **nicht erkannt:** keine beobachtbare Wirkung, siehe Nachuntersuchung unten (R73-05) |
 | M43 | Route entfernt Randleerzeichen nicht für die Anzeige | TC-164, TC-165 |
 | M44 | Link „Filter zurücksetzen“ nur bei Stadtfilter | TC-158 |
 | M45 | Kein eigener Hinweis bei PLZ ohne Treffer | TC-160, TC-167 |
@@ -439,7 +439,14 @@ Bestätigen und Abbrechen im echten Browser weist der automatisierte Lauf von AT
 | M48 | Anderer Text des aktiven PLZ-Filters | TC-158, TC-166 |
 | M49 | Ohne `aria-invalid` | TC-161 |
 
-**Ergebnis:** 15 von 16 Mutationen erkannt; M42 ist eine äquivalente Mutation (keine sichtbare Wirkung).
+**Ergebnis:** 15 von 16 Mutationen erkannt; M42 wurde nicht erkannt.
+
+**Nachuntersuchung M42 (Abschlusskorrekturen, 07.12.2026):**
+
+- **Ursache:** Die Variable `hallen` wird nur in `start.html` gelesen, und zwar erst im Zweig `{% elif hallen %}` nach `{% if plz_fehler %}`. Andere Templates, Kontextprozessoren oder Hooks verwenden sie nicht (Textsuche in `src/`). Statuscode, Hinweis und HTML sind mit und ohne M42 gleich.
+- **Gegenprobe M50:** Nur das Template geschwächt (`{% elif hallen %}` durch `{% endif %}{% if hallen %}` ersetzt), Route unverändert mit `hallen=[]`: ebenfalls nicht erkannt (127 passed). Ohne Hallen bleibt die Liste leer; es entsteht höchstens ein leerer Absatz `<p id="keine-hallen">`, weil im Fehlerfall kein Treffer-Hinweis übergeben wird.
+- **M42 und M50 zusammen:** erkannt, TC-161 schlägt in allen 7 Fällen fehl (Hallenzeilen trotz ungültiger Eingabe).
+- **Bewertung:** Route und Template sichern AK-02.4 doppelt ab; jede Sicherung allein genügt für das spezifizierte Verhalten. Ein Test, der M42 allein erkennt, müsste den Template-Kontext statt der Ausgabe prüfen und damit die Umsetzung statt der Anforderung. Ein solcher Test wurde bewusst nicht ergänzt. Die Mutationsquote der Wirksamkeitsproben bleibt 15 von 16; M42 und M50 sind einzeln nicht erkennbar, gemeinsam erkannt.
 
 **Regression:** Alle 240 bisherigen Ausführungen bestehen. Im Browser: AT-04 (13/13, 3 Klicks), AT-05 (13/13) und AT-06 (8/8), dazu AT-07 (10/10) neu. NFR-05 wurde getrennt gemessen: `pytest tests/unit --cov=hallenbuchung.services.buchung_service --cov-branch` → 91 passed, 39 / 39 Anweisungen, **10 / 10 Zweige = 100 %**.
 

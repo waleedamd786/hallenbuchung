@@ -59,6 +59,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Tests zu REQ-02 (TC-29, TC-30, TC-62 bis TC-67) arbeiten auf einer Testdatenbank nur mit den Demo-Hallen; TC-43 vergleicht mit dem vollständigen Bestand vor der erneuten Initialisierung (Orakel unverändert bzw. strenger, #71).
 - `HalleRepository.liste` und `HallenService.hallen_anzeigen` um den optionalen Parameter `plz` erweitert; bisherige Aufrufe verhalten sich unverändert. `SqliteHalleRepository.liste` setzt den Filter aus festen SQL-Bausteinen mit gebundenen Parametern zusammen. Keine Schemaänderung (#73).
 - Anforderungen um REQ-02.3 bis REQ-02.5 und AK-02.3 bis AK-02.7 ergänzt, Use Case UC-09, Klassendiagramm und Traceability aktualisiert; bestehende IDs unverändert. Testattrappen von `HalleRepository` an die erweiterte Signatur angepasst, Orakel unverändert (#73).
+- Use-Case-Diagramm um UC-09 mit Assoziation zum Besucher und «extend» zu UC-02 ergänzt; bearbeitbare draw.io-Quelle `docs/requirements/use-cases.drawio` hinterlegt (R73-08). Nachuntersuchung der nicht erkannten Mutation M42 dokumentiert; kein zusätzlicher Test (R73-05, #73).
 
 ### Behoben
 

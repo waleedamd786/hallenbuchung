@@ -37,10 +37,10 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in den Ab
 | R73-02 | Niedrig | neue Tests | RUF001 durch Unicode-Ziffern im Quelltext, W505, SIM300 (Abschnitt 1) | Unicode-Ziffern als `\u`-Escape, damit der Quelltext eindeutig bleibt; Docstrings gekürzt; `issubset` statt Vergleich mit Konstante links | behoben |
 | R73-03 | Hinweis | `sqlite_repository.py` | Die SQL-Anweisung wird per f-String zusammengesetzt | Sie besteht nur aus festen Textbausteinen (`HALLE_SPALTEN`, `"stadt = ?"`, `"plz = ?"`, `" AND "`); alle Werte sind gebundene Parameter. Begründung im Blockkommentar. Nachweis: TC-157 (SQL-Text als Wert, Tabelle unverändert), M39, M40 | akzeptiert |
 | R73-04 | Hinweis | `hallen_service.py` | `str.strip()` entfernt auch Unicode-Leerzeichen am Rand, etwa ein geschütztes Leerzeichen | Der Auftrag verlangt das Entfernen führender und nachfolgender Leerzeichen; Unicode-Leerzeichen sind fachlich gleichwertig. Die fünf Zeichen selbst müssen weiterhin ASCII-Ziffern sein | akzeptiert |
-| R73-05 | Hinweis | `routes.py`, `start.html` | Mutation M42 überlebt: Übergibt die Route bei ungültiger PLZ alle Hallen statt `[]`, ändert sich nichts, weil das Template `plz_fehler` vor der Liste prüft | Äquivalente Mutation. `hallen=[]` bleibt als ausdrückliche Absicherung; beide Stellen beschreiben dieselbe Regel (AK-02.4) | akzeptiert |
+| R73-05 | Hinweis | `routes.py`, `start.html` | Mutation M42 überlebt: Übergibt die Route bei ungültiger PLZ alle Hallen statt `[]`, ändert sich nichts, weil das Template `plz_fehler` vor der Liste prüft | Nachuntersuchung (Abschnitt 2a): `hallen` hat keine weitere Verwendung; die Gegenprobe M50 (nur Template geschwächt) überlebt ebenfalls, M42 und M50 zusammen erkennt TC-161. Doppelte Absicherung von AK-02.4; einzeln ohne beobachtbare Wirkung. Kein zusätzlicher Test, weil er nur den Template-Kontext prüfen könnte | **dokumentierte Einschränkung** |
 | R73-06 | Hinweis | `routes.py` | Ohne Filter fragt die Route das Repository jetzt zweimal ab (Auswahlliste und Ergebnis); vorher wurde die Gesamtliste wiederverwendet | Ein einziger Ablauf für alle Fälle ist einfacher zu prüfen. Messung: Übersicht ungefiltert Median 1,38 ms, Maximum 2,43 ms (TC-145); NFR-01 erfüllt | akzeptiert |
 | R73-07 | Hinweis | `routes.py`, `hallen_service.py` | Randleerzeichen werden zweimal entfernt: in der Route für die Anzeige im Suchfeld, im Service für die Prüfung | Bewusst: Die fachliche Regel liegt im Service und gilt auch für andere Aufrufer; die Route braucht den bereinigten Wert nur zur Anzeige. Kommentar in der Route. M36 und M43 zeigen, dass beide Stellen getestet sind | akzeptiert |
-| R73-08 | Niedrig | `04-2-use-cases.md` | Das Use-Case-Diagramm `use-cases.drawio.svg` zeigt UC-09 nicht | Die Datei liegt nicht als bearbeitbare Quelle im Repository; UC-09 und die «extend»-Beziehung sind in der Beschreibung ergänzt, ein Nachtrag weist auf das veraltete Diagramm hin | **offen** |
+| R73-08 | Niedrig | `04-2-use-cases.md` | Das Use-Case-Diagramm `use-cases.drawio.svg` zeigt UC-09 nicht | Mit den Abschlusskorrekturen aktualisiert (Abschnitt 2a). Die erste Bewertung „keine bearbeitbare Quelle“ war falsch: Das SVG enthielt das draw.io-Modell bereits im Attribut `content` | **behoben** (Abschlusskorrekturen) |
 | R73-09 | Hinweis | `start.html` | Das Suchfeld hat kein `pattern` und kein `maxlength` | Bewusst: Die Prüfung liegt im Server, und jede ungültige Eingabe erhält denselben deutschen Hinweis statt einer Browsermeldung. `inputmode="numeric"` öffnet auf Smartphones den Ziffernblock, ohne Eingaben zu sperren. Begründung im Template-Kopf | akzeptiert |
 | R73-10 | Hinweis | Arbeitskopie | Vier Quelldateien haben in der Arbeitskopie LF statt CRLF, weil eine Datumskorrektur per `sed` die Zeilenenden umgestellt hat | Das Repository speichert LF (`git ls-files --eol`: `i/lf`); `git diff --check` ohne Befund, der Diff enthält nur inhaltliche Änderungen. Kein Einfluss auf den Commit | kein Handlungsbedarf |
 
@@ -49,6 +49,34 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in den Ab
 - **Erster Durchgang, Code:** Prüfung vor dem Repository-Zugriff (TC-151, M37), exakte Suche ohne Teilwort (TC-150, TC-156, M40), UND-Verknüpfung (M39), ASCII-Ziffern statt `\d` (M34), `fullmatch` statt `match` (M35), Status 400 statt 500 (TC-161, M41), Ausgabe der Eingabe nur über Autoescaping (TC-162, M47).
 - **Zweiter Durchgang, Dokumentation:** Die Erweiterung ist in 04-1, 04-2, Entwurf und Traceability als nachträgliche, vom Projektverantwortlichen freigegebene Verbesserung beschrieben. Sie wird weder den Interviews noch einer Vorgabe der Lehrveranstaltung zugeschrieben. REQ-02.1, REQ-02.2, AK-02.1 und AK-02.2 sind unverändert. Der alte Hinweis für eine leere Stadtliste bleibt, damit AT-02 und TC-65 unverändert gelten.
 - **Nicht umgesetzt wie beauftragt:** Umkreissuche, GPS, Karten, externe Dienste, bundesweite Suche, weitere Hallen, Gestaltung.
+
+## 2a. Abschlusskorrekturen und Entscheidungen des Projektverantwortlichen (07.12.2026)
+
+Der Projektverantwortliche hat nach dem Abschlussbericht folgende Entscheidungen mitgeteilt. Claude Code hat sie umgesetzt bzw. hier dokumentiert; es handelt sich nicht um eine menschliche Prüfung von Code, Tests oder Diagramm.
+
+| Befund | Entscheidung | Umsetzung / Folge |
+|---|---|---|
+| R73-03 (SQL aus festen Textbausteinen) | akzeptiert unter der dokumentierten Voraussetzung: nur feste Bausteine, alle Werte gebunden | keine Änderung |
+| R73-04 (ungewöhnliche Randleerzeichen) | akzeptiert | keine Änderung |
+| R73-06 (doppelte Abfrage ohne Filter) | akzeptiert, sofern NFR-01 erfüllt bleibt | keine Codeänderung; NFR-01 zuletzt mit TC-145 und TC-171 erfüllt (Abschnitt 4.2) |
+| R73-07 (doppeltes Entfernen der Randleerzeichen) | akzeptiert | keine Änderung |
+| R71-06 / Smartphone-Darstellung | bleibt für das separate Webdesign-Issue vorgemerkt | keine Gestaltung in #73 |
+| R73-08 (Use-Case-Diagramm) | Aktualisierung freigegeben | siehe unten |
+| R73-05 (Mutation M42) | Untersuchung beauftragt | siehe unten |
+
+**R73-08 – Use-Case-Diagramm:**
+
+- **Suche nach einer Quelle:** Im Repository und in der Git-Historie gibt es keine eigene `.drawio`-Datei zum Use-Case-Diagramm (nur `ziele.drawio`). Das SVG `use-cases.drawio.svg` (seit Commit `50b3cbe`) enthält jedoch im Attribut `content` das vollständige, unkomprimierte draw.io-Modell. Die Zeichnung selbst ist kein draw.io-Export, sondern aus einfachen SVG-Elementen im Stil dieses Modells aufgebaut.
+- **Vorgehen:** Ein Hilfsskript außerhalb des Repositorys hat das eingebettete Modell gelesen und UC-09 ergänzt; daraus wurden die neue Quelldatei und das SVG im bisherigen Stil erzeugt. Das Modell ist wieder im SVG eingebettet und mit `use-cases.drawio` identisch (per Skript verglichen).
+- **Fachlicher Inhalt, nur aus 04-2 übernommen:** UC-09 „Nach Postleitzahl suchen“; Assoziation Besucher — UC-09 (Akteurtabelle: Besucher seit #73 auch UC-09); «extend» UC-09 → UC-02 mit der Bedingung [Postleitzahl eingegeben] am Erweiterungspunkt „Hallenliste eingrenzen“ (Beziehungstabelle). Weitere Beziehungen wurden nicht ergänzt; UC-09 hat weder «include» noch eine Beziehung zu UC-08, weil 04-2 keine nennt.
+- **Erhalten:** alle 30 bisherigen Modellelemente mit unveränderten IDs, Quellen und Zielen. Geändert sind nur die Statuszeile, die Lage (UC-01, UC-04 bis UC-07, Gast, Nutzer und Fußzeile 90 Pixel tiefer, Systemgrenze entsprechend höher) sowie Weg und Beschriftung der UC-08-Kante (20 Pixel weiter links), damit sich die beiden «extend»-Kanten nicht kreuzen.
+- **UML-Notation:** Anwendungsfall als Ellipse in der Systemgrenze, Assoziation als durchgezogene Linie ohne Pfeil, «extend» gestrichelt mit offener Pfeilspitze zum erweiterten Anwendungsfall und Bedingung in eckigen Klammern, wie bei UC-08.
+- **Prüfung:** Das SVG wurde in Headless Chrome gerendert und als Bild geprüft: keine Überlappungen, keine Kreuzungen, alle Beschriftungen lesbar. Ob draw.io selbst die Datei fehlerfrei öffnet, ist nicht geprüft; draw.io ist auf dem Prüfrechner nicht installiert.
+- **Pfade:** `docs/requirements/use-cases.drawio` (Quelle), `docs/requirements/use-cases.drawio.svg` (eingebunden in 04-2).
+
+**R73-05 – Mutation M42:** Die Nachuntersuchung steht in [testfaelle.md](testfaelle.md), Abschnitt 3.9. Ergebnis: Die Mutation ist allein nicht beobachtbar, ebenso die Gegenprobe M50 am Template; beide zusammen erkennt TC-161. Ein zusätzlicher Test wurde nicht ergänzt. Es wird nicht behauptet, dass alle Mutationen erkannt wurden.
+
+**Prüfungen der Abschlusskorrekturen:** Code und Tests blieben unverändert. Ausgeführt wurden die Mutationsläufe M42, M50 und M42+M50 gegen `tests/unit`, `test_plz_suche_routen.py` und `test_hallen_routen.py`, das Rendern und die Bildprüfung des Diagramms, der Modellvergleich und die vollständige Diff-Prüfung. Ruff, der vollständige pytest-Lauf und die Browserläufe wurden nicht wiederholt, weil sich Code und Tests nicht geändert haben; es gelten die Läufe aus den Abschnitten 1, 3 und 4.
 
 ## 3. Dynamische Prüfung
 
@@ -153,7 +181,7 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in den Ab
 1. Menschliche Quellcodeprüfung durch den Projektverantwortlichen; Spalte „Menschliche Prüfung“ ausfüllen.
 2. Persönliche Ausführung von Ruff und pytest auf diesem Stand.
 3. Menschliche Ausführung von AT-07 im Browser, einschließlich Schritt 11 auf einem echten Smartphone ([akzeptanztests.md](akzeptanztests.md)).
-4. R73-08: Use-Case-Diagramm um UC-09 ergänzen, sobald eine bearbeitbare Quelle vorliegt.
+4. ~~R73-08: Use-Case-Diagramm um UC-09 ergänzen~~ – erledigt mit den Abschlusskorrekturen (Abschnitt 2a). Offen ist nur die Kontrolle, dass draw.io `use-cases.drawio` fehlerfrei öffnet.
 5. Darstellung auf schmalen Bildschirmen weiterhin im vorgemerkten Issue zu professionellem und responsivem Webdesign (R71-06); nicht Teil von #73.
 6. GitHub-Actions-Lauf nach dem Push.
 7. Ein bereits laufender lokaler Server zeigt die Suche erst nach einem Neustart.

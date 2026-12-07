@@ -11,7 +11,8 @@ Dieser Ordner enthält die Anforderungsdokumentation für die Web-Anwendung Hall
 | `02-stakeholder.md` | Stakeholder und Nutzerrollen |
 | `03-ziele.md` | Ziele, Zielbaum und Zielkonflikte |
 | `04-1-epics-user-stories.md` | Epics, User Stories, funktionale Anforderungen und Akzeptanzkriterien |
-| `04-2-use-cases.md` | Use Cases und Use-Case-Diagramm (UC-09 Postleitzahlsuche seit #73 nur in der Beschreibung, nicht im Diagramm) |
+| `04-2-use-cases.md` | Use Cases und Use-Case-Diagramm |
+| `use-cases.drawio`, `use-cases.drawio.svg` | Use-Case-Diagramm: bearbeitbare draw.io-Quelle und eingebundenes SVG (UC-01 bis UC-09; UC-09 seit #73) |
 | `05-nfr.md` | Nichtfunktionale Anforderungen und Randbedingungen |
 | `glossar.md` | Fachbegriffe |
 | `hallendaten-quellen.md` | Quellenverzeichnis der 30 realen Hallen in den Startdaten (nachträgliche Erweiterung, Issue #71) |
