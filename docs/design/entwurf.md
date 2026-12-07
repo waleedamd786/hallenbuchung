@@ -29,6 +29,8 @@ classDiagram
         +id : int
         +name : str
         +stadt : str
+        +plz : Optional~str~
+        +adresse : Optional~str~
     }
     class Zeitfenster {
         +nummer : int
@@ -252,6 +254,8 @@ erDiagram
         int id PK
         string name
         string stadt
+        string plz
+        string adresse
     }
     ZEITFENSTER {
         int nummer PK
@@ -272,7 +276,7 @@ erDiagram
 | Tabelle | Felder und SQL-Typen | Regeln |
 |---|---|---|
 | `nutzer` | `id INTEGER`, `email TEXT`, `passwort_hash TEXT` | PK `id`; UNIQUE `email`; E-Mail und Hash NOT NULL |
-| `halle` | `id INTEGER`, `name TEXT`, `stadt TEXT` | PK `id`; Name und Stadt NOT NULL |
+| `halle` | `id INTEGER`, `name TEXT`, `stadt TEXT`, `plz TEXT`, `adresse TEXT` | PK `id`; Name und Stadt NOT NULL; UNIQUE (`name`, `stadt`) als Index `halle_name_stadt`; `plz` leer oder genau fünf Ziffern (Text, keine Zahl); `adresse` leer oder nicht nur Leerzeichen; `plz` und `adresse` sind nur bei den fiktiven Demo-Hallen leer (#71) |
 | `zeitfenster` | `nummer INTEGER`, `beginn TEXT`, `ende TEXT` | PK `nummer`; Zeiten NOT NULL; gültige Uhrzeiten `HH:MM`, Beginn vor Ende; Startdaten dürfen sich nicht überschneiden |
 | `buchung` | `id INTEGER`, `nutzer_id INTEGER`, `halle_id INTEGER`, `datum TEXT`, `zeitfenster_nummer INTEGER` | PK `id`; drei NOT-NULL-Fremdschlüssel; Datum NOT NULL; zusammengesetztes UNIQUE wie unten |
 
@@ -286,7 +290,11 @@ Die drei Fremdschlüssel referenzieren `nutzer(id)`, `halle(id)` und `zeitfenste
 
 ### 5.2 Startdaten und Änderbarkeit
 
-Vorgesehen sind drei Hallen in zwei Städten, zwei vorhandene Testkonten mit Passwort-Hashes und fünf Zeitfenster:
+Vorgesehen sind drei Hallen in zwei Städten, zwei vorhandene Testkonten mit Passwort-Hashes und fünf Zeitfenster. Seit Issue #71 kommen 30 reale Hallen mit Postleitzahl und Adresse hinzu (feste IDs 4 bis 33, sechs Städte; Quellen in [hallendaten-quellen.md](../requirements/hallendaten-quellen.md)). Die drei Demo-Hallen behalten IDs, Namen und Städte und haben keine Anschrift.
+
+**Aktualisierung bestehender Datenbanken (#71):** `initialisiere_datenbank()` ergänzt in einer Tabelle `halle` von vor #71 zuerst die fehlenden Spalten `plz` und `adresse` per `ALTER TABLE … ADD COLUMN` mit denselben Regeln wie in `schema.sql` (Konstante `HALLE_NEUE_SPALTEN` in `repositories/datenbank.py`) und führt danach das unveränderte idempotente Schema-Skript aus. Dieses legt den eindeutigen Index an und fügt die realen Hallen mit `ON CONFLICT(id) DO NOTHING` ein. Vorhandene Hallen, Nutzer, Zeitfenster und Buchungen werden weder gelöscht noch verändert; wiederholtes Ausführen erzeugt keine Duplikate. Eine spätere Korrektur einer realen Halle in `schema.sql` erreicht bestehende Datenbanken deshalb nicht automatisch; sie bräuchte eine eigene, freigegebene Aktualisierung.
+
+Zeitfenster der Startdaten:
 
 | Nummer | Beginn | Ende |
 |---|---|---|
@@ -378,3 +386,18 @@ Vor Release v0.3 prüfen: Mermaid-Darstellung aller vier Diagramme in GitHub; Ty
 **Umsetzung REQ-04.4 (Issue #29, 07.12.2026):** Die Erweiterungen und `tzdata==2026.6` hat der Projektverantwortliche am 07.12.2026 freigegeben. Umgesetzt wie in §2.1, §2.2 und §3 beschrieben: `ANWENDUNGSZEITZONE`, `Datumsgeber`, `anwendungszeitzone()` und `heute_in_anwendungszeitzone()` in `services/buchung_service.py`; zusätzlich prüft `create_app()` die Zeitzone beim Start; `routes._heute()` ist entfallen. Die Diagramme in §2 und §3 entsprechen der Umsetzung. Automatisierte Nachweise siehe §7; Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.
 
 **Umsetzung REQ-05 (Issue #30, 07.12.2026):** `BuchungService.eigene_buchungen(nutzer_id) -> list[Buchung]` delegiert an `BuchungRepository.liste_fuer_nutzer`. `storniere(buchung_id, nutzer_id) -> None` ruft ohne vorheriges Laden `loesche_eigene` auf und löst bei `False` `BuchungNichtVerfuegbarError` aus (§2.1). Fehlende und fremde Buchungen werden so gleich behandelt; technische Fehler (`sqlite3.Error`) gibt der Service unverändert weiter. Signaturen, Klassendiagramm und Aktivitätsdiagramm (§4) bleiben unverändert; die Umsetzung folgt dessen Ablauf: Anmeldung prüfen, `storniere`, atomares `DELETE … WHERE id = ? AND nutzer_id = ?`, drei Ausgänge. Es gibt keine Stornierungsfrist (§4); die Datumsregel aus REQ-04.4 gilt nur für neue Buchungen. Routen: `GET /buchungen` (Übersicht „Meine Buchungen“, Menüpunkt nur für Angemeldete) und `POST /buchungen/<buchung_id>/stornieren` mit CSRF-Token und Post/Redirect/Get; die Nutzer-ID stammt nur aus der Session. Pfad-IDs über 2^63 - 1 (größter SQLite-INTEGER) lehnt die Route mit 404 ab (R30-02); nach Freigabe des Projektverantwortlichen gilt dieselbe Obergrenze über den gemeinsamen Pfadkonverter `ID_IM_PFAD` auch für `halle_id` und `nummer` der Routen aus #28/#29 und behebt dort einen vorbestehenden HTTP-500-Fehler (R30-03). Vor dem Absenden des Stornieren-Formulars fragt der Browser per `confirm()` „Möchtest du diese Buchung wirklich stornieren?“ (R30-09, freigegebene Bedienbarkeitsverbesserung); Abbrechen sendet nichts, Bestätigen sendet die unveränderte POST-Anfrage. Die Rückfrage ist keine Sicherheitsgrenze: CSRF-Prüfung, Session-Nutzer-ID und Eigentümerprüfung bleiben unverändert. Für die Anzeige kombiniert die Route wie in #28 vorhandene Methoden des HallenService (`hallen_anzeigen(None)`, `zeitfenster_anzeigen`); eine neue Service-Methode entsteht nicht (R30-04). Der Projektverantwortliche hat das am 07.12.2026 unter der Bedingung akzeptiert, dass die Route nur Anzeigedaten zusammenführt: kein SQL, keine Geschäftslogik, keine Umgehung der Services, ADR-01 eingehalten; die Prüfung dieser Bedingungen steht im Reviewprotokoll, Abschnitt 2a. Nachweise: TC-09, TC-10, TC-106 bis TC-129 und AT-05, siehe [Reviewprotokoll #30](../testing/reviewprotokoll-30.md). Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.
+
+**Nachträgliche Erweiterung: reale Hallenstandorte (Issue #71, 07.12.2026, vom Projektverantwortlichen freigegeben):**
+
+- **Datenmodell:** `Halle` erhält die optionalen Attribute `plz: str | None` und `adresse: str | None` mit Standardwert `None`. Bestehende Aufrufe mit drei Argumenten bleiben gültig. Die Postleitzahl ist Text, damit führende Nullen und die feste Länge erhalten bleiben.
+- **Schema, Startdaten und Aktualisierung:** Tabelle, Index und Startdaten stehen in §5.1 und §5.2.
+- **Repository:** `SqliteHalleRepository` liest die beiden Spalten über die gemeinsame Spaltenliste `HALLE_SPALTEN` mit.
+- **Unverändert:** Schnittstellen, Services, Routen, Methodensignaturen und die fünf Zeitfenster. Stadtfilter, Zeitfensteransicht, Buchen und Stornieren gelten ohne Codeänderung auch für die neuen Hallen.
+- **Oberfläche:**
+  - Die Hallenübersicht hat zusätzlich die Spalten „PLZ“ und „Adresse“.
+  - Bei Demo-Hallen steht „–“ und „fiktive Demo-Halle ohne Anschrift“.
+  - `base.html` zeigt auf jeder Seite den Hinweis, dass die Anwendung ein Studienprojekt ist. Die Hallenstandorte sind real, Verfügbarkeiten und Buchungen werden ausschließlich simuliert, und es besteht keine Kooperation mit den Betreibern.
+- **Nicht umgesetzt:** Suche nach Postleitzahl oder Umkreis, Karten, externe Dienste und umfassende Gestaltung.
+- **Nachweise:** TC-130 bis TC-145 und AT-06, siehe [Reviewprotokoll #71](../testing/reviewprotokoll-71.md).
+
+Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.

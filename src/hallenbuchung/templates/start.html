@@ -6,6 +6,8 @@
   Anmeldung. Der Filter nutzt GET, weil er nichts ändert; daher kein
   CSRF-Token. Die Städte der Auswahl kommen aus den Hallendaten.
   Überarbeitet 07.12.2026, #28: Link je Halle zu den Zeitfenstern.
+  Überarbeitet 07.12.2026, #71: Postleitzahl und Adresse je Halle;
+  fiktive Demo-Hallen ohne Anschrift werden als solche benannt.
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
@@ -36,12 +38,18 @@
       <thead>
         <tr>
           <th scope="col">Halle</th><th scope="col">Stadt</th>
+          <th scope="col">PLZ</th><th scope="col">Adresse</th>
           <th scope="col">Zeitfenster</th>
         </tr>
       </thead>
       <tbody>
         {% for halle in hallen %}
           <tr><td>{{ halle.name }}</td><td>{{ halle.stadt }}</td>
+            {% if halle.plz %}
+              <td>{{ halle.plz }}</td><td>{{ halle.adresse }}</td>
+            {% else %}
+              <td>–</td><td>fiktive Demo-Halle ohne Anschrift</td>
+            {% endif %}
             <td><a href="{{ url_for('web.zeitfenster', halle_id=halle.id) }}"
                 >Zeitfenster anzeigen</a></td></tr>
         {% endfor %}

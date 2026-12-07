@@ -343,6 +343,65 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 
 **Ergebnis:** 13 von 13 Schritten wie erwartet (1 bis 5, 6a, 6b, 7 bis 12). Datenbank-Endstand: eine Buchung (demo2, 11.12.2026, Nr. 4). Ein vorheriger Versuch desselben Laufs meldete bei 6b eine Abweichung, die vom Prüfskript kam und nicht von der Anwendung: Das Skript verwarf beim Warten auf das Laden der Seite das Netzwerkereignis, obwohl Meldung und Datenbank die Stornierung bereits zeigten. Nach der Korrektur des Skripts wurde der gesamte Lauf mit neuer Datenbank wiederholt. AT-04 lief als Regression erneut mit 13/13 Schritten und 3 Klicks. Die menschliche Ausführung bleibt offen.
 
+## AT-06 – Reale Hallenstandorte (nachträgliche Erweiterung, Issue #71)
+
+| Angabe | Inhalt |
+|---|---|
+| Bezug | Issue #71 (nachträgliche, vom Projektverantwortlichen freigegebene Erweiterung); REQ-02.1, REQ-02.2, REQ-03.1, REQ-04.1, REQ-05.1, REQ-05.2; AK-02.1, AK-02.2, AK-04.1, AK-05.2; [hallendaten-quellen.md](../requirements/hallendaten-quellen.md) |
+| Automatisierte Entsprechung | TC-130 bis TC-145 ([testfaelle.md](testfaelle.md), Abschnitt 3.8) |
+| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK` |
+| Testdaten | Fiktives Demo-Konto demo1 (README); reale Hallen aus den Startdaten |
+
+| Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|
+| 1 | Startseite als Gast öffnen | Hinweis „Diese Anwendung ist ein Studienprojekt. Die Hallenstandorte sind real, die Verfügbarkeiten und Buchungen werden ausschließlich simuliert.“; Tabelle mit den Spalten Halle, Stadt, PLZ, Adresse, Zeitfenster; 3 Demo-Hallen als „fiktive Demo-Halle ohne Anschrift“ und 30 reale Hallen mit PLZ und Adresse | offen | offen |
+| 2 | Auswahlfeld „Stadt“ öffnen | Flensburg, Heide, Husum, Kiel, Neumünster und Rendsburg wählbar | offen | offen |
+| 3 | Nacheinander nach Husum, Kiel, Neumünster und Rendsburg filtern | Jeweils nur die Hallen dieser Stadt (1, 6, 8 bzw. 7) mit PLZ und Adresse | offen | offen |
+| 4 | Als demo1 anmelden, nach Rendsburg filtern, bei der ersten Halle „Zeitfenster anzeigen“ und den ersten Datumslink wählen | Fünf Zeitfenster 17:00 bis 22:00, alle „frei“; Hinweis weiterhin sichtbar | offen | offen |
+| 5 | Bei 18:00–19:00 „Buchen“ klicken | „Das Zeitfenster wurde für Sie gebucht.“; 18:00–19:00 „belegt“ | offen | offen |
+| 6 | „Meine Buchungen“ öffnen | Eine Zeile mit der gebuchten realen Halle und Stadt, Datum und 18:00–19:00 | offen | offen |
+| 7 | „Stornieren“ klicken und die Rückfrage bestätigen | „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“; keine Buchung mehr | offen | offen |
+| 8 | Zeitfenster derselben Halle am selben Tag öffnen | 18:00–19:00 wieder „frei“ | offen | offen |
+| 9 | Stichprobe: je Stadt eine Halle mit der Quelle in hallendaten-quellen.md vergleichen | Name, PLZ und Adresse stimmen mit der Quelle überein | offen | offen |
+
+| Gesamturteil | Prüfer | Datum | Anmerkungen |
+|---|---|---|---|
+| offen | offen | offen | – |
+
+### AT-06 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
+
+| Angabe | Inhalt |
+|---|---|
+| Durchführung | Claude Code (Opus), 07.12.2026; **Anwendungsdatum fest 10.12.2026** über `HEUTE` (Startskript aus AT-04, Port 5070) |
+| Browser und Werkzeug | Google Chrome 158.0.8127.108 headless (1280 × 900), gesteuert über das DevTools-Protokoll mit dem Skript aus AT-04/AT-05 (nur Standardbibliothek, außerhalb des Repositorys); echte Mausereignisse; Rückfrage über `Page.handleJavaScriptDialog` bestätigt; Datenbankzustand direkt per SQL gelesen |
+| Umgebung | Windows 10, Python 3.12.10 (`.venv`), Flask 3.1.3; zufälliger `HALLENBUCHUNG_SECRET_KEY`; neue, isolierte Datenbank im Scratchpad |
+| Codestand | Branch `reale-hallendaten`, Arbeitsstand vor dem Commit auf Basis `f1a2892` |
+
+| Schritt | Beobachtetes Ergebnis | Erwartung erfüllt |
+|---|---|---|
+| 1 | Gast, `/`: 33 Zeilen, identisch mit der Tabelle `halle` (per SQL); Demo-Hallen mit „–“ und „fiktive Demo-Halle ohne Anschrift“; erste reale Zeile „Dreifeldhalle Altes Gymnasium, Flensburg, 24937, Selckstraße 1“; Hinweis auf das Studienprojekt einschließlich „keine Kooperation“ | ja |
+| 2 | Auswahl: Flensburg, Heide, Husum, Kiel, Neumünster, Rendsburg | ja |
+| 3 | Filter über Auswahlfeld und Klick auf „Filtern“: Husum 1, Kiel 6, Neumünster 8 (`/?stadt=Neum%C3%BCnster`), Rendsburg 7 Zeilen, jeweils identisch mit der Datenbank | ja |
+| 4 | Anmeldung demo1, Filter Rendsburg, Hallenlink und Datumslink 10.12. → „Zeitfenster: Sporthalle BBZ am Nord-Ostsee-Kanal (Rendsburg)“, fünf Zeitfenster frei, fünf Buchen-Formulare | ja |
+| 5 | „Buchen“ bei Nr. 2 → „Das Zeitfenster wurde für Sie gebucht.“; Datenbank `(1, 2026-12-10, Nutzer 1, Halle 19, Nr. 2)`; Nr. 2 „belegt“ | ja |
+| 6 | „Meine Buchungen“: eine Zeile „Sporthalle BBZ am Nord-Ostsee-Kanal (Rendsburg)“, „10.12.2026“, „18:00–19:00“ | ja |
+| 7 | „Stornieren“ → Dialog `confirm` „Möchtest du diese Buchung wirklich stornieren?“, bestätigt → genau eine Anfrage `POST /buchungen/1/stornieren`; Erfolgsmeldung; Datenbank leer | ja |
+| 8 | Zeitfensteransicht Halle 19, 10.12.2026: Nr. 2 wieder „frei“ | ja |
+
+**Ergebnis:** 8 von 8 Schritten wie erwartet. Schritt 9 (Quellenvergleich) ist eine menschliche Prüfung und wurde nicht automatisiert.
+
+**Beobachtung ohne Sollwert:** In der Smartphone-Emulation (390 × 844) ist die Übersicht durch die zusätzlichen Spalten breiter als der Bildschirm (472 Pixel); der Browser verkleinert die Darstellung. Für die Übersicht gibt es keine Anforderung an schmale Bildschirme, und eine Gestaltung war nicht beauftragt (R71-06).
+
+**Regression:** AT-04 (13/13, 3 Klicks) und AT-05 (13/13 einschließlich Rückfrage) liefen mit dem Stand von #71 erneut wie erwartet.
+
+**Start der echten Anwendung mit bestehender Datenbank:**
+
+- **Datenbank:** Im Scratchpad wurde eine Datenbank mit dem Schema und den Startdaten von `main` (vor #71) angelegt. Sie hatte die Spalten `id, name, stadt`, 3 Hallen und eine Buchung von demo2 für Demo-Halle West am 15.01.2027, Nr. 4.
+- **Start:** Die Anwendung lief darauf wie im README mit `flask --app hallenbuchung run`, ausnahmsweise auf Port 5001, weil Port 5000 durch einen anderen, lokal laufenden Server belegt war.
+- **Ergebnis:** Die Übersicht zeigte für demo1 33 Hallen mit PLZ und Adresse sowie den Hinweis. Die Datenbank hatte danach die Spalten `id, name, stadt, plz, adresse`, 33 Hallen und die unveränderte Buchung.
+- **Belege:** Screenshots liegen im Scratchpad (nicht im Repository).
+
 ---
 
-**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
+**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Testentwurf AT-06 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.

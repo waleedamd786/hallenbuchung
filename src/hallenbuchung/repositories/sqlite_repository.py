@@ -10,7 +10,8 @@ sich nur so kurz wie nötig gegenseitig sperren (ADR-02).
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 03.12.2026 (Commit 75d448c)
 Überarbeitet: 04.12.2026 (Dokumentation, Lesbarkeit nach Review);
-06.12.2026 (SqliteNutzerRepository.finde, #26)
+06.12.2026 (SqliteNutzerRepository.finde, #26);
+07.12.2026 (Postleitzahl und Adresse der Hallen, #71)
 Bezug: REQ-01 bis REQ-05; NFR-04, NFR-06; ADR-01 bis ADR-03;
 Issues #25, #26, #31
 KI-Unterstützung: ChatGPT bei der Implementierung; Claude Code
@@ -33,6 +34,11 @@ from hallenbuchung.repositories.schnittstellen import (
     ZeitfensterRepository,
 )
 
+# Spaltenliste der Hallenabfragen. Eine feste Konstante, kein
+# Eingabewert: Sie hält die drei SELECT-Anweisungen gleich, und die
+# Parameterbindung aller Werte bleibt unberührt.
+HALLE_SPALTEN = "id, name, stadt, plz, adresse"
+
 # Die folgenden Hilfsfunktionen wandeln Ergebniszeilen explizit in
 # Fachobjekte um. Datum und Uhrzeit liegen in SQLite als ISO-Text
 # (YYYY-MM-DD bzw. HH:MM, Entwurf §5.1) und werden hier in date-
@@ -47,7 +53,9 @@ def _nutzer(row: sqlite3.Row) -> Nutzer:
 
 def _halle(row: sqlite3.Row) -> Halle:
     """Wandle eine Zeile der Tabelle ``halle`` in ein Fachobjekt."""
-    return Halle(row["id"], row["name"], row["stadt"])
+    return Halle(
+        row["id"], row["name"], row["stadt"], row["plz"], row["adresse"]
+    )
 
 
 def _zeitfenster(row: sqlite3.Row) -> Zeitfenster:
@@ -141,11 +149,11 @@ class SqliteHalleRepository(HalleRepository):
         with verbindung(self._db_pfad) as conn:
             if stadt is None:
                 rows = conn.execute(
-                    "SELECT id, name, stadt FROM halle ORDER BY id"
+                    f"SELECT {HALLE_SPALTEN} FROM halle ORDER BY id"
                 ).fetchall()
             else:
                 rows = conn.execute(
-                    "SELECT id, name, stadt FROM halle "
+                    f"SELECT {HALLE_SPALTEN} FROM halle "
                     "WHERE stadt = ? ORDER BY id",
                     (stadt,),
                 ).fetchall()
@@ -162,7 +170,7 @@ class SqliteHalleRepository(HalleRepository):
         """
         with verbindung(self._db_pfad) as conn:
             row = conn.execute(
-                "SELECT id, name, stadt FROM halle WHERE id = ?",
+                f"SELECT {HALLE_SPALTEN} FROM halle WHERE id = ?",
                 (halle_id,),
             ).fetchone()
         return _halle(row) if row is not None else None

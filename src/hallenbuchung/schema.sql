@@ -4,7 +4,11 @@
 -- Autor: waleedamd786 (Projektverantwortlicher)
 -- Erstellt: 03.12.2026 (Commit 75d448c)
 -- Überarbeitet: 04.12.2026 (Kalenderprüfung, neue Demo-Hashes,
--- Kommentare nach Review); 05.12.2026 (Untergrenze Jahr 0001, S-30)
+-- Kommentare nach Review); 05.12.2026 (Untergrenze Jahr 0001, S-30);
+-- 07.12.2026, Issue #71: Postleitzahl und Adresse je Halle, eindeutige
+-- Kombination aus Name und Stadt, 30 reale Hallenstandorte
+-- (nachträgliche, vom Projektverantwortlichen freigegebene
+-- Erweiterung; Quellen in docs/requirements/hallendaten-quellen.md)
 -- Bezug: REQ-01 bis REQ-05; NFR-03, NFR-04, NFR-06;
 -- ADR-02, ADR-03; Entwurf §5; Issues #25, #31
 -- KI-Unterstützung: ChatGPT beim Schema; Claude Code (Opus) beim
@@ -23,11 +27,25 @@ CREATE TABLE IF NOT EXISTS nutzer (
     passwort_hash TEXT NOT NULL
 );
 
+-- plz und adresse kamen mit #71 hinzu und sind nur für die fiktiven
+-- Demo-Hallen leer. Für Datenbanken von vor #71 ergänzt
+-- initialisiere_datenbank (datenbank.py) dieselben Spalten per
+-- ALTER TABLE, bevor dieses Skript läuft; die Definitionen müssen
+-- deshalb dort gleich lauten (geprüft durch einen Test).
+-- Die PLZ ist Text, weil sie eine Kennung und keine Zahl ist.
 CREATE TABLE IF NOT EXISTS halle (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
-    stadt TEXT NOT NULL
+    stadt TEXT NOT NULL,
+    plz TEXT CHECK (plz IS NULL OR plz GLOB '[0-9][0-9][0-9][0-9][0-9]'),
+    adresse TEXT CHECK (adresse IS NULL OR trim(adresse) <> '')
 );
+
+-- Dieselbe Halle darf nicht zweimal unter anderer ID erscheinen
+-- (Issue #71). Als Index statt als Tabellenregel, damit er auch in
+-- bestehenden Datenbanken nachträglich entsteht.
+CREATE UNIQUE INDEX IF NOT EXISTS halle_name_stadt
+    ON halle (name, stadt);
 
 -- Uhrzeiten als Text HH:MM mit führender Null. Dieses Format macht
 -- die Textsortierung zeitlich korrekt (ORDER BY beginn im
@@ -70,6 +88,71 @@ INSERT INTO halle (id, name, stadt) VALUES
     (1, 'Demo-Halle Nord', 'Flensburg'),
     (2, 'Demo-Halle Süd', 'Flensburg'),
     (3, 'Demo-Halle West', 'Heide')
+ON CONFLICT(id) DO NOTHING;
+
+-- 30 reale Sporthallen in Schleswig-Holstein (Issue #71), geprüft am
+-- 07.12.2026; Quelle je Halle in docs/requirements/
+-- hallendaten-quellen.md. Namen und Adressen stehen wie in der Quelle.
+-- Die Anwendung simuliert Verfügbarkeit und Buchungen nur; mit den
+-- Betreibern besteht keine Kooperation. Feste IDs und ON CONFLICT
+-- machen das erneute Ausführen wirkungslos, sodass keine Duplikate
+-- entstehen und bestehende Buchungen ihre Halle behalten.
+INSERT INTO halle (id, name, stadt, plz, adresse) VALUES
+    -- Flensburg: Hallenliste der Stadt Flensburg (Kommunale Immobilien,
+    -- 2017), PLZ von der Kontaktseite der jeweiligen Schule.
+    (4, 'Dreifeldhalle Altes Gymnasium', 'Flensburg',
+        '24937', 'Selckstraße 1'),
+    (5, 'Eineinhalbfeldhalle Auguste-Viktoria-Schule', 'Flensburg',
+        '24937', 'Südergraben 34'),
+    (6, 'Dreifeldhalle Hannah-Arendt-Schule', 'Flensburg',
+        '24937', 'Friesische Lücke 17'),
+    -- Heide: Sportstätten-Seite des MTV von 1860 e.V. Heide.
+    (7, 'Helmut-Lanzke-Halle', 'Heide',
+        '25746', 'Bürgermeister-Vehrs-Straße 13'),
+    (8, 'Sporthalle der Kreisberufsschule', 'Heide',
+        '25746', 'Rungholtstraße 3'),
+    (9, 'Sporthallen des Werner-Heisenberg-Gymnasiums', 'Heide',
+        '25746', 'Rosenstraße 41'),
+    (10, 'Sporthallen der Klaus-Groth-Schule', 'Heide',
+        '25746', 'Klaus-Groth-Straße 20'),
+    (11, 'Sporthalle Sophie-Dethleffs-Str.', 'Heide',
+        '25746', 'Sophie-Dethleffs-Straße 48'),
+    -- Husum: Hallenname vom Husumer SV 1875, Anschrift von der
+    -- Webseite der Theodor-Storm-Schule.
+    (12, 'Sporthalle Theodor-Storm-Schule', 'Husum',
+        '25813', 'Ludwig-Nissen-Straße 62'),
+    -- Kiel: Sportstätten der Kieler Turnerschaft von 1883 e.V.
+    (13, 'Sporthalle Muhliusschule', 'Kiel', '24103', 'Legienstraße 23'),
+    (14, 'Sporthalle Goetheschule', 'Kiel', '24118', 'Hansastr. 25'),
+    (15, 'Sporthalle Westring', 'Kiel', '24118', 'Westring 360'),
+    (16, 'Sporthalle Wellsee', 'Kiel', '24145', 'Schoolkamp 14'),
+    (17, 'Ernst-Barlach Gymnasium', 'Kiel', '24106', 'Charles-Roß-Ring 53'),
+    (18, 'Turnhalle Ricarda-Huch-Schule', 'Kiel', '24118', 'Westring 390'),
+    -- Rendsburg: Sportstättenverzeichnis der SportRegion Rendsburg.
+    (19, 'Sporthalle BBZ am Nord-Ostsee-Kanal', 'Rendsburg',
+        '24768', 'Herrenstraße 30 - 32'),
+    (20, 'Turnhalle Schule Obereider', 'Rendsburg',
+        '24768', 'Pastor-Schröder-Straße 66-68'),
+    (21, 'Turnhalle Schule Neuwerk', 'Rendsburg',
+        '24768', 'Moltkestraße 22-24'),
+    (22, 'Sporthalle Herderschule', 'Rendsburg', '24768', 'Am Stadtsee 11-17'),
+    (23, 'Sporthalle Schule Kronwerk', 'Rendsburg',
+        '24768', 'Eckernförderstraße 58'),
+    (24, 'Mehrzweckhalle Mastbrook', 'Rendsburg', '24768', 'Ostlandstraße 46'),
+    (25, 'Alte Halle Schule Altstadt', 'Rendsburg',
+        '24768', 'An der Bleiche 1'),
+    -- Neumünster: Ortsseiten des SV Tungendorf.
+    (26, 'Mühlenhofschule Sporthalle', 'Neumünster', '24534', 'Mühlenhof 22'),
+    (27, 'Gustav-Hansen Sporthalle', 'Neumünster',
+        '24539', 'Dithmarscher Str. 6'),
+    (28, 'Immanuel-Kant Sporthalle', 'Neumünster', '24534', 'Mozartstraße 36'),
+    (29, 'Holstenschule Sporthalle', 'Neumünster',
+        '24534', 'Altonaer Str. 40'),
+    (30, 'Alexander von Humboldt Sporthalle', 'Neumünster',
+        '24536', 'Roschdohler Weg 11'),
+    (31, 'Faldera Sporthalle', 'Neumünster', '24537', 'Ehndorfer Str. 108'),
+    (32, 'Rudolf Tonner Sporthalle', 'Neumünster', '24536', 'Preußerstraße 1'),
+    (33, 'Walter-Lehmkuhl Sporthalle', 'Neumünster', '24537', 'Roonstraße 90')
 ON CONFLICT(id) DO NOTHING;
 
 -- Fünf Zeitfenster à 60 Minuten von 17 bis 22 Uhr (MVP, ADR-03).

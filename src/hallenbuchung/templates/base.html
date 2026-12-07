@@ -7,6 +7,9 @@
   Hinweise nach Buchungsversuchen, REQ-04.1, REQ-04.2).
   Überarbeitet 07.12.2026, #30: Menüpunkt "Meine Buchungen" nur für
   Angemeldete (REQ-05.1).
+  Überarbeitet 07.12.2026, #71: Hinweis auf jeder Seite, dass es sich
+  um ein Studienprojekt mit simulierten Buchungen handelt; die realen
+  Hallenstandorte sollen nicht als echtes Buchungsangebot erscheinen.
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
@@ -33,6 +36,10 @@
       {% endif %}
     </nav>
   </header>
+  <p id="studienprojekt-hinweis" role="note">Diese Anwendung ist ein
+    Studienprojekt. Die Hallenstandorte sind real, die Verfügbarkeiten
+    und Buchungen werden ausschließlich simuliert. Es besteht keine
+    Kooperation mit den Hallenbetreibern.</p>
   <main>
     {% with meldungen = get_flashed_messages(with_categories=true) %}
       {% if meldungen %}

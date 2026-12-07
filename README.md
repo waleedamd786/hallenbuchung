@@ -41,6 +41,8 @@ Stand 07.12.2026 (Ergänzung #29): Buchungen für vergangene Tage werden servers
 
 Stand 07.12.2026: Auf dem Branch `req-05-buchungsverwaltung` sind die eigene Buchungsübersicht und das Stornieren (REQ-05, #30) umgesetzt; 216 automatisierte Testfälle bestehen, AK-05.1 bis AK-05.3 sind automatisiert und in einem automatisierten Browserlauf (AT-05) nachgewiesen. Damit sind alle fünf funktionalen Must-Anforderungen REQ-01 bis REQ-05 umgesetzt; die menschlichen Prüfungen stehen aus.
 
+Stand 07.12.2026 (#71): Auf dem Branch `reale-hallendaten` enthalten die Startdaten zusätzlich 30 reale Sporthallen in Schleswig-Holstein mit Postleitzahl und Adresse; die Übersicht zeigt beides, und jede Seite weist auf das Studienprojekt hin. Diese nachträgliche Erweiterung hat der Projektverantwortliche freigegeben. 240 automatisierte Testfälle bestehen.
+
 ## Installation und Start
 Lauffähig sind die Anmeldung, die Hallenübersicht mit Stadtfilter, die Zeitfensteransicht, das Buchen und die Verwaltung eigener Buchungen mit Stornieren (Stand 07.12.2026, Windows, Python 3.12.10).
 
@@ -64,6 +66,14 @@ $env:HALLENBUCHUNG_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; 
 ```
 
 Danach im Browser `http://127.0.0.1:5000/` öffnen: Die Startseite zeigt die Hallenübersicht mit Stadtfilter, auch ohne Anmeldung. Über „Zeitfenster anzeigen“ und ein Datum (Datumslink oder Datumsfeld) erscheinen die Zeitfenster der Halle mit Status frei oder belegt. Angemeldete Nutzer sehen an jedem freien Zeitfenster den Button „Buchen“ und im Kopf den Menüpunkt „Meine Buchungen“ (`http://127.0.0.1:5000/buchungen`) mit ihren Buchungen und je einem Button „Stornieren“, der vor dem Absenden nachfragt. Die Anmeldung ist unter `http://127.0.0.1:5000/anmelden` erreichbar. Die Datenbank entsteht beim Start automatisch unter `src/instance/hallenbuchung.db` (von Git ignoriert); ein anderer Pfad kann über die Umgebungsvariable `HALLENBUCHUNG_DATENBANK` gesetzt werden.
+
+### Hallendaten und Hinweis auf das Studienprojekt
+
+Neben drei fiktiven Demo-Hallen enthält die Anwendung 30 reale Sporthallen in Flensburg, Heide, Husum, Kiel, Rendsburg und Neumünster. Name, Postleitzahl und Adresse stammen aus öffentlich abrufbaren Quellen ([Quellenverzeichnis](docs/requirements/hallendaten-quellen.md), Stand 07.12.2026).
+
+**Diese Anwendung ist ein Studienprojekt. Die Hallenstandorte sind real, die Verfügbarkeiten und Buchungen werden ausschließlich simuliert.** Es besteht keine Kooperation mit den Hallenbetreibern; Buchungen in der Anwendung reservieren keine echte Halle.
+
+Eine bereits vorhandene lokale Datenbank wird beim nächsten Start automatisch um Postleitzahl, Adresse und die realen Hallen ergänzt. Vorhandene Buchungen bleiben dabei erhalten. Ein laufender Server zeigt die Änderung erst nach einem Neustart.
 
 Hinweis: Lokale SQLite-Datenbanken aus Versionen vor dem 04.12.2026 enthalten weder die Datumsprüfung noch die aktuellen Demo-Hashes. Sie sollten gelöscht und neu angelegt werden.
 
