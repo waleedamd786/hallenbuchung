@@ -47,6 +47,12 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Datumslinks der Zeitfensterseite verwenden dasselbe Anwendungsdatum wie die Buchungsregel statt `date.today()`; bestehende Buchungstests geben das Anwendungsdatum fest vor, damit sie nicht vom Ausführungstag abhängen (R29-19, R29-20, #29).
 - Hinweis der allgemeinen Fehlerseite nennt auch „Meine Buchungen“; Weiterleitung von Gästen zur Anmeldung in einer Hilfsfunktion gebündelt; veraltete Kommentare in `buchung_service.py`, `fehler.py` und `test_sqlite_repository.py` aktualisiert (R30-07, R30-08, #30).
 - Befund S-17 (`__init__.py` mit `create_app()`) behoben; Traceability für REQ-01 und NFR-03, README und Testdokumentation aktualisiert (#26).
+- Rückfrage „Möchtest du diese Buchung wirklich stornieren?“ vor dem Absenden des Stornieren-Formulars (`confirm()`, ohne neue Abhängigkeit); CSRF-Schutz und serverseitige Eigentümerprüfung unverändert (R30-09, #30).
+- Übersicht „Meine Buchungen“: Zusammenführen der Anzeigedaten in der Route vom Projektverantwortlichen unter Bedingungen akzeptiert, Bedingungen geprüft (R30-04, #30).
+
+### Behoben
+
+- Zu große Hallen-IDs oder Zeitfensternummern im Pfad (ab 2^63) führten in der Zeitfensteransicht und beim Buchen zu HTTP 500; sie werden jetzt mit 404 ohne technische Details abgelehnt. Vorbestehender Fehler aus #28/#29, gefunden und behoben in #30 (R30-03); Tests TC-125 bis TC-128, Rückfrage TC-129, AT-05 13/13.
 
 ## [v0.3] – 2026-12-03
 

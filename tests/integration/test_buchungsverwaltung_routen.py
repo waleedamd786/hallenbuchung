@@ -23,6 +23,8 @@ Erstellt: 07.12.2026
 Bezug: REQ-05.1 bis REQ-05.3; US-05; UC-05, UC-06; AK-05.1 bis
 AK-05.3; NFR-04, NFR-06; QS-04, QS-06; ADR-01 bis ADR-03; Entwurf
 §2.1, §4; Issue #30
+Überarbeitet: 07.12.2026, Issue #30 (Abschlusskorrekturen): TC-129
+für die Rückfrage vor dem Stornieren (R30-09)
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #30. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -85,6 +87,10 @@ BIS = "\u2013"
 # Größter INTEGER-Wert von SQLite (Grenzwert der Buchungs-ID).
 GROESSTE_ID = 2**63 - 1
 
+# Wortlaut der Rückfrage vor dem Stornieren, wie vom
+# Projektverantwortlichen vorgegeben (R30-09).
+RUECKFRAGE = "Möchtest du diese Buchung wirklich stornieren?"
+
 # NFR-04: Wiederholungen des Tests gleichzeitiger Stornierungen.
 WIEDERHOLUNGEN = 30
 
@@ -92,6 +98,11 @@ CSRF_FELD = re.compile(r'name="csrf_token" value="([^"]+)"')
 BUCHUNGSZEILE = re.compile(
     r'<tr data-buchung-id="(\d+)">\s*<td>([^<]*)</td>\s*'
     r"<td>([^<]*)</td>\s*<td>([^<]*)</td>"
+)
+STORNIEREN_FORMULAR = re.compile(
+    r'<form method="post"\s+action="/buchungen/(\d+)/stornieren"\s+'
+    r'data-rueckfrage="([^"]*)"\s+onsubmit="([^"]*)">\s*'
+    r'<input type="hidden" name="csrf_token"\s+value="[^"]+">'
 )
 ZEITFENSTERZEILE = re.compile(
     r'<tr data-nummer="(\d+)"\s+data-status="(frei|belegt)">'
@@ -627,6 +638,33 @@ def test_tc123_menuepunkt_nur_fuer_angemeldete(app: Flask) -> None:
     assert link not in gast.get("/").get_data(as_text=True)
     for seite in ("/", f"/hallen/{HALLE_NORD}/zeitfenster"):
         assert link in client.get(seite).get_data(as_text=True)
+
+
+def test_tc129_rueckfrage_vor_dem_stornieren(
+    app: Flask, zwei_buchungen: tuple[FlaskClient, FlaskClient]
+) -> None:
+    """TC-129 (REQ-05.2, UC-05, R30-09): Rückfrage vor dem Stornieren.
+
+    Vorbedingung: A hat zwei Buchungen, B eine.
+    Erwartet: Jedes Stornieren-Formular von A fragt vor dem Absenden
+    mit dem vorgegebenen Wortlaut nach (``confirm``) und sendet
+    weiterhin per POST mit CSRF-Token an die bisherige Route. Das
+    Anzeigen ändert keine Buchung. Bestätigen und Abbrechen im
+    Browser weist AT-05 nach (Schritte 6a und 6b).
+    """
+    client_a, _ = zwei_buchungen
+    _buchen(client_a, HALLE_NORD, FENSTER_17_18, MORGEN)
+    vorher = _alle_buchungen(app)
+
+    html = client_a.get("/buchungen").get_data(as_text=True)
+    formulare = STORNIEREN_FORMULAR.findall(html)
+
+    eigene = sorted(b[0] for b in vorher if b[2] == NUTZER_A)
+    assert sorted(int(f[0]) for f in formulare) == eigene
+    for _, rueckfrage, onsubmit in formulare:
+        assert rueckfrage == RUECKFRAGE
+        assert onsubmit == "return confirm(this.dataset.rueckfrage)"
+    assert _alle_buchungen(app) == vorher
 
 
 def test_tc124_alternative_zeitfenster_in_uebersicht(app: Flask) -> None:

@@ -27,6 +27,10 @@ BuchungService statt aus ``date.today()``.
 Überarbeitet: 07.12.2026, Issue #30: Übersicht „Meine Buchungen“ und
 Stornieren per POST (REQ-05.1 bis REQ-05.3; UC-05, UC-06; AK-05.1
 bis AK-05.3; Entwurf §4).
+Überarbeitet: 07.12.2026, Issue #30 (Abschlusskorrekturen):
+Obergrenze für jede ID im Pfad, behebt den vorbestehenden HTTP-500
+der Routen aus #28/#29 (R30-03); Rückfrage vor dem Stornieren
+(R30-09).
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
 freigegebenen Implementierungsplan (#26) und den Arbeitsaufträgen
 (#27 bis #30). Prüfung durch den Projektverantwortlichen steht aus.
@@ -106,9 +110,17 @@ MELDUNG_ANMELDUNG_VERWALTUNG = (
 
 # Größter Wert, den SQLite als INTEGER speichern kann (64 Bit mit
 # Vorzeichen). Größere IDs aus dem Pfad lehnt schon die Route mit 404
-# ab; sqlite3 würde sonst einen OverflowError statt "nicht
-# gefunden" melden.
-GROESSTE_BUCHUNGS_ID = 2**63 - 1
+# ab; sqlite3 würde sonst einen OverflowError (HTTP 500) statt
+# "nicht gefunden" melden (R30-02, R30-03). Der Konverter gilt für
+# jede ID im Pfad: Halle, Zeitfenster-Nummer und Buchung.
+GROESSTE_ID = 2**63 - 1
+ID_IM_PFAD = f"int(max={GROESSTE_ID})"
+
+# Rückfrage vor dem Stornieren (R30-09, Wortlaut vom
+# Projektverantwortlichen vorgegeben). Sie schützt nur vor
+# versehentlichen Klicks und ist keine Sicherheitsgrenze: Der Server
+# prüft CSRF-Token und Eigentum unabhängig davon.
+RUECKFRAGE_STORNIEREN = "Möchtest du diese Buchung wirklich stornieren?"
 
 # Name des GET-Parameters für den Stadtfilter (UC-08). GET, weil der
 # Filter nichts ändert und die gefilterte Ansicht verlinkbar bleibt.
@@ -295,7 +307,7 @@ def start() -> str:
     )
 
 
-@bp.get("/hallen/<int:halle_id>/zeitfenster")
+@bp.get(f"/hallen/<{ID_IM_PFAD}:halle_id>/zeitfenster")
 def zeitfenster(halle_id: int) -> tuple[str, int]:
     """Zeige die Zeitfenster einer Halle mit Belegungsstatus (UC-03).
 
@@ -309,7 +321,8 @@ def zeitfenster(halle_id: int) -> tuple[str, int]:
     Returns:
         Die Seite und den HTTP-Status: 200 bei gültiger Auswahl
         oder fehlendem Datum, 400 bei ungültigem Datum, 404 bei
-        unbekannter Halle.
+        unbekannter Halle. IDs über ``GROESSTE_ID`` lehnt schon
+        der Pfadkonverter mit 404 ab.
     """
     service = _hallen_service()
     try:
@@ -347,7 +360,10 @@ def zeitfenster(halle_id: int) -> tuple[str, int]:
     )
 
 
-@bp.post("/hallen/<int:halle_id>/zeitfenster/<int:nummer>/buchen")
+@bp.post(
+    f"/hallen/<{ID_IM_PFAD}:halle_id>/zeitfenster"
+    f"/<{ID_IM_PFAD}:nummer>/buchen"
+)
 def buchen(halle_id: int, nummer: int) -> Response:
     """Buche ein Zeitfenster für den angemeldeten Nutzer (UC-04).
 
@@ -366,7 +382,8 @@ def buchen(halle_id: int, nummer: int) -> Response:
     Returns:
         Eine Weiterleitung (303): für Gäste zur Anmeldung, sonst zur
         Zeitfensteransicht mit Bestätigung oder Hinweis und dem
-        aktuellen Belegungsstatus.
+        aktuellen Belegungsstatus. IDs über ``GROESSTE_ID`` lehnt
+        schon der Pfadkonverter mit 404 ab.
     """
     if g.nutzer is None:
         # UC-04, 2a: ablehnen, keine Buchung; Anmeldung separat.
@@ -407,13 +424,13 @@ def meine_buchungen() -> str | Response:
         return _zur_anmeldung(MELDUNG_ANMELDUNG_VERWALTUNG)
     buchungen = _buchung_service().eigene_buchungen(g.nutzer.id)
     return render_template(
-        "meine_buchungen.html", zeilen=_buchungszeilen(buchungen)
+        "meine_buchungen.html",
+        zeilen=_buchungszeilen(buchungen),
+        rueckfrage=RUECKFRAGE_STORNIEREN,
     )
 
 
-@bp.post(
-    f"/buchungen/<int(max={GROESSTE_BUCHUNGS_ID}):buchung_id>/stornieren"
-)
+@bp.post(f"/buchungen/<{ID_IM_PFAD}:buchung_id>/stornieren")
 def stornieren(buchung_id: int) -> Response:
     """Storniere eine eigene Buchung des angemeldeten Nutzers (UC-05).
 

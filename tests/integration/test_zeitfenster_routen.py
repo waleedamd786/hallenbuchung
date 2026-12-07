@@ -14,6 +14,8 @@ Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 07.12.2026
 Bezug: REQ-03.1, REQ-03.2; US-03; UC-03; AK-03.1, AK-03.2; NFR-01,
 NFR-06; QS-01, QS-06; ADR-02, ADR-03; Issue #28
+Überarbeitet: 07.12.2026, Issue #30: TC-125 und TC-126 für zu große
+Hallen-IDs (R30-03, vorbestehender Fehler aus #28)
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #28. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -46,6 +48,15 @@ HALLE_A = 1
 HALLE_B = 2
 TAG = date(2026, 12, 10)
 NUTZER = 1
+
+# Größter INTEGER-Wert von SQLite (64 Bit mit Vorzeichen); als
+# unabhängiges Orakel aus der SQLite-Dokumentation, nicht aus dem
+# geprüften Code importiert.
+GROESSTE_ID = 2**63 - 1
+
+# Hinweise auf technische Details, die nie im Browser erscheinen
+# dürfen (Entwurf §3).
+TECHNISCHE_DETAILS = ("OverflowError", "Traceback", "sqlite")
 
 # Halbgeviertstrich zwischen Beginn und Ende in der Anzeige; als
 # Escape geschrieben, weil er im Quelltext einem Minus gleicht.
@@ -279,6 +290,46 @@ def test_tc80_ungueltiges_datum(client: FlaskClient, datum: str) -> None:
     assert "Ungültiges Datum" in html
     assert ZEILE.findall(html) == []
     assert "<b>x</b>" not in html
+
+
+@pytest.mark.parametrize(
+    "pfad",
+    [
+        f"/hallen/{GROESSTE_ID + 1}/zeitfenster",
+        _pfad(GROESSTE_ID + 1),
+        _pfad(10**30),
+    ],
+    ids=["ohne-datum", "mit-datum", "sehr-gross"],
+)
+def test_tc125_zu_grosse_hallen_id(client: FlaskClient, pfad: str) -> None:
+    """TC-125 (UC-03 Vorbedingung, R30-03): Halle-ID über 2^63 - 1.
+
+    Vorbestehender Fehler aus #28: sqlite3 meldete einen
+    OverflowError, die Anwendung HTTP 500. Erwartet: kontrollierte
+    Ablehnung mit 404, ohne Zeitfenster und ohne technische Details.
+    """
+    antwort = client.get(pfad)
+    html = antwort.get_data(as_text=True)
+
+    assert antwort.status_code == HTTPStatus.NOT_FOUND
+    assert ZEILE.findall(html) == []
+    for detail in TECHNISCHE_DETAILS:
+        assert detail not in html
+
+
+def test_tc126_groesste_zulaessige_hallen_id(client: FlaskClient) -> None:
+    """TC-126 (UC-03 Vorbedingung, R30-03): Grenzwert 2^63 - 1.
+
+    Die größte speicherbare ID ist zulässig, aber keiner Halle
+    zugeordnet. Erwartet: dieselbe Antwort wie bei jeder anderen
+    unbekannten Halle (TC-79): 404 mit verständlicher Meldung.
+    """
+    antwort = client.get(_pfad(GROESSTE_ID))
+    html = antwort.get_data(as_text=True)
+
+    assert antwort.status_code == HTTPStatus.NOT_FOUND
+    assert MELDUNG.findall(html) == ["Diese Halle gibt es nicht."]
+    assert ZEILE.findall(html) == []
 
 
 def test_tc81_ohne_datum_nur_auswahl(client: FlaskClient) -> None:

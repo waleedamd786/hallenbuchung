@@ -268,7 +268,7 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 | Angabe | Inhalt |
 |---|---|
 | Bezug | REQ-05.1 bis REQ-05.3; AK-05.1 bis AK-05.3; US-05; UC-05 mit 2a und 3a, UC-06 mit 2a, 2b und 3a; Issue #30 |
-| Automatisierte Entsprechung | TC-09, TC-10, TC-106 bis TC-124 ([testfaelle.md](testfaelle.md), Abschnitt 3.6) |
+| Automatisierte Entsprechung | TC-09, TC-10, TC-106 bis TC-124 ([testfaelle.md](testfaelle.md), Abschnitt 3.6); Rückfrage TC-129 (Abschnitt 3.7) |
 | Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
 | Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK`; zwei Browserfenster mit getrennten Sitzungen, z. B. ein normales und ein privates Fenster (A: demo1, B: demo2) |
 | Testdaten | Fiktive Demo-Konten demo1 und demo2 (README); Demo-Halle Nord (Halle 1); zwei Tage aus der Datums-Schnellauswahl |
@@ -280,7 +280,8 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 | 3 | In Fenster A oben auf „Meine Buchungen“ klicken | Seite „Meine Buchungen“ | offen | offen |
 | 4 | Tabelle ansehen | Genau eine Zeile: „Demo-Halle Nord (Flensburg)“, das gebuchte Datum, „18:00–19:00“, Button „Stornieren“ (AK-05.1) | offen | offen |
 | 5 | Prüfen, ob die Buchung von demo2 erscheint | Weder das Datum noch 20:00–21:00 von demo2 sind zu sehen (AK-05.1) | offen | offen |
-| 6 | „Stornieren“ klicken | Meldung „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“ (AK-05.2) | offen | offen |
+| 6a | „Stornieren“ klicken und in der Rückfrage „Abbrechen“ wählen | Rückfrage „Möchtest du diese Buchung wirklich stornieren?“; nach dem Abbrechen keine Meldung, die Buchung steht weiter in der Übersicht (R30-09) | offen | offen |
+| 6b | Erneut „Stornieren“ klicken und die Rückfrage mit „OK“ bestätigen | Meldung „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“ (AK-05.2) | offen | offen |
 | 7 | Übersicht ansehen | Keine Buchung mehr; Hinweis „Sie haben derzeit keine Buchungen.“ | offen | offen |
 | 8 | Zeitfenster der Halle am selben Tag öffnen | 18:00–19:00 „frei“ mit Button „Buchen“ (AK-05.2) | offen | offen |
 | 9 | Optional, nur mit Entwicklerwerkzeugen: in Fenster A die Formularadresse eines Stornieren-Buttons auf die ID der Buchung von demo2 ändern und absenden | Meldung „Diese Buchung kann nicht storniert werden. Sie besteht nicht mehr oder gehört nicht zu Ihrem Konto.“; keine Daten von demo2 (AK-05.3) | offen | offen |
@@ -321,9 +322,27 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 
 **Hinweise:**
 
+- Die Schritte 6a und 6b kamen mit den Abschlusskorrekturen hinzu (R30-09); der erste automatisierte Lauf oben hatte noch einen Schritt 6 ohne Rückfrage.
 - Schritt 9 ist ein Manipulationsversuch. In der menschlichen Ausführung ist er optional; automatisiert ist er zusätzlich mit TC-116 bis TC-120 abgedeckt.
 - Die Gleichzeitigkeit zweier Stornierungen ist im Browser nicht verlässlich nachstellbar und wird mit TC-122 geprüft.
 
+### AT-05 – Zweiter automatisierter Browserlauf nach den Abschlusskorrekturen (KI, keine menschliche Prüfung)
+
+| Angabe | Inhalt |
+|---|---|
+| Durchführung | Claude Code (Opus), 07.12.2026; Anwendungsdatum fest 10.12.2026 über `HEUTE`; Browser, Werkzeug und Umgebung wie im ersten Lauf, neue isolierte Datenbank |
+| Codestand | Branch `req-05-buchungsverwaltung`, Arbeitsstand auf Basis von `b77feea` mit Rückfrage (R30-09) und Obergrenze der Pfad-IDs (R30-03) |
+| Ergänzung des Skripts | Der native Dialog von `confirm()` wird über `Page.javascriptDialogOpening` erkannt und mit `Page.handleJavaScriptDialog` abgebrochen bzw. bestätigt. Gesendete Anfragen an `…/stornieren` werden über die Netzwerk-Ereignisse des DevTools-Protokolls gezählt |
+
+| Schritt | Beobachtetes Ergebnis | Erwartung erfüllt |
+|---|---|---|
+| 1 bis 5 | wie im ersten Lauf (Anmeldung, Buchung ID 2, Übersicht mit genau einer eigenen Zeile, Buchung von demo2 nicht sichtbar) | ja |
+| 6a | Klick auf „Stornieren“ → Dialog vom Typ `confirm` mit dem Text „Möchtest du diese Buchung wirklich stornieren?“; Abbrechen → keine Anfrage an `/buchungen/2/stornieren`, keine Meldung, Zeile ID 2 weiterhin sichtbar, Datenbank unverändert | ja |
+| 6b | Erneuter Klick, Dialog mit demselben Text, Bestätigen → genau eine Anfrage `POST /buchungen/2/stornieren`; Meldung „Die Buchung wurde storniert. …“; Buchung 2 nicht mehr in der Datenbank (AK-05.2) | ja |
+| 7 bis 12 | wie im ersten Lauf (leere Übersicht, Zeitfenster wieder frei, manipulierter Versuch abgewiesen, Buchung von demo2 unverändert, Gast abgewiesen, Smartphone-Breite ohne waagerechtes Scrollen) | ja |
+
+**Ergebnis:** 13 von 13 Schritten wie erwartet (1 bis 5, 6a, 6b, 7 bis 12). Datenbank-Endstand: eine Buchung (demo2, 11.12.2026, Nr. 4). Ein vorheriger Versuch desselben Laufs meldete bei 6b eine Abweichung, die vom Prüfskript kam und nicht von der Anwendung: Das Skript verwarf beim Warten auf das Laden der Seite das Netzwerkereignis, obwohl Meldung und Datenbank die Stornierung bereits zeigten. Nach der Korrektur des Skripts wurde der gesamte Lauf mit neuer Datenbank wiederholt. AT-04 lief als Regression erneut mit 13/13 Schritten und 3 Klicks. Die menschliche Ausführung bleibt offen.
+
 ---
 
-**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
+**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.

@@ -25,6 +25,9 @@ ADR-03; Issue #29
 Überarbeitet: 07.12.2026, Issue #29: festes Anwendungsdatum über
 ``HEUTE``, TC-102 bis TC-104 (REQ-04.4; UC-04 3a; AK-04.5 bis
 AK-04.7)
+Überarbeitet: 07.12.2026, Issue #30: TC-127 und TC-128 für zu große
+Hallen-IDs und Zeitfensternummern (R30-03, vorbestehender Fehler aus
+#29)
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach den Arbeitsaufträgen zu #29. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -83,6 +86,11 @@ FENSTER_18_19 = 2
 
 # AK-04.5 bis AK-04.7: „heute“ ist in Europe/Berlin der 10.12.2026.
 HEUTE = TAG
+
+# Größter INTEGER-Wert von SQLite (64 Bit mit Vorzeichen); als
+# unabhängiges Orakel aus der SQLite-Dokumentation, nicht aus dem
+# geprüften Code importiert.
+GROESSTE_ID = 2**63 - 1
 GESTERN = HEUTE - timedelta(days=1)
 MORGEN = HEUTE + timedelta(days=1)
 
@@ -327,6 +335,59 @@ def test_tc90_formular_nutzer_id_wird_ignoriert(app: Flask) -> None:
     assert _alle_buchungen(app) == [
         (TAG.isoformat(), NUTZER_A, HALLE_A, FENSTER_18_19)
     ]
+
+
+@pytest.mark.parametrize(
+    ("halle_id", "nummer"),
+    [
+        (GROESSTE_ID + 1, FENSTER_18_19),
+        (10**30, FENSTER_18_19),
+        (HALLE_A, GROESSTE_ID + 1),
+    ],
+    ids=["halle-ueber-grenze", "halle-sehr-gross", "nummer-ueber-grenze"],
+)
+def test_tc127_zu_grosse_id_beim_buchen(
+    app: Flask, halle_id: int, nummer: int
+) -> None:
+    """TC-127 (UC-04 Vorbedingung, R30-03): ID über 2^63 - 1.
+
+    Vorbestehender Fehler aus #29: sqlite3 meldete einen
+    OverflowError, die Anwendung HTTP 500. Je Variante genau eine
+    ungültige Klasse. Erwartet: kontrollierte Ablehnung mit 404,
+    keine Buchung und keine technischen Details.
+    """
+    client = _angemeldeter_client(app, DEMO1)
+
+    antwort = _buchen(client, halle_id, nummer)
+    html = antwort.get_data(as_text=True)
+
+    assert antwort.status_code == HTTPStatus.NOT_FOUND
+    for detail in ("OverflowError", "Traceback", "sqlite"):
+        assert detail not in html
+    assert _alle_buchungen(app) == []
+
+
+@pytest.mark.parametrize(
+    ("halle_id", "nummer"),
+    [(GROESSTE_ID, FENSTER_18_19), (HALLE_A, GROESSTE_ID)],
+    ids=["halle-grenzwert", "nummer-grenzwert"],
+)
+def test_tc128_groesste_zulaessige_id_beim_buchen(
+    app: Flask, halle_id: int, nummer: int
+) -> None:
+    """TC-128 (UC-04 Vorbedingung, R30-03): Grenzwert 2^63 - 1.
+
+    Die größte speicherbare ID ist zulässig, aber keiner Halle bzw.
+    keinem Zeitfenster zugeordnet. Erwartet: wie TC-91 der Hinweis
+    auf eine ungültige Auswahl und keine Buchung.
+    """
+    client = _angemeldeter_client(app, DEMO1)
+
+    html = _folge(client, _buchen(client, halle_id, nummer))
+
+    assert MELDUNG_UNGUELTIGE_AUSWAHL in html
+    assert MELDUNG_GEBUCHT not in html
+    assert _alle_buchungen(app) == []
 
 
 @pytest.mark.parametrize(
