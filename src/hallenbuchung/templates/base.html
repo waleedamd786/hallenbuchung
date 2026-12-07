@@ -3,6 +3,8 @@
   Autor: waleedamd786; erstellt: 06.12.2026; Bezug: REQ-01, Issue #26.
   Zeigt vom Nutzer nur die E-Mail-Adresse, nie den Passwort-Hash
   (NFR-03). Überarbeitet 06.12.2026, #27: Endpunkte "web.*".
+  Überarbeitet 07.12.2026, #29: Flash-Meldungen (Bestätigung und
+  Hinweise nach Buchungsversuchen, REQ-04.1, REQ-04.2).
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
@@ -29,6 +31,18 @@
     </nav>
   </header>
   <main>
+    {% with meldungen = get_flashed_messages(with_categories=true) %}
+      {% if meldungen %}
+        <div id="meldungen">
+          {% for kategorie, meldung in meldungen %}
+            <p class="meldung-{{ kategorie }}"
+               role="{{ 'status' if kategorie == 'erfolg' else 'alert' }}">
+              {{- meldung -}}
+            </p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
     {% block inhalt %}{% endblock %}
   </main>
 </body>

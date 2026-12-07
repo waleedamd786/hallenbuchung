@@ -102,6 +102,7 @@ Als angemeldeter Nutzer möchte ich ein freies Zeitfenster buchen, um eine verl�
 - **REQ-04.1:** Das System muss dem angemeldeten Nutzer die Möglichkeit bieten, ein freies Zeitfenster einer Halle an einem Datum zu buchen und die erfolgreiche Buchung zu bestätigen.
 - **REQ-04.2:** Falls ein Zeitfenster für dieselbe Halle und dasselbe Datum bereits gebucht ist oder mehrere Buchungsversuche gleichzeitig eingehen, muss das System höchstens eine Buchung speichern und alle weiteren Buchungsversuche ablehnen sowie einen verständlichen Hinweis anzeigen.
 - **REQ-04.3:** Falls eine Person nicht angemeldet ist, muss das System deren Buchungsversuch ablehnen. Es darf keine Buchung entstehen.
+- **REQ-04.4:** Falls das Datum eines Buchungsversuchs vor dem aktuellen Kalenderdatum in der Anwendungszeitzone Europe/Berlin liegt, muss das System den Buchungsversuch ablehnen und einen verständlichen Hinweis anzeigen. Es darf keine Buchung entstehen. Die Prüfung muss serverseitig erfolgen und gilt auch für direkt übermittelte HTTP-Anfragen; eine Absicherung allein über die Oberfläche genügt nicht. Maßgeblich ist nur das Kalenderdatum: Buchungen für heute und für zukünftige Tage bleiben nach REQ-04.1 und REQ-04.2 möglich, auch wenn die Uhrzeit eines Zeitfensters am heutigen Tag bereits vergangen ist.
 
 **Akzeptanzkriterien:**
 
@@ -111,6 +112,11 @@ Als angemeldeter Nutzer möchte ich ein freies Zeitfenster buchen, um eine verl�
 | AK-04.2 | Nutzer A und Nutzer B sind angemeldet. Nutzer A hat das Zeitfenster bereits gebucht. | Nutzer B versucht, dieselbe Halle am selben Datum im selben Zeitfenster zu buchen. | Die zweite Buchung wird abgelehnt und ein verständlicher Hinweis angezeigt. Die erste Buchung bleibt unverändert. |
 | AK-04.3 | Ein Gast ist nicht angemeldet und das Zeitfenster ist frei. | Der Gast versucht eine Buchung auszulösen. | Es wird keine Buchung angelegt. |
 | AK-04.4 | Zwei angemeldete Nutzer versuchen gleichzeitig, dasselbe freie Zeitfenster derselben Halle am selben Datum zu buchen. | Beide Buchungsversuche werden verarbeitet. | Genau eine Buchung entsteht. Der andere Buchungsversuch wird abgelehnt und der betroffene Nutzer erhält einen verständlichen Hinweis. |
+| AK-04.5 | Heute ist in Europe/Berlin der 10.12.2026. Nutzer A ist angemeldet; für Halle A besteht am 09.12.2026 keine Buchung. | Nutzer A versucht, Halle A am 09.12.2026 im Zeitfenster 18–19 Uhr zu buchen, sowohl über die Oberfläche als auch mit einer direkt übermittelten Anfrage ohne die Oberfläche. | Beide Buchungsversuche werden abgelehnt und der Hinweis „Vergangene Tage können nicht gebucht werden.“ erscheint. Es wird keine Buchung gespeichert; bestehende Buchungen bleiben unverändert. |
+| AK-04.6 | Heute ist in Europe/Berlin der 10.12.2026. Nutzer A ist angemeldet; Halle A ist am 10.12.2026 von 18–19 Uhr frei. | Nutzer A bucht dieses Zeitfenster. | Genau eine Buchung für Nutzer A entsteht, eine Bestätigung erscheint und das Zeitfenster ist belegt. |
+| AK-04.7 | Heute ist in Europe/Berlin der 10.12.2026. Nutzer A ist angemeldet; Halle A ist am 11.12.2026 von 18–19 Uhr frei. | Nutzer A bucht dieses Zeitfenster. | Genau eine Buchung für Nutzer A entsteht, eine Bestätigung erscheint und das Zeitfenster ist belegt. |
+
+**Änderung 07.12.2026 (Issue #29):** REQ-04.4 und AK-04.5 bis AK-04.7 ergänzen die Buchungsregel für vergangene Tage nach verbindlicher fachlicher Entscheidung des Projektverantwortlichen; das aktuelle Kalenderdatum wird ausschließlich in der Anwendungszeitzone Europe/Berlin bestimmt. In AK-04.5 bis AK-04.7 ist „heute“ ein festgelegtes Szenariodatum (10.12.2026, Europe/Berlin). Für die Prüfung wird dieses Datum vorgegeben, damit die Ergebnisse unabhängig vom tatsächlichen Ausführungsdatum und von der Systemuhr reproduzierbar sind. REQ-04.1 bis REQ-04.3 und AK-04.1 bis AK-04.4 bleiben unverändert.
 
 ### US-05 – Eigene Buchungen verwalten (REQ-05)
 
@@ -158,7 +164,7 @@ Die Unteranforderungen REQ-01.1 bis REQ-05.3 übernehmen jeweils die Priorität 
 | E-1 | US-01 | REQ-01 | Z-2 | UC-01 | AK-01.1 bis AK-01.2 |
 | E-2 | US-02 | REQ-02 | Z-1 | UC-02 | AK-02.1 bis AK-02.2 |
 | E-2 | US-03 | REQ-03 | Z-1 | UC-03 | AK-03.1 bis AK-03.2 |
-| E-3 | US-04 | REQ-04 | Z-2, Z-2.1, Z-3, Z-3.1 | UC-04 | AK-04.1 bis AK-04.4 |
+| E-3 | US-04 | REQ-04 | Z-2, Z-2.1, Z-3, Z-3.1 | UC-04 | AK-04.1 bis AK-04.7 |
 | E-3 | US-05 | REQ-05 | Z-2 | UC-05, UC-06 | AK-05.1 bis AK-05.3 |
 
 Die Won't-Anforderungen erhalten keine Implementierungs- oder Testzuordnung für diese Projektversion. Akzeptanztest-IDs (AT-…) werden später aus den AK-IDs abgeleitet und in der [Traceability-Matrix](../traceability.md) verknüpft.
@@ -179,4 +185,4 @@ Die Won't-Anforderungen erhalten keine Implementierungs- oder Testzuordnung für
 - Musterlösung Übungsblatt 2, S. 3–4, Aufgabe 3 (User-Story-Vorlage und detaillierte Anforderungen).
 
 ---
-**KI-Nutzung:** Entwurf mit ChatGPT (01.12.2026). Prompt sinngemäß: Im laufenden HallenBuchung-Projekt mit Epics, User Stories, Akzeptanzkriterien und funktionalen Anforderungen gemäß Projektplan fortfahren. ChatGPT hat die vorhandenen REQ-IDs beibehalten, Unter-IDs und AK-IDs zur eindeutigen Zuordnung vorgeschlagen und die Prüfbedingungen formuliert. Eigene Prüfung und Änderungen durch den Projektverantwortlichen: noch offen. Details: [KI-Protokoll](../ki-nutzung.md).
+**KI-Nutzung:** Entwurf mit ChatGPT (01.12.2026). Prompt sinngemäß: Im laufenden HallenBuchung-Projekt mit Epics, User Stories, Akzeptanzkriterien und funktionalen Anforderungen gemäß Projektplan fortfahren. ChatGPT hat die vorhandenen REQ-IDs beibehalten, Unter-IDs und AK-IDs zur eindeutigen Zuordnung vorgeschlagen und die Prüfbedingungen formuliert. Eigene Prüfung und Änderungen durch den Projektverantwortlichen: noch offen. Ergänzung von REQ-04.4 und AK-04.5 bis AK-04.7 am 07.12.2026 mit Claude Code (Opus) nach den fachlichen Entscheidungen des Projektverantwortlichen (vergangene Tage, Zeitzone Europe/Berlin, Hinweistext); Prüfung durch den Projektverantwortlichen steht aus. Details: [KI-Protokoll](../ki-nutzung.md).

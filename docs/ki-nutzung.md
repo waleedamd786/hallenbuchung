@@ -144,7 +144,52 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 **Transparenzhinweise zu #28:**
 
 - Ruff meldete nach der Implementierung drei zu lange Zeilen, der erweiterte Lauf mehrdeutige Gedankenstriche und eine Testfunktion mit sechs Parametern; alles behoben (R28-01 bis R28-03).
-- Die Service-Methode `halle_anzeigen` ist eine Entwurfserweiterung von Claude Code innerhalb des Auftrags (R28-04); ihre Abstimmung mit dem Projektverantwortlichen steht aus.
+- Die Service-Methode `halle_anzeigen` ist eine Entwurfserweiterung von Claude Code innerhalb des Auftrags (R28-04). Nachtrag 07.12.2026: vom Projektverantwortlichen freigegeben.
 - Das Issue selbst konnte nicht auf GitHub gelesen werden (keine `gh`-CLI); Grundlage waren der Arbeitsauftrag und die Anforderungsdokumente.
 - Der automatisierte Browserlauf von AT-03 und die Zeitmessungen wurden von Claude Code ausgeführt und sind keine menschliche Prüfung.
 - Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-28.md`), menschliche Ausführung von AT-03 und der GitHub-Actions-Lauf nach dem Push.
+
+## Implementierung v0.9 – Zeitfenster buchen (#29)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 07.12.2026 | Git-Vorbereitung: Merge von PR #68 in `origin/main` geprüft, Branch `req-04-buchung` von `main` (`50f9e7d`) | Claude Code (Opus): `fetch`, Abstammung geprüft, `pull --ff-only`, Branch angelegt | Arbeitsstand prüfen und Branch für #29 anlegen | Vorgabe des Projektverantwortlichen; keine Dateiänderung |
+| 07.12.2026 | neu `services/buchung_service.py`, `templates/fehler.html`; geändert `routes.py`, `__init__.py`, `templates/base.html`, `templates/zeitfenster.html` | Claude Code (Opus): Implementierung nach dem Arbeitsauftrag | REQ-04 gemäß Klassen- und Sequenzdiagramm umsetzen; Buchen nur per POST mit CSRF, Nutzer-ID nur aus der Session, Post/Redirect/Get, kein SQL in Service und Route, kein Stornieren | Persönliche Quellcodeprüfung ausstehend; Abstimmung zu R29-02 und Klärung zu R29-04 ausstehend |
+| 07.12.2026 | TC-01 bis TC-08 (`tests/unit/test_buchung_service.py`), TC-22 und TC-86 bis TC-98 (`tests/integration/test_buchung_routen.py`) | Claude Code (Opus): Testentwurf und Implementierung; Werkzeuglauf: Ruff ohne Befunde, pytest 159 passed, Zeilen 371/371, Zweige 42/42, BuchungService 6/6; fünf Wirksamkeitsproben; mehrere protokollierte Läufe der Gleichzeitigkeitstests (konsolidiert im Reviewprotokoll #29, Abschnitt 4.2, R29-32) | Äquivalenzklassen und Grenzwerte mit Testattrappen, Integrations-, Gleichzeitigkeits- (Barrier) und NFR-06-Tests mit Orakel aus der Spezifikation; neue IDs ab TC-86 statt „ab TC-45“ (R29-01) | Ergebnisse aus tatsächlichen Läufen; persönliche Testausführung ausstehend |
+| 07.12.2026 | AT-04 als automatisierter Browserlauf mit Klickzählung NFR-02 | Claude Code (Opus): Headless Chrome 158 über das DevTools-Protokoll, echte Mausereignisse, Standardbibliotheks-Skript außerhalb des Repositorys; 10/10 Schritte wie erwartet, 3 Klicks | AT-04 im echten Browser ausführen und Klicks ab der Hallenübersicht nach der Anmeldung zählen, Datumsauswahl mitgezählt | Kein Ersatz für die menschliche Ausführung und Zählung; diese steht aus |
+| 07.12.2026 | `reviewprotokoll-29.md`, `akzeptanztests.md` (AT-04), `testfaelle.md`, `docs/testing/README.md`, Traceability, Entwurf (Umsetzung REQ-04, NFR-02-Zeile in §7), README, CHANGELOG, `src/README.md`, `tests/README.md` | Claude Code (Opus): KI-Review nach Checkliste A–J (R29-01 bis R29-16), zweiter Durchgang, Dokumentation | Review mit getrennter Spalte für die menschliche Prüfung; Befunde selbst beheben oder begründet dokumentieren; Traceability nur für vorhandene Artefakte | Menschliche Prüfung ausstehend |
+
+**Aufgabenstellung (sinngemäß, Projektverantwortlicher, 07.12.2026):** Issue #29 (REQ-04) auf Branch `req-04-buchung` vollständig und selbstständig umsetzen: BuchungService gemäß Klassendiagramm, Einbindung in `create_app`, Buchen in der Oberfläche (POST, CSRF, Nutzer-ID nur aus der Session, Post/Redirect/Get), NFR-02 im echten Browser zählen, NFR-04 mit echtem Gleichzeitigkeitstest, NFR-05 getrennt auswerten, NFR-06 beim Buchen nachweisen, Unit- und Integrationstests, automatisierter Browsertest AT-04, Review nach Checkliste A–J mit IDs R29-xx, Dokumentation, Commit und Push; kein Pull Request, kein Merge, Issue nicht schließen.
+
+**Transparenzhinweise zu #29:**
+
+- Der Arbeitsauftrag nannte für neue ergänzende Testfälle den Beginn „ab TC-45“; da TC-45 bis TC-85 vergeben sind, beginnen sie bei TC-86 (R29-01).
+- Die Datums-Schnellauswahl (sieben Tage) ist eine UI-Entscheidung von Claude Code innerhalb des Auftrags, um NFR-02 zu erfüllen (R29-02). Nachtrag 07.12.2026: vom Projektverantwortlichen freigegeben. Ob vergangene Tage buchbar sein sollen, ist fachlich nicht geregelt (R29-04).
+- Ruff meldete nach den Tests drei zu lange Docstring-Zeilen und einen f-String ohne Platzhalter, der erweiterte Lauf eine Zahl im Vergleich; alles behoben (R29-13).
+- Der automatisierte Browserlauf AT-04, die Klickzählung und die Gleichzeitigkeitsläufe wurden von Claude Code ausgeführt und sind keine menschliche Prüfung.
+- Das Issue selbst konnte nicht auf GitHub gelesen werden (keine `gh`-CLI); Grundlage waren der Arbeitsauftrag und die Anforderungsdokumente.
+- Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-29.md`), menschliche Ausführung von AT-04 und der GitHub-Actions-Lauf nach dem Push.
+
+## Implementierung v0.9 – Vergangene Buchungstage REQ-04.4 (#29)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 07.12.2026 | `04-1-epics-user-stories.md` (REQ-04.4, AK-04.5 bis AK-04.7) | Claude Code (Opus): Formulierung nach den Vorgaben des Projektverantwortlichen, danach Korrektur nach dessen Korrekturauftrag | Fachliche Entscheidung zu vergangenen Tagen dokumentieren: Europe/Berlin, Hinweistext, direkte HTTP-Anfragen, festes Szenariodatum | Inhaltliche Entscheidung vom Projektverantwortlichen; Prüfung der Formulierung durch ihn steht aus |
+| 07.12.2026 | `04-2-use-cases.md` (UC-04 Schritt 3, Szenario 3a, Umnummerierung 4a/5a) | Claude Code (Opus): Fortschreibung des Use Case | UC-04 an REQ-04.4 anpassen, UC-07 unverändert, kein neuer Use Case | Menschliche Prüfung ausstehend |
+| 07.12.2026 | `traceability.md` | Claude Code (Opus): Fortschreibung, zunächst mit offenem Nachweis, nach den Tests mit Code- und Testzuordnung | Herkunft als Entscheidung des Projektverantwortlichen kennzeichnen; Nachweise erst nach erfolgreichen Tests eintragen | Menschliche Prüfung ausstehend |
+| 07.12.2026 | `entwurf.md` (§1, §2, §2.1, §2.2, §3, §7, §8) | Claude Code (Opus): Entwurf des Datumsgebers, Klassen- und Sequenzdiagramm angepasst; Befund fehlender Zeitzonendaten unter Windows | Detailentwurf an REQ-04.4 anpassen, schlanke zentrale Datumsquelle, keine unnötigen Klassen | Erweiterungen und `tzdata` vom Projektverantwortlichen freigegeben; Prüfung der Diagrammdarstellung auf GitHub steht aus |
+| 07.12.2026 | `buchung_service.py`, `fehler.py`, `routes.py`, `__init__.py`, `requirements.txt` | Claude Code (Opus): Implementierung nach dem freigegebenen Arbeitsauftrag | Datumsprüfung im Service vor jedem Datenbankzugriff, `VergangenerTagError`, Datumsgeber mit Europe/Berlin, `HEUTE`, Zeitzonenprüfung beim Start, Datumslinks aus derselben Quelle | Menschliche Quellcodeprüfung ausstehend |
+| 07.12.2026 | TC-99 bis TC-105; angepasste Buchungstests | Claude Code (Opus): Testentwurf und Implementierung; Werkzeuglauf: Ruff (Projekt und erweitert) ohne Befunde, pytest 171 passed, Zeilen 390/390, Zweige 44/44, BuchungService allein aus Unit-Tests 8/8; sieben Wirksamkeitsproben | Festes Szenariodatum 10.12.2026, AK-04.5 über Oberfläche und direkte Anfrage, AK-04.6 und AK-04.7; bestehende Tests reproduzierbar machen | Persönliche Testausführung ausstehend |
+| 07.12.2026 | AT-04 (Schritte 11 bis 13) | Claude Code (Opus): erneuter automatisierter Browserlauf in Headless Chrome 158 mit festem Anwendungsdatum über ein Startskript außerhalb des Repositorys; 13/13 | Vergangenen Tag, heute und morgen im Browser prüfen; Datenbankzustand kontrollieren | Kein Ersatz für die menschliche Ausführung; diese steht aus |
+| 07.12.2026 | `reviewprotokoll-29.md` (R29-17 bis R29-31, Abschnitt 7), `testfaelle.md`, `akzeptanztests.md`, `docs/testing/README.md`, README, CHANGELOG, `src/README.md`, `tests/README.md`, diese Datei | Claude Code (Opus): zwei Reviewdurchgänge und Dokumentation | Befunde nach Schweregrad, behoben oder begründet akzeptiert; menschliche Prüfung getrennt ausweisen | Menschliche Prüfung ausstehend |
+
+**Aufgabenstellung (sinngemäß, Projektverantwortlicher, 07.12.2026):** REQ-04.4 auf Branch `req-04-buchung` vollständig umsetzen: Anwendungszeitzone Europe/Berlin mit `tzdata`, Fehlererkennung beim Start, freigegebene Erweiterungen des BuchungService, Ablehnung vergangener Tage vor jedem Datenbankzugriff, exakter Hinweistext, Datumslinks aus derselben Quelle, festes Szenariodatum 10.12.2026 in allen Tests, AT-04 erweitern, Dokumentation und Traceability, mindestens zwei Reviewdurchgänge, kombinierter Testlauf, Commit und Push; kein Pull Request, kein Merge, Issue nicht schließen.
+
+**Transparenzhinweise zu REQ-04.4:**
+
+- Die fachliche Regel stammt vom Projektverantwortlichen, nicht aus einem Interview; Claude Code hat sie nur formuliert und umgesetzt.
+- Der Befund fehlender Zeitzonendaten unter Windows (R29-18) entstand bei einer lokalen Prüfung durch Claude Code; die Lösung mit `tzdata` hat der Projektverantwortliche freigegeben.
+- Ein erster Browserlauf scheiterte an einem Fehler im Testskript (R29-31), nicht an der Anwendung; der vollständige Lauf wurde wiederholt.
+- Alle Ergebnisse stammen aus tatsächlichen Läufen von Claude Code; eine menschliche Prüfung wird nicht behauptet.
+
+**Konsistenzauftrag #29 (07.12.2026):** Claude Code (Opus) hat auf Anweisung des Projektverantwortlichen dessen Freigaben zu R29-02 (sieben Datumslinks) und R28-04 (`halle_anzeigen`) in Reviewprotokollen, Entwurf, Testdokumentation und Traceability nachgetragen. Die NFR-04-Testzahlen wurden anhand des Sitzungsprotokolls abgeglichen und korrigiert (R29-32). Danach liefen Ruff, pytest mit Überdeckung und die getrennte NFR-05-Messung erneut. Die Freigaben sind Entscheidungen, keine menschliche Quellcodeprüfung; diese und die menschliche Ausführung von AT-04 stehen aus.

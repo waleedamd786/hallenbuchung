@@ -26,7 +26,7 @@ Modellierte UML-Beziehungen:
 |---|---|---|
 | Generalisierung | Gast → Besucher; Nutzer → Besucher | Beide konkreten Akteure erben die gemeinsamen öffentlichen Funktionen. Die Anmeldefunktion bleibt dem Gast zugeordnet. |
 | Assoziation | Besucher — UC-02, UC-03, UC-08; Gast — UC-01; Nutzer — UC-04, UC-05, UC-06 | Die Akteure nehmen an den jeweiligen Use Cases teil. |
-| «include» | UC-04 → UC-07 | Jeder Buchungsversuch eines angemeldeten Nutzers muss die Verfügbarkeit des ausgewählten Zeitfensters prüfen. Die Prüfung ist nicht optional. |
+| «include» | UC-04 → UC-07 | Jeder Buchungsversuch eines angemeldeten Nutzers für ein zulässiges Datum muss die Verfügbarkeit des ausgewählten Zeitfensters prüfen. Die Prüfung ist nicht optional. |
 | «extend» | UC-08 → UC-02 | Das Filtern nach Stadt ist optional. Bedingung: Der Besucher wählt eine Stadt aus. Erweiterungspunkt: Hallenliste eingrenzen. |
 
 Die Anmeldung (UC-01) ist ein eigenständiger Use Case. Ein gültiger Anmeldestatus ist Vorbedingung der Buchungsverwaltung. Daher wird keine verpflichtende erneute Anmeldung per «include» bei jedem Buchungs- oder Stornierungsvorgang modelliert. Diese Modellierungsentscheidung weicht bewusst vom Beispiel im Claude-Gesamtplan ab und hält Diagramm und Vorbedingungen konsistent.
@@ -42,7 +42,7 @@ Alle aufgeführten Use Cases konkretisieren Must-Anforderungen des MVP. Grundlag
 | UC-01 | Anmelden | US-01 | REQ-01.1, REQ-01.2 | AK-01.1, AK-01.2 | Z-2 |
 | UC-02 | Hallen suchen | US-02 | REQ-02.1, REQ-02.2 | AK-02.1, AK-02.2 | Z-1 |
 | UC-03 | Freie Zeitfenster anzeigen | US-03 | REQ-03.1, REQ-03.2 | AK-03.1, AK-03.2 | Z-1 |
-| UC-04 | Zeitfenster buchen | US-04 | REQ-04.1, REQ-04.2, REQ-04.3 | AK-04.1 bis AK-04.4 | Z-2, Z-2.1, Z-3, Z-3.1 |
+| UC-04 | Zeitfenster buchen | US-04 | REQ-04.1 bis REQ-04.4 | AK-04.1 bis AK-04.7 | Z-2, Z-2.1, Z-3, Z-3.1 |
 | UC-05 | Buchung stornieren | US-05 | REQ-05.2, REQ-05.3 | AK-05.2, AK-05.3 | Z-2 |
 | UC-06 | Eigene Buchungen ansehen | US-05 | REQ-05.1, REQ-05.3 | AK-05.1, AK-05.3 | Z-2 |
 | UC-07 | Verfügbarkeit prüfen | US-04 | REQ-04.2 | AK-04.1, AK-04.2, AK-04.4 | Z-3, Z-3.1 |
@@ -134,24 +134,30 @@ Die folgenden Vorlagen verwenden die Felder aus der Musterlösung des Professors
 | Akteur | Nutzer |
 | Beschreibung | Der Nutzer bucht ein Zeitfenster einer Halle an einem Datum. |
 | Auslöser | Der Nutzer wählt für ein angezeigtes freies Zeitfenster die Buchungsfunktion. |
-| Vorbedingungen | Der Nutzer ist angemeldet; Halle, Datum und Zeitfenster sind ausgewählt und gültig. Die aktuelle Verfügbarkeit muss noch geprüft werden. |
+| Vorbedingungen | Der Nutzer ist angemeldet; Halle, Datum und Zeitfenster sind ausgewählt und gültig. Das gewählte Datum darf nicht vor dem aktuellen Kalenderdatum in der Anwendungszeitzone Europe/Berlin liegen; heute und zukünftige Tage sind zulässig. Datum und aktuelle Verfügbarkeit müssen noch geprüft werden. |
 | Nachbedingungen bei Erfolg | Genau eine Buchung für diesen Nutzer, diese Halle, dieses Datum und dieses Zeitfenster besteht. Das Zeitfenster ist belegt; der Nutzer erhält eine Bestätigung. |
 | Nachbedingungen bei Misserfolg | Keine zusätzliche Buchung entsteht; bestehende Buchungen bleiben unverändert. |
 | Includes | UC-07 – Verfügbarkeit prüfen |
 | Erweiterungen | Keine. Die Konfliktbehandlung ist ein Alternativszenario, keine automatische Zeitfensterempfehlung. |
-| Verweise | US-04, REQ-04.1 bis REQ-04.3, AK-04.1 bis AK-04.4 |
+| Verweise | US-04, REQ-04.1 bis REQ-04.4, AK-04.1 bis AK-04.7 |
 
 **Hauptszenario:**
 1. Der Nutzer löst den Buchungsversuch für das gewählte Zeitfenster aus.
 2. Das System prüft den gültigen Anmeldestatus.
-3. Das System prüft mit UC-07, ob das Zeitfenster für diese Halle und dieses Datum noch frei ist.
-4. Das System legt die Buchung nur an, wenn dadurch keine Doppelbuchung entsteht. Prüfung und Speicherung müssen auch bei gleichzeitigen Anfragen zusammen die Eindeutigkeit gewährleisten.
-5. Das System zeigt die Buchungsbestätigung und den aktualisierten Belegungsstatus an.
+3. Das System prüft, ob das gewählte Datum nicht vor dem aktuellen Kalenderdatum in der Anwendungszeitzone Europe/Berlin liegt. Maßgeblich ist nur das Kalenderdatum; heute und zukünftige Tage sind zulässig, auch wenn die Uhrzeit eines Zeitfensters am heutigen Tag bereits vergangen ist.
+4. Bei zulässigem Datum prüft das System mit UC-07, ob das Zeitfenster für diese Halle und dieses Datum noch frei ist.
+5. Das System legt die Buchung nur an, wenn dadurch keine Doppelbuchung entsteht. Prüfung und Speicherung müssen auch bei gleichzeitigen Anfragen zusammen die Eindeutigkeit gewährleisten.
+6. Das System zeigt die Buchungsbestätigung und den aktualisierten Belegungsstatus an.
 
 **Alternativ- und Fehlerszenarien:**
 - 2a – Anmeldung fehlt oder ist nicht mehr gültig: Das System lehnt den Buchungsversuch ab. Es wird keine Buchung angelegt. Eine neue Anmeldung kann separat über UC-01 erfolgen (AK-04.3).
-- 3a – Zeitfenster bereits belegt: Das System lehnt die Buchung mit einem verständlichen Hinweis ab. Der Nutzer kann die Zeitfensterübersicht aktualisieren und selbst ein anderes Zeitfenster wählen (AK-04.2).
-- 4a – Gleichzeitige Buchungsversuche: Bei zwei gleichzeitigen gültigen Buchungsversuchen für dasselbe freie Zeitfenster entsteht genau eine Buchung. Der andere Versuch wird abgelehnt; der betroffene Nutzer erhält einen verständlichen Hinweis. Die erfolgreiche Buchung bleibt erhalten (REQ-04.2, AK-04.4, NFR-04).
+- 3a – Vergangener Tag: Liegt das gewählte Datum vor dem aktuellen Kalenderdatum in der Anwendungszeitzone Europe/Berlin, lehnt das System den Buchungsversuch mit dem Hinweis „Vergangene Tage können nicht gebucht werden.“ ab. Es wird keine Buchung gespeichert; bestehende Buchungen bleiben unverändert. Das gilt unabhängig davon, ob der Versuch über die Oberfläche oder als direkt übermittelte Anfrage eingeht (REQ-04.4, AK-04.5).
+- 4a – Zeitfenster bereits belegt: Das System lehnt die Buchung mit einem verständlichen Hinweis ab. Der Nutzer kann die Zeitfensterübersicht aktualisieren und selbst ein anderes Zeitfenster wählen (AK-04.2).
+- 5a – Gleichzeitige Buchungsversuche: Bei zwei gleichzeitigen gültigen Buchungsversuchen für dasselbe freie Zeitfenster entsteht genau eine Buchung. Der andere Versuch wird abgelehnt; der betroffene Nutzer erhält einen verständlichen Hinweis. Die erfolgreiche Buchung bleibt erhalten (REQ-04.2, AK-04.4, NFR-04).
+
+Buchungen für heute (AK-04.6) und für zukünftige Tage (AK-04.7) folgen dem Hauptszenario.
+
+**Änderung 07.12.2026 (Issue #29):** Nach der fachlichen Entscheidung des Projektverantwortlichen (REQ-04.4) wurde die Prüfung des Buchungsdatums als Schritt 3 eingefügt und das Szenario 3a ergänzt. Die bisherigen Szenarien „Zeitfenster bereits belegt“ und „Gleichzeitige Buchungsversuche“ heißen seitdem 4a und 5a (vorher 3a und 4a). Die Datumsprüfung ist Teil von UC-04 und kein eigener Use Case; UC-07 bleibt unverändert.
 
 ### UC-05 – Buchung stornieren
 
@@ -252,4 +258,4 @@ Die fünf einstündigen Zeitfenster zwischen 17:00 und 22:00 Uhr bleiben der Aus
 - [Epics, User Stories und funktionale Anforderungen](04-1-epics-user-stories.md) · [Ziele](03-ziele.md) · [Stakeholder](02-stakeholder.md) · [Traceability-Matrix](../traceability.md)
 
 ---
-**KI-Nutzung:** Entwurf mit ChatGPT (01.12.2026). Prompt sinngemäß: Mit Issue #10 (Use Cases und Use-Case-Diagramm) für HallenBuchung fortfahren und auf fachliche Qualität achten. ChatGPT hat die vorhandenen sechs Use-Case-IDs beibehalten, zwei Teil-Use-Cases sowie einen abstrakten Oberakteur vorgeschlagen, die Vorlagen formuliert und die Beziehungen gegenüber dem Plan angepasst. Überarbeitung mit ChatGPT am 03.12.2026: Abgleich der acht Beschreibungen mit den bekannten Anforderungen und Interviewbezügen, Aktualisierung des Status und Ergänzung der Rückmeldung bei konkurrierenden Buchungen. Die Prüfung der aktuellen SVG-Datei und die eigene fachliche Freigabe durch den Projektverantwortlichen bleiben offen. Details: [KI-Protokoll](../ki-nutzung.md).
+**KI-Nutzung:** Entwurf mit ChatGPT (01.12.2026). Prompt sinngemäß: Mit Issue #10 (Use Cases und Use-Case-Diagramm) für HallenBuchung fortfahren und auf fachliche Qualität achten. ChatGPT hat die vorhandenen sechs Use-Case-IDs beibehalten, zwei Teil-Use-Cases sowie einen abstrakten Oberakteur vorgeschlagen, die Vorlagen formuliert und die Beziehungen gegenüber dem Plan angepasst. Überarbeitung mit ChatGPT am 03.12.2026: Abgleich der acht Beschreibungen mit den bekannten Anforderungen und Interviewbezügen, Aktualisierung des Status und Ergänzung der Rückmeldung bei konkurrierenden Buchungen. Am 07.12.2026 ergänzte Claude Code (Opus) in UC-04 die Datumsprüfung (REQ-04.4, Europe/Berlin), das Szenario 3a und die Querverweise nach der fachlichen Entscheidung des Projektverantwortlichen. Die Prüfung der aktuellen SVG-Datei und die eigene fachliche Freigabe durch den Projektverantwortlichen bleiben offen. Details: [KI-Protokoll](../ki-nutzung.md).

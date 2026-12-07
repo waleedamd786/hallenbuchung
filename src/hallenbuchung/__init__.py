@@ -13,9 +13,13 @@ Bezug: REQ-01; NFR-03; ADR-01; Entwurf §2.2; Befund S-17; Issue #26
 SqliteHalleRepository zusammengebaut (REQ-02; UC-02, UC-08).
 Überarbeitet: 07.12.2026, Issue #28: HallenService erhält zusätzlich
 Zeitfenster- und Buchungs-Repository (REQ-03; UC-03; ADR-03).
+Überarbeitet: 07.12.2026, Issue #29: BuchungService ergänzt; beide
+Services teilen sich dieselben Repository-Instanzen (REQ-04; UC-04).
+Überarbeitet: 07.12.2026, Issue #29: Zeitzonendaten beim Start prüfen
+und Datumsgeber ``HEUTE`` an den BuchungService übergeben (REQ-04.4).
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
 freigegebenen Implementierungsplan (#26) und den Arbeitsaufträgen
-(#27, #28). Prüfung durch den Projektverantwortlichen steht aus.
+(#27, #28, #29). Prüfung durch den Projektverantwortlichen steht aus.
 """
 
 import os
@@ -32,9 +36,18 @@ from hallenbuchung.repositories.sqlite_repository import (
     SqliteNutzerRepository,
     SqliteZeitfensterRepository,
 )
-from hallenbuchung.routes import ANMELDUNG_SERVICE, HALLEN_SERVICE
+from hallenbuchung.routes import (
+    ANMELDUNG_SERVICE,
+    BUCHUNG_SERVICE,
+    HALLEN_SERVICE,
+)
 from hallenbuchung.routes import bp as routen
 from hallenbuchung.services.anmeldung_service import AnmeldungService
+from hallenbuchung.services.buchung_service import (
+    BuchungService,
+    anwendungszeitzone,
+    heute_in_anwendungszeitzone,
+)
 from hallenbuchung.services.hallen_service import HallenService
 
 # Namen der Umgebungsvariablen für die lokale Konfiguration.
@@ -50,14 +63,17 @@ def create_app(test_config: Mapping[str, Any] | None = None) -> Flask:
     Args:
         test_config: Optionale Konfiguration, die Werte aus der
             Umgebung überschreibt, z. B. ``SECRET_KEY`` und
-            ``DATENBANK`` in Tests.
+            ``DATENBANK`` in Tests. ``HEUTE`` ersetzt den
+            Datumsgeber (Funktion ohne Parameter, die ein ``date``
+            liefert), damit Tests ein festes Datum vorgeben.
 
     Returns:
         Die konfigurierte Anwendung.
 
     Raises:
-        RuntimeError: Wenn kein ``SECRET_KEY`` gesetzt ist. Dann
-            wird weder ein Verzeichnis noch eine Datenbank angelegt.
+        RuntimeError: Wenn kein ``SECRET_KEY`` gesetzt ist oder die
+            Zeitzonendaten für Europe/Berlin fehlen. Dann wird
+            weder ein Verzeichnis noch eine Datenbank angelegt.
         sqlite3.Error: Wenn die Datenbank nicht initialisiert
             werden kann.
     """
@@ -71,6 +87,7 @@ def create_app(test_config: Mapping[str, Any] | None = None) -> Flask:
         # Das Session-Cookie wird bei Anfragen von fremden Seiten
         # nicht mitgesendet; ergänzt den CSRF-Schutz.
         SESSION_COOKIE_SAMESITE="Lax",
+        HEUTE=heute_in_anwendungszeitzone,
     )
     if test_config is not None:
         app.config.from_mapping(test_config)
@@ -84,19 +101,31 @@ def create_app(test_config: Mapping[str, Any] | None = None) -> Flask:
             "Kein SECRET_KEY gesetzt. Bitte die Umgebungsvariable "
             f"{UMGEBUNG_SECRET_KEY} setzen."
         )
+    # Fehlende Zeitzonendaten sollen beim Start auffallen, nicht
+    # erst beim ersten Seitenaufruf mit Datumsbezug (REQ-04.4).
+    anwendungszeitzone()
 
     initialisiere_datenbank(app.config["DATENBANK"])
     CSRFProtect(app)
 
-    nutzer_repository = SqliteNutzerRepository(app.config["DATENBANK"])
-    app.extensions[ANMELDUNG_SERVICE] = AnmeldungService(
-        nutzer_repository
-    )
     datenbank = app.config["DATENBANK"]
+    app.extensions[ANMELDUNG_SERVICE] = AnmeldungService(
+        SqliteNutzerRepository(datenbank)
+    )
+    # Die Repositorys halten nur den Datenbankpfad und öffnen je
+    # Aufruf eine eigene Verbindung; deshalb können beide Services
+    # dieselben Instanzen nutzen.
+    halle_repository = SqliteHalleRepository(datenbank)
+    zeitfenster_repository = SqliteZeitfensterRepository(datenbank)
+    buchung_repository = SqliteBuchungRepository(datenbank)
     app.extensions[HALLEN_SERVICE] = HallenService(
-        SqliteHalleRepository(datenbank),
-        SqliteZeitfensterRepository(datenbank),
-        SqliteBuchungRepository(datenbank),
+        halle_repository, zeitfenster_repository, buchung_repository
+    )
+    app.extensions[BUCHUNG_SERVICE] = BuchungService(
+        halle_repository,
+        zeitfenster_repository,
+        buchung_repository,
+        app.config["HEUTE"],
     )
     app.register_blueprint(routen)
     return app

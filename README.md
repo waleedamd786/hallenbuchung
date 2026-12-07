@@ -21,7 +21,8 @@ Gäste dürfen Hallen und Zeitfenster ansehen. Angemeldete Nutzer dürfen zusät
 - **Automatische Prüfungen:** Der GitHub-Actions-Workflow `.github/workflows/ci.yml` führt Ruff und pytest aus. Ein Lauf mit der aktuellen Konfiguration dieses Branches steht noch aus.
 - **Umgesetzte Hallenübersicht** (Stand 06.12.2026, #27): Startseite mit allen Hallen und Stadtfilter, ohne Anmeldung nutzbar; keine zusätzliche Abhängigkeit.
 - **Umgesetzte Zeitfensteransicht** (Stand 07.12.2026, #28): je Halle und Datum alle hinterlegten Zeitfenster mit Status frei oder belegt, ohne Anmeldung nutzbar; Zeiten aus den Startdaten.
-- **Vorgesehen, noch nicht umgesetzt:** Buchen und eigene Buchungen (REQ-04, REQ-05).
+- **Umgesetztes Buchen** (Stand 07.12.2026, #29): angemeldete Nutzer buchen ein freies Zeitfenster mit einem Klick auf „Buchen“; Doppelbuchungen schließt die Datenbankregel auch bei gleichzeitigen Anfragen aus; Buchen nur per POST mit CSRF-Schutz. Vergangene Kalendertage sind nicht buchbar, heute und zukünftige Tage schon; maßgeblich ist das Datum in der Zeitzone Europe/Berlin (REQ-04.4). Die Zeitzonendaten liefert das Paket `tzdata` aus `requirements.txt`, das unter Windows nötig ist.
+- **Vorgesehen, noch nicht umgesetzt:** eigene Buchungen anzeigen und stornieren (REQ-05).
 
 ## Projektstand
 Repository, Labels, Milestones, Project und 45 Issues wurden am 30.11.2026 angelegt. Die Releases v0.1 (Anforderungen), v0.2 (Architektur) und v0.3 (Detailentwurf) sind veröffentlicht; Details im [CHANGELOG](CHANGELOG.md). Eine lauffähige Anwendung liegt noch nicht vor.
@@ -34,8 +35,12 @@ Stand 06.12.2026: Auf dem Branch `req-02-hallenuebersicht` ist die Hallenübersi
 
 Stand 07.12.2026: Auf dem Branch `req-03-zeitfenster` ist die Zeitfensteransicht mit Belegungsstatus (REQ-03, #28) umgesetzt; 122 automatisierte Testfälle bestehen, NFR-01 ist unter dokumentierten Bedingungen gemessen. Buchen und Stornieren folgen.
 
+Stand 07.12.2026: Auf dem Branch `req-04-buchung` ist das Buchen freier Zeitfenster ohne Doppelbuchungen (REQ-04, #29) umgesetzt; 159 automatisierte Testfälle bestehen. NFR-02 (3 Klicks), NFR-04 (wiederholte Gleichzeitigkeitstests), NFR-05 (100 % Zweigüberdeckung im BuchungService) und NFR-06 (Buchen mit anderer Zeitfenstereinteilung) sind automatisiert nachgewiesen. Eigene Buchungen und Stornieren folgen.
+
+Stand 07.12.2026 (Ergänzung #29): Buchungen für vergangene Tage werden serverseitig abgelehnt (REQ-04.4, Europe/Berlin); 171 automatisierte Testfälle bestehen, AK-04.5 bis AK-04.7 sind automatisiert nachgewiesen. Nach dem Aktualisieren des Branches die Abhängigkeiten erneut installieren (`pip install -r requirements-dev.txt`), damit `tzdata` vorhanden ist; sonst bricht der Start mit einem Hinweis ab.
+
 ## Installation und Start
-Lauffähig sind bisher die Anmeldung, die Hallenübersicht mit Stadtfilter und die Zeitfensteransicht (Stand 07.12.2026, Windows, Python 3.12.10). Buchungsfunktionen fehlen noch.
+Lauffähig sind bisher die Anmeldung, die Hallenübersicht mit Stadtfilter, die Zeitfensteransicht und das Buchen (Stand 07.12.2026, Windows, Python 3.12.10). Eigene Buchungen und Stornieren fehlen noch.
 
 Entwicklungsumgebung einrichten und Prüfungen ausführen (PowerShell, im Projektverzeichnis):
 
@@ -56,7 +61,7 @@ $env:HALLENBUCHUNG_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; 
 .\.venv\Scripts\flask.exe --app hallenbuchung run
 ```
 
-Danach im Browser `http://127.0.0.1:5000/` öffnen: Die Startseite zeigt die Hallenübersicht mit Stadtfilter, auch ohne Anmeldung. Über „Zeitfenster anzeigen“ und ein Datum erscheinen die Zeitfenster der Halle mit Status frei oder belegt. Die Anmeldung ist unter `http://127.0.0.1:5000/anmelden` erreichbar. Die Datenbank entsteht beim Start automatisch unter `src/instance/hallenbuchung.db` (von Git ignoriert); ein anderer Pfad kann über die Umgebungsvariable `HALLENBUCHUNG_DATENBANK` gesetzt werden.
+Danach im Browser `http://127.0.0.1:5000/` öffnen: Die Startseite zeigt die Hallenübersicht mit Stadtfilter, auch ohne Anmeldung. Über „Zeitfenster anzeigen“ und ein Datum (Datumslink oder Datumsfeld) erscheinen die Zeitfenster der Halle mit Status frei oder belegt. Angemeldete Nutzer sehen an jedem freien Zeitfenster den Button „Buchen“. Die Anmeldung ist unter `http://127.0.0.1:5000/anmelden` erreichbar. Die Datenbank entsteht beim Start automatisch unter `src/instance/hallenbuchung.db` (von Git ignoriert); ein anderer Pfad kann über die Umgebungsvariable `HALLENBUCHUNG_DATENBANK` gesetzt werden.
 
 Hinweis: Lokale SQLite-Datenbanken aus Versionen vor dem 04.12.2026 enthalten weder die Datumsprüfung noch die aktuellen Demo-Hashes. Sie sollten gelöscht und neu angelegt werden.
 
@@ -79,7 +84,7 @@ Die Anmeldung (REQ-01) ist seit #26 umgesetzt. Die E-Mail-Adresse wird ohne Leer
 - [Versionsänderungen](CHANGELOG.md)
 - [KI-Nutzung](docs/ki-nutzung.md)
 - [Coding-Standard](docs/coding-standard.md)
-- [Testfälle](docs/testing/testfaelle.md), [Akzeptanztests](docs/testing/akzeptanztests.md) und Reviewprotokolle zu [#25/#31](docs/testing/reviewprotokoll-25-31.md), [#26](docs/testing/reviewprotokoll-26.md), [#27](docs/testing/reviewprotokoll-27.md) und [#28](docs/testing/reviewprotokoll-28.md)
+- [Testfälle](docs/testing/testfaelle.md), [Akzeptanztests](docs/testing/akzeptanztests.md) und Reviewprotokolle zu [#25/#31](docs/testing/reviewprotokoll-25-31.md), [#26](docs/testing/reviewprotokoll-26.md), [#27](docs/testing/reviewprotokoll-27.md), [#28](docs/testing/reviewprotokoll-28.md) und [#29](docs/testing/reviewprotokoll-29.md)
 
 ## Projektphasen
 
@@ -114,4 +119,5 @@ Offizielle Abgabe: 18.12.2026, 23:59 Uhr. Bei privatem Repository muss der Lehre
 - Überarbeitung mit Claude Code (Opus) am 06.12.2026 für #26: Technik, Projektstand, Startanleitung, Testzugänge und Dokumentationslinks.
 - Überarbeitung mit Claude Code (Opus) am 06.12.2026 für #27: Technik, Projektstand, Startanleitung und Dokumentationslinks.
 - Überarbeitung mit Claude Code (Opus) am 07.12.2026 für #28: Technik, Projektstand, Startanleitung und Dokumentationslinks.
+- Überarbeitung mit Claude Code (Opus) am 07.12.2026 für #29: Technik, Projektstand, Startanleitung und Dokumentationslinks; Ergänzung zu REQ-04.4 (vergangene Tage, `tzdata`) am selben Tag.
 - Persönliche Prüfung der Überarbeitung durch den Projektverantwortlichen: **ausstehend**. Details: [KI-Protokoll](docs/ki-nutzung.md).

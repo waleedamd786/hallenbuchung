@@ -11,6 +11,8 @@
 
 Der geschichtete Monolith verwendet Python, Flask, Jinja und SQLite. Es gibt weiterhin fünf Zeitfenster à 60 Minuten von 17 bis 22 Uhr. Registrierung, Hallenverwaltung, Zahlung, E-Mail und Kartenansicht bleiben außerhalb des MVP. Eine andere Zeitfenstereinteilung wird nur als separater Änderbarkeitsnachweis betrachtet, sofern keine fachliche Änderung beschlossen wird.
 
+**REQ-04.4 (Ergänzung 07.12.2026):** Vergangene Kalendertage dürfen nicht gebucht werden; heute und zukünftige Tage bleiben buchbar. Maßgeblich ist allein das Kalenderdatum in der Anwendungszeitzone `Europe/Berlin`; bereits vergangene Uhrzeiten am heutigen Tag sind kein Ablehnungsgrund. Die Prüfung erfolgt serverseitig und gilt auch für direkte HTTP-Anfragen. Die Regel beruht auf einer Entscheidung des Projektverantwortlichen, nicht auf einem Interview. Entwurf: §2 (Datumsgeber), §2.1, §2.2, §3 und §7.
+
 ## 2. Klassendiagramm – zentrale Klassen
 
 **Bezug:** REQ-01 bis REQ-05, UC-01 bis UC-08; insbesondere ADR-01 und NFR-05. Die Fachklassen sind als unveränderliche Python-Datenklassen (`dataclass(frozen=True)`) vorgesehen. Attribute sind mit Sichtbarkeit und Typ angegeben; `+` bedeutet öffentlich, `-` privat (in Python durch einen führenden Unterstrich gekennzeichnet). Fachliche Beziehungen sind als Assoziationen dargestellt, SQL-Fremdschlüssel stehen im ER-Diagramm.
@@ -55,6 +57,8 @@ classDiagram
         -_halle_repository : HalleRepository
         -_zeitfenster_repository : ZeitfensterRepository
         -_repository : BuchungRepository
+        -_heute : Datumsgeber
+        +heute() date
         +buche(nutzer_id: int, halle_id: int, datum: date, nummer: int) Buchung
         +eigene_buchungen(nutzer_id: int) list~Buchung~
         +storniere(buchung_id: int, nutzer_id: int) None
@@ -107,6 +111,7 @@ classDiagram
     SqliteHalleRepository --|> HalleRepository
     SqliteZeitfensterRepository --|> ZeitfensterRepository
     SqliteBuchungRepository --|> BuchungRepository
+    note for BuchungService "Datumsgeber liefert das Kalenderdatum in Europe/Berlin, in Tests ersetzbar"
 ```
 
 ### 2.1 Fachobjekte und Schnittstellen
@@ -116,8 +121,11 @@ classDiagram
 - `HallenService.zeitfenster_anzeigen` liest die hinterlegten Zeitfenster; `ist_belegt` ermittelt den Status je Halle, Datum und Nummer. Die Route kombiniert beides für die Darstellung. Eine bloße Anzeige begründet noch kein exklusives Buchungsrecht.
 - `AnmeldungService.anmelden` sucht ein vorhandenes Konto und vergleicht den Hash mit `check_password_hash`. Bei Erfolg speichert die Route ausschließlich die Nutzer-ID in der geprüften Flask-Session; bei Misserfolg bleibt die Person Gast. Der Hash wird nicht an die HTML-Oberfläche übergeben.
 - `BuchungService.buche` erhält die Nutzer-ID ausschließlich aus einer gültigen Session (nie aus einer frei übermittelten Formular-Nutzer-ID), prüft Halle, Zeitfenster und Datum und delegiert die Persistenz an `BuchungRepository`. Die Route prüft die Anmeldung vor dem Service-Aufruf.
+- **Datumsprüfung in `buche` (REQ-04.4):** Als erste fachliche Prüfung bezieht der Service das aktuelle Kalenderdatum über seinen Datumsgeber (`self._heute()`, Kalenderdatum in `Europe/Berlin`). Liegt das Buchungsdatum davor, lehnt er die Buchung mit `VergangenerTagError` ab; Halle, Zeitfenster und Belegung werden dann nicht mehr abgefragt, und `speichere` wird nicht aufgerufen. Nur bei heute oder einem späteren Tag folgen unverändert die Prüfung von Halle und Zeitfenster (`finde`), die Vorprüfung `ist_belegt` (UC-07) und die atomare Speicherung mit UNIQUE-Regel. Verglichen werden nur Kalenderdaten; die Uhrzeit eines Zeitfensters spielt keine Rolle.
+- **Datumsgeber:** `Datumsgeber` ist ein Typalias für `Callable[[], date]`, keine eigene Klasse. Der Konstruktor erhält ihn als optionalen vierten Parameter `heute` mit dem Standardwert `heute_in_anwendungszeitzone`; diese Funktion liefert `datetime.now(ZoneInfo("Europe/Berlin")).date()`. Tests übergeben stattdessen eine Funktion mit festem Datum, z. B. `lambda: date(2026, 12, 10)`, und sind damit unabhängig von der Systemuhr. `heute()` macht dasselbe Datum für die Route verfügbar (§2.2). Die bestehenden drei Konstruktorparameter und die Signatur von `buche` bleiben unverändert.
+- **Verantwortung:** Die Route prüft Anmeldung (Session) und Form der Eingaben (kanonisches ISO-Datum, Ganzzahlen im Pfad) und übersetzt fachliche Fehler in Hinweise. Die Datumsregel selbst liegt ausschließlich im Service; HTML-Eingaben wie ein Datumsfeld oder ausgeblendete Schaltflächen sind keine Absicherung, weil direkte POST-Anfragen sie umgehen. Das Repository kennt die Regel nicht; es speichert und sichert nur die Eindeutigkeit.
 - `BuchungService.eigene_buchungen` liest nur Datensätze der angemeldeten Person. `storniere` löscht nur eine Buchung mit passender Nutzer-ID. Bei `False` von `loesche_eigene` wird der Vorgang ohne Datenänderung abgelehnt.
-- Vorgesehene fachliche Fehler: `ZeitfensterBelegtError` bei Buchungskonflikt, `UngueltigeAuswahlError` bei ungültigen Eingaben und `BuchungNichtVerfuegbarError` bei fehlender oder fremder Buchung. Technische Datenbankfehler werden getrennt behandelt; keine vertraulichen internen Details an den Browser ausgeben.
+- Vorgesehene fachliche Fehler: `ZeitfensterBelegtError` bei Buchungskonflikt, `UngueltigeAuswahlError` bei ungültigen Eingaben, `VergangenerTagError` bei einem Buchungsdatum vor dem aktuellen Kalenderdatum (REQ-04.4; als Unterklasse von `UngueltigeAuswahlError` vorgesehen, damit die Route den genauen Hinweis „Vergangene Tage können nicht gebucht werden.“ zeigen kann) und `BuchungNichtVerfuegbarError` bei fehlender oder fremder Buchung. Technische Datenbankfehler werden getrennt behandelt; keine vertraulichen internen Details an den Browser ausgeben.
 
 ### 2.2 Zuordnung zu den geplanten Modulen
 
@@ -128,19 +136,24 @@ classDiagram
 | `repositories/` | Vier abstrakte Repository-Klassen und ihre SQLite-Implementierungen |
 | `routes.py`, `templates/` | HTTP-Anfragen, Session, Formulare, Hallenliste, Zeitfenster, Bestätigungen, eigene Buchungen |
 | `schema.sql` | Tabellen, Schlüssel, Integritätsregeln |
-| `__init__.py` | `create_app()`; Konfiguration und Zusammenbau der konkreten Repositorys und Services |
+| `__init__.py` | `create_app()`; Konfiguration und Zusammenbau der konkreten Repositorys und Services einschließlich des Datumsgebers |
 
 Die Datenzugriffsschicht wird in `repositories/schnittstellen.py` (abstrakte Klassen), `repositories/sqlite_repository.py` (SQLite-Implementierungen) und `repositories/datenbank.py` (Verbindungen und Initialisierung) konkretisiert. Fachliche Ausnahmen liegen in `fehler.py`. Die Service-Dateinamen werden bei der jeweiligen Implementierung festgelegt. Es gibt keine direkte SQL-Abhängigkeit in den Services oder Routen.
 
+**Zentrale Datumsquelle (REQ-04.4, NFR-02):** Die Konstante für die Anwendungszeitzone `Europe/Berlin`, der Typalias `Datumsgeber` und die Standardfunktion `heute_in_anwendungszeitzone()` liegen in `services/buchung_service.py`; ein zusätzliches Modul oder eine zusätzliche Klasse ist nicht nötig. `create_app()` übergibt dem BuchungService als Datumsgeber den optionalen Konfigurationswert `HEUTE`, sonst die Standardfunktion. Tests setzen `HEUTE` über `test_config`, z. B. `{"HEUTE": lambda: date(2026, 12, 10)}`; damit wird auch in Integrationstests kein Modul per Monkeypatch verändert. Die Zeitfensterroute erzeugt ihre sieben Datumslinks (`SCHNELLAUSWAHL_TAGE`) aus `BuchungService.heute()` statt aus `date.today()`. Datumsregel und Datumslinks beruhen so auf derselben Quelle und derselben Zeitzone; ein Abweichen, etwa ein Link auf einen Tag, den der Service als vergangen ablehnt, ist ausgeschlossen. Die Schichten nach ADR-01 bleiben unverändert: Routen fragen nur den Service, der Service hängt weiter nur von abstrakten Repositorys und dem Datumsgeber ab, und konkrete Abhängigkeiten werden nur in `create_app()` gewählt.
+
+**Zeitzonendaten:** `zoneinfo` aus der Standardbibliothek benötigt eine Zeitzonendatenbank. Unter Linux, also auch in der CI, ist sie vom Betriebssystem vorhanden; unter Windows fehlt sie. Eine lokale Prüfung am 07.12.2026 ergab in der `.venv` `ZoneInfoNotFoundError` für `Europe/Berlin`. Für reproduzierbares Verhalten ist deshalb das Paket `tzdata` mit fester Version in `requirements.txt` vorgesehen. Die Aufnahme dieser Abhängigkeit hat der Projektverantwortliche am 07.12.2026 freigegeben (`tzdata==2026.6`). Fehlende Zeitzonendaten erkennt `create_app()` beim Start, vor der Initialisierung der Datenbank, und bricht mit einer verständlichen Meldung ab. Ein fester UTC-Versatz ist keine Alternative, weil er die Sommerzeit nicht abbildet.
+
 ## 3. sd Zeitfenster buchen (UC-04)
 
-**Bezug:** REQ-04.1 bis REQ-04.3, UC-04 und UC-07, AK-04.1 bis AK-04.4; ADR-02, NFR-04 / QS-04.
+**Bezug:** REQ-04.1 bis REQ-04.4, UC-04 und UC-07, AK-04.1 bis AK-04.7; ADR-01, ADR-02, NFR-04 / QS-04.
 
 ```mermaid
 sequenceDiagram
     actor U as Nutzer
     participant R as :Route buchen()
     participant S as :BuchungService
+    participant D as :Datumsgeber
     participant H as :HalleRepository
     participant Z as :ZeitfensterRepository
     participant B as :BuchungRepository
@@ -150,40 +163,49 @@ sequenceDiagram
         R-->>U: Anmeldung erforderlich
     else Gültige Anmeldung
         R->>S: buche(nutzer_id, halle_id, datum, nummer)
-        S->>H: finde(halle_id)
-        H-->>S: Halle oder None
-        S->>Z: finde(nummer)
-        Z-->>S: Zeitfenster oder None
-        alt Ungültige Auswahl
-            S-->>R: UngueltigeAuswahlError
-            R-->>U: Verständlicher Hinweis
-        else Gültige Auswahl
-            S->>B: ist_belegt(halle_id, datum, nummer)
-            B-->>S: true oder false
-            alt Bereits belegt
-                S-->>R: ZeitfensterBelegtError
-                R-->>U: Hinweis, anderes Zeitfenster wählen
-            else Noch frei
-                S->>B: speichere(buchung)
-                B->>B: INSERT und Transaktion mit UNIQUE
-                alt Speicherung erfolgreich
-                    B-->>S: Gespeicherte Buchung
-                    S-->>R: Buchung
-                    R-->>U: Bestätigung und aktualisierte Belegung
-                else Gleichzeitige Buchung, UNIQUE-Konflikt
-                    B->>B: Fehlgeschlagenen Schreibvorgang zurückrollen
-                    B-->>S: ZeitfensterBelegtError
+        S->>D: heute()
+        D-->>S: Kalenderdatum in Europe/Berlin
+        alt Buchungsdatum vor heute
+            S-->>R: VergangenerTagError
+            R-->>U: „Vergangene Tage können nicht gebucht werden.“
+        else Heute oder späterer Tag
+            S->>H: finde(halle_id)
+            H-->>S: Halle oder None
+            S->>Z: finde(nummer)
+            Z-->>S: Zeitfenster oder None
+            alt Ungültige Auswahl
+                S-->>R: UngueltigeAuswahlError
+                R-->>U: Verständlicher Hinweis
+            else Gültige Auswahl
+                S->>B: ist_belegt(halle_id, datum, nummer)
+                B-->>S: true oder false
+                alt Bereits belegt
                     S-->>R: ZeitfensterBelegtError
                     R-->>U: Hinweis, anderes Zeitfenster wählen
-                else Anderer Datenbankfehler
-                    B-->>S: Technischer Fehler
-                    S-->>R: Technischer Fehler
-                    R-->>U: Allgemeiner Fehlerhinweis
+                else Noch frei
+                    S->>B: speichere(buchung)
+                    B->>B: INSERT und Transaktion mit UNIQUE
+                    alt Speicherung erfolgreich
+                        B-->>S: Gespeicherte Buchung
+                        S-->>R: Buchung
+                        R-->>U: Bestätigung und aktualisierte Belegung
+                    else Gleichzeitige Buchung, UNIQUE-Konflikt
+                        B->>B: Fehlgeschlagenen Schreibvorgang zurückrollen
+                        B-->>S: ZeitfensterBelegtError
+                        S-->>R: ZeitfensterBelegtError
+                        R-->>U: Hinweis, anderes Zeitfenster wählen
+                    else Anderer Datenbankfehler
+                        B-->>S: Technischer Fehler
+                        S-->>R: Technischer Fehler
+                        R-->>U: Allgemeiner Fehlerhinweis
+                    end
                 end
             end
         end
     end
 ```
+
+Die Schritte entsprechen dem Hauptszenario von UC-04: Anmeldung (Schritt 2, sonst 2a), Datumsprüfung (Schritt 3, sonst 3a), Verfügbarkeitsprüfung über UC-07 (Schritt 4, sonst 4a) und eindeutige Speicherung (Schritt 5, bei gleichzeitigen Anfragen 5a). Die Datumsprüfung steht vor allen Repository-Zugriffen: Ein vergangener Tag wird abgelehnt, ohne dass Verfügbarkeit geprüft oder etwas gespeichert wird. Sie liegt im Service und gilt deshalb gleichermaßen für Formulare der Oberfläche und für direkt übermittelte POST-Anfragen. Die Prüfung der Eingabeform in der Route (kanonisches Datum, sonst Hinweis ohne Service-Aufruf) ist im Diagramm in „Session und Eingaben prüfen“ zusammengefasst.
 
 Die Vorprüfung allein reicht nicht aus. `speichere` verwendet einen kurzen atomaren Schreibvorgang mit UNIQUE-Regel. SQLite-Schreibsperren werden mit einer begrenzten Wartezeit und ggf. einer gezielten Wiederholung bei vorübergehender Sperre behandelt. Bei endgültigem technischem Fehler darf keine erfolgreiche Buchung gemeldet werden. Das konkrete Verhalten bei zwei gleichzeitig gestarteten gültigen Buchungsanfragen wird später mit getrennten Datenbankverbindungen getestet. Eine abgelehnte Anfrage darf keine andere Buchung überschreiben oder löschen.
 
@@ -293,11 +315,28 @@ Die UI liest die Anzahl und Zeiten aus der Tabelle. Für NFR-06 / QS-06 ist eine
 | Qualitätsbezug | Konkretisierung für Implementierung und Test |
 |---|---|
 | NFR-01 / QS-01 | Anzeige der Belegung nach gültiger Hallen- und Datumsauswahl im Browser messen (bis vollständige Anzeige, höchstens 1 Sekunde). Testumgebung und Datenbestand dokumentieren. |
-| NFR-02 / QS-02 | Vorgesehener kurzer Ablauf: Nach Anmeldung Hallenübersicht öffnen lassen; Halle auswählen, Datum mit einer direkten Auswahl ändern falls nötig, Buchungsbutton am freien Slot betätigen. Datumsauswahl und Zahl aller nötigen Klicks müssen im späteren UI praktisch geprüft werden; keine zusätzliche Bestätigungsseite. Eine Datumsauswahl, die weitere Klicks benötigt, darf nicht aus der Messung herausgerechnet werden. Das 3-Klick-Ziel ist noch nicht nachgewiesen. |
+| NFR-02 / QS-02 | Vorgesehener kurzer Ablauf: Nach Anmeldung Hallenübersicht öffnen lassen; Halle auswählen, Datum mit einer direkten Auswahl ändern falls nötig, Buchungsbutton am freien Slot betätigen. Datumsauswahl und Zahl aller nötigen Klicks müssen im späteren UI praktisch geprüft werden; keine zusätzliche Bestätigungsseite. Eine Datumsauswahl, die weitere Klicks benötigt, darf nicht aus der Messung herausgerechnet werden. Das 3-Klick-Ziel ist mit #29 im automatisierten Browserlauf AT-04 nachgewiesen (Halle, Datumslink, Buchen); die menschliche Zählung steht aus. |
 | NFR-03 / QS-03 | Testkonten mit Werkzeug-Hashes anlegen; gespeicherte Werte und Anmeldeverhalten prüfen. Keine echten Zugangsdaten veröffentlichen. |
 | NFR-04 / QS-04 | TC-21: UNIQUE-Regel in SQLite prüfen; AK-04.4: zwei gleichzeitig eintreffende gültige Anfragen für dasselbe freie Zeitfenster; genau eine erfolgreiche Buchung. |
 | NFR-05 / QS-05 | Unit-Tests mit Repository-Testattrappen; Zweigüberdeckung im BuchungService separat auswerten, Ziel mindestens 80 %. |
 | NFR-06 / QS-06 | Alternative Startdaten laden und Tests anpassen, ohne Änderung an Klassen oder Methoden; Anzeige, Validierung und Buchung prüfen. |
+| REQ-04.4 / AK-04.5 bis AK-04.7 | Vergangene Tage ablehnen, heute und spätere Tage zulassen; Anwendungsdatum in Tests über den Datumsgeber fest vorgeben (siehe unten). Die sieben Datumslinks beginnen beim selben Anwendungsdatum. |
+
+**Geplante Prüfung von REQ-04.4.** Alle Daten beziehen sich auf die Anwendungszeitzone `Europe/Berlin`. Das Anwendungsdatum wird in jedem Test über den Datumsgeber vorgegeben (Unit-Tests: Konstruktorparameter `heute`; Integrationstests: `test_config["HEUTE"]`), nicht über die tatsächliche Systemuhr:
+
+| Szenario | Vorgegebenes Datum | Buchungsdatum | Erwartung |
+|---|---|---|---|
+| AK-04.5 | 10.12.2026 | 09.12.2026 | Ablehnung mit „Vergangene Tage können nicht gebucht werden.“; keine Buchung gespeichert, bestehende Buchungen unverändert |
+| AK-04.6 | 10.12.2026 | 10.12.2026 | Erlaubt: genau eine Buchung, Bestätigung, Zeitfenster belegt |
+| AK-04.7 | 10.12.2026 | 11.12.2026 | Erlaubt: genau eine Buchung, Bestätigung, Zeitfenster belegt |
+
+- **Service-Ebene (Unit-Test mit Testattrappen):** Bei einem vergangenen Tag wird `VergangenerTagError` ausgelöst, und weder `ist_belegt` noch `speichere` der Repository-Attrappe werden aufgerufen. Heute und morgen führen zur Speicherung. Die zusätzliche Verzweigung zählt zur Zweigüberdeckung des BuchungService (NFR-05).
+- **Direkte HTTP-Anfragen (Integrationstest mit Flask-Testclient, CSRF aktiv, temporärer SQLite-Datenbank):** Angemeldeter Nutzer sendet einen gültigen POST mit `datum=2026-12-09` direkt an die Buchungsroute, ohne vorher die Zeitfensterseite zu nutzen. Erwartet: Weiterleitung mit dem genauen Hinweis.
+- **Keine Speicherung:** Nach der Ablehnung ist die Zahl der Buchungen in der Datenbank unverändert; eine vorher angelegte Buchung besteht unverändert weiter.
+- **Datumslinks:** Bei vorgegebenem Datum 10.12.2026 zeigt die Zeitfensterseite genau die Tage 10.12. bis 16.12.2026; der erste Link ist das Anwendungsdatum.
+- **Bestehende Tests:** Buchungstests mit festen Daten müssen ebenfalls ein festes Anwendungsdatum vorgeben. Sonst würden sie nach Ablauf dieser Daten von der Systemuhr abhängig und fehlschlagen.
+
+Umgesetzt mit TC-99 bis TC-105 und den AT-04-Schritten 11 bis 13; Ergebnisse in [testfaelle.md](../testing/testfaelle.md), Abschnitt 3.5, und im [Reviewprotokoll #29](../testing/reviewprotokoll-29.md), Abschnitt 7.
 
 ## 8. Querverweise und Entwurfsreview
 
@@ -308,7 +347,7 @@ Die [Traceability-Matrix](../traceability.md) wird um die Entwurfszuordnungen er
 | REQ-01 / UC-01 | Abschnitt 2 (AnmeldungService, NutzerRepository); Abschnitt 5 (nutzer); Abschnitt 7 (QS-03) |
 | REQ-02 / UC-02, UC-08 | Abschnitt 2 (HallenService, HalleRepository); Abschnitt 5 (halle) |
 | REQ-03 / UC-03 | Abschnitt 2 (HallenService, ZeitfensterRepository, BuchungRepository); Abschnitt 5; Abschnitt 7 |
-| REQ-04 / UC-04, UC-07 | Abschnitte 2, 3, 5 und 7 |
+| REQ-04 (REQ-04.1 bis REQ-04.4) / UC-04, UC-07; AK-04.1 bis AK-04.7 | Abschnitt 1 (REQ-04.4); Abschnitt 2 (BuchungService mit Datumsgeber); Abschnitt 2.1 und 2.2 (Datumsprüfung, zentrale Datumsquelle); Abschnitt 3 (Sequenzdiagramm einschließlich Datumsprüfung); Abschnitt 5; Abschnitt 7 (AK-04.5 bis AK-04.7) |
 | REQ-05 / UC-05, UC-06 | Abschnitte 2, 4 und 5 |
 
 Vor Release v0.3 prüfen: Mermaid-Darstellung aller vier Diagramme in GitHub; Typen, Sichtbarkeiten und Multiplizitäten; Übereinstimmung der Operationen und Datenbeziehungen; fachliche Fehlerfälle und Querverweise; Übereinstimmung mit v0.1 und v0.2; KI-Dokumentation. Keine technischen Testergebnisse vorwegnehmen.
@@ -330,4 +369,10 @@ Vor Release v0.3 prüfen: Mermaid-Darstellung aller vier Diagramme in GitHub; Ty
 
 **Umsetzungsschritt für REQ-02 (Issue #27, 06.12.2026):** Der HallenService liegt in `services/hallen_service.py`. `hallen_anzeigen(stadt)` entspricht der Signatur im Klassendiagramm; eine leere oder nur aus Leerzeichen bestehende Stadtangabe bedeutet „kein Filter“, Randleerzeichen werden entfernt. Der Konstruktor erhält vorerst nur das `HalleRepository`; `ZeitfensterRepository`, `BuchungRepository`, `zeitfenster_anzeigen` und `ist_belegt` kommen mit REQ-03 (#28) hinzu, sodass kein ungenutzter Konstruktorparameter entsteht. Die wählbaren Städte bildet die Route aus `hallen_anzeigen(None)`; es gibt dafür keine zusätzliche Methode und kein zusätzliches SQL. Das Klassendiagramm bleibt unverändert und beschreibt den Zielzustand nach #28. Die Routen liegen im Flask-Blueprint `web` (vorher `anmeldung`), da er neben der Anmeldung nun auch die Hallenübersicht enthält; Pfade bleiben unverändert. Beide Entscheidungen (schrittweise Erweiterung des Konstruktors, R27-04; Umbenennung des Blueprints, R27-01) hat der Projektverantwortliche am 06.12.2026 freigegeben. Umsetzung mit Claude Code (Opus); die Quellcodeprüfung durch den Projektverantwortlichen steht aus.
 
-**Umsetzung REQ-03 (Issue #28, 07.12.2026):** Der Konstruktor des HallenService ist nun vollständig wie im Klassendiagramm (`HalleRepository`, `ZeitfensterRepository`, `BuchungRepository`). `zeitfenster_anzeigen(halle_id, datum)` prüft die Halle und liefert alle Zeitfenster aus der Tabelle `zeitfenster` (ADR-03); `ist_belegt` delegiert an `BuchungRepository.ist_belegt`, das den Index der UNIQUE-Regel nutzt (ADR-02). Die Route `GET /hallen/<halle_id>/zeitfenster?datum=JJJJ-MM-TT` im Blueprint `web` kombiniert beides für die Darstellung (§2.1); sie akzeptiert nur die kanonische Datumsform und antwortet bei unbekannter Halle mit 404, bei ungültigem Datum mit 400. **Erweiterung:** `halle_anzeigen(halle_id) -> Halle` liefert Name und Stadt der gewählten Halle und löst bei unbekannter ID `UngueltigeAuswahlError` aus; sie ist im Klassendiagramm ergänzt. Bestehende Signaturen bleiben unverändert. Umsetzung mit Claude Code (Opus); Abstimmung der Erweiterung und Quellcodeprüfung durch den Projektverantwortlichen stehen aus.
+**Umsetzung REQ-03 (Issue #28, 07.12.2026):** Der Konstruktor des HallenService ist nun vollständig wie im Klassendiagramm (`HalleRepository`, `ZeitfensterRepository`, `BuchungRepository`). `zeitfenster_anzeigen(halle_id, datum)` prüft die Halle und liefert alle Zeitfenster aus der Tabelle `zeitfenster` (ADR-03); `ist_belegt` delegiert an `BuchungRepository.ist_belegt`, das den Index der UNIQUE-Regel nutzt (ADR-02). Die Route `GET /hallen/<halle_id>/zeitfenster?datum=JJJJ-MM-TT` im Blueprint `web` kombiniert beides für die Darstellung (§2.1); sie akzeptiert nur die kanonische Datumsform und antwortet bei unbekannter Halle mit 404, bei ungültigem Datum mit 400. **Erweiterung:** `halle_anzeigen(halle_id) -> Halle` liefert Name und Stadt der gewählten Halle und löst bei unbekannter ID `UngueltigeAuswahlError` aus; sie ist im Klassendiagramm ergänzt. Bestehende Signaturen bleiben unverändert. Umsetzung mit Claude Code (Opus). Die Erweiterung `halle_anzeigen` hat der Projektverantwortliche am 07.12.2026 freigegeben (R28-04); die Quellcodeprüfung durch ihn steht aus.
+
+**Umsetzung REQ-04 (Issue #29, 07.12.2026):** Der BuchungService liegt in `services/buchung_service.py`; Konstruktor (`HalleRepository`, `ZeitfensterRepository`, `BuchungRepository` als `_repository`) und `buche(nutzer_id, halle_id, datum, nummer) -> Buchung` entsprechen dem Klassendiagramm, der Ablauf dem Sequenzdiagramm in §3: `finde` für Halle und Zeitfenster (sonst `UngueltigeAuswahlError`), `ist_belegt` als Vorprüfung (sonst `ZeitfensterBelegtError`), dann `speichere`; einen UNIQUE-Konflikt meldet bereits das Repository als `ZeitfensterBelegtError`, technische Fehler (`sqlite3.Error`) gibt der Service unverändert weiter. `eigene_buchungen` und `storniere` folgen mit REQ-05 (#30). Die Route `buchen()` ist `POST /hallen/<halle_id>/zeitfenster/<nummer>/buchen` mit Formularfeld `datum` und CSRF-Token; die Nutzer-ID stammt nur aus `g.nutzer` (Session). Gäste werden mit Hinweis zur Anmeldung geleitet (UC-04 2a); Erfolg, Konflikt und ungültige Eingaben führen per 303 zurück zur Zeitfensteransicht mit Meldung und aktueller Belegung (Post/Redirect/Get, keine Bestätigungsseite). Technische Fehler zeigen eine allgemeine Fehlerseite ohne interne Details. `create_app` übergibt HallenService und BuchungService dieselben Repository-Instanzen. Für NFR-02 bietet die Zeitfensterseite neben dem Datumsfeld sieben direkte Datumslinks ab heute (§7, „direkte Auswahl“); damit sind ab der Hallenübersicht 3 Klicks nötig. Die Diagramme in §2 und §3 bleiben unverändert. Abstimmungen: Die sieben Datumslinks (heute und die nächsten sechs Tage; weitere Tage über das Datumsfeld; keine Buchungsbeschränkung) hat der Projektverantwortliche am 07.12.2026 freigegeben (R29-02); die Regel für vergangene Tage (R29-04) ist mit REQ-04.4 entschieden, siehe [Reviewprotokoll #29](../testing/reviewprotokoll-29.md). Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.
+
+**Ergänzung REQ-04.4 (Issue #29, 07.12.2026):** Die Regel für vergangene Buchungstage beruht auf einer Entscheidung des Projektverantwortlichen vom 07.12.2026, nicht auf einem Interview. Damit ist die offene Abstimmung R29-04 fachlich entschieden. Angepasst wurden §1, das Klassendiagramm in §2 (Attribut `_heute`, Methode `heute()`, Hinweis zum Datumsgeber), §2.1, §2.2, das Sequenzdiagramm in §3 (Datumsprüfung vor allen Repository-Zugriffen), §7 und §8. Die Aussage im vorigen Absatz, die Diagramme in §2 und §3 blieben unverändert, beschreibt den Stand von Commit `a5e6306`. Erweiterungen gegenüber dem bisherigen Entwurf: optionaler Konstruktorparameter `heute`, Methode `heute()`, Ausnahme `VergangenerTagError` und Konfigurationswert `HEUTE`. Entwurfsänderung mit Claude Code (Opus). Die Prüfung dieses Entwurfs durch den Projektverantwortlichen steht aus.
+
+**Umsetzung REQ-04.4 (Issue #29, 07.12.2026):** Die Erweiterungen und `tzdata==2026.6` hat der Projektverantwortliche am 07.12.2026 freigegeben. Umgesetzt wie in §2.1, §2.2 und §3 beschrieben: `ANWENDUNGSZEITZONE`, `Datumsgeber`, `anwendungszeitzone()` und `heute_in_anwendungszeitzone()` in `services/buchung_service.py`; zusätzlich prüft `create_app()` die Zeitzone beim Start; `routes._heute()` ist entfallen. Die Diagramme in §2 und §3 entsprechen der Umsetzung. Automatisierte Nachweise siehe §7; Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.

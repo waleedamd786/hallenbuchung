@@ -1,7 +1,8 @@
-"""Modul routes: HTTP-Routen für Hallen, Zeitfenster und Anmeldung.
+"""Modul routes: HTTP-Routen für Hallen, Zeitfenster, Buchen, Anmeldung.
 
 Die Routen verarbeiten Formulare, Session und Weiterleitungen und
-delegieren die fachliche Arbeit an AnmeldungService und HallenService.
+delegieren die fachliche Arbeit an AnmeldungService, HallenService
+und BuchungService.
 Sie enthalten kein SQL (ADR-01). Den CSRF-Schutz aller POST-Anfragen
 übernimmt ``CSRFProtect`` zentral (siehe ``create_app``).
 
@@ -16,17 +17,25 @@ die Anmeldung umfasst.
 Überarbeitet: 07.12.2026, Issue #28: Zeitfensteransicht mit
 Belegungsstatus je Halle und Datum (REQ-03.1, REQ-03.2; UC-03;
 AK-03.1, AK-03.2; NFR-01).
+Überarbeitet: 07.12.2026, Issue #29: Buchen per POST mit
+Post/Redirect/Get, Datums-Schnellauswahl und allgemeine Fehlerseite
+(REQ-04.1 bis REQ-04.3; UC-04, UC-07; AK-04.1 bis AK-04.4; NFR-02,
+NFR-04).
+Überarbeitet: 07.12.2026, Issue #29: Hinweis für vergangene Tage
+(REQ-04.4; UC-04 3a; AK-04.5); Datumslinks aus dem Datumsgeber des
+BuchungService statt aus ``date.today()``.
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
 freigegebenen Implementierungsplan (#26) und den Arbeitsaufträgen
-(#27, #28). Prüfung durch den Projektverantwortlichen steht aus.
+(#27, #28, #29). Prüfung durch den Projektverantwortlichen steht aus.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from http import HTTPStatus
 
 from flask import (
     Blueprint,
     current_app,
+    flash,
     g,
     redirect,
     render_template,
@@ -36,9 +45,14 @@ from flask import (
 )
 from werkzeug.wrappers import Response
 
-from hallenbuchung.fehler import UngueltigeAuswahlError
+from hallenbuchung.fehler import (
+    UngueltigeAuswahlError,
+    VergangenerTagError,
+    ZeitfensterBelegtError,
+)
 from hallenbuchung.models import Halle
 from hallenbuchung.services.anmeldung_service import AnmeldungService
+from hallenbuchung.services.buchung_service import BuchungService
 from hallenbuchung.services.hallen_service import HallenService
 
 bp = Blueprint("web", __name__)
@@ -48,6 +62,30 @@ bp = Blueprint("web", __name__)
 # ein Rückimport aus dem Paket zirkulär wäre.
 ANMELDUNG_SERVICE = "anmeldung_service"
 HALLEN_SERVICE = "hallen_service"
+BUCHUNG_SERVICE = "buchung_service"
+
+# Anzahl der Tage ab heute, die die Zeitfensterseite als direkte
+# Datumslinks anbietet. Ein Link ist ein Klick; der Weg über das
+# Datumsfeld bräuchte mindestens drei (öffnen, Tag, Anzeigen) und
+# verfehlte NFR-02. Andere Tage bleiben über das Datumsfeld wählbar.
+SCHNELLAUSWAHL_TAGE = 7
+
+# Kategorien der Flash-Meldungen; die Vorlage leitet daraus die
+# ARIA-Rolle ab (Erfolg als Status, Fehler als Alarm).
+KATEGORIE_ERFOLG = "erfolg"
+KATEGORIE_FEHLER = "fehler"
+
+MELDUNG_GEBUCHT = "Das Zeitfenster wurde für Sie gebucht."
+MELDUNG_BELEGT = (
+    "Das Zeitfenster ist bereits belegt. Bitte wählen Sie ein "
+    "anderes freies Zeitfenster."
+)
+MELDUNG_ANMELDUNG_ERFORDERLICH = "Zum Buchen bitte zuerst anmelden."
+MELDUNG_UNGUELTIGE_AUSWAHL = (
+    "Die gewählte Halle oder das Zeitfenster gibt es nicht."
+)
+# Wortlaut verbindlich festgelegt in AK-04.5 und UC-04 3a.
+MELDUNG_VERGANGENER_TAG = "Vergangene Tage können nicht gebucht werden."
 
 # Name des GET-Parameters für den Stadtfilter (UC-08). GET, weil der
 # Filter nichts ändert und die gefilterte Ansicht verlinkbar bleibt.
@@ -78,6 +116,25 @@ def _anmeldung_service() -> AnmeldungService:
 def _hallen_service() -> HallenService:
     """Liefere den in ``create_app`` erzeugten HallenService."""
     return current_app.extensions[HALLEN_SERVICE]
+
+
+def _buchung_service() -> BuchungService:
+    """Liefere den in ``create_app`` erzeugten BuchungService."""
+    return current_app.extensions[BUCHUNG_SERVICE]
+
+
+def _schnellauswahl() -> list[date]:
+    """Liefere die Tage für die direkten Datumslinks ab heute.
+
+    „Heute“ stammt vom Datumsgeber des BuchungService (Europe/Berlin),
+    damit kein Link auf einen Tag zeigt, den die Buchungsregel als
+    vergangen ablehnt (REQ-04.4, Entwurf §2.2).
+    """
+    heute = _buchung_service().heute()
+    return [
+        heute + timedelta(days=abstand)
+        for abstand in range(SCHNELLAUSWAHL_TAGE)
+    ]
 
 
 def _staedte(hallen: list[Halle]) -> list[str]:
@@ -112,6 +169,20 @@ def _zeitfensterseite(
 ) -> tuple[str, int]:
     """Rendere die Zeitfensterseite mit dem passenden HTTP-Status."""
     return render_template("zeitfenster.html", **werte), status
+
+
+def _zur_zeitfensterseite(halle_id: int, datum: date | None) -> Response:
+    """Leite nach einem Buchungsversuch zur Zeitfensteransicht.
+
+    Der Status 303 sorgt dafür, dass der Browser die Seite mit GET
+    lädt; ein Neuladen wiederholt so nie die Buchung (PRG-Muster).
+    """
+    ziel = url_for(
+        "web.zeitfenster",
+        halle_id=halle_id,
+        datum=datum.isoformat() if datum else None,
+    )
+    return redirect(ziel, code=HTTPStatus.SEE_OTHER)
 
 
 @bp.before_app_request
@@ -179,14 +250,18 @@ def zeitfenster(halle_id: int) -> tuple[str, int]:
         return _zeitfensterseite(
             HTTPStatus.NOT_FOUND, fehler=MELDUNG_UNBEKANNTE_HALLE
         )
+    schnellauswahl = _schnellauswahl()
     datum_text = request.args.get(PARAMETER_DATUM, "").strip()
     if not datum_text:
-        return _zeitfensterseite(HTTPStatus.OK, halle=halle)
+        return _zeitfensterseite(
+            HTTPStatus.OK, halle=halle, schnellauswahl=schnellauswahl
+        )
     datum = _datum_aus_text(datum_text)
     if datum is None:
         return _zeitfensterseite(
             HTTPStatus.BAD_REQUEST,
             halle=halle,
+            schnellauswahl=schnellauswahl,
             fehler=MELDUNG_UNGUELTIGES_DATUM,
         )
     # Entwurf §2.1: Der Service liefert Zeitfenster und Status
@@ -196,7 +271,71 @@ def zeitfenster(halle_id: int) -> tuple[str, int]:
         for fenster in service.zeitfenster_anzeigen(halle.id, datum)
     ]
     return _zeitfensterseite(
-        HTTPStatus.OK, halle=halle, datum=datum, eintraege=eintraege
+        HTTPStatus.OK,
+        halle=halle,
+        schnellauswahl=schnellauswahl,
+        datum=datum,
+        eintraege=eintraege,
+    )
+
+
+@bp.post("/hallen/<int:halle_id>/zeitfenster/<int:nummer>/buchen")
+def buchen(halle_id: int, nummer: int) -> Response:
+    """Buche ein Zeitfenster für den angemeldeten Nutzer (UC-04).
+
+    Nur per POST mit gültigem CSRF-Token erreichbar. Die Nutzer-ID
+    stammt ausschließlich aus der geprüften Session (``g.nutzer``);
+    ein Formularfeld ``nutzer_id`` wird nie gelesen (REQ-04.3).
+    Ob der Tag vergangen ist, entscheidet der BuchungService
+    (REQ-04.4); die Route übersetzt nur dessen Fehler in den
+    Hinweis. Nebenwirkung bei Erfolg: eine neue Buchung in der
+    Datenbank.
+
+    Args:
+        halle_id: ID der Halle aus dem Pfad.
+        nummer: Nummer des Zeitfensters aus dem Pfad.
+
+    Returns:
+        Eine Weiterleitung (303): für Gäste zur Anmeldung, sonst zur
+        Zeitfensteransicht mit Bestätigung oder Hinweis und dem
+        aktuellen Belegungsstatus.
+    """
+    if g.nutzer is None:
+        # UC-04, 2a: ablehnen, keine Buchung; Anmeldung separat.
+        flash(MELDUNG_ANMELDUNG_ERFORDERLICH, KATEGORIE_FEHLER)
+        return redirect(
+            url_for("web.anmeldeformular"), code=HTTPStatus.SEE_OTHER
+        )
+    datum = _datum_aus_text(request.form.get(PARAMETER_DATUM, "").strip())
+    if datum is None:
+        flash(MELDUNG_UNGUELTIGES_DATUM, KATEGORIE_FEHLER)
+        return _zur_zeitfensterseite(halle_id, None)
+    try:
+        _buchung_service().buche(g.nutzer.id, halle_id, datum, nummer)
+    # VergangenerTagError ist eine UngueltigeAuswahlError und muss
+    # deshalb zuerst stehen, sonst erschiene der allgemeine Hinweis.
+    except VergangenerTagError:
+        flash(MELDUNG_VERGANGENER_TAG, KATEGORIE_FEHLER)
+    except UngueltigeAuswahlError:
+        flash(MELDUNG_UNGUELTIGE_AUSWAHL, KATEGORIE_FEHLER)
+    except ZeitfensterBelegtError:
+        flash(MELDUNG_BELEGT, KATEGORIE_FEHLER)
+    else:
+        flash(MELDUNG_GEBUCHT, KATEGORIE_ERFOLG)
+    return _zur_zeitfensterseite(halle_id, datum)
+
+
+@bp.app_errorhandler(HTTPStatus.INTERNAL_SERVER_ERROR)
+def interner_fehler(_fehler: Exception) -> tuple[str, int]:
+    """Zeige bei technischen Fehlern nur einen allgemeinen Hinweis.
+
+    Technische Datenbankfehler werden nicht als Belegung gemeldet
+    und ihre Details nicht an den Browser gegeben (Entwurf §2.1,
+    §3). Die Ausnahme protokolliert Flask selbst.
+    """
+    return (
+        render_template("fehler.html"),
+        HTTPStatus.INTERNAL_SERVER_ERROR,
     )
 
 

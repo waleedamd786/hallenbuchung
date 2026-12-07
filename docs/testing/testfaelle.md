@@ -1,6 +1,6 @@
 # Testfälle – HallenBuchung
 
-**Stand:** Testfälle TC-20 bis TC-44 vom 05.12.2026 (Branch `datenbank-repositories`, Issues #25, #35); Testfälle TC-45 bis TC-57 vom 06.12.2026 (Branch `req-01-anmeldung`, Issue #26); Testfälle TC-58 bis TC-67 vom 06.12.2026 (Branch `req-02-hallenuebersicht`, Issue #27); Testfälle TC-68 bis TC-85 vom 07.12.2026 (Branch `req-03-zeitfenster`, Issue #28). Diese Datei beschreibt die automatisierten Testfälle mit ID, Anforderungsbezug, Vorbedingung/Eingabe, erwartetem Ergebnis (Testorakel), tatsächlichem Ergebnis und Urteil.
+**Stand:** Testfälle TC-20 bis TC-44 vom 05.12.2026 (Branch `datenbank-repositories`, Issues #25, #35); Testfälle TC-45 bis TC-57 vom 06.12.2026 (Branch `req-01-anmeldung`, Issue #26); Testfälle TC-58 bis TC-67 vom 06.12.2026 (Branch `req-02-hallenuebersicht`, Issue #27); Testfälle TC-68 bis TC-85 vom 07.12.2026 (Branch `req-03-zeitfenster`, Issue #28); Testfälle TC-01 bis TC-08, TC-22 und TC-86 bis TC-98 vom 07.12.2026 (Branch `req-04-buchung`, Issue #29); Testfälle TC-99 bis TC-105 vom 07.12.2026 zu REQ-04.4 (Branch `req-04-buchung`, Issue #29). Diese Datei beschreibt die automatisierten Testfälle mit ID, Anforderungsbezug, Vorbedingung/Eingabe, erwartetem Ergebnis (Testorakel), tatsächlichem Ergebnis und Urteil.
 
 ## 1. Vorgehen
 
@@ -8,18 +8,18 @@
 - **Blackbox:** Äquivalenzklassen und Grenzwerte, pro negativem Testfall genau eine ungültige Klasse (parametrisierte Fälle).
 - **Whitebox:** Zweigüberdeckung mit `pytest --cov=hallenbuchung --cov-branch`; gezielter Test des zuvor ungedeckten Fehlerzweigs (TC-25).
 - **Umgebung:** Windows 10, Python 3.12.10 in `.venv`, pytest 9.2.0, pytest-cov 7.1.0, SQLite 3.49.1. Jeder Test verwendet eine eigene temporäre Datenbank (`tmp_path`).
-- **Teststufe:** TC-20 bis TC-44 sind Integrationstests der Datenzugriffsschicht mit echter SQLite-Datenbank ([test_sqlite_repository.py](../../tests/integration/test_sqlite_repository.py)). Seit #26: TC-45 bis TC-50 sind Unit-Tests des AnmeldungService mit einer Testattrappe des `NutzerRepository` ([test_anmeldung_service.py](../../tests/unit/test_anmeldung_service.py)); TC-51 bis TC-57 sind Integrationstests über den Flask-Testclient mit isolierter SQLite-Datenbank und aktivem CSRF-Schutz ([test_anmeldung_routen.py](../../tests/integration/test_anmeldung_routen.py)). Seit #27: TC-58 bis TC-61 sind Unit-Tests des HallenService mit einer Testattrappe des `HalleRepository` ([test_hallen_service.py](../../tests/unit/test_hallen_service.py)); TC-62 bis TC-67 sind Integrationstests der Hallenübersicht über den Flask-Testclient ([test_hallen_routen.py](../../tests/integration/test_hallen_routen.py)). Seit #28: TC-68 bis TC-72 sind Unit-Tests der Zeitfensteranzeige im HallenService mit Testattrappen aller drei Repositorys ([test_hallen_service.py](../../tests/unit/test_hallen_service.py)); TC-73 bis TC-85 sind Integrationstests der Zeitfensteransicht über den Flask-Testclient einschließlich NFR-06 (TC-84) und der Zeitmessung NFR-01 (TC-85) ([test_zeitfenster_routen.py](../../tests/integration/test_zeitfenster_routen.py)). Die Akzeptanztests AT-01 bis AT-03 stehen in [akzeptanztests.md](akzeptanztests.md).
+- **Teststufe:** TC-20 bis TC-44 sind Integrationstests der Datenzugriffsschicht mit echter SQLite-Datenbank ([test_sqlite_repository.py](../../tests/integration/test_sqlite_repository.py)). Seit #26: TC-45 bis TC-50 sind Unit-Tests des AnmeldungService mit einer Testattrappe des `NutzerRepository` ([test_anmeldung_service.py](../../tests/unit/test_anmeldung_service.py)); TC-51 bis TC-57 sind Integrationstests über den Flask-Testclient mit isolierter SQLite-Datenbank und aktivem CSRF-Schutz ([test_anmeldung_routen.py](../../tests/integration/test_anmeldung_routen.py)). Seit #27: TC-58 bis TC-61 sind Unit-Tests des HallenService mit einer Testattrappe des `HalleRepository` ([test_hallen_service.py](../../tests/unit/test_hallen_service.py)); TC-62 bis TC-67 sind Integrationstests der Hallenübersicht über den Flask-Testclient ([test_hallen_routen.py](../../tests/integration/test_hallen_routen.py)). Seit #28: TC-68 bis TC-72 sind Unit-Tests der Zeitfensteranzeige im HallenService mit Testattrappen aller drei Repositorys ([test_hallen_service.py](../../tests/unit/test_hallen_service.py)); TC-73 bis TC-85 sind Integrationstests der Zeitfensteransicht über den Flask-Testclient einschließlich NFR-06 (TC-84) und der Zeitmessung NFR-01 (TC-85) ([test_zeitfenster_routen.py](../../tests/integration/test_zeitfenster_routen.py)). Seit #29: TC-01 bis TC-08 sind Unit-Tests des BuchungService mit Testattrappen aller drei Repositorys ([test_buchung_service.py](../../tests/unit/test_buchung_service.py)); TC-22 und TC-86 bis TC-98 sind Integrationstests des Buchens über den Flask-Testclient mit isolierter SQLite-Datenbank, aktivem CSRF-Schutz und echten Datenbankverbindungen, einschließlich der Gleichzeitigkeitstests TC-93/TC-94 (NFR-04) und NFR-06 (TC-95) ([test_buchung_routen.py](../../tests/integration/test_buchung_routen.py)). Zu REQ-04.4: TC-99 bis TC-101 und TC-105 sind Unit-Tests des BuchungService mit festem Datumsgeber, TC-102 bis TC-104 Integrationstests über den Flask-Testclient mit festem Anwendungsdatum `HEUTE`. Die Akzeptanztests AT-01 bis AT-04 stehen in [akzeptanztests.md](akzeptanztests.md).
 
 ## 2. ID-Vergabe
 
 | Bereich | IDs | Status |
 |---|---|---|
-| Unit-Tests BuchungService (REQ-04, Äquivalenzklassen/Grenzwerte) | TC-01 bis TC-08 | geplant, offen (Gesamtplan) |
+| Unit-Tests BuchungService (REQ-04, Äquivalenzklassen/Grenzwerte) | TC-01 bis TC-08 | ausgeführt (Gesamtplan; umgesetzt mit #29) |
 | Eigene Buchung stornieren (Service) | TC-09 | geplant, offen (Gesamtplan) |
 | Fremde Buchung ablehnen (Service) | TC-10 | geplant, offen (Gesamtplan) |
 | Repository speichert in SQLite | TC-20 | ausgeführt (Gesamtplan) |
 | UNIQUE-Regel verhindert Doppelbuchungen | TC-21 | ausgeführt (Gesamtplan) |
-| Buchungsseite über Flask-Testclient | TC-22 | geplant, offen (Gesamtplan) |
+| Buchungsseite über Flask-Testclient | TC-22 | ausgeführt (Gesamtplan; umgesetzt mit #29) |
 | Ergänzende Repository-Integrationstests | TC-23 bis TC-44 | neu am 04.12.2026, fortlaufend vergeben |
 | Anmeldung REQ-01: Unit-Tests AnmeldungService | TC-45 bis TC-50 | neu am 06.12.2026 (#26), ausgeführt |
 | Anmeldung REQ-01: Integrationstests Flask-Testclient | TC-51 bis TC-57 | neu am 06.12.2026 (#26), ausgeführt |
@@ -27,8 +27,10 @@
 | Hallenübersicht REQ-02: Integrationstests Flask-Testclient | TC-62 bis TC-67 | neu am 06.12.2026 (#27), ausgeführt |
 | Zeitfenster REQ-03: Unit-Tests HallenService | TC-68 bis TC-72 | neu am 07.12.2026 (#28), ausgeführt |
 | Zeitfenster REQ-03: Integrationstests Flask-Testclient, NFR-06, NFR-01 | TC-73 bis TC-85 | neu am 07.12.2026 (#28), ausgeführt |
+| Buchen REQ-04: ergänzende Integrationstests Flask-Testclient, NFR-02, NFR-04, NFR-06 | TC-86 bis TC-98 | neu am 07.12.2026 (#29), ausgeführt |
+| Vergangene Buchungstage REQ-04.4: Unit- und Integrationstests, Datumsgeber Europe/Berlin | TC-99 bis TC-105 | neu am 07.12.2026 (#29), ausgeführt |
 
-TC-11 bis TC-19 werden nicht verwendet, um Überschneidungen mit dem Gesamtplan auszuschließen.
+TC-11 bis TC-19 werden nicht verwendet, um Überschneidungen mit dem Gesamtplan auszuschließen. TC-09 und TC-10 bleiben für REQ-05 (#30) reserviert. Der Arbeitsauftrag zu #29 nannte für ergänzende Fälle den Beginn „ab TC-45“; TC-45 bis TC-85 sind jedoch bereits vergeben. Um keine ID doppelt zu vergeben, beginnen die ergänzenden Fälle zu #29 bei TC-86 (Reviewprotokoll #29, R29-01). Die Fälle zu REQ-04.4 schließen mit TC-99 an die höchste vergebene ID TC-98 an; TC-99 und höher waren vorher nirgends verwendet (Suche in `docs/`, `tests/`, `src/`, README und CHANGELOG).
 
 ## 3. Testfälle und Ergebnisse
 
@@ -143,7 +145,7 @@ Testorakel: REQ-03.1/REQ-03.2, AK-03.1/AK-03.2 (Halle A = Demo-Halle Nord, 10.12
 | TC-68 | REQ-03.1, ADR-03 | Attrappe mit drei Zeitfenstern à 90 Minuten (nicht MVP); bekannte Halle | Genau diese Zeitfenster in der Reihenfolge des Repositorys; Repository einmal gelesen | wie erwartet | bestanden |
 | TC-69 | UC-03 Vorbedingung | Halle 0 bzw. 999 (2 Fälle) | `UngueltigeAuswahlError` bei `zeitfenster_anzeigen` und `halle_anzeigen`; Zeitfenster nicht gelesen | 2/2 wie erwartet | bestanden |
 | TC-70 | REQ-03.2, AK-03.2 | Belegt: Halle A, Tag, Nr. 2; Varianten anderes Zeitfenster, andere Halle, anderer Tag (4 Fälle) | `True` nur für die gebuchte Kombination; Anfrage unverändert an das Repository | 4/4 wie erwartet | bestanden |
-| TC-71 | UC-03 Schritt 1, Erweiterung #28 (R28-04) | `halle_anzeigen` mit bekannter ID | Halle mit Name und Stadt | wie erwartet | bestanden |
+| TC-71 | UC-03 Schritt 1, Erweiterung #28 (R28-04, freigegeben 07.12.2026) | `halle_anzeigen` mit bekannter ID | Halle mit Name und Stadt | wie erwartet | bestanden |
 | TC-72 | ADR-03, Grenzfall | Leere Zeitfenstertabelle | Leere Liste ohne Ausnahme; keine eigenen Zeitfenster im Service | wie erwartet | bestanden |
 | TC-73 | REQ-03.1, AK-03.1, UC-03 | Gast; Halle A am 10.12.2026 ohne Buchungen | 200; Hallenname, „Datum: 10.12.2026“, fünf Zeitfenster 17–18 bis 21–22 Uhr in zeitlicher Reihenfolge, alle frei | wie erwartet | bestanden |
 | TC-74 | REQ-03.2, AK-03.2 | Buchung 18–19 Uhr (Nr. 2) | Nr. 2 belegt, übrige vier frei | wie erwartet | bestanden |
@@ -164,6 +166,79 @@ Testorakel: REQ-03.1/REQ-03.2, AK-03.1/AK-03.2 (Halle A = Demo-Halle Nord, 10.12
 **Browserprüfung:** AT-03 wurde automatisiert in Headless Chrome 158 ausgeführt (10/10 Schritte wie erwartet), einschließlich einer informativen Browsermessung zu NFR-01; die menschliche Ausführung ist offen ([akzeptanztests.md](akzeptanztests.md)).
 
 **Grenzen:** Die Zeitmessung gilt für die lokale Demonstrationsumgebung (Hardware im [Reviewprotokoll #28](reviewprotokoll-28.md), Abschnitt 4). TC-84 ändert die Zeitfenster einer bereits initialisierten Testdatenbank; zum erneuten Initialisieren siehe R28-09.
+
+### 3.4 Zeitfenster buchen (REQ-04, Issue #29)
+
+Testorakel: REQ-04.1 bis REQ-04.3, AK-04.1 (Halle A = Demo-Halle Nord, 10.12.2026, 18–19 Uhr = Zeitfenster 2), AK-04.2 bis AK-04.4, UC-04 (Hauptszenario; 2a keine gültige Anmeldung; 3a vergangener Tag; 4a bereits belegt; 5a gleichzeitige Versuche – Nummerierung seit der Änderung vom 07.12.2026, vorher 3a/4a für belegt/gleichzeitig), UC-07, Entwurf §2.1 und §3 (Nutzer-ID nur aus der Session; fachliche Fehler getrennt von technischen Fehlern), NFR-02/QS-02, NFR-04/QS-04, NFR-05/QS-05, NFR-06/QS-06/ADR-03 sowie die Startdaten in `schema.sql`. Der Datenbankzustand wird in den Integrationstests direkt per SQL gelesen, nicht über den geprüften Code. Negativfälle enthalten je Variante genau eine ungültige Klasse.
+
+**Äquivalenzklassen und Grenzwerte (TC-01 bis TC-08):** Die Attrappe enthält bewusst vier Zeitfenster à 90 Minuten (Nummern 1 bis 4) statt der MVP-Einteilung. Gültige Klassen: bekannte Halle; hinterlegte Nummer (Grenzwerte erste und letzte Nummer, 1 und 4); freie Kombination aus Halle, Tag und Nummer. Ungültige Klassen: unbekannte Halle; Nummer unter der ersten (0), über der letzten (5, im MVP gültig) und negativ (−1); Kombination bereits belegt; Konflikt erst beim Speichern (UNIQUE). Technischer Datenbankfehler ist keine fachliche Klasse und muss getrennt ankommen.
+
+**Abschlusslauf am 07.12.2026** (Claude Code, Branch `req-04-buchung`, Arbeitsstand vor dem Commit auf Basis `50f9e7d`, `.venv` mit Python 3.12.10, Flask 3.1.3, Flask-WTF 1.3.0): `ruff check --no-cache .` ohne Befunde (Exitcode 0); `pytest --cov=hallenbuchung --cov-branch --cov-report=term-missing` → **159 passed in 81,06 s**, 0 fehlgeschlagen, Exitcode 0 (Lauf nach dem zweiten Reviewdurchgang, R29-16). Frühere Läufe vor R29-16 mit gleichem Ergebnis dauerten 160,77 s und 51,06 s; die längsten Einzeltests sind TC-93 (5,38 s) und TC-94 (4,14 s). Die Gesamtlaufzeit schwankt mit der Auslastung der Umgebung und ist kein Testbefund. Davon sind 122 Ausführungen die bestehenden Fälle TC-20 bis TC-85 und 37 Ausführungen die neuen Fälle.
+
+**Zählweise:** 21 neue Testfunktionen mit 37 Ausführungen (8 Unit-Funktionen mit 15, 13 Integrationsfunktionen mit 22 Ausführungen). Gesamt: 86 Testfunktionen, 159 Ausführungen. Bestehende Tests wurden nicht geändert. Eine persönliche Ausführung durch den Projektverantwortlichen steht für diesen Stand aus.
+
+| ID | Bezug | Vorbedingung / Eingabe | Erwartetes Ergebnis (Quelle) | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|---|
+| TC-01 | REQ-04.1, AK-04.1, UC-04, UC-07 | Attrappen; Halle A, Tag, Nr. 2 frei; Nutzer 1 | Genau eine Verfügbarkeitsprüfung, genau ein Speicherversuch mit `id=None` und den übergebenen Werten; Rückgabe mit vergebener ID | wie erwartet | bestanden |
+| TC-02 | UC-04 Vorbedingung, Entwurf §2.1 | Halle 99 | `UngueltigeAuswahlError`; weder Prüfung noch Speicherversuch | wie erwartet | bestanden |
+| TC-03 | REQ-04.1, ADR-03, NFR-06 | Nummer 1 bzw. 4 (erste und letzte hinterlegte; 2 Fälle) | Buchung gespeichert | 2/2 wie erwartet | bestanden |
+| TC-04 | UC-04 Vorbedingung, ADR-03, NFR-06 | Nummer 0, 5, −1 (3 Fälle) | `UngueltigeAuswahlError`; weder Prüfung noch Speicherversuch | 3/3 wie erwartet | bestanden |
+| TC-05 | REQ-04.2, AK-04.2, UC-04 4a | Kombination bereits belegt; Nutzer 2 | `ZeitfensterBelegtError`; kein Speicherversuch; Belegung bleibt | wie erwartet | bestanden |
+| TC-06 | REQ-04.2, AK-04.4, NFR-04, UC-04 5a | Vorprüfung frei; `speichere` meldet UNIQUE-Konflikt als `ZeitfensterBelegtError` | Derselbe fachliche Fehler erreicht den Aufrufer | wie erwartet | bestanden |
+| TC-07 | Entwurf §2.1, §3 | `sqlite3.OperationalError` bei der Prüfung bzw. beim Speichern (2 Fälle) | Derselbe technische Fehler erreicht unverändert den Aufrufer; keine Umdeutung in Belegung | 2/2 wie erwartet | bestanden |
+| TC-08 | REQ-04.2, ADR-02 | Belegt: Halle A, Tag, Nr. 2; Anfragen mit anderem Tag, anderer Halle, anderem Zeitfenster, derselben Nutzer-ID mit anderem Zeitfenster (4 Fälle) | Jeweils gebucht, mit der übergebenen Nutzer-ID | 4/4 wie erwartet | bestanden |
+| TC-22 | REQ-04.1, AK-04.1, UC-04 | demo1 angemeldet (Formular, CSRF aktiv); POST Halle 1, 10.12.2026, Nr. 2 | 303 zur Zeitfensteransicht desselben Tages; Bestätigung; Nr. 2 belegt und ohne Buchen-Button (Buttons 1, 3, 4, 5); genau eine Buchung für Nutzer 1; Neuladen per GET ohne weitere Buchung und ohne erneute Bestätigung | wie erwartet | bestanden |
+| TC-86 | REQ-04.2, AK-04.2, UC-04 4a | demo1 hat gebucht; demo2 bucht dieselbe Kombination | Hinweis „bereits belegt“, keine Bestätigung; Ansicht zeigt belegt; nur die Buchung von Nutzer 1 | wie erwartet | bestanden |
+| TC-87 | REQ-04.3, AK-04.3, UC-04 2a | Gast bzw. Session mit unbekannter Nutzer-ID 999 (2 Fälle); gültiges CSRF-Token | 303 zu `/anmelden` mit Hinweis „Zum Buchen bitte zuerst anmelden.“; keine Buchung | 2/2 wie erwartet | bestanden |
+| TC-88 | CSRF, Checkliste J1 | angemeldet; POST ohne Token | 400; keine Buchung | wie erwartet | bestanden |
+| TC-89 | Arbeitsauftrag #29 (kein GET) | angemeldet; GET auf die Buchungs-URL | 405; keine Buchung | wie erwartet | bestanden |
+| TC-90 | REQ-04.3, Entwurf §2.1 | demo1 angemeldet; Formular enthält zusätzlich `nutzer_id=2` | Buchung gehört Nutzer 1 | wie erwartet | bestanden |
+| TC-91 | UC-04 Vorbedingung | Halle 99; Nummer 0; Nummer 6; Datum leer; `2026-02-30`; `20261210` (6 Fälle) | Verständlicher Hinweis, keine Bestätigung, keine Buchung | 6/6 wie erwartet | bestanden |
+| TC-92 | REQ-04.2, ADR-02 | demo1 hat gebucht; demo2 bucht andere Halle, anderen Tag bzw. anderes Zeitfenster (3 Fälle) | Bestätigung; beide Buchungen bestehen, die erste unverändert | 3/3 wie erwartet | bestanden |
+| TC-93 | REQ-04.2, AK-04.4, NFR-04, UC-04 5a | Zwei Testclients (demo1, demo2), je ein Thread, `threading.Barrier` gibt beide POST gleichzeitig frei; 30 Wiederholungen auf je neuem Tag | Je Wiederholung genau eine Bestätigung, genau ein Hinweis „belegt“, kein Serverfehler, genau ein Datensatz für den bestätigten Nutzer; am Ende 30 Datensätze | 30/30 wie erwartet in jedem Lauf (Verteilung der Erfolge und Zahl der Läufe siehe unten) | bestanden |
+| TC-94 | REQ-04.2, AK-04.4, NFR-04, ADR-02 | Zwei BuchungService-Instanzen mit echten SQLite-Repositorys; Barrier nach der Vorprüfung, sodass beide „frei“ sehen; 30 Wiederholungen | Je Wiederholung beide Vorprüfungen frei, genau ein Erfolg, genau ein `ZeitfensterBelegtError` aus `speichere`, genau ein Datensatz | 30/30 wie erwartet | bestanden |
+| TC-95 | NFR-06, QS-06, ADR-03 | Testdatenbank mit vier Zeitfenstern à 90 Minuten nach `create_app` (R28-09); demo1 bucht Nr. 4, dann Nr. 5 | Nr. 4 gebucht und belegt (Ansicht zeigt genau 1–4); Nr. 5 mit Hinweis abgelehnt; genau eine Buchung | wie erwartet | bestanden |
+| TC-96 | Entwurf §2.1, §3 | `speichere` löst `sqlite3.OperationalError` mit internem Text aus | 500 mit allgemeinem Hinweis; weder Bestätigung noch „belegt“, keine internen Details, keine Buchung | wie erwartet | bestanden |
+| TC-97 | REQ-04.1, REQ-04.3, UC-04 Auslöser | Nr. 2 belegt; Abruf als Gast und als demo1 | Gast: keine Buchen-Formulare, Anmeldehinweis. Angemeldet: genau für 1, 3, 4, 5 je ein POST-Formular mit CSRF-Token und Datum, ohne `nutzer_id` | wie erwartet | bestanden |
+| TC-98 | NFR-02, QS-02, REQ-04.4, Entwurf §2.2, §7 | Anwendungsdatum fest 10.12.2026 (bis zur REQ-04.4-Umsetzung per Monkeypatch von `_heute`, seitdem über die Konfiguration `HEUTE`); Halle ohne Datum | Sieben Datumslinks ab heute in Reihenfolge; der erste Link führt zur Ansicht mit fünf Buchen-Buttons | wie erwartet | bestanden |
+
+**Wiederholte Gleichzeitigkeitsläufe (NFR-04).** **Historischer Nachweis (Prüfstand vor Commit `a5e6306`):** Mit Ausgabe der Verteilung (`pytest -s`) liefen TC-93 und TC-94 in sechs Läufen zu je 30 Wiederholungen, also je 180 Versuchspaare. Erfolge Nutzer A/B in TC-93: 3/27 (Lauf der gesamten Integrationsdatei), 9/21, 5/25 und 10/20 (Einzelläufe mit einer Vorfassung von TC-93 ohne die Zustandsausgabe je Wiederholung), 6/24 und 8/22 (Einzelläufe mit der Fassung von `a5e6306`). TC-94 in allen sechs Läufen 30/30 mit beiden Vorprüfungen „frei“. Jede Wiederholung endete mit genau einer Buchung und genau einer Ablehnung. Zusätzlich liefen beide Tests in den Gesamtläufen (darunter der Abschlusslauf mit 159 passed) mit je 30 Wiederholungen; ihre Verteilung wurde nicht ausgegeben, sie sind oben nicht mitgezählt. Die frühere Angabe „fünf Einzelläufe, 150 Versuchspaare“ war ungenau: Sie ließ den Lauf 6/24 aus und bezeichnete den Lauf 3/27 als Einzellauf (R29-32). Der Datenbankzustand nach jeder Wiederholung des Laufs 8/22 steht im [Reviewprotokoll #29](reviewprotokoll-29.md), Abschnitt 4.2. Die Läufe nach REQ-04.4 stehen in Abschnitt 3.5.
+
+**Wirksamkeitsproben** (Scratchpad-Kopie, nicht im Repository; nur die Testdateien zu #29 ausgeführt): (M1) ohne Vorprüfung `ist_belegt` schlagen TC-01, TC-05, TC-07 (`bei-pruefung`) und TC-94 fehl; TC-93 besteht weiter, weil die UNIQUE-Regel allein Doppelbuchungen verhindert. (M2) Nutzer-ID aus dem Formular: TC-90 schlägt fehl. (M3) ohne Anmeldeprüfung: beide Fälle von TC-87 schlagen fehl. (M4) fest kodierter Bereich 1 bis 5 statt Datenabfrage: TC-04 (`ueber-letzter`) und TC-95 schlagen fehl. (M5) jeder Fehler beim Speichern als „belegt“ gemeldet: TC-07 (`beim-speichern`) und TC-96 schlagen fehl.
+
+**Browserprüfung:** AT-04 wurde automatisiert in Headless Chrome 158 mit echten Mausereignissen ausgeführt (10/10 Schritte wie erwartet, NFR-02: 3 Klicks); die menschliche Ausführung ist offen ([akzeptanztests.md](akzeptanztests.md)).
+
+**Grenzen:** TC-93 und TC-94 nutzen den Flask-Testclient bzw. den Service im selben Prozess mit getrennten SQLite-Verbindungen; ein Mehrprozess-Webserver wurde nicht geprüft. Die Datumslinks begannen in diesem Stand beim Systemdatum, und vergangene Tage waren fachlich nicht geregelt (R29-04). Beides ist mit REQ-04.4 überholt, siehe Abschnitt 3.5.
+
+### 3.5 Vergangene Buchungstage (REQ-04.4, Issue #29)
+
+Testorakel: REQ-04.4, AK-04.5 bis AK-04.7 (Szenariodatum: heute ist in Europe/Berlin der 10.12.2026; Halle A, 18–19 Uhr), UC-04 Schritt 3 und Szenario 3a, Entwurf §2.1, §2.2, §3 und §7. Das Anwendungsdatum wird in jedem Test fest vorgegeben, nie über die Systemuhr: Unit-Tests übergeben dem BuchungService den Parameter `heute`, Integrationstests setzen `HEUTE` in `create_app`. Den Hinweistext „Vergangene Tage können nicht gebucht werden.“ prüfen die Tests wörtlich.
+
+**Äquivalenzklassen und Grenzwerte:** Buchungsdatum vor heute (ungültig; Grenzwert gestern = 09.12.2026, dazu ein Jahr zurück); heute (gültig, Grenzwert 10.12.2026); nach heute (gültig, morgen = 11.12.2026). Für den Standard-Datumsgeber: Zeitpunkte kurz nach Mitternacht in Berlin, an denen das UTC-Datum noch der Vortag ist (Winter UTC+1, Sommer UTC+2), sowie 23:59 Uhr in Berlin. Die Uhrzeit eines Zeitfensters ist keine Klasse: Der Service vergleicht nur Kalenderdaten (`date`), sodass „heute, Uhrzeit vorbei“ wie „heute“ behandelt wird.
+
+**Anpassung bestehender Tests (Regression):** Alle Buchungstests mit festen Daten (10.12.2026 und folgende Tage) geben das Anwendungsdatum jetzt fest vor, sonst würden sie nach dem 10.12.2026 an der neuen Regel scheitern. Unit-Tests TC-01 bis TC-08: Fixture und Hilfsfunktion mit `heute=_fester_tag`. Integrationstests: Fixture `app` mit `HEUTE`; TC-94 und TC-96 erzeugen eigene BuchungService-Instanzen und erhalten ebenfalls `heute=_fester_tag`; TC-98 nutzt statt des Monkeypatches von `_heute` (Funktion entfernt) die Konfiguration `HEUTE`. Testorakel und Erwartungen dieser Fälle sind unverändert. Die Tests von #26 bis #28 buchen nicht und prüfen keine Datumslinks; sie verwenden den Standard-Datumsgeber.
+
+**Abschlusslauf am 07.12.2026** (Claude Code, Branch `req-04-buchung`, Arbeitsstand vor dem Commit auf Basis `a5e6306`, `.venv` mit Python 3.12.10, Flask 3.1.3, Flask-WTF 1.3.0, tzdata 2026.6): `ruff check --no-cache .` ohne Befunde (Exitcode 0); erweiterter Ruff-Lauf ohne Befunde (Exitcode 0, siehe [Reviewprotokoll #29](reviewprotokoll-29.md), Abschnitt 5); `pytest --cov=hallenbuchung --cov-branch --cov-report=term-missing` → **171 passed in 50,58 s**, 0 fehlgeschlagen, Exitcode 0. Davon 159 Ausführungen der bisherigen Fälle (einschließlich der angepassten) und 12 Ausführungen der neuen Fälle.
+
+**Zählweise:** 7 neue Testfunktionen mit 12 Ausführungen (4 Unit-Funktionen mit 8, 3 Integrationsfunktionen mit 4 Ausführungen). Gesamt: 93 Testfunktionen, 171 Ausführungen. Eine persönliche Ausführung durch den Projektverantwortlichen steht aus.
+
+| ID | Bezug | Vorbedingung / Eingabe | Erwartetes Ergebnis (Quelle) | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|---|
+| TC-99 | REQ-04.4, AK-04.5, UC-04 3a | Attrappen; Anwendungsdatum 10.12.2026; Halle A, Nr. 2 frei; Datum 09.12.2026 bzw. 10.12.2025 (2 Fälle) | `VergangenerTagError` (Unterklasse von `UngueltigeAuswahlError`); weder Halle noch Belegung abgefragt, kein Speicherversuch | 2/2 wie erwartet | bestanden |
+| TC-100 | REQ-04.4, AK-04.6, AK-04.7 | Anwendungsdatum 10.12.2026; Datum 10.12. bzw. 11.12.2026 (2 Fälle) | `heute()` liefert 10.12.2026; genau eine Verfügbarkeitsprüfung und genau ein Speicherversuch; Rückgabe mit ID | 2/2 wie erwartet | bestanden |
+| TC-101 | REQ-04.4, Entwurf §2.2 | Feste Uhr: 09.12.2026 23:30 UTC, 10.12.2026 22:59 UTC, 30.06.2026 22:30 UTC (3 Fälle); Service ohne `heute` erzeugt | Standardfunktion und `heute()` liefern das Berliner Datum: 10.12., 10.12., 01.07.2026 (nicht das UTC-Datum) | 3/3 wie erwartet | bestanden |
+| TC-102 | REQ-04.4, Entwurf §2.2 | Unbekannter Zeitzonenname (wie fehlende Zeitzonendaten); `create_app` mit Testschlüssel | `RuntimeError` mit Hinweis auf `tzdata`; Datenbankdatei nicht angelegt | wie erwartet | bestanden |
+| TC-103 | REQ-04.4, AK-04.5, UC-04 3a | Anwendungsdatum 10.12.2026; bestehende Buchung von Nutzer 2 am 09.12., Nr. 3; demo1 sendet (1) das auf der Ansicht vom 09.12. angebotene Formular für Nr. 2 unverändert, (2) einen direkten POST mit `datum=2026-12-09` | Beide: Hinweis „Vergangene Tage können nicht gebucht werden.“, weder Bestätigung noch allgemeiner Auswahlhinweis; Nr. 2 frei; Datenbank enthält unverändert nur die bestehende Buchung | wie erwartet | bestanden |
+| TC-104 | REQ-04.4, AK-04.6, AK-04.7, UC-04 | Anwendungsdatum 10.12.2026; demo1 bucht Halle A, Nr. 2 am 10.12. bzw. 11.12.2026 (2 Fälle) | Bestätigung, kein Vergangenheitshinweis; Nr. 2 belegt; genau eine Buchung für Nutzer 1 an diesem Tag | 2/2 wie erwartet | bestanden |
+| TC-105 | REQ-04.4, Entwurf §2.2 | Unbekannter Zeitzonenname; Aufruf von `anwendungszeitzone()` | `RuntimeError` mit Hinweis auf `tzdata`; ursprünglicher `ZoneInfoNotFoundError` als Ursache erhalten | wie erwartet | bestanden |
+
+**Wirksamkeitsproben** (Mutationen jeweils kurz in der Arbeitskopie, Original danach aus einer Sicherung zurückgeschrieben; nur die Testdateien zu #29 ohne TC-93/TC-94 ausgeführt): (M6) Datumsprüfung entfernt: TC-99 und TC-103 schlagen fehl. (M7) `<=` statt `<`, also heute abgelehnt: TC-100, TC-104 und alle bestehenden Buchungsfälle am 10.12. schlagen fehl. (M8) Datumsprüfung erst nach der Hallenprüfung: TC-99 schlägt fehl (Halle abgefragt). (M9) Datum in UTC statt Europe/Berlin: TC-101 schlägt fehl. (M10) Datumslinks wieder aus `date.today()`: TC-98 schlägt fehl. (M11) allgemeiner Auswahlhinweis statt des Vergangenheitshinweises: TC-103 schlägt fehl. (M12) keine Zeitzonenprüfung beim Start: TC-102 schlägt fehl. Alle sieben Mutationen wurden erkannt.
+
+**Gleichzeitigkeit und Laufzeit nach der Änderung.** **Aktueller Nachweis (Code von Commit `351bf8a`, REQ-04.4):** TC-93 und TC-94 liefen in sieben Läufen zu je 30 Wiederholungen, also je 210 Versuchspaare, alle wie erwartet: fünf Gesamtläufe ohne Ausgabe der Verteilung (170 passed vor der Ergänzung von TC-105, 171 passed im Abschlusslauf, 171 passed im Kontrolllauf vor dem Commit, 171 passed im Konsistenzlauf, 171 passed im abschließenden Qualitätslauf vor dem Konsistenz-Commit) und zwei Einzelläufe mit `pytest -s` (TC-93 Erfolge Nutzer A/B jeweils 6/24, TC-94 jeweils 30/30). Ein bestandener Lauf bedeutet, dass jede seiner 30 Wiederholungen genau eine Buchung und genau eine Ablehnung ergab. TC-85 (NFR-01) im Einzellauf: Median 2,88 ms, Maximum 3,07 ms. Der Konsistenzlauf vom 07.12.2026 (Code unverändert seit `351bf8a`): Ruff ohne Befunde, 171 passed in 49,68 s, 390/390 Zeilen, 44/44 Zweige, BuchungService allein aus Unit-Tests 8/8 Zweige. Abschließender Qualitätslauf vor dem Konsistenz-Commit am 07.12.2026: Ruff ohne Befunde (auch mit erweitertem Regelsatz), 171 passed in 52,06 s, 390/390 Zeilen, 44/44 Zweige, BuchungService allein aus Unit-Tests 8/8 Zweige (51 passed).
+
+**Browserprüfung:** AT-04 wurde um AK-04.5 bis AK-04.7 erweitert und automatisiert in Headless Chrome 158 mit festem Anwendungsdatum 10.12.2026 ausgeführt (13/13 Schritte wie erwartet); die menschliche Ausführung ist offen ([akzeptanztests.md](akzeptanztests.md)).
+
+**Grenzen:** Fehlende Zeitzonendaten werden mit einem unbekannten Zeitzonennamen nachgestellt, nicht durch Deinstallation von `tzdata`. Den tatsächlichen Datumswechsel um Mitternacht prüft TC-101 mit einer festen Uhr, nicht in Echtzeit.
 
 ## 4. Überdeckung
 
@@ -210,7 +285,57 @@ Im Kontrolllauf nach Review 2 hat `routes.py` durch die Konstante aus R26-11 39 
 | übrige Module (`fehler.py`, `models.py`, `datenbank.py`, `schnittstellen.py`) | 73 / 73 | 0 / 0 |
 | **Gesamt** | **309 / 309 = 100 %** | **32 / 32 = 100 %** |
 
-Die Überdeckung der Läufe vom 05.12. und 06.12. (vor #26) betrifft das damalige Paket `hallenbuchung` (Modelle, Fehler und Repositorys); der Lauf zu #26 zusätzlich App-Factory, Routen und AnmeldungService. Der BuchungService ist in keinem Lauf enthalten. **NFR-05** (mindestens 80 % Zweigüberdeckung im BuchungService) ist deshalb noch **nicht messbar**.
+**Abschlusslauf #29 am 07.12.2026** (159 Testfälle, zusätzlich BuchungService und Buchen):
+
+| Modul | Zeilen | Zweige |
+|---|---|---|
+| `__init__.py` (create_app) | 33 / 33 | 4 / 4 |
+| `routes.py` | 122 / 122 | 18 / 18 |
+| `services/buchung_service.py` | 18 / 18 | 6 / 6 |
+| `services/hallen_service.py` | 22 / 22 | 2 / 2 |
+| `services/anmeldung_service.py` | 25 / 25 | 6 / 6 |
+| `repositories/sqlite_repository.py` | 78 / 78 | 6 / 6 |
+| übrige Module (`fehler.py`, `models.py`, `datenbank.py`, `schnittstellen.py`) | 73 / 73 | 0 / 0 |
+| **Gesamt** | **371 / 371 = 100 %** | **42 / 42 = 100 %** |
+
+**NFR-05 (QS-05) – Zweigüberdeckung des BuchungService, getrennt ausgewertet.** Zusätzlich zum Gesamtlauf wurde `buchung_service.py` allein mit den Unit-Tests TC-01 bis TC-08 gemessen (`pytest tests/unit/test_buchung_service.py --cov=hallenbuchung.services.buchung_service --cov-branch`, 15 passed), damit der Wert nicht aus Integrationstests stammt:
+
+| Kennzahl | Wert |
+|---|---|
+| Mögliche Zweige | 6 (je zwei Ausgänge der drei Entscheidungen: Halle vorhanden, Zeitfenster vorhanden, bereits belegt) |
+| Ausgeführte Zweige | 6 |
+| Zweigüberdeckung | 6 / 6 = **100 %** (Ziel mindestens 80 %) |
+| Nicht ausgeführte Zweige | keine |
+| Anweisungen | 18 / 18 |
+
+NFR-05 ist damit **erfüllt**. Der Gesamtlauf weist für `buchung_service.py` dieselben 6 / 6 Zweige aus.
+
+**Abschlusslauf REQ-04.4 am 07.12.2026** (171 Testfälle, zusätzlich Datumsregel und Datumsgeber):
+
+| Modul | Zeilen | Zweige |
+|---|---|---|
+| `__init__.py` (create_app) | 34 / 34 | 4 / 4 |
+| `routes.py` | 123 / 123 | 18 / 18 |
+| `services/buchung_service.py` | 34 / 34 | 8 / 8 |
+| `services/hallen_service.py` | 22 / 22 | 2 / 2 |
+| `services/anmeldung_service.py` | 25 / 25 | 6 / 6 |
+| `repositories/sqlite_repository.py` | 78 / 78 | 6 / 6 |
+| übrige Module (`fehler.py`, `models.py`, `datenbank.py`, `schnittstellen.py`) | 74 / 74 | 0 / 0 |
+| **Gesamt** | **390 / 390 = 100 %** | **44 / 44 = 100 %** |
+
+**NFR-05 nach REQ-04.4, getrennt ausgewertet:** `pytest tests/unit/test_buchung_service.py --cov=hallenbuchung.services.buchung_service --cov-branch` (23 passed, nur Unit-Tests TC-01 bis TC-08, TC-99 bis TC-101 und TC-105):
+
+| Kennzahl | Wert |
+|---|---|
+| Mögliche Zweige | 8 (je zwei Ausgänge der vier Entscheidungen: Datum vor heute, Halle vorhanden, Zeitfenster vorhanden, bereits belegt) |
+| Ausgeführte Zweige | 8 |
+| Zweigüberdeckung | 8 / 8 = **100 %** (Ziel mindestens 80 %) |
+| Nicht ausgeführte Zweige | keine |
+| Anweisungen | 34 / 34 (einschließlich des Fehlerpfads fehlender Zeitzonendaten, TC-105) |
+
+NFR-05 bleibt **erfüllt**. Bewertet wird die Zweigüberdeckung des BuchungService allein aus Unit-Tests, nicht die Gesamtüberdeckung des Pakets.
+
+Die Überdeckung der Läufe vom 05.12. und 06.12. (vor #26) betrifft das damalige Paket `hallenbuchung` (Modelle, Fehler und Repositorys); der Lauf zu #26 zusätzlich App-Factory, Routen und AnmeldungService. Der BuchungService ist erst im Lauf zu #29 enthalten.
 
 ## 5. Wirksamkeitsprobe
 
@@ -222,14 +347,14 @@ S-30 (aus dem ChatGPT-Review): Am 05.12.2026 nachgestellt. Mit der Datumsregel o
 
 ## 6. Offene Nachweise
 
-- TC-01 bis TC-10 (Service-Unit-Tests mit Testattrappen) und NFR-05.
-- TC-22 (Flask-Testclient) und AK-04.4 auf Service-/Request-Ebene.
-- Anmeldung (REQ-01): automatisiert mit TC-45 bis TC-57 und einem automatisierten Browserlauf von AT-01 nachgewiesen (06.12.2026); offen sind die menschliche Ausführung von AT-01 ([akzeptanztests.md](akzeptanztests.md)) und der Teil von AK-01.1, der die Buchungsfunktionen betrifft (#29).
+- TC-09 und TC-10 (Stornieren, REQ-05, #30).
+- Buchen (REQ-04): automatisiert mit TC-01 bis TC-08, TC-22 und TC-86 bis TC-98 und einem automatisierten Browserlauf von AT-04 nachgewiesen (07.12.2026); REQ-04.4 mit AK-04.5 bis AK-04.7 automatisiert mit TC-99 bis TC-105 und den AT-04-Schritten 4, 11, 12 und 13 nachgewiesen (07.12.2026). Offen ist die menschliche Ausführung von AT-04 einschließlich der eigenen Klickzählung.
+- Anmeldung (REQ-01): automatisiert mit TC-45 bis TC-57 und einem automatisierten Browserlauf von AT-01 nachgewiesen (06.12.2026); offen sind die menschliche Ausführung von AT-01 ([akzeptanztests.md](akzeptanztests.md)); der Teil von AK-01.1, der die Buchungsfunktionen betrifft, ist mit #29 automatisiert nachgewiesen (TC-22, TC-87).
 - Hallenübersicht (REQ-02): automatisiert mit TC-58 bis TC-67 und einem automatisierten Browserlauf von AT-02 nachgewiesen (06.12.2026); offen ist die menschliche Ausführung von AT-02.
 - Zeitfenster (REQ-03): automatisiert mit TC-68 bis TC-85 und einem automatisierten Browserlauf von AT-03 nachgewiesen (07.12.2026); offen ist die menschliche Ausführung von AT-03.
-- NFR-01: mit TC-85 (Testclient) und einer informativen Browsermessung unter den dokumentierten Bedingungen erfüllt (07.12.2026); NFR-06: auf Repository-Ebene (TC-44) und in der Anzeige (TC-84) nachgewiesen, für das Buchen über die Oberfläche offen (#29).
-- NFR-02 (Klickzahl bis zur Buchung, #29).
+- NFR-01: mit TC-85 (Testclient) und einer informativen Browsermessung unter den dokumentierten Bedingungen erfüllt (07.12.2026); NFR-06: auf Repository-Ebene (TC-44), in der Anzeige (TC-84) und beim Buchen (TC-03, TC-04, TC-95) nachgewiesen.
+- NFR-02: im automatisierten Browserlauf AT-04 mit 3 Klicks nachgewiesen (#29); die sieben Datumslinks hat der Projektverantwortliche am 07.12.2026 freigegeben (R29-02); menschliche Zählung offen. NFR-04: TC-93/TC-94 ohne Doppelbuchung; historisch je 180 protokollierte Versuchspaare in sechs Läufen (Abschnitt 3.4), auf dem Code von `351bf8a` je 210 Versuchspaare in sieben Läufen (Abschnitt 3.5). NFR-05: 100 % Zweigüberdeckung im BuchungService, auch nach REQ-04.4 (8 / 8, Abschnitt 4).
 
 ---
 
-**KI-Nutzung:** Testentwurf, Implementierung von TC-23 bis TC-44 und diese Dokumentation erstellt mit Claude Code (Opus) am 04./05.12.2026 nach Freigabe durch den Projektverantwortlichen; Ergänzungen zu TC-27, TC-28 und TC-35 nach einem zusätzlichen ChatGPT-Review; Abschlusslauf vom 06.12.2026 durch Claude Code ergänzt. TC-45 bis TC-57 (#26) am 06.12.2026 mit Claude Code (Opus) nach dem freigegebenen Implementierungsplan entworfen, implementiert und dokumentiert. TC-58 bis TC-67 (#27) am 06.12.2026 mit Claude Code (Opus) nach dem Arbeitsauftrag des Projektverantwortlichen entworfen, implementiert und dokumentiert. TC-68 bis TC-85 (#28) am 07.12.2026 ebenso mit Claude Code (Opus). Die Ergebnisse stammen aus tatsächlichen Testläufen. Die menschliche Prüfung des Quellcodes steht aus.
+**KI-Nutzung:** Testentwurf, Implementierung von TC-23 bis TC-44 und diese Dokumentation erstellt mit Claude Code (Opus) am 04./05.12.2026 nach Freigabe durch den Projektverantwortlichen; Ergänzungen zu TC-27, TC-28 und TC-35 nach einem zusätzlichen ChatGPT-Review; Abschlusslauf vom 06.12.2026 durch Claude Code ergänzt. TC-45 bis TC-57 (#26) am 06.12.2026 mit Claude Code (Opus) nach dem freigegebenen Implementierungsplan entworfen, implementiert und dokumentiert. TC-58 bis TC-67 (#27) am 06.12.2026 mit Claude Code (Opus) nach dem Arbeitsauftrag des Projektverantwortlichen entworfen, implementiert und dokumentiert. TC-68 bis TC-85 (#28) am 07.12.2026 ebenso mit Claude Code (Opus). TC-01 bis TC-08, TC-22 und TC-86 bis TC-98 (#29) am 07.12.2026 ebenso mit Claude Code (Opus). TC-99 bis TC-105 und die Anpassung der bestehenden Buchungstests an das feste Anwendungsdatum (REQ-04.4, #29) am 07.12.2026 ebenso mit Claude Code (Opus) nach dem Arbeitsauftrag des Projektverantwortlichen. Die Ergebnisse stammen aus tatsächlichen Testläufen. Die menschliche Prüfung des Quellcodes steht aus.
