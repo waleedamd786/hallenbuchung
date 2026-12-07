@@ -227,7 +227,7 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 | 9 | GET auf `/hallen/1/zeitfenster/5/buchen?datum=2026-12-07` → „405 Method Not Allowed“; Datenbank unverändert | ja |
 | 10 | Nach dem Abmelden: keine Buchen-Buttons, Anmeldehinweis sichtbar; Gast-POST mit gültigem CSRF-Token → Weiterleitung `/anmelden` mit „Zum Buchen bitte zuerst anmelden.“; Datenbank unverändert | ja |
 
-**Klickpfad NFR-02 (gemessen):** Klick 1 Hallenlink „Zeitfenster anzeigen“ → Klick 2 Datumslink → Klick 3 „Buchen“. Ergebnis: **3 Klicks** nach der Anmeldung, Datumsauswahl mitgezählt. Der Weg über das Datumsfeld („Datum“ öffnen, Tag wählen, „Anzeigen“) braucht mehr Interaktionen und wurde nicht gezählt; er bleibt für Tage außerhalb der Schnellauswahl verfügbar (Reviewprotokoll #29, R29-02).
+**Klickpfad NFR-02 (gemessen):** Klick 1 Hallenlink „Zeitfenster anzeigen“ → Klick 2 Datumslink → Klick 3 „Buchen“. Ergebnis: **3 Klicks** nach der Anmeldung, Datumsauswahl mitgezählt. Der Weg über das Datumsfeld („Datum“ öffnen, Tag wählen, „Anzeigen“) braucht mehr Interaktionen und wurde nicht gezählt; er bleibt für Tage außerhalb der Schnellauswahl verfügbar (Reviewprotokoll #29, R29-02; die sieben Datumslinks hat der Projektverantwortliche am 07.12.2026 freigegeben, sie sind keine Buchungsbeschränkung).
 
 **Ergebnis des automatisierten Laufs:** 10 von 10 Schritten wie erwartet. Datenbank-Endstand: drei Buchungen (Nr. 2 und 3 von Nutzer 1, Nr. 4 von Nutzer 2). Die menschliche Ausführung im sichtbaren Browser (Tabelle oben) bleibt offen.
 

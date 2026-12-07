@@ -5,7 +5,8 @@
 > - **Automatisierter Browserlauf AT-04:** Claude Code mit Headless Chrome 158 über das DevTools-Protokoll mit echten Mausereignissen, 10/10 Schritte wie erwartet, NFR-02 mit 3 Klicks ([akzeptanztests.md](akzeptanztests.md)); keine menschliche Prüfung.
 > - **Werkzeugläufe:** Ruff (Projektkonfiguration und erweiterter, informativer Lauf), pytest mit Zweigüberdeckung, getrennte Messung der Zweigüberdeckung des BuchungService und wiederholte Gleichzeitigkeitsläufe, ausgeführt durch Claude Code (Abschnitte 1, 3 und 4).
 > - **Skriptgestützte Analysen:** Zeilenlängen der Templates, fünf Wirksamkeitsproben mit absichtlich fehlerhaftem Code in einer Kopie außerhalb des Repositorys (Claude Code, 07.12.2026; die Skripte liegen nicht im Repository).
-> - **Ergänzung REQ-04.4 (vergangene Buchungstage), 07.12.2026:** KI-unterstütztes Review in zwei Durchgängen (R29-17 bis R29-31), Werkzeugläufe, sieben weitere Wirksamkeitsproben (M6 bis M12) und ein erneuter automatisierter Browserlauf AT-04 mit festem Anwendungsdatum (13/13). Einzelheiten in Abschnitt 7.
+> - **Ergänzung REQ-04.4 (vergangene Buchungstage), 07.12.2026:** KI-unterstütztes Review in zwei Durchgängen (R29-17 bis R29-31; Konsistenzprüfung R29-32), Werkzeugläufe, sieben weitere Wirksamkeitsproben (M6 bis M12) und ein erneuter automatisierter Browserlauf AT-04 mit festem Anwendungsdatum (13/13). Einzelheiten in Abschnitt 7.
+> - **Freigaben des Projektverantwortlichen (07.12.2026):** R29-02 (sieben Datumslinks) und R28-04 (`halle_anzeigen`). Das sind Entscheidungen, keine Quellcodeprüfung.
 > - **Menschliche Quellcodeprüfung, persönliche Testausführung und menschliche Ausführung von AT-04:** **ausstehend**, auch für die Ergänzung REQ-04.4. Die Spalte „Menschliche Prüfung“ in Abschnitt 5 füllt der Projektverantwortliche selbst aus.
 
 | Angabe | Inhalt |
@@ -36,7 +37,7 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in Abschn
 | ID | Grad | Datei | Befund und Auswirkung | Korrektur / Entscheidung | Nachweis | Status |
 |---|---|---|---|---|---|---|
 | R29-01 | Hinweis | Arbeitsauftrag, `testfaelle.md` | Der Arbeitsauftrag sieht neue ergänzende Testfälle „ab TC-45“ vor; TC-45 bis TC-85 sind seit #26 bis #28 vergeben. Eine Vergabe ab TC-45 hätte IDs doppelt belegt | Ergänzende Fälle zu #29 beginnen bei **TC-86** (TC-86 bis TC-98). TC-01 bis TC-08 und TC-22 wie im Gesamtplan; TC-09/TC-10 bleiben für #30 reserviert | ID-Tabelle in [testfaelle.md](testfaelle.md) | dokumentiert; Widerspruch gemeldet |
-| R29-02 | Mittel | `routes.py`, `zeitfenster.html` | NFR-02: Mit dem Stand aus #28 brauchte eine Buchung nach der Anmeldung 5 Klicks (Hallenlink, Datumsfeld öffnen, Tag wählen, „Anzeigen“, „Buchen“). NFR-02 wäre verfehlt worden; die Datumsauswahl darf laut Entwurf §7 nicht herausgerechnet werden | Direkte Datumsauswahl wie in Entwurf §7 vorgesehen: sieben GET-Links ab heute (`SCHNELLAUSWAHL_TAGE = 7`, Blockkommentar begründet den Wert); das Datumsfeld bleibt für andere Tage. Buchen-Button direkt am freien Zeitfenster, keine Bestätigungsseite | AT-04: 3 Mausklicks; TC-98 | behoben; Anzahl der Tage zur Abstimmung |
+| R29-02 | Mittel | `routes.py`, `zeitfenster.html` | NFR-02: Mit dem Stand aus #28 brauchte eine Buchung nach der Anmeldung 5 Klicks (Hallenlink, Datumsfeld öffnen, Tag wählen, „Anzeigen“, „Buchen“). NFR-02 wäre verfehlt worden; die Datumsauswahl darf laut Entwurf §7 nicht herausgerechnet werden | Direkte Datumsauswahl wie in Entwurf §7 vorgesehen: sieben GET-Links ab heute (`SCHNELLAUSWAHL_TAGE = 7`, Blockkommentar begründet den Wert); das Datumsfeld bleibt für andere Tage. Buchen-Button direkt am freien Zeitfenster, keine Bestätigungsseite | AT-04: 3 Mausklicks; TC-98 | behoben; **freigegeben** vom Projektverantwortlichen am 07.12.2026: sieben Datumslinks (heute und die nächsten sechs Tage) bleiben; weitere Tage über das Datumsfeld; die Links sind keine Buchungsbeschränkung |
 | R29-03 | Hinweis | `routes.py` (`_heute`) | Die Schnellauswahl hängt vom Systemdatum ab; Tests wären sonst tagesabhängig. Ein vorbelegtes Datum widerspräche R28-12 und TC-81 | Kein Standarddatum; `_heute()` kapselt `date.today()` und wird in TC-98 per `monkeypatch` ersetzt | TC-81 unverändert bestanden; TC-98 | dokumentiert; mit REQ-04.4 überholt: `_heute()` entfernt, Datumslinks aus dem Datumsgeber, TC-98 über `HEUTE` (R29-20) |
 | R29-04 | Hinweis | `buchung_service.py`, `routes.py` | Weder REQ-04 noch UC-04 noch der Entwurf regeln, ob vergangene Tage buchbar sind. Über das Datumsfeld (oder eine manipulierte Anfrage) ist ein vergangener Tag buchbar. Geprüft wird das Datum nur auf ein gültiges Kalenderdatum in kanonischer Form | Keine Regel erfunden (CLAUDE.md: keine zusätzlichen Fristen). Die Schnellauswahl beginnt bei heute | TC-91 (Datumsformat) | **entschieden** durch den Projektverantwortlichen am 07.12.2026 (REQ-04.4: vergangene Kalendertage in Europe/Berlin nicht buchbar, heute und Zukunft buchbar); umgesetzt, siehe R29-17 und Abschnitt 7 |
 | R29-05 | Hinweis | `routes.py` (`buchen`) | Ungültige Eingaben beim Buchen (Datum, Halle, Zeitfenster) könnten mit 400/404 beantwortet werden; Erfolg und Konflikt verwenden Post/Redirect/Get | Einheitlich 303 zurück zur Zeitfensteransicht mit verständlichem Hinweis; bei unbekannter Halle zeigt die Zielseite zusätzlich 404 „Diese Halle gibt es nicht.“. So wiederholt ein Neuladen nie einen POST | TC-91, AT-04 Schritt 6 | dokumentiert |
@@ -63,9 +64,10 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in Abschn
 | R29-26 | Hinweis | `__init__.py` | Der Konfigurationswert `HEUTE` wird nicht auf Aufrufbarkeit geprüft; ein falscher Wert fiele erst beim ersten Datumsbezug auf | Akzeptiert: `HEUTE` ist nur für Tests vorgesehen und hat einen gesetzten Standard; eine Prüfung wäre zusätzliche Komplexität ohne fachlichen Nutzen | – | akzeptiert |
 | R29-27 | Hinweis | Tests zu #26 bis #28 | Diese Tests verwenden den Standard-Datumsgeber und damit die echte Uhr | Akzeptiert: Sie buchen nicht und prüfen weder Datumslinks noch die Datumsregel; ihre Erwartungen hängen nicht vom Tag ab | 171/171 | akzeptiert |
 | R29-28 | Hinweis | `akzeptanztests.md` (AT-04, menschliche Ausführung) | Beim Start mit `flask run` wie im README lässt sich `HEUTE` nicht setzen; das feste Szenariodatum 10.12.2026 ist nur im automatisierten Lauf vorgebbar | Menschliche Schritte 11 bis 13 beziehen sich auf gestern, heute und morgen nach dem tatsächlichen Datum in Europe/Berlin; im Testdokument erläutert | – | akzeptiert |
-| R29-29 | Niedrig | `testfaelle.md` §6 | Zweiter Durchgang: §6 nannte für TC-93/TC-94 „je 120 Versuchspaare“, §3.4 und Abschnitt 4.2 dieses Protokolls aber 5 × 30 = 150 | Auf 150 korrigiert und um den Lauf nach REQ-04.4 ergänzt | Abschnitt 4.2 | behoben |
+| R29-29 | Niedrig | `testfaelle.md` §6 | Zweiter Durchgang: §6 nannte für TC-93/TC-94 „je 120 Versuchspaare“, §3.4 und Abschnitt 4.2 dieses Protokolls aber 5 × 30 = 150 | Auf 150 korrigiert und um den Lauf nach REQ-04.4 ergänzt; die Zahl 150 selbst war ungenau und ist mit R29-32 überholt | Abschnitt 4.2 | behoben, überholt durch R29-32 |
 | R29-30 | Niedrig | `reviewprotokoll-29.md` | Zweiter Durchgang: Eine Leerzeile vor R29-16 trennte diese Zeile von der Befundtabelle; in der Markdown-Darstellung erschien R29-16 nicht als Tabellenzeile | Leerzeile entfernt | Ansicht der Tabelle | behoben |
 | R29-31 | Hinweis | AT-04-Skript (Scratchpad, nicht im Repository) | Erster Browserlauf mit REQ-04.4 brach in Schritt 12 mit HTTP 400 ab: Das Skript las das CSRF-Token vor der Anmeldung, die Anmeldung leert aber die Session | Skript korrigiert (Token nach der Anmeldung lesen); Anwendung unverändert; vollständiger Lauf wiederholt | AT-04 13/13 | behoben (Testwerkzeug) |
+| R29-32 | Mittel | `testfaelle.md` §3.4 und §6, dieses Protokoll Abschnitt 4.2 | Konsistenzprüfung am 07.12.2026 anhand des Sitzungsprotokolls: Die NFR-04-Angabe „fünf Einzelläufe, 150 Versuchspaare“ war ungenau. Tatsächlich gab es historisch sechs protokollierte Läufe (der Lauf 6/24 fehlte; 3/27 war ein Lauf der gesamten Integrationsdatei), und die Angabe „30/30“ zum Stand nach REQ-04.4 nannte nur einen Einzellauf | Historische und aktuelle Nachweise getrennt; Läufe einzeln und kumuliert aufgeführt; keine nicht durchgeführten Wiederholungen angegeben. Das Urteil zu NFR-04 ändert sich nicht | Abschnitt 4.2, `testfaelle.md` §3.4, §3.5, §6 | behoben |
 
 **Zweiter Durchgang:** Nach den Korrekturen R29-01 bis R29-15 wurden der Diff, die Befunde und die Checkliste erneut gelesen; dabei entstand R29-16. Danach wurden Ruff, die gesamte Testsuite und AT-04 erneut ausgeführt; die Ergebnisse in den Abschnitten 1, 3 und 4 stammen aus diesen Läufen. Weitere Befunde ergaben sich nicht.
 
@@ -110,11 +112,25 @@ Umgebung aller Messungen: AMD Ryzen 5 5600X (6 Kerne, 12 logische Prozessoren), 
 | Aufbau TC-94 | Zwei `BuchungService`-Instanzen mit eigenen echten SQLite-Repositorys; je ein Thread; das Buchungs-Repository wartet nach der Vorprüfung an der Barriere |
 | Synchronisation | `threading.Barrier(2, timeout=10)`: TC-93 gibt beide POST-Anfragen gleichzeitig frei; TC-94 lässt beide Vorprüfungen vor dem ersten INSERT abschließen. Kein `sleep` |
 | Verbindungen | Jeder Repository-Aufruf öffnet eine eigene SQLite-Verbindung (`verbindung()`), also getrennte Verbindungen je Anfrage |
-| Wiederholungen | Je Testlauf 30 Wiederholungen auf je einem neuen Tag. Einzelläufe am 07.12.2026: 5 × TC-93 und 5 × TC-94, also 150 + 150 Versuchspaare; dazu je 30 im Abschlusslauf |
+| Wiederholungen | Je Testlauf 30 Wiederholungen auf je einem neuen Tag. Zahl der Läufe: siehe „Läufe und Ergebnisse“ unten; historische und aktuelle Nachweise sind getrennt |
 | Prüfung je Wiederholung | Genau eine Bestätigung bzw. ein Erfolg, genau eine Ablehnung („belegt“ bzw. `ZeitfensterBelegtError`), kein Serverfehler, genau ein Datensatz am Tag, der dem erfolgreichen Nutzer gehört; am Ende genau 30 Datensätze |
-| Ergebnis | Alle Wiederholungen wie erwartet. Erfolge Nutzer A/B in TC-93 je Einzellauf: 3/27, 9/21, 5/25, 10/20, 8/22. TC-94: in jedem Lauf beide Vorprüfungen „frei“ und genau ein Erfolg |
+| Ergebnis | Alle Wiederholungen aller Läufe wie erwartet; TC-94 in jedem Lauf mit beiden Vorprüfungen „frei“ und genau einem Erfolg |
 
-Datenbankzustand nach jeder Wiederholung im protokollierten Einzellauf (Ausgabe mit `pytest -s`; „Datensätze am Tag“ zählt Halle 1, Zeitfenster 2 am jeweiligen Tag, „insgesamt“ alle Buchungen der Testdatenbank):
+**Läufe und Ergebnisse (konsolidiert, R29-32):**
+
+| Stand | Lauf | TC-93 Erfolge Nutzer A/B | TC-94 | Versuchspaare je Test |
+|---|---|---|---|---|
+| historisch, vor `a5e6306` | Lauf der Integrationsdatei mit `-s` | 3/27 | 30/30 | 30 |
+| historisch, vor `a5e6306` | drei Einzelläufe mit `-s`, Vorfassung von TC-93 ohne Zustandsausgabe | 9/21, 5/25, 10/20 | je 30/30 | 90 |
+| historisch, vor `a5e6306` | zwei Einzelläufe mit `-s`, Fassung von `a5e6306` | 6/24, 8/22 | je 30/30 | 60 |
+| **historisch, Summe** | sechs protokollierte Läufe | – | – | **180** |
+| aktuell, Code von `351bf8a` | fünf Gesamtläufe (170, 171, 171, 171, 171 passed) ohne Ausgabe der Verteilung | nicht ausgegeben, je 30/30 bestanden | je 30/30 | 150 |
+| aktuell, Code von `351bf8a` | zwei Einzelläufe mit `-s` | 6/24, 6/24 | je 30/30 | 60 |
+| **aktuell, Summe** | sieben Läufe | – | – | **210** |
+
+Historisch zusätzlich: Gesamtläufe zu `a5e6306` (unter anderem der Abschlusslauf mit 159 passed) mit je 30 Wiederholungen ohne protokollierte Verteilung; sie sind in der historischen Summe nicht enthalten. Die frühere Angabe „5 × 30 = 150“ war ungenau (R29-32).
+
+Datenbankzustand nach jeder Wiederholung im historischen Einzellauf 8/22 (Fassung von `a5e6306`; Ausgabe mit `pytest -s`; „Datensätze am Tag“ zählt Halle 1, Zeitfenster 2 am jeweiligen Tag, „insgesamt“ alle Buchungen der Testdatenbank):
 
 | Wdh. | Tag | TC-93 Erfolg | TC-93 Datensätze Tag / gesamt | TC-94 Erfolg | TC-94 Datensätze Tag / gesamt |
 |---|---|---|---|---|---|
@@ -231,9 +247,11 @@ Ergebnis der KI-, werkzeug- und skriptgestützten Bewertung: Alle betroffenen Pu
 1. Menschliche Quellcodeprüfung durch den Projektverantwortlichen; Spalte „Menschliche Prüfung“ ausfüllen.
 2. Persönliche Ausführung von Ruff und pytest auf diesem Stand.
 3. Menschliche Ausführung von AT-04 im Browser einschließlich eigener Klickzählung ([akzeptanztests.md](akzeptanztests.md)); der automatisierte Browserlauf (10/10, 3 Klicks) ersetzt sie nicht.
-4. Abstimmung zu R29-02 (Datums-Schnellauswahl, sieben Tage). R29-04 (vergangene Tage) ist durch REQ-04.4 entschieden und umgesetzt.
+4. ~~Abstimmung zu R29-02~~: am 07.12.2026 vom Projektverantwortlichen freigegeben. R29-04 (vergangene Tage) ist durch REQ-04.4 entschieden und umgesetzt.
 5. Menschliche Prüfung der Ergänzung REQ-04.4 (Abschnitt 7) einschließlich der Schritte 11 bis 13 von AT-04.
-6. Offen aus #28: Abstimmung zu R28-04.
+6. ~~Offen aus #28: Abstimmung zu R28-04~~: `HallenService.halle_anzeigen` am 07.12.2026 vom Projektverantwortlichen freigegeben (siehe [Reviewprotokoll #28](reviewprotokoll-28.md)).
+
+Die Freigaben zu R29-02 und R28-04 sind Architektur- bzw. UI-Entscheidungen des Projektverantwortlichen; sie sind keine menschliche Quellcodeprüfung. Punkte 1, 2, 3 und 5 bleiben offen.
 7. GitHub-Actions-Lauf nach dem Push.
 8. REQ-05 mit TC-09/TC-10 folgt mit #30.
 
@@ -274,7 +292,7 @@ Ergebnis der KI-, werkzeug- und skriptgestützten Bewertung: Alle betroffenen Pu
 |---|---|---|
 | NFR-01 | TC-85 im Einzellauf: Median 2,88 ms, Maximum 3,07 ms (20 Messungen, 1.000 Buchungen); die Zeitfensteransicht ruft zusätzlich nur den Datumsgeber auf | weiterhin erfüllt |
 | NFR-02 | AT-04: weiterhin 3 Klicks (Hallenlink, Datumslink, „Buchen“); die Datumslinks beginnen beim Anwendungsdatum | weiterhin erfüllt |
-| NFR-04 | TC-93 30/30 (Erfolge Nutzer A/B 6/24), TC-94 30/30 im Einzellauf; die Datumsprüfung liegt vor der Vorprüfung und ändert UNIQUE-Regel und `speichere` nicht | weiterhin erfüllt |
+| NFR-04 | Auf dem Code von `351bf8a` sieben Läufe zu je 30 Wiederholungen, je 210 Versuchspaare für TC-93 und TC-94, alle wie erwartet (Abschnitt 4.2); die Datumsprüfung liegt vor der Vorprüfung und ändert UNIQUE-Regel und `speichere` nicht | weiterhin erfüllt |
 | NFR-05 | 8 / 8 Zweige im BuchungService allein aus Unit-Tests | weiterhin erfüllt |
 | NFR-06 | TC-03, TC-04, TC-84, TC-95 bestanden; die Datumsregel hängt nicht von den Zeitfenstern ab | weiterhin erfüllt |
 

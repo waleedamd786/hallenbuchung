@@ -41,6 +41,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - `create_app` übergibt HallenService und BuchungService dieselben Repository-Instanzen; Detailentwurf um die Umsetzung von REQ-04 ergänzt, Diagramme unverändert (#29).
 - `requirements.txt`: `tzdata==2026.6` für die Zeitzone Europe/Berlin ergänzt, freigegeben vom Projektverantwortlichen (R29-18, #29).
 - Anforderungen, Use Cases und Detailentwurf um REQ-04.4 ergänzt: AK-04.5 bis AK-04.7, UC-04 Schritt 3 und Szenario 3a (bisherige Szenarien 3a/4a jetzt 4a/5a), Klassen- und Sequenzdiagramm mit Datumsgeber; Traceability mit Nachweisen (#29).
+- Freigaben des Projektverantwortlichen vom 07.12.2026 dokumentiert: sieben Datumslinks (R29-02) und `HallenService.halle_anzeigen` (R28-04); NFR-04-Testzahlen nach historischem und aktuellem Stand getrennt und korrigiert (R29-32, #29).
 - Datumslinks der Zeitfensterseite verwenden dasselbe Anwendungsdatum wie die Buchungsregel statt `date.today()`; bestehende Buchungstests geben das Anwendungsdatum fest vor, damit sie nicht vom Ausführungstag abhängen (R29-19, R29-20, #29).
 - Befund S-17 (`__init__.py` mit `create_app()`) behoben; Traceability für REQ-01 und NFR-03, README und Testdokumentation aktualisiert (#26).
 
