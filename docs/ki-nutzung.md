@@ -169,3 +169,25 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 - Der automatisierte Browserlauf AT-04, die Klickzählung und die Gleichzeitigkeitsläufe wurden von Claude Code ausgeführt und sind keine menschliche Prüfung.
 - Das Issue selbst konnte nicht auf GitHub gelesen werden (keine `gh`-CLI); Grundlage waren der Arbeitsauftrag und die Anforderungsdokumente.
 - Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-29.md`), menschliche Ausführung von AT-04 und der GitHub-Actions-Lauf nach dem Push.
+
+## Implementierung v0.9 – Vergangene Buchungstage REQ-04.4 (#29)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 07.12.2026 | `04-1-epics-user-stories.md` (REQ-04.4, AK-04.5 bis AK-04.7) | Claude Code (Opus): Formulierung nach den Vorgaben des Projektverantwortlichen, danach Korrektur nach dessen Korrekturauftrag | Fachliche Entscheidung zu vergangenen Tagen dokumentieren: Europe/Berlin, Hinweistext, direkte HTTP-Anfragen, festes Szenariodatum | Inhaltliche Entscheidung vom Projektverantwortlichen; Prüfung der Formulierung durch ihn steht aus |
+| 07.12.2026 | `04-2-use-cases.md` (UC-04 Schritt 3, Szenario 3a, Umnummerierung 4a/5a) | Claude Code (Opus): Fortschreibung des Use Case | UC-04 an REQ-04.4 anpassen, UC-07 unverändert, kein neuer Use Case | Menschliche Prüfung ausstehend |
+| 07.12.2026 | `traceability.md` | Claude Code (Opus): Fortschreibung, zunächst mit offenem Nachweis, nach den Tests mit Code- und Testzuordnung | Herkunft als Entscheidung des Projektverantwortlichen kennzeichnen; Nachweise erst nach erfolgreichen Tests eintragen | Menschliche Prüfung ausstehend |
+| 07.12.2026 | `entwurf.md` (§1, §2, §2.1, §2.2, §3, §7, §8) | Claude Code (Opus): Entwurf des Datumsgebers, Klassen- und Sequenzdiagramm angepasst; Befund fehlender Zeitzonendaten unter Windows | Detailentwurf an REQ-04.4 anpassen, schlanke zentrale Datumsquelle, keine unnötigen Klassen | Erweiterungen und `tzdata` vom Projektverantwortlichen freigegeben; Prüfung der Diagrammdarstellung auf GitHub steht aus |
+| 07.12.2026 | `buchung_service.py`, `fehler.py`, `routes.py`, `__init__.py`, `requirements.txt` | Claude Code (Opus): Implementierung nach dem freigegebenen Arbeitsauftrag | Datumsprüfung im Service vor jedem Datenbankzugriff, `VergangenerTagError`, Datumsgeber mit Europe/Berlin, `HEUTE`, Zeitzonenprüfung beim Start, Datumslinks aus derselben Quelle | Menschliche Quellcodeprüfung ausstehend |
+| 07.12.2026 | TC-99 bis TC-105; angepasste Buchungstests | Claude Code (Opus): Testentwurf und Implementierung; Werkzeuglauf: Ruff (Projekt und erweitert) ohne Befunde, pytest 171 passed, Zeilen 390/390, Zweige 44/44, BuchungService allein aus Unit-Tests 8/8; sieben Wirksamkeitsproben | Festes Szenariodatum 10.12.2026, AK-04.5 über Oberfläche und direkte Anfrage, AK-04.6 und AK-04.7; bestehende Tests reproduzierbar machen | Persönliche Testausführung ausstehend |
+| 07.12.2026 | AT-04 (Schritte 11 bis 13) | Claude Code (Opus): erneuter automatisierter Browserlauf in Headless Chrome 158 mit festem Anwendungsdatum über ein Startskript außerhalb des Repositorys; 13/13 | Vergangenen Tag, heute und morgen im Browser prüfen; Datenbankzustand kontrollieren | Kein Ersatz für die menschliche Ausführung; diese steht aus |
+| 07.12.2026 | `reviewprotokoll-29.md` (R29-17 bis R29-31, Abschnitt 7), `testfaelle.md`, `akzeptanztests.md`, `docs/testing/README.md`, README, CHANGELOG, `src/README.md`, `tests/README.md`, diese Datei | Claude Code (Opus): zwei Reviewdurchgänge und Dokumentation | Befunde nach Schweregrad, behoben oder begründet akzeptiert; menschliche Prüfung getrennt ausweisen | Menschliche Prüfung ausstehend |
+
+**Aufgabenstellung (sinngemäß, Projektverantwortlicher, 07.12.2026):** REQ-04.4 auf Branch `req-04-buchung` vollständig umsetzen: Anwendungszeitzone Europe/Berlin mit `tzdata`, Fehlererkennung beim Start, freigegebene Erweiterungen des BuchungService, Ablehnung vergangener Tage vor jedem Datenbankzugriff, exakter Hinweistext, Datumslinks aus derselben Quelle, festes Szenariodatum 10.12.2026 in allen Tests, AT-04 erweitern, Dokumentation und Traceability, mindestens zwei Reviewdurchgänge, kombinierter Testlauf, Commit und Push; kein Pull Request, kein Merge, Issue nicht schließen.
+
+**Transparenzhinweise zu REQ-04.4:**
+
+- Die fachliche Regel stammt vom Projektverantwortlichen, nicht aus einem Interview; Claude Code hat sie nur formuliert und umgesetzt.
+- Der Befund fehlender Zeitzonendaten unter Windows (R29-18) entstand bei einer lokalen Prüfung durch Claude Code; die Lösung mit `tzdata` hat der Projektverantwortliche freigegeben.
+- Ein erster Browserlauf scheiterte an einem Fehler im Testskript (R29-31), nicht an der Anwendung; der vollständige Lauf wurde wiederholt.
+- Alle Ergebnisse stammen aus tatsächlichen Läufen von Claude Code; eine menschliche Prüfung wird nicht behauptet.

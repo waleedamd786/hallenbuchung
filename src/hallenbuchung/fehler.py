@@ -9,6 +9,7 @@ ohne interne Details anzuzeigen (Entwurf §2.1).
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 03.12.2026 (Commit 75d448c)
 Überarbeitet: 04.12.2026 (Dokumentation nach Review)
+Überarbeitet: 07.12.2026, Issue #29: VergangenerTagError (REQ-04.4)
 Bezug: REQ-03, REQ-04, REQ-05; NFR-04; Issues #25, #31
 KI-Unterstützung: ChatGPT bei der Implementierung gemäß
 Detailentwurf; Claude Code (Opus) beim Review und bei der
@@ -28,6 +29,15 @@ class ZeitfensterBelegtError(Exception):
 
 class UngueltigeAuswahlError(Exception):
     """Die gewählte Halle, das Datum oder Zeitfenster ist ungültig."""
+
+
+class VergangenerTagError(UngueltigeAuswahlError):
+    """Das Buchungsdatum liegt vor dem heutigen Kalenderdatum.
+
+    Maßgeblich ist das Kalenderdatum in Europe/Berlin (REQ-04.4).
+    Als Unterklasse bleibt der Fall eine ungültige Auswahl; die
+    eigene Klasse erlaubt der Route den genauen Hinweis.
+    """
 
 
 class BuchungNichtVerfuegbarError(Exception):

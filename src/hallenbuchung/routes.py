@@ -21,6 +21,9 @@ AK-03.1, AK-03.2; NFR-01).
 Post/Redirect/Get, Datums-Schnellauswahl und allgemeine Fehlerseite
 (REQ-04.1 bis REQ-04.3; UC-04, UC-07; AK-04.1 bis AK-04.4; NFR-02,
 NFR-04).
+Überarbeitet: 07.12.2026, Issue #29: Hinweis für vergangene Tage
+(REQ-04.4; UC-04 3a; AK-04.5); Datumslinks aus dem Datumsgeber des
+BuchungService statt aus ``date.today()``.
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
 freigegebenen Implementierungsplan (#26) und den Arbeitsaufträgen
 (#27, #28, #29). Prüfung durch den Projektverantwortlichen steht aus.
@@ -44,6 +47,7 @@ from werkzeug.wrappers import Response
 
 from hallenbuchung.fehler import (
     UngueltigeAuswahlError,
+    VergangenerTagError,
     ZeitfensterBelegtError,
 )
 from hallenbuchung.models import Halle
@@ -80,6 +84,8 @@ MELDUNG_ANMELDUNG_ERFORDERLICH = "Zum Buchen bitte zuerst anmelden."
 MELDUNG_UNGUELTIGE_AUSWAHL = (
     "Die gewählte Halle oder das Zeitfenster gibt es nicht."
 )
+# Wortlaut verbindlich festgelegt in AK-04.5 und UC-04 3a.
+MELDUNG_VERGANGENER_TAG = "Vergangene Tage können nicht gebucht werden."
 
 # Name des GET-Parameters für den Stadtfilter (UC-08). GET, weil der
 # Filter nichts ändert und die gefilterte Ansicht verlinkbar bleibt.
@@ -117,14 +123,14 @@ def _buchung_service() -> BuchungService:
     return current_app.extensions[BUCHUNG_SERVICE]
 
 
-def _heute() -> date:
-    """Liefere das heutige Datum; in Tests austauschbar."""
-    return date.today()
-
-
 def _schnellauswahl() -> list[date]:
-    """Liefere die Tage für die direkten Datumslinks ab heute."""
-    heute = _heute()
+    """Liefere die Tage für die direkten Datumslinks ab heute.
+
+    „Heute“ stammt vom Datumsgeber des BuchungService (Europe/Berlin),
+    damit kein Link auf einen Tag zeigt, den die Buchungsregel als
+    vergangen ablehnt (REQ-04.4, Entwurf §2.2).
+    """
+    heute = _buchung_service().heute()
     return [
         heute + timedelta(days=abstand)
         for abstand in range(SCHNELLAUSWAHL_TAGE)
@@ -280,7 +286,10 @@ def buchen(halle_id: int, nummer: int) -> Response:
     Nur per POST mit gültigem CSRF-Token erreichbar. Die Nutzer-ID
     stammt ausschließlich aus der geprüften Session (``g.nutzer``);
     ein Formularfeld ``nutzer_id`` wird nie gelesen (REQ-04.3).
-    Nebenwirkung bei Erfolg: eine neue Buchung in der Datenbank.
+    Ob der Tag vergangen ist, entscheidet der BuchungService
+    (REQ-04.4); die Route übersetzt nur dessen Fehler in den
+    Hinweis. Nebenwirkung bei Erfolg: eine neue Buchung in der
+    Datenbank.
 
     Args:
         halle_id: ID der Halle aus dem Pfad.
@@ -303,6 +312,10 @@ def buchen(halle_id: int, nummer: int) -> Response:
         return _zur_zeitfensterseite(halle_id, None)
     try:
         _buchung_service().buche(g.nutzer.id, halle_id, datum, nummer)
+    # VergangenerTagError ist eine UngueltigeAuswahlError und muss
+    # deshalb zuerst stehen, sonst erschiene der allgemeine Hinweis.
+    except VergangenerTagError:
+        flash(MELDUNG_VERGANGENER_TAG, KATEGORIE_FEHLER)
     except UngueltigeAuswahlError:
         flash(MELDUNG_UNGUELTIGE_AUSWAHL, KATEGORIE_FEHLER)
     except ZeitfensterBelegtError:

@@ -1,10 +1,14 @@
 # Laufzeitabhängigkeiten von HallenBuchung (lokal geprüfte Versionen,
-# Python 3.12.10, 04.12.2026; Flask-WTF ergänzt 06.12.2026, #26).
+# Python 3.12.10, 04.12.2026; Flask-WTF ergänzt 06.12.2026, #26;
+# tzdata ergänzt 07.12.2026, #29).
 # Werkzeug liefert das Passwort-Hashing, Flask-WTF den CSRF-Schutz.
+# tzdata liefert die Zeitzonendaten für Europe/Berlin (REQ-04.4);
+# unter Windows hat Python keine eigene Zeitzonendatenbank.
 # Indirekte Abhängigkeiten sind mit festgelegt, damit lokal und in der
 # CI exakt dieselben Versionen installiert werden.
 Flask==3.1.3
 Flask-WTF==1.3.0
+tzdata==2026.6
 Werkzeug==3.1.9
 
 # Indirekt über Flask-WTF

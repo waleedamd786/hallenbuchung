@@ -174,12 +174,13 @@
 
 | Angabe | Inhalt |
 |---|---|
-| Bezug | REQ-04.1 bis REQ-04.3; AK-04.1 bis AK-04.3; US-04; UC-04 mit 2a und 3a; NFR-02 (Klickzahl); Issue #29. AK-04.4 (Gleichzeitigkeit) ist im Browser nicht verlässlich nachstellbar und wird mit TC-93/TC-94 automatisiert geprüft |
-| Automatisierte Entsprechung | TC-01 bis TC-08, TC-22, TC-86 bis TC-98 ([testfaelle.md](testfaelle.md), Abschnitt 3.4) |
+| Bezug | REQ-04.1 bis REQ-04.4; AK-04.1 bis AK-04.3 und AK-04.5 bis AK-04.7; US-04; UC-04 mit 2a, 3a (vergangener Tag) und 4a (bereits belegt); NFR-02 (Klickzahl); Issue #29. AK-04.4 (Gleichzeitigkeit) ist im Browser nicht verlässlich nachstellbar und wird mit TC-93/TC-94 automatisiert geprüft |
+| Automatisierte Entsprechung | TC-01 bis TC-08, TC-22, TC-86 bis TC-98 ([testfaelle.md](testfaelle.md), Abschnitt 3.4); TC-99 bis TC-105 zu REQ-04.4 (Abschnitt 3.5) |
 | Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
 | Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK`; zwei Browserfenster bzw. ein normales und ein privates Fenster (für demo1 und demo2) |
 | Testdaten | Fiktive Demo-Konten demo1 und demo2 (README); Demo-Halle Nord (Halle 1); ein Tag aus der Datums-Schnellauswahl, an dem noch nichts gebucht ist |
 | Zählweise NFR-02 | Startpunkt ist die Hallenübersicht, die nach erfolgreicher Anmeldung automatisch erscheint. Gezählt wird jeder Mausklick bis zur sichtbaren Bestätigung, auch die Datumsauswahl. Nicht gezählt werden die Anmeldung selbst und Scrollen |
+| Datum bei Schritt 11 bis 13 | Beim Start wie im README gilt das tatsächliche heutige Datum in Europe/Berlin. „Gestern“ und „morgen“ beziehen sich darauf; das feste Szenariodatum 10.12.2026 aus AK-04.5 bis AK-04.7 lässt sich nur über die Konfiguration `HEUTE` vorgeben (automatisierter Lauf unten) |
 
 | Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
 |---|---|---|---|---|
@@ -193,12 +194,17 @@
 | 8 | In Fenster B abmelden und die Zeitfensterseite desselben Tages öffnen | Keine Buchen-Buttons; Hinweis „Zum Buchen bitte anmelden.“ (AK-04.3) | offen | offen |
 | 9 | Als Gast die Adresse `…/hallen/1/zeitfenster/5/buchen?datum=<Tag>` direkt aufrufen | „Method Not Allowed“; keine Buchung | offen | offen |
 | 10 | Buchungen in der Testdatenbank prüfen | Genau zwei Buchungen, beide von demo1; keine fremde Buchung verändert | offen | offen |
+| 11 | Als demo1 anmelden, bei „Demo-Halle Nord“ im Datumsfeld den gestrigen Tag wählen, „Anzeigen“, dann bei 18:00–19:00 „Buchen“ klicken | Meldung „Vergangene Tage können nicht gebucht werden.“; 18:00–19:00 bleibt „frei“; keine neue Buchung (AK-04.5, Oberfläche) | offen | offen |
+| 12 | Ersten Datumslink (heute) wählen und ein freies Zeitfenster buchen | Bestätigung; Zeitfenster „belegt“ (AK-04.6) | offen | offen |
+| 13 | Zweiten Datumslink (morgen) wählen und 18:00–19:00 buchen | Bestätigung; Zeitfenster „belegt“; die bisherigen Buchungen unverändert (AK-04.7) | offen | offen |
 
 | Gesamturteil | Klickzahl NFR-02 | Prüfer | Datum | Anmerkungen |
 |---|---|---|---|---|
 | offen | offen | offen | offen | – |
 
 ### AT-04 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
+
+Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis AK-04.7 beschreibt der nächste Abschnitt.
 
 | Angabe | Inhalt |
 |---|---|
@@ -229,6 +235,34 @@
 - Der automatisierte Lauf ersetzt nicht den Blick einer Person auf Darstellung, Verständlichkeit und die eigene Klickzählung.
 - Schritt 8 und der Gast-POST in Schritt 10 sind Manipulationsversuche, die in der menschlichen Ausführung nicht nachgestellt werden müssen; sie sind zusätzlich durch TC-87 und TC-90 abgedeckt.
 
+### AT-04 – Automatisierter Browserlauf mit REQ-04.4 (KI, keine menschliche Prüfung)
+
+| Angabe | Inhalt |
+|---|---|
+| Durchführung | Claude Code (Opus), 07.12.2026, etwa 10:55 Uhr Ortszeit; Systemdatum 07.12.2026, **Anwendungsdatum fest 10.12.2026** über `HEUTE` |
+| Browser | Google Chrome 158.0.8127.108 im Headless-Modus (`--headless=new`, Fenster 1280 × 900) mit eigenem, temporärem Profil; gesteuert über das Chrome DevTools Protocol |
+| Werkzeug | Skript des vorigen Laufs, um die Schritte 11 bis 13 erweitert, nur mit der Python-Standardbibliothek, außerhalb des Repositorys im Scratchpad. Klicks als echte Mausereignisse (`Input.dispatchMouseEvent`). Die direkte Anfrage in Schritt 12 sendet ein eigener HTTP-Client mit eigener Session und gültigem CSRF-Token ohne vorherigen Aufruf der Zeitfensterseite |
+| Umgebung | Windows 10, Python 3.12.10 (`.venv`), Flask 3.1.3, tzdata 2026.6. Start über ein kleines Startskript im Scratchpad, das `create_app({"HEUTE": …})` mit festem Datum aufruft und `app.run` auf Port 5070 startet; `flask run` kann `HEUTE` nicht setzen. Zufälliger `HALLENBUCHUNG_SECRET_KEY`; neue, isolierte Datenbank im Scratchpad |
+| Codestand | Branch `req-04-buchung`, Arbeitsstand vor dem Commit auf Basis `a5e6306` (Prüfgegenstand im [Reviewprotokoll #29](reviewprotokoll-29.md), Abschnitt 7) |
+
+| Schritt | Beobachtetes Ergebnis | Erwartung erfüllt |
+|---|---|---|
+| 1 | Anmeldung demo1 → `/`, Titel „Hallenübersicht“, „Angemeldet als demo1@example.test“ | ja |
+| 2 | Klick 1 auf den Hallenlink (Nord) → sieben Datumslinks **10.12. bis 16.12.** (aus dem Anwendungsdatum, nicht aus dem Systemdatum 07.12.); keine Buchen-Buttons | ja |
+| 3 | Klick 2 auf den Datumslink 10.12. → `?datum=2026-12-10`; alle fünf „frei“; fünf Buchen-Buttons | ja |
+| 4 | Klick 3 auf „Buchen“ bei 18:00–19:00 → Meldung „Das Zeitfenster wurde für Sie gebucht.“; Nr. 2 „belegt“; **3 Klicks**. Buchung am heutigen Anwendungsdatum: **AK-04.6** | ja |
+| 5 | Datenbank vorher leer, nachher genau `(1, 2026-12-10, Nutzer 1, Halle 1, Nr. 2)` | ja |
+| 6 | Neuladen: Datenbank unverändert, keine Meldung | ja |
+| 7 | demo2 klickt auf veralteter Ansicht „Buchen“ bei Nr. 3, die demo1 inzwischen gebucht hat → Hinweis „bereits belegt“; Nr. 3 „belegt“; zwei Buchungen von Nutzer 1 | ja |
+| 8 | demo2 mit untergeschobenem Feld `nutzer_id=1` → neue Buchung gehört Nutzer 2; bisherige unverändert | ja |
+| 9 | GET auf die Buchungsadresse → „405 Method Not Allowed“; Datenbank unverändert | ja |
+| 10 | Gast: keine Buchen-Buttons, Anmeldehinweis; Gast-POST → `/anmelden` mit „Zum Buchen bitte zuerst anmelden.“; Datenbank unverändert | ja |
+| 11 | **AK-04.5 über die Oberfläche:** demo1 öffnet Halle 1 am 09.12.2026; das Formular „Buchen“ für 18:00–19:00 wird angeboten; Klick → `?datum=2026-12-09` mit genau der Meldung „Vergangene Tage können nicht gebucht werden.“; Nr. 2 „frei“; Datenbank unverändert (3 Buchungen) | ja |
+| 12 | **AK-04.5 als direkte HTTP-Anfrage:** eigener Client meldet sich als demo1 an und sendet sofort `POST /hallen/1/zeitfenster/2/buchen` mit `datum=2026-12-09` → Weiterleitung auf die Ansicht vom 09.12. mit dem Hinweis; Datenbank unverändert | ja |
+| 13 | **AK-04.7:** demo1 wählt den Datumslink 11.12. und klickt „Buchen“ bei 18:00–19:00 → Bestätigung; Nr. 2 „belegt“; genau eine neue Buchung `(4, 2026-12-11, Nutzer 1, Halle 1, Nr. 2)`, die übrigen unverändert | ja |
+
+**Ergebnis des automatisierten Laufs:** 13 von 13 Schritten wie erwartet. Klickpfad NFR-02 unverändert **3 Klicks** (Hallenlink, Datumslink, „Buchen“). Datenbank-Endstand: vier Buchungen (10.12.: Nr. 2 und 3 von Nutzer 1, Nr. 4 von Nutzer 2; 11.12.: Nr. 2 von Nutzer 1). Ein erster Versuch brach in Schritt 12 mit HTTP 400 ab: Das Skript hatte das CSRF-Token vor der Anmeldung gelesen, die Anmeldung leert aber die Session. Nach der Korrektur im Skript (Token nach der Anmeldung lesen) lief der vollständige Durchgang erneut von Schritt 1 an. Die Anwendung wurde dafür nicht geändert. Die menschliche Ausführung (Tabelle oben, Schritte 1 bis 13) bleibt offen.
+
 ---
 
-**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
+**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.

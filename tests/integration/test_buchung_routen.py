@@ -6,10 +6,15 @@ aus ``schema.sql``. Angemeldet wird über das echte Formular mit
 aktivem CSRF-Schutz. Der Datenbankzustand wird als unabhängiges
 Orakel direkt per SQL gelesen, nicht über den geprüften Code.
 
-Die Testorakel stammen aus REQ-04.1 bis REQ-04.3, AK-04.1 bis
-AK-04.4, UC-04 (Hauptszenario, 2a, 3a, 4a), UC-07, NFR-02, NFR-04,
-NFR-06 mit ADR-02/ADR-03 und Entwurf §2.1/§3, nicht aus dem
-Verhalten des Codes. Testfall-IDs und Ergebnisse:
+Das Anwendungsdatum gibt jede Testanwendung über ``HEUTE`` fest vor
+(10.12.2026 in Europe/Berlin, Szenariodatum aus AK-04.5 bis
+AK-04.7). Die Tests buchen feste Tage ab diesem Datum und hängen
+deshalb nicht von der Systemuhr ab.
+
+Die Testorakel stammen aus REQ-04.1 bis REQ-04.4, AK-04.1 bis
+AK-04.7, UC-04 (Hauptszenario, 2a, 3a, 4a, 5a), UC-07, NFR-02,
+NFR-04, NFR-06 mit ADR-02/ADR-03 und Entwurf §2.1/§2.2/§3, nicht aus
+dem Verhalten des Codes. Testfall-IDs und Ergebnisse:
 ``docs/testing/testfaelle.md``.
 
 Autor: waleedamd786 (Projektverantwortlicher)
@@ -17,8 +22,11 @@ Erstellt: 07.12.2026
 Bezug: REQ-04.1, REQ-04.2, REQ-04.3; US-04; UC-04, UC-07; AK-04.1
 bis AK-04.4; NFR-02, NFR-04, NFR-06; QS-02, QS-04, QS-06; ADR-01 bis
 ADR-03; Issue #29
+Überarbeitet: 07.12.2026, Issue #29: festes Anwendungsdatum über
+``HEUTE``, TC-102 bis TC-104 (REQ-04.4; UC-04 3a; AK-04.5 bis
+AK-04.7)
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
-Implementierung nach dem Arbeitsauftrag zu #29. Prüfung durch den
+Implementierung nach den Arbeitsaufträgen zu #29. Prüfung durch den
 Projektverantwortlichen steht aus.
 """
 
@@ -35,7 +43,7 @@ from flask import Flask
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
 
-from hallenbuchung import create_app, routes
+from hallenbuchung import create_app
 from hallenbuchung.fehler import ZeitfensterBelegtError
 from hallenbuchung.models import Buchung
 from hallenbuchung.repositories.datenbank import verbindung
@@ -51,9 +59,11 @@ from hallenbuchung.routes import (
     MELDUNG_GEBUCHT,
     MELDUNG_UNGUELTIGE_AUSWAHL,
     MELDUNG_UNGUELTIGES_DATUM,
+    MELDUNG_VERGANGENER_TAG,
     SCHNELLAUSWAHL_TAGE,
     SESSION_NUTZER_ID,
 )
+from hallenbuchung.services import buchung_service
 from hallenbuchung.services.buchung_service import BuchungService
 
 TEST_SECRET_KEY = "nur-fuer-tests"
@@ -71,6 +81,11 @@ HALLE_B = 2
 TAG = date(2026, 12, 10)
 FENSTER_18_19 = 2
 
+# AK-04.5 bis AK-04.7: „heute“ ist in Europe/Berlin der 10.12.2026.
+HEUTE = TAG
+GESTERN = HEUTE - timedelta(days=1)
+MORGEN = HEUTE + timedelta(days=1)
+
 # NFR-04 / AK-04.4: Wiederholungen des Gleichzeitigkeitstests, je
 # auf einem eigenen, noch freien Tag.
 WIEDERHOLUNGEN = 30
@@ -87,13 +102,19 @@ FORMULARINHALT = re.compile(
 )
 
 
+def _fester_tag() -> date:
+    """Datumsgeber der Tests: liefert immer das Szenariodatum."""
+    return HEUTE
+
+
 @pytest.fixture
 def app(tmp_path: Path) -> Flask:
-    """Erzeuge die Anwendung mit isolierter Testdatenbank."""
+    """Erzeuge die Anwendung mit Testdatenbank und festem Datum."""
     return create_app(
         {
             "SECRET_KEY": TEST_SECRET_KEY,
             "DATENBANK": str(tmp_path / "hallenbuchung.db"),
+            "HEUTE": _fester_tag,
         }
     )
 
@@ -214,7 +235,7 @@ def test_tc22_freies_zeitfenster_buchen(
 
 
 def test_tc86_zweite_buchung_abgelehnt(app: Flask) -> None:
-    """TC-86 (REQ-04.2, AK-04.2, UC-04 3a): bereits gebucht.
+    """TC-86 (REQ-04.2, AK-04.2, UC-04 4a): bereits gebucht.
 
     Vorbedingung: Nutzer A hat das Zeitfenster gebucht; Nutzer B
     hatte die Seite noch mit Status frei geöffnet.
@@ -379,7 +400,7 @@ def test_tc92_belegung_gilt_nur_fuer_die_kombination(
 
 
 def test_tc93_gleichzeitige_buchungen_ueber_http(app: Flask) -> None:
-    """TC-93 (REQ-04.2, AK-04.4, NFR-04, UC-04 4a): Gleichzeitigkeit.
+    """TC-93 (REQ-04.2, AK-04.4, NFR-04, UC-04 5a): Gleichzeitigkeit.
 
     Aufbau: zwei Testclients mit eigenen Sessions (Nutzer A und B),
     je ein Thread. Eine ``threading.Barrier`` gibt beide POST-Anfragen
@@ -507,6 +528,7 @@ def test_tc94_wettlauf_nach_vorpruefung(app: Flask) -> None:
                 SqliteHalleRepository(db_pfad),
                 SqliteZeitfensterRepository(db_pfad),
                 repositorys[nutzer_id],
+                heute=_fester_tag,
             )
             try:
                 return service.buche(nutzer_id, HALLE_A, tag, FENSTER_18_19)
@@ -586,6 +608,7 @@ def test_tc96_technischer_fehler_allgemeiner_hinweis(app: Flask) -> None:
         SqliteHalleRepository(db_pfad),
         SqliteZeitfensterRepository(db_pfad),
         _DefektesBuchungRepository(db_pfad),
+        heute=_fester_tag,
     )
     client = _angemeldeter_client(app, DEMO1)
 
@@ -634,17 +657,16 @@ def test_tc97_buchen_button_nur_fuer_angemeldete_und_freie(
     assert 'id="anmeldehinweis"' not in html_nutzer
 
 
-def test_tc98_datums_schnellauswahl(
-    app: Flask, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """TC-98 (NFR-02, QS-02, Entwurf §7): direkte Datumsauswahl.
+def test_tc98_datums_schnellauswahl(app: Flask) -> None:
+    """TC-98 (NFR-02, QS-02, REQ-04.4, Entwurf §2.2, §7): Datumslinks.
 
-    Vorbedingung: „heute“ ist fest der 10.12.2026.
+    Vorbedingung: Anwendungsdatum über ``HEUTE`` fest 10.12.2026;
+    dieselbe Quelle nutzt die Buchungsregel.
     Erwartet: Ohne gewähltes Datum bietet die Seite
-    ``SCHNELLAUSWAHL_TAGE`` Links ab heute an; ein Link führt mit
-    einem Klick zur Ansicht mit Buchen-Buttons.
+    ``SCHNELLAUSWAHL_TAGE`` Links ab dem Anwendungsdatum an, also
+    10.12. bis 16.12.2026; ein Link führt mit einem Klick zur Ansicht
+    mit Buchen-Buttons.
     """
-    monkeypatch.setattr(routes, "_heute", lambda: TAG)
     client = _angemeldeter_client(app, DEMO1)
 
     html = client.get(f"/hallen/{HALLE_A}/zeitfenster").get_data(
@@ -661,3 +683,104 @@ def test_tc98_datums_schnellauswahl(
     ziel = client.get(f"/hallen/{HALLE_A}/zeitfenster?datum={links[0]}")
     formulare = BUCHEN_FORMULAR.findall(ziel.get_data(as_text=True))
     assert [int(n) for _, n in formulare] == [1, 2, 3, 4, 5]
+
+
+def test_tc102_fehlende_zeitzonendaten_beim_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TC-102 (REQ-04.4, Entwurf §2.2): Zeitzone beim Start prüfen.
+
+    Vorbedingung: Die Zeitzonendatenbank kennt die
+    Anwendungszeitzone nicht (nachgestellt durch einen unbekannten
+    Zeitzonennamen, wie ohne ``tzdata`` unter Windows).
+    Erwartet: ``create_app`` bricht mit einer verständlichen
+    ``RuntimeError`` ab, die ``tzdata`` nennt; die Datenbankdatei
+    wird nicht angelegt.
+    """
+    monkeypatch.setattr(
+        buchung_service, "ANWENDUNGSZEITZONE", "Nirgendwo/Unbekannt"
+    )
+    db_datei = tmp_path / "hallenbuchung.db"
+
+    with pytest.raises(RuntimeError, match="tzdata"):
+        create_app(
+            {"SECRET_KEY": TEST_SECRET_KEY, "DATENBANK": str(db_datei)}
+        )
+
+    assert not db_datei.exists()
+
+
+def test_tc103_vergangener_tag_oberflaeche_und_direkt(app: Flask) -> None:
+    """TC-103 (REQ-04.4, AK-04.5, UC-04 3a): vergangener Tag.
+
+    Vorbedingung: Anwendungsdatum 10.12.2026; Nutzer A angemeldet;
+    eine bestehende Buchung von Nutzer B am 09.12.2026, 19 bis 20
+    Uhr (direkt in die Datenbank geschrieben).
+    Eingabe 1 (Oberfläche): Ansicht von Halle A am 09.12.2026 öffnen
+    und das dort angebotene Formular für 18 bis 19 Uhr unverändert
+    absenden. Eingabe 2 (direkte Anfrage): POST mit gültigem
+    CSRF-Token und ``datum=2026-12-09`` ohne vorherigen Seitenaufruf.
+    Erwartet in beiden Fällen: Hinweis „Vergangene Tage können nicht
+    gebucht werden.“, keine Bestätigung; 18 bis 19 Uhr bleibt frei;
+    in der Datenbank steht unverändert nur die bestehende Buchung.
+    """
+    bestehend = (GESTERN.isoformat(), NUTZER_B, HALLE_A, FENSTER_18_19 + 1)
+    with verbindung(app.config["DATENBANK"]) as conn:
+        conn.execute(
+            "INSERT INTO buchung (datum, nutzer_id, halle_id, "
+            "zeitfenster_nummer) VALUES (?, ?, ?, ?)",
+            bestehend,
+        )
+    client = _angemeldeter_client(app, DEMO1)
+
+    ansicht = client.get(
+        f"/hallen/{HALLE_A}/zeitfenster?datum={GESTERN.isoformat()}"
+    ).get_data(as_text=True)
+    formular = next(
+        inhalt
+        for (halle, nummer), inhalt in zip(
+            BUCHEN_FORMULAR.findall(ansicht),
+            FORMULARINHALT.findall(ansicht),
+            strict=True,
+        )
+        if (int(halle), int(nummer)) == (HALLE_A, FENSTER_18_19)
+    )
+    felder = dict(re.findall(r'name="([^"]+)"\s+value="([^"]*)"', formular))
+    ueber_oberflaeche = client.post(
+        f"/hallen/{HALLE_A}/zeitfenster/{FENSTER_18_19}/buchen", data=felder
+    )
+    html_oberflaeche = _folge(client, ueber_oberflaeche)
+    html_direkt = _folge(client, _buchen(client, datum=GESTERN.isoformat()))
+
+    assert felder["datum"] == GESTERN.isoformat()
+    for html in (html_oberflaeche, html_direkt):
+        assert MELDUNG_VERGANGENER_TAG in html
+        assert MELDUNG_GEBUCHT not in html
+        assert MELDUNG_UNGUELTIGE_AUSWAHL not in html
+        assert _status(html)[FENSTER_18_19] == "frei"
+    assert _alle_buchungen(app) == [bestehend]
+
+
+@pytest.mark.parametrize(
+    "tag", [HEUTE, MORGEN], ids=["heute-ak-04-6", "morgen-ak-04-7"]
+)
+def test_tc104_heute_und_morgen_buchbar(app: Flask, tag: date) -> None:
+    """TC-104 (REQ-04.4, AK-04.6, AK-04.7, UC-04 Hauptszenario).
+
+    Vorbedingung: Anwendungsdatum 10.12.2026; Nutzer A angemeldet;
+    Halle A, 18 bis 19 Uhr frei.
+    Eingabe: Buchung am 10.12.2026 (heute) bzw. 11.12.2026 (morgen).
+    Erwartet: Bestätigung, kein Hinweis auf vergangene Tage; das
+    Zeitfenster ist anschließend belegt; genau eine Buchung für
+    Nutzer A an diesem Tag.
+    """
+    client = _angemeldeter_client(app, DEMO1)
+
+    html = _folge(client, _buchen(client, datum=tag.isoformat()))
+
+    assert MELDUNG_GEBUCHT in html
+    assert MELDUNG_VERGANGENER_TAG not in html
+    assert _status(html)[FENSTER_18_19] == "belegt"
+    assert _alle_buchungen(app) == [
+        (tag.isoformat(), NUTZER_A, HALLE_A, FENSTER_18_19)
+    ]
