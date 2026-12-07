@@ -1,6 +1,6 @@
 # Akzeptanztests – HallenBuchung
 
-**Stand:** 06.12.2026. Diese Datei beschreibt manuelle Akzeptanztests im Browser. Sie ergänzen die automatisierten Testfälle in [testfaelle.md](testfaelle.md) um die Sicht der Nutzerin bzw. des Nutzers. Erwartete Ergebnisse stammen aus den Akzeptanzkriterien ([04-1](../requirements/04-1-epics-user-stories.md)), den Use Cases ([04-2](../requirements/04-2-use-cases.md)) und den dokumentierten Entscheidungen des Projektverantwortlichen.
+**Stand:** 07.12.2026. Diese Datei beschreibt manuelle Akzeptanztests im Browser. Sie ergänzen die automatisierten Testfälle in [testfaelle.md](testfaelle.md) um die Sicht der Nutzerin bzw. des Nutzers. Erwartete Ergebnisse stammen aus den Akzeptanzkriterien ([04-1](../requirements/04-1-epics-user-stories.md)), den Use Cases ([04-2](../requirements/04-2-use-cases.md)) und den dokumentierten Entscheidungen des Projektverantwortlichen.
 
 **Regel:** Die Spalten „Tatsächliches Ergebnis“, „Urteil“, „Prüfer“ und „Datum“ gelten für die **menschliche** Ausführung und werden ausschließlich von der Person ausgefüllt, die den Test selbst im Browser durchführt. Solange dort „offen“ steht, ist die menschliche Ausführung nicht erfolgt. Automatisierte Browserläufe werden getrennt davon dokumentiert und gelten nicht als menschliche Prüfung.
 
@@ -168,7 +168,67 @@
 **Hinweise:**
 - Der automatisierte Lauf ersetzt nicht den Blick einer Person auf Darstellung und Verständlichkeit.
 - Testbuchungen entstehen bis #29 nur direkt in der Testdatenbank, nie in einer lokal genutzten Datenbank.
+- Seit #29 zeigt die Zeitfensterseite zusätzlich Datumslinks und, für Angemeldete, Buchen-Buttons; die Schritte von AT-03 gelten unverändert.
+
+## AT-04 – Zeitfenster buchen (REQ-04)
+
+| Angabe | Inhalt |
+|---|---|
+| Bezug | REQ-04.1 bis REQ-04.3; AK-04.1 bis AK-04.3; US-04; UC-04 mit 2a und 3a; NFR-02 (Klickzahl); Issue #29. AK-04.4 (Gleichzeitigkeit) ist im Browser nicht verlässlich nachstellbar und wird mit TC-93/TC-94 automatisiert geprüft |
+| Automatisierte Entsprechung | TC-01 bis TC-08, TC-22, TC-86 bis TC-98 ([testfaelle.md](testfaelle.md), Abschnitt 3.4) |
+| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK`; zwei Browserfenster bzw. ein normales und ein privates Fenster (für demo1 und demo2) |
+| Testdaten | Fiktive Demo-Konten demo1 und demo2 (README); Demo-Halle Nord (Halle 1); ein Tag aus der Datums-Schnellauswahl, an dem noch nichts gebucht ist |
+| Zählweise NFR-02 | Startpunkt ist die Hallenübersicht, die nach erfolgreicher Anmeldung automatisch erscheint. Gezählt wird jeder Mausklick bis zur sichtbaren Bestätigung, auch die Datumsauswahl. Nicht gezählt werden die Anmeldung selbst und Scrollen |
+
+| Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|
+| 1 | Im Fenster A als demo1 anmelden | Hallenübersicht; „Angemeldet als demo1@example.test“. **Ab hier Klicks zählen** | offen | offen |
+| 2 | Bei „Demo-Halle Nord“ „Zeitfenster anzeigen“ klicken | Zeitfensterseite mit Datumsfeld und sieben Datumslinks ab heute; noch keine Buchen-Buttons | offen | offen |
+| 3 | Einen Datumslink klicken | Fünf Zeitfenster, alle „frei“, jeweils mit Button „Buchen“ | offen | offen |
+| 4 | Bei 18:00–19:00 „Buchen“ klicken | Ohne Zwischenseite zurück auf derselben Ansicht; Meldung „Das Zeitfenster wurde für Sie gebucht.“; 18:00–19:00 „belegt“ ohne Button (AK-04.1). **Klickzahl notieren (Soll: höchstens 3)** | offen | offen |
+| 5 | Seite neu laden (F5) | Keine erneute Meldung; weiterhin genau diese eine Buchung (kein erneutes Absenden) | offen | offen |
+| 6 | Im Fenster B als demo2 anmelden, dieselbe Halle und denselben Tag öffnen | 18:00–19:00 „belegt“ ohne Button; 19:00–20:00 „frei“ | offen | offen |
+| 7 | Fenster B offen lassen; in Fenster A 19:00–20:00 buchen; danach in Fenster B bei 19:00–20:00 „Buchen“ klicken | Fenster B: Hinweis „Das Zeitfenster ist bereits belegt …“; 19:00–20:00 „belegt“; die Buchung von demo1 bleibt bestehen (AK-04.2) | offen | offen |
+| 8 | In Fenster B abmelden und die Zeitfensterseite desselben Tages öffnen | Keine Buchen-Buttons; Hinweis „Zum Buchen bitte anmelden.“ (AK-04.3) | offen | offen |
+| 9 | Als Gast die Adresse `…/hallen/1/zeitfenster/5/buchen?datum=<Tag>` direkt aufrufen | „Method Not Allowed“; keine Buchung | offen | offen |
+| 10 | Buchungen in der Testdatenbank prüfen | Genau zwei Buchungen, beide von demo1; keine fremde Buchung verändert | offen | offen |
+
+| Gesamturteil | Klickzahl NFR-02 | Prüfer | Datum | Anmerkungen |
+|---|---|---|---|---|
+| offen | offen | offen | offen | – |
+
+### AT-04 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
+
+| Angabe | Inhalt |
+|---|---|
+| Durchführung | Claude Code (Opus), 07.12.2026, etwa 00:55 Uhr Ortszeit; Wiederholung nach der Korrektur R29-16 um etwa 01:12 Uhr mit identischem Ergebnis; Systemdatum 07.12.2026 |
+| Browser | Google Chrome 158.0.8127.108 im Headless-Modus (`--headless=new`, Fenster 1280 × 900) mit eigenem, temporärem Profil; gesteuert über das Chrome DevTools Protocol |
+| Werkzeug | Skript nur mit der Python-Standardbibliothek (Grundgerüst aus AT-01), außerhalb des Repositorys im Scratchpad. **Klicks als echte Mausereignisse** (`Input.dispatchMouseEvent`, gedrückt und losgelassen auf der Elementmitte); Eingaben in Formularfelder über `Input.insertText`. Der zweite Nutzer in Schritt 7 bucht über einen eigenen HTTP-Client mit eigener Session gegen dieselbe laufende Anwendung |
+| Umgebung | Windows 10, Python 3.12.10 (`.venv`), Flask 3.1.3; Start mit `flask --app hallenbuchung run` (Port 5070; Port 5060 sperrt Chrome als unsicheren Port); zufälliger `HALLENBUCHUNG_SECRET_KEY`; neue, isolierte Datenbank im Scratchpad |
+| Codestand | Branch `req-04-buchung`, Arbeitsstand vor dem Commit auf Basis `50f9e7d` (Prüfgegenstand im [Reviewprotokoll #29](reviewprotokoll-29.md)) |
+
+| Schritt | Beobachtetes Ergebnis | Erwartung erfüllt |
+|---|---|---|
+| 1 | Anmeldung demo1 → Adresse `/`, Titel „Hallenübersicht“, „Angemeldet als demo1@example.test“ (Startpunkt NFR-02) | ja |
+| 2 | Klick 1 auf den Hallenlink (Nord) → `/hallen/1/zeitfenster`; sieben Datumslinks 07.12. bis 13.12.; keine Buchen-Buttons | ja |
+| 3 | Klick 2 auf den Datumslink 07.12. → `?datum=2026-12-07`; alle fünf „frei“; fünf Buchen-Buttons | ja |
+| 4 | Klick 3 auf „Buchen“ bei 18:00–19:00 → dieselbe Ansicht; Meldung „Das Zeitfenster wurde für Sie gebucht.“; Zeitfenster 2 „belegt“, Button entfernt; **3 Klicks** | ja |
+| 5 | Datenbank vorher leer, nachher genau `(1, 2026-12-07, Nutzer 1, Halle 1, Nr. 2)` | ja |
+| 6 | Neuladen: Datenbank unverändert, keine Meldung (kein doppeltes Speichern) | ja |
+| 7 | demo2 öffnet die Ansicht (Nr. 3 „frei“); demo1 bucht Nr. 3 über HTTP; demo2 klickt „Buchen“ bei Nr. 3 → Hinweis „Das Zeitfenster ist bereits belegt. Bitte wählen Sie ein anderes freies Zeitfenster.“; Nr. 3 „belegt“; zwei Buchungen, beide Nutzer 1 | ja |
+| 8 | demo2: verstecktes Feld `nutzer_id=1` per JavaScript in das Formular von Nr. 4 eingefügt, „Buchen“ geklickt → neue Buchung gehört Nutzer 2; die beiden Buchungen von Nutzer 1 unverändert | ja |
+| 9 | GET auf `/hallen/1/zeitfenster/5/buchen?datum=2026-12-07` → „405 Method Not Allowed“; Datenbank unverändert | ja |
+| 10 | Nach dem Abmelden: keine Buchen-Buttons, Anmeldehinweis sichtbar; Gast-POST mit gültigem CSRF-Token → Weiterleitung `/anmelden` mit „Zum Buchen bitte zuerst anmelden.“; Datenbank unverändert | ja |
+
+**Klickpfad NFR-02 (gemessen):** Klick 1 Hallenlink „Zeitfenster anzeigen“ → Klick 2 Datumslink → Klick 3 „Buchen“. Ergebnis: **3 Klicks** nach der Anmeldung, Datumsauswahl mitgezählt. Der Weg über das Datumsfeld („Datum“ öffnen, Tag wählen, „Anzeigen“) braucht mehr Interaktionen und wurde nicht gezählt; er bleibt für Tage außerhalb der Schnellauswahl verfügbar (Reviewprotokoll #29, R29-02).
+
+**Ergebnis des automatisierten Laufs:** 10 von 10 Schritten wie erwartet. Datenbank-Endstand: drei Buchungen (Nr. 2 und 3 von Nutzer 1, Nr. 4 von Nutzer 2). Die menschliche Ausführung im sichtbaren Browser (Tabelle oben) bleibt offen.
+
+**Hinweise:**
+- Der automatisierte Lauf ersetzt nicht den Blick einer Person auf Darstellung, Verständlichkeit und die eigene Klickzählung.
+- Schritt 8 und der Gast-POST in Schritt 10 sind Manipulationsversuche, die in der menschlichen Ausführung nicht nachgestellt werden müssen; sie sind zusätzlich durch TC-87 und TC-90 abgedeckt.
 
 ---
 
-**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
+**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.

@@ -3,10 +3,15 @@
   oder belegt für ein gewähltes Datum (UC-03). Autor: waleedamd786;
   erstellt: 07.12.2026; Bezug: REQ-03.1, REQ-03.2, AK-03.1, AK-03.2,
   ADR-03, Issue #28. Anzahl und Uhrzeiten kommen nur aus den Daten
-  ("eintraege"), nie aus dieser Vorlage. Rein lesend, deshalb ein
-  GET-Formular ohne CSRF-Token. Ohne "halle" ist nur "fehler"
-  gesetzt (unbekannte Halle). KI-Unterstützung: Claude Code (Opus).
-  Prüfung durch den Projektverantwortlichen steht aus.
+  ("eintraege"), nie aus dieser Vorlage. Die Datumsauswahl ist rein
+  lesend, deshalb ein GET-Formular ohne CSRF-Token. Ohne "halle" ist
+  nur "fehler" gesetzt (unbekannte Halle). Überarbeitet 07.12.2026,
+  #29: Buchen-Button je freiem Zeitfenster nur für Angemeldete
+  (POST mit CSRF-Token, ohne Nutzer-ID; REQ-04.1, REQ-04.3) und
+  direkte Datumslinks ("schnellauswahl") für höchstens drei Klicks
+  (NFR-02).
+  KI-Unterstützung: Claude Code (Opus). Prüfung durch den
+  Projektverantwortlichen steht aus.
 -#}
 {% extends "base.html" %}
 {% block titel %}Zeitfenster – HallenBuchung{% endblock %}
@@ -20,6 +25,15 @@
              value="{{ datum.isoformat() if datum else '' }}" required>
       <button type="submit">Anzeigen</button>
     </form>
+    <nav id="schnellauswahl" aria-label="Datum direkt wählen">
+      {% for tag in schnellauswahl %}
+        <a href="{{ url_for('web.zeitfenster', halle_id=halle.id,
+                            datum=tag.isoformat()) }}"
+           {%- if tag == datum %} aria-current="date"{% endif %}>
+          {{- tag.strftime('%d.%m.') -}}
+        </a>
+      {% endfor %}
+    </nav>
   {% else %}
     <h1>Zeitfenster</h1>
   {% endif %}
@@ -30,7 +44,10 @@
     <p id="gewaehltes-datum">Datum: {{ datum.strftime('%d.%m.%Y') }}</p>
     <table id="zeitfenster">
       <thead>
-        <tr><th scope="col">Zeit</th><th scope="col">Status</th></tr>
+        <tr>
+          <th scope="col">Zeit</th><th scope="col">Status</th>
+          {% if g.nutzer %}<th scope="col">Aktion</th>{% endif %}
+        </tr>
       </thead>
       <tbody>
         {% for fenster, belegt in eintraege %}
@@ -39,12 +56,34 @@
             <td>{{ fenster.beginn.strftime('%H:%M') }}–
               {{- fenster.ende.strftime('%H:%M') }}</td>
             <td>{{ 'belegt' if belegt else 'frei' }}</td>
+            {% if g.nutzer %}
+              <td>
+                {% if not belegt %}
+                  <form method="post"
+                        action="{{ url_for('web.buchen', halle_id=halle.id,
+                                           nummer=fenster.nummer) }}">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+                    <input type="hidden" name="datum"
+                           value="{{ datum.isoformat() }}">
+                    <button type="submit">Buchen</button>
+                  </form>
+                {% endif %}
+              </td>
+            {% endif %}
           </tr>
         {% else %}
-          <tr><td colspan="2">Keine Zeitfenster hinterlegt.</td></tr>
+          <tr>
+            <td colspan="{{ 3 if g.nutzer else 2 }}">
+              Keine Zeitfenster hinterlegt.</td>
+          </tr>
         {% endfor %}
       </tbody>
     </table>
+    {% if not g.nutzer %}
+      <p id="anmeldehinweis">Zum Buchen bitte
+        <a href="{{ url_for('web.anmeldeformular') }}">anmelden</a>.</p>
+    {% endif %}
   {% elif halle and not fehler %}
     <p id="datum-waehlen">Bitte ein Datum wählen.</p>
   {% endif %}

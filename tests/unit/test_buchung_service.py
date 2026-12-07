@@ -1,0 +1,336 @@
+"""Unit-Tests des BuchungService mit Repository-Testattrappen.
+
+Der Service wird isoliert von SQLite geprüft (NFR-05, QS-05).
+Testattrappen der drei abstrakten Repositorys halten Hallen,
+Zeitfenster und belegte Kombinationen im Speicher. Die Attrappe des
+``BuchungRepository`` zeichnet jeden Schreibversuch auf und kann beim
+Speichern einen vorgegebenen Fehler auslösen, um den UNIQUE-Konflikt
+gleichzeitiger Anfragen und technische Datenbankfehler nachzustellen.
+
+Die Zeitfenster der Attrappe sind bewusst nicht die MVP-Zeiten,
+sondern vier Fenster à 90 Minuten: Gültig ist, was hinterlegt ist,
+nicht ein fest kodierter Bereich 1 bis 5 (ADR-03, NFR-06).
+
+Testorakel aus REQ-04.1/REQ-04.2, AK-04.1/AK-04.2/AK-04.4, UC-04
+(Hauptszenario, 3a, 4a), UC-07 und Entwurf §2.1/§3 (fachliche Fehler
+getrennt von technischen Fehlern). Äquivalenzklassen und Grenzwerte:
+``docs/testing/testfaelle.md``, Abschnitt zu TC-01 bis TC-08.
+
+Autor: waleedamd786 (Projektverantwortlicher)
+Erstellt: 07.12.2026
+Bezug: REQ-04.1, REQ-04.2; US-04; UC-04, UC-07; AK-04.1, AK-04.2,
+AK-04.4; NFR-04, NFR-05, NFR-06; QS-05; ADR-02, ADR-03; Issue #29
+KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
+Implementierung nach dem Arbeitsauftrag zu #29. Prüfung durch den
+Projektverantwortlichen steht aus.
+"""
+
+import sqlite3
+from dataclasses import replace
+from datetime import date, time, timedelta
+
+import pytest
+
+from hallenbuchung.fehler import (
+    UngueltigeAuswahlError,
+    ZeitfensterBelegtError,
+)
+from hallenbuchung.models import Buchung, Halle, Zeitfenster
+from hallenbuchung.repositories.schnittstellen import (
+    BuchungRepository,
+    HalleRepository,
+    ZeitfensterRepository,
+)
+from hallenbuchung.services.buchung_service import BuchungService
+
+HALLE_A = Halle(1, "Halle A", "Flensburg")
+HALLE_B = Halle(2, "Halle B", "Heide")
+UNBEKANNTE_HALLE_ID = 99
+
+# Vier Zeitfenster à 90 Minuten (wie TC-44): erste Nummer 1, letzte
+# Nummer 4. Nummer 5 wäre im MVP gültig, ist hier aber ungültig.
+FENSTER = [
+    Zeitfenster(1, time(16, 0), time(17, 30)),
+    Zeitfenster(2, time(17, 30), time(19, 0)),
+    Zeitfenster(3, time(19, 0), time(20, 30)),
+    Zeitfenster(4, time(20, 30), time(22, 0)),
+]
+ERSTE_NUMMER = FENSTER[0].nummer
+LETZTE_NUMMER = FENSTER[-1].nummer
+
+TAG = date(2026, 12, 10)
+NUTZER_A = 1
+NUTZER_B = 2
+ERSTE_NEUE_ID = 41
+
+
+class HalleRepositoryAttrappe(HalleRepository):
+    """Hält feste Hallen im Speicher."""
+
+    def __init__(self, hallen: list[Halle]) -> None:
+        """Lege die Attrappe mit festen Hallen an."""
+        self._hallen = hallen
+
+    def liste(self, stadt: str | None = None) -> list[Halle]:
+        """Wird beim Buchen nicht benötigt."""
+        raise AssertionError("liste ist beim Buchen nicht erwartet")
+
+    def finde(self, halle_id: int) -> Halle | None:
+        """Suche eine Halle anhand ihrer ID."""
+        for halle in self._hallen:
+            if halle.id == halle_id:
+                return halle
+        return None
+
+
+class ZeitfensterRepositoryAttrappe(ZeitfensterRepository):
+    """Hält feste Zeitfenster im Speicher."""
+
+    def __init__(self, fenster: list[Zeitfenster]) -> None:
+        """Lege die Attrappe mit festen Zeitfenstern an."""
+        self._fenster = fenster
+
+    def liste(self) -> list[Zeitfenster]:
+        """Wird beim Buchen nicht benötigt."""
+        raise AssertionError("liste ist beim Buchen nicht erwartet")
+
+    def finde(self, nummer: int) -> Zeitfenster | None:
+        """Suche ein Zeitfenster anhand seiner Nummer."""
+        for fenster in self._fenster:
+            if fenster.nummer == nummer:
+                return fenster
+        return None
+
+
+class BuchungRepositoryAttrappe(BuchungRepository):
+    """Kennt belegte Kombinationen und zeichnet Schreibversuche auf.
+
+    ``fehler_beim_speichern`` stellt nach, was die Datenbank in
+    ``speichere`` melden kann: ``ZeitfensterBelegtError`` für einen
+    UNIQUE-Konflikt oder ``sqlite3.Error`` für technische Fehler.
+    """
+
+    def __init__(self, belegt: set[tuple[int, date, int]]) -> None:
+        """Lege die Attrappe mit belegten Kombinationen an."""
+        self._belegt = belegt
+        self.fehler_beim_speichern: Exception | None = None
+        self.fehler_beim_pruefen: Exception | None = None
+        self.pruefungen: list[tuple[int, date, int]] = []
+        self.speicherversuche: list[Buchung] = []
+
+    def ist_belegt(self, halle_id: int, datum: date, nummer: int) -> bool:
+        """Prüfe die Kombination und zeichne die Anfrage auf."""
+        self.pruefungen.append((halle_id, datum, nummer))
+        if self.fehler_beim_pruefen is not None:
+            raise self.fehler_beim_pruefen
+        return (halle_id, datum, nummer) in self._belegt
+
+    def speichere(self, buchung: Buchung) -> Buchung:
+        """Speichere wie das Repository oder löse den Fehler aus."""
+        self.speicherversuche.append(buchung)
+        if self.fehler_beim_speichern is not None:
+            raise self.fehler_beim_speichern
+        self._belegt.add(
+            (buchung.halle_id, buchung.datum, buchung.zeitfenster_nummer)
+        )
+        neue_id = ERSTE_NEUE_ID + len(self.speicherversuche) - 1
+        return replace(buchung, id=neue_id)
+
+    def liste_fuer_nutzer(self, nutzer_id: int) -> list[Buchung]:
+        """Gehört zu REQ-05 (#30) und wird hier nicht benötigt."""
+        raise AssertionError("liste_fuer_nutzer nicht erwartet")
+
+    def loesche_eigene(self, buchung_id: int, nutzer_id: int) -> bool:
+        """Buchen darf keine Buchung löschen."""
+        raise AssertionError("Buchen darf nicht löschen")
+
+
+@pytest.fixture
+def buchungen() -> BuchungRepositoryAttrappe:
+    """Liefere eine Buchungs-Attrappe ohne belegte Zeitfenster."""
+    return BuchungRepositoryAttrappe(set())
+
+
+@pytest.fixture
+def service(buchungen: BuchungRepositoryAttrappe) -> BuchungService:
+    """Liefere den Service mit den drei Testattrappen."""
+    return BuchungService(
+        HalleRepositoryAttrappe([HALLE_A, HALLE_B]),
+        ZeitfensterRepositoryAttrappe(FENSTER),
+        buchungen,
+    )
+
+
+def test_tc01_freies_zeitfenster_buchen(
+    service: BuchungService, buchungen: BuchungRepositoryAttrappe
+) -> None:
+    """TC-01 (REQ-04.1, AK-04.1, UC-04 Hauptszenario): gültig, frei.
+
+    Erwartet: genau ein Speicherversuch mit ``id=None`` und genau den
+    übergebenen Werten; Rückgabe ist die gespeicherte Buchung mit ID;
+    die Verfügbarkeit wurde vorher geprüft (UC-07).
+    """
+    ergebnis = service.buche(NUTZER_A, HALLE_A.id, TAG, 2)
+
+    erwartet = Buchung(None, TAG, NUTZER_A, HALLE_A.id, 2)
+    assert buchungen.pruefungen == [(HALLE_A.id, TAG, 2)]
+    assert buchungen.speicherversuche == [erwartet]
+    assert ergebnis == replace(erwartet, id=ERSTE_NEUE_ID)
+
+
+def test_tc02_unbekannte_halle(
+    service: BuchungService, buchungen: BuchungRepositoryAttrappe
+) -> None:
+    """TC-02 (UC-04 Vorbedingung, Entwurf §2.1): Halle unbekannt.
+
+    Erwartet: ``UngueltigeAuswahlError``; weder Prüfung noch
+    Speicherversuch.
+    """
+    with pytest.raises(UngueltigeAuswahlError):
+        service.buche(NUTZER_A, UNBEKANNTE_HALLE_ID, TAG, 2)
+
+    assert buchungen.pruefungen == []
+    assert buchungen.speicherversuche == []
+
+
+@pytest.mark.parametrize(
+    "nummer",
+    [ERSTE_NUMMER, LETZTE_NUMMER],
+    ids=["erste-nummer", "letzte-nummer"],
+)
+def test_tc03_grenzwerte_gueltiger_nummern(
+    service: BuchungService,
+    buchungen: BuchungRepositoryAttrappe,
+    nummer: int,
+) -> None:
+    """TC-03 (REQ-04.1, ADR-03, NFR-06): Grenzwerte innen.
+
+    Erwartet: erste und letzte hinterlegte Nummer sind buchbar.
+    """
+    ergebnis = service.buche(NUTZER_A, HALLE_A.id, TAG, nummer)
+
+    assert ergebnis.zeitfenster_nummer == nummer
+    assert len(buchungen.speicherversuche) == 1
+
+
+@pytest.mark.parametrize(
+    "nummer",
+    [ERSTE_NUMMER - 1, LETZTE_NUMMER + 1, -1],
+    ids=["unter-erster", "ueber-letzter", "negativ"],
+)
+def test_tc04_ungueltige_nummer(
+    service: BuchungService,
+    buchungen: BuchungRepositoryAttrappe,
+    nummer: int,
+) -> None:
+    """TC-04 (UC-04 Vorbedingung, ADR-03, NFR-06): Grenzwerte außen.
+
+    ``LETZTE_NUMMER + 1`` ist 5 und wäre im MVP gültig; hier fehlt
+    sie in den hinterlegten Daten.
+    Erwartet: ``UngueltigeAuswahlError``; weder Prüfung noch
+    Speicherversuch.
+    """
+    with pytest.raises(UngueltigeAuswahlError):
+        service.buche(NUTZER_A, HALLE_A.id, TAG, nummer)
+
+    assert buchungen.pruefungen == []
+    assert buchungen.speicherversuche == []
+
+
+def test_tc05_bereits_belegt() -> None:
+    """TC-05 (REQ-04.2, AK-04.2, UC-04 3a, UC-07): schon gebucht.
+
+    Erwartet: ``ZeitfensterBelegtError``; kein Speicherversuch, die
+    vorhandene Belegung bleibt bestehen.
+    """
+    buchungen = BuchungRepositoryAttrappe({(HALLE_A.id, TAG, 2)})
+    service = BuchungService(
+        HalleRepositoryAttrappe([HALLE_A]),
+        ZeitfensterRepositoryAttrappe(FENSTER),
+        buchungen,
+    )
+
+    with pytest.raises(ZeitfensterBelegtError):
+        service.buche(NUTZER_B, HALLE_A.id, TAG, 2)
+
+    assert buchungen.speicherversuche == []
+    assert buchungen.ist_belegt(HALLE_A.id, TAG, 2)
+
+
+def test_tc06_unique_konflikt_beim_speichern(
+    service: BuchungService, buchungen: BuchungRepositoryAttrappe
+) -> None:
+    """TC-06 (REQ-04.2, AK-04.4, NFR-04, UC-04 4a): Wettlauf.
+
+    Vorbedingung: Die Vorprüfung meldet frei, eine gleichzeitige
+    Anfrage hat aber zuerst gespeichert; das Repository meldet den
+    UNIQUE-Konflikt als ``ZeitfensterBelegtError``.
+    Erwartet: derselbe fachliche Fehler erreicht den Aufrufer.
+    """
+    buchungen.fehler_beim_speichern = ZeitfensterBelegtError("UNIQUE")
+
+    with pytest.raises(ZeitfensterBelegtError):
+        service.buche(NUTZER_B, HALLE_A.id, TAG, 2)
+
+    assert len(buchungen.speicherversuche) == 1
+
+
+@pytest.mark.parametrize(
+    "ort", ["pruefen", "speichern"], ids=["bei-pruefung", "beim-speichern"]
+)
+def test_tc07_technischer_fehler_bleibt_getrennt(
+    service: BuchungService,
+    buchungen: BuchungRepositoryAttrappe,
+    ort: str,
+) -> None:
+    """TC-07 (Entwurf §2.1, §3): technischer Datenbankfehler.
+
+    Erwartet: der ``sqlite3.OperationalError`` erreicht unverändert
+    den Aufrufer; er wird weder als Belegung noch als ungültige
+    Auswahl gemeldet und nicht als Erfolg verschluckt.
+    """
+    fehler = sqlite3.OperationalError("database is locked")
+    if ort == "pruefen":
+        buchungen.fehler_beim_pruefen = fehler
+    else:
+        buchungen.fehler_beim_speichern = fehler
+
+    with pytest.raises(sqlite3.OperationalError) as info:
+        service.buche(NUTZER_A, HALLE_A.id, TAG, 2)
+
+    assert info.value is fehler
+
+
+@pytest.mark.parametrize(
+    "anfrage",
+    [
+        (NUTZER_B, HALLE_A.id, TAG + timedelta(days=1), 2),
+        (NUTZER_B, HALLE_B.id, TAG, 2),
+        (NUTZER_B, HALLE_A.id, TAG, 3),
+        (NUTZER_A, HALLE_A.id, TAG, 3),
+    ],
+    ids=["anderer-tag", "andere-halle", "anderes-fenster", "gleicher-nutzer"],
+)
+def test_tc08_belegung_gilt_nur_fuer_die_kombination(
+    anfrage: tuple[int, int, date, int],
+) -> None:
+    """TC-08 (REQ-04.2, ADR-02): Abgrenzung der Belegung.
+
+    Vorbedingung: Nutzer A hat Halle A, TAG, Zeitfenster 2 gebucht.
+    Erwartet: Jede Anfrage, die sich in Tag, Halle oder Zeitfenster
+    unterscheidet, wird gebucht, und zwar für die übergebene
+    Nutzer-ID; dieselbe Person darf weitere Zeitfenster buchen.
+    """
+    buchungen = BuchungRepositoryAttrappe({(HALLE_A.id, TAG, 2)})
+    service = BuchungService(
+        HalleRepositoryAttrappe([HALLE_A, HALLE_B]),
+        ZeitfensterRepositoryAttrappe(FENSTER),
+        buchungen,
+    )
+    nutzer_id, halle_id, datum, nummer = anfrage
+
+    ergebnis = service.buche(nutzer_id, halle_id, datum, nummer)
+
+    assert ergebnis == Buchung(
+        ERSTE_NEUE_ID, datum, nutzer_id, halle_id, nummer
+    )

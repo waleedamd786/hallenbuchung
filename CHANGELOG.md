@@ -17,6 +17,9 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Unit-Tests TC-58 bis TC-61 und Integrationstests TC-62 bis TC-67 (#27); Akzeptanztest AT-02 (automatisierter Browserlauf in Headless Chrome 8/8 wie erwartet, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-27.md`.
 - Zeitfenster mit Belegungsstatus (REQ-03): `HallenService.zeitfenster_anzeigen`, `ist_belegt` und `halle_anzeigen`; Route `/hallen/<id>/zeitfenster?datum=JJJJ-MM-TT` mit Status frei oder belegt, verständlichen Hinweisen bei unbekannter Halle oder ungültigem Datum und Link je Halle in der Übersicht; ohne Anmeldung nutzbar, rein lesend (#28).
 - Unit-Tests TC-68 bis TC-72 und Integrationstests TC-73 bis TC-85 einschließlich NFR-06-Nachweis in der Anzeige (TC-84) und Zeitmessung NFR-01 bei 1.000 Buchungen (TC-85); Akzeptanztest AT-03 (automatisierter Browserlauf 10/10, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-28.md` mit Qualitätsnachweis NFR-01 (#28).
+- Zeitfenster buchen (REQ-04): `BuchungService.buche` mit Prüfung von Halle, Zeitfenster und Belegung; Doppelbuchungen durch die UNIQUE-Regel auch bei gleichzeitigen Anfragen ausgeschlossen; Route `POST /hallen/<id>/zeitfenster/<nummer>/buchen` nur für Angemeldete, mit CSRF-Schutz, Nutzer-ID nur aus der Session und Post/Redirect/Get; Buchen-Button je freiem Zeitfenster, Bestätigung und Hinweise als Meldungen, allgemeine Fehlerseite bei technischen Fehlern (#29).
+- Direkte Datumslinks für die nächsten sieben Tage auf der Zeitfensterseite, damit eine Buchung nach der Anmeldung mit 3 Klicks möglich ist (NFR-02, R29-02, #29).
+- Unit-Tests TC-01 bis TC-08 (BuchungService, 100 % Zweigüberdeckung, NFR-05) und Integrationstests TC-22, TC-86 bis TC-98 einschließlich wiederholter Gleichzeitigkeitstests (NFR-04) und Buchen mit anderer Zeitfenstereinteilung (NFR-06); Akzeptanztest AT-04 (automatisierter Browserlauf 10/10 mit 3 Klicks, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-29.md` (#29).
 
 ### Geändert
 
@@ -33,6 +36,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Vorläufige Startseite durch die Hallenübersicht ersetzt; Blueprint von `anmeldung` in `web` umbenannt, Pfade unverändert (R27-01, #27).
 - Detailentwurf: Umsetzungsschritt des HallenService für REQ-02 vermerkt, Klassendiagramm unverändert (R27-04, #27).
 - HallenService-Konstruktor um Zeitfenster- und Buchungs-Repository vervollständigt; Klassendiagramm um `halle_anzeigen` ergänzt (R28-04); Tests zu #27 an Konstruktor und dritte Tabellenspalte angepasst, Orakel unverändert (R28-10, #28).
+- `create_app` übergibt HallenService und BuchungService dieselben Repository-Instanzen; Detailentwurf um die Umsetzung von REQ-04 ergänzt, Diagramme unverändert (#29).
 - Befund S-17 (`__init__.py` mit `create_app()`) behoben; Traceability für REQ-01 und NFR-03, README und Testdokumentation aktualisiert (#26).
 
 ## [v0.3] – 2026-12-03

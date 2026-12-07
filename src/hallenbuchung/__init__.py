@@ -13,9 +13,11 @@ Bezug: REQ-01; NFR-03; ADR-01; Entwurf §2.2; Befund S-17; Issue #26
 SqliteHalleRepository zusammengebaut (REQ-02; UC-02, UC-08).
 Überarbeitet: 07.12.2026, Issue #28: HallenService erhält zusätzlich
 Zeitfenster- und Buchungs-Repository (REQ-03; UC-03; ADR-03).
+Überarbeitet: 07.12.2026, Issue #29: BuchungService ergänzt; beide
+Services teilen sich dieselben Repository-Instanzen (REQ-04; UC-04).
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
 freigegebenen Implementierungsplan (#26) und den Arbeitsaufträgen
-(#27, #28). Prüfung durch den Projektverantwortlichen steht aus.
+(#27, #28, #29). Prüfung durch den Projektverantwortlichen steht aus.
 """
 
 import os
@@ -32,9 +34,14 @@ from hallenbuchung.repositories.sqlite_repository import (
     SqliteNutzerRepository,
     SqliteZeitfensterRepository,
 )
-from hallenbuchung.routes import ANMELDUNG_SERVICE, HALLEN_SERVICE
+from hallenbuchung.routes import (
+    ANMELDUNG_SERVICE,
+    BUCHUNG_SERVICE,
+    HALLEN_SERVICE,
+)
 from hallenbuchung.routes import bp as routen
 from hallenbuchung.services.anmeldung_service import AnmeldungService
+from hallenbuchung.services.buchung_service import BuchungService
 from hallenbuchung.services.hallen_service import HallenService
 
 # Namen der Umgebungsvariablen für die lokale Konfiguration.
@@ -88,15 +95,21 @@ def create_app(test_config: Mapping[str, Any] | None = None) -> Flask:
     initialisiere_datenbank(app.config["DATENBANK"])
     CSRFProtect(app)
 
-    nutzer_repository = SqliteNutzerRepository(app.config["DATENBANK"])
-    app.extensions[ANMELDUNG_SERVICE] = AnmeldungService(
-        nutzer_repository
-    )
     datenbank = app.config["DATENBANK"]
+    app.extensions[ANMELDUNG_SERVICE] = AnmeldungService(
+        SqliteNutzerRepository(datenbank)
+    )
+    # Die Repositorys halten nur den Datenbankpfad und öffnen je
+    # Aufruf eine eigene Verbindung; deshalb können beide Services
+    # dieselben Instanzen nutzen.
+    halle_repository = SqliteHalleRepository(datenbank)
+    zeitfenster_repository = SqliteZeitfensterRepository(datenbank)
+    buchung_repository = SqliteBuchungRepository(datenbank)
     app.extensions[HALLEN_SERVICE] = HallenService(
-        SqliteHalleRepository(datenbank),
-        SqliteZeitfensterRepository(datenbank),
-        SqliteBuchungRepository(datenbank),
+        halle_repository, zeitfenster_repository, buchung_repository
+    )
+    app.extensions[BUCHUNG_SERVICE] = BuchungService(
+        halle_repository, zeitfenster_repository, buchung_repository
     )
     app.register_blueprint(routen)
     return app

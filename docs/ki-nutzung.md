@@ -148,3 +148,24 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 - Das Issue selbst konnte nicht auf GitHub gelesen werden (keine `gh`-CLI); Grundlage waren der Arbeitsauftrag und die Anforderungsdokumente.
 - Der automatisierte Browserlauf von AT-03 und die Zeitmessungen wurden von Claude Code ausgeführt und sind keine menschliche Prüfung.
 - Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-28.md`), menschliche Ausführung von AT-03 und der GitHub-Actions-Lauf nach dem Push.
+
+## Implementierung v0.9 – Zeitfenster buchen (#29)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 07.12.2026 | Git-Vorbereitung: Merge von PR #68 in `origin/main` geprüft, Branch `req-04-buchung` von `main` (`50f9e7d`) | Claude Code (Opus): `fetch`, Abstammung geprüft, `pull --ff-only`, Branch angelegt | Arbeitsstand prüfen und Branch für #29 anlegen | Vorgabe des Projektverantwortlichen; keine Dateiänderung |
+| 07.12.2026 | neu `services/buchung_service.py`, `templates/fehler.html`; geändert `routes.py`, `__init__.py`, `templates/base.html`, `templates/zeitfenster.html` | Claude Code (Opus): Implementierung nach dem Arbeitsauftrag | REQ-04 gemäß Klassen- und Sequenzdiagramm umsetzen; Buchen nur per POST mit CSRF, Nutzer-ID nur aus der Session, Post/Redirect/Get, kein SQL in Service und Route, kein Stornieren | Persönliche Quellcodeprüfung ausstehend; Abstimmung zu R29-02 und Klärung zu R29-04 ausstehend |
+| 07.12.2026 | TC-01 bis TC-08 (`tests/unit/test_buchung_service.py`), TC-22 und TC-86 bis TC-98 (`tests/integration/test_buchung_routen.py`) | Claude Code (Opus): Testentwurf und Implementierung; Werkzeuglauf: Ruff ohne Befunde, pytest 159 passed, Zeilen 371/371, Zweige 42/42, BuchungService 6/6; fünf Wirksamkeitsproben; je fünf Einzelläufe der Gleichzeitigkeitstests | Äquivalenzklassen und Grenzwerte mit Testattrappen, Integrations-, Gleichzeitigkeits- (Barrier) und NFR-06-Tests mit Orakel aus der Spezifikation; neue IDs ab TC-86 statt „ab TC-45“ (R29-01) | Ergebnisse aus tatsächlichen Läufen; persönliche Testausführung ausstehend |
+| 07.12.2026 | AT-04 als automatisierter Browserlauf mit Klickzählung NFR-02 | Claude Code (Opus): Headless Chrome 158 über das DevTools-Protokoll, echte Mausereignisse, Standardbibliotheks-Skript außerhalb des Repositorys; 10/10 Schritte wie erwartet, 3 Klicks | AT-04 im echten Browser ausführen und Klicks ab der Hallenübersicht nach der Anmeldung zählen, Datumsauswahl mitgezählt | Kein Ersatz für die menschliche Ausführung und Zählung; diese steht aus |
+| 07.12.2026 | `reviewprotokoll-29.md`, `akzeptanztests.md` (AT-04), `testfaelle.md`, `docs/testing/README.md`, Traceability, Entwurf (Umsetzung REQ-04, NFR-02-Zeile in §7), README, CHANGELOG, `src/README.md`, `tests/README.md` | Claude Code (Opus): KI-Review nach Checkliste A–J (R29-01 bis R29-16), zweiter Durchgang, Dokumentation | Review mit getrennter Spalte für die menschliche Prüfung; Befunde selbst beheben oder begründet dokumentieren; Traceability nur für vorhandene Artefakte | Menschliche Prüfung ausstehend |
+
+**Aufgabenstellung (sinngemäß, Projektverantwortlicher, 07.12.2026):** Issue #29 (REQ-04) auf Branch `req-04-buchung` vollständig und selbstständig umsetzen: BuchungService gemäß Klassendiagramm, Einbindung in `create_app`, Buchen in der Oberfläche (POST, CSRF, Nutzer-ID nur aus der Session, Post/Redirect/Get), NFR-02 im echten Browser zählen, NFR-04 mit echtem Gleichzeitigkeitstest, NFR-05 getrennt auswerten, NFR-06 beim Buchen nachweisen, Unit- und Integrationstests, automatisierter Browsertest AT-04, Review nach Checkliste A–J mit IDs R29-xx, Dokumentation, Commit und Push; kein Pull Request, kein Merge, Issue nicht schließen.
+
+**Transparenzhinweise zu #29:**
+
+- Der Arbeitsauftrag nannte für neue ergänzende Testfälle den Beginn „ab TC-45“; da TC-45 bis TC-85 vergeben sind, beginnen sie bei TC-86 (R29-01).
+- Die Datums-Schnellauswahl (sieben Tage) ist eine UI-Entscheidung von Claude Code innerhalb des Auftrags, um NFR-02 zu erfüllen (R29-02); ihre Abstimmung steht aus. Ob vergangene Tage buchbar sein sollen, ist fachlich nicht geregelt (R29-04).
+- Ruff meldete nach den Tests drei zu lange Docstring-Zeilen und einen f-String ohne Platzhalter, der erweiterte Lauf eine Zahl im Vergleich; alles behoben (R29-13).
+- Der automatisierte Browserlauf AT-04, die Klickzählung und die Gleichzeitigkeitsläufe wurden von Claude Code ausgeführt und sind keine menschliche Prüfung.
+- Das Issue selbst konnte nicht auf GitHub gelesen werden (keine `gh`-CLI); Grundlage waren der Arbeitsauftrag und die Anforderungsdokumente.
+- Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-29.md`), menschliche Ausführung von AT-04 und der GitHub-Actions-Lauf nach dem Push.
