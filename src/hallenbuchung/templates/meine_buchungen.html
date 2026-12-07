@@ -1,0 +1,50 @@
+{#
+  Vorlage meine_buchungen.html: eigene Buchungen mit Halle, Datum und
+  Zeitfenster und je einem Stornieren-Formular (UC-05, UC-06).
+  Autor: waleedamd786; erstellt: 07.12.2026; Bezug: REQ-05.1 bis
+  REQ-05.3, AK-05.1 bis AK-05.3, Issue #30. "zeilen" enthält nur
+  Buchungen des angemeldeten Nutzers. Stornieren ist eine Änderung,
+  deshalb POST mit CSRF-Token; die Nutzer-ID wird nicht übertragen,
+  sie stammt aus der Session. Uhrzeiten kommen aus den Daten.
+  KI-Unterstützung: Claude Code (Opus). Prüfung durch den
+  Projektverantwortlichen steht aus.
+-#}
+{% extends "base.html" %}
+{% block titel %}Meine Buchungen – HallenBuchung{% endblock %}
+{% block inhalt %}
+  <h1>Meine Buchungen</h1>
+  {% if zeilen %}
+    <table id="buchungen">
+      <thead>
+        <tr>
+          <th scope="col">Halle</th><th scope="col">Datum</th>
+          <th scope="col">Zeitfenster</th><th scope="col">Aktion</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for buchung, halle, fenster in zeilen %}
+          <tr data-buchung-id="{{ buchung.id }}">
+            <td>{{ halle.name }} ({{ halle.stadt }})</td>
+            <td>{{ buchung.datum.strftime('%d.%m.%Y') }}</td>
+            <td>{{ fenster.beginn.strftime('%H:%M') }}–
+              {{- fenster.ende.strftime('%H:%M') }}</td>
+            <td>
+              <form method="post"
+                    action="{{ url_for('web.stornieren',
+                                       buchung_id=buchung.id) }}">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+                <button type="submit">Stornieren</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    {# UC-06, Alternativszenario 3a: keine eigenen Buchungen. #}
+    <p id="keine-buchungen">Sie haben derzeit keine Buchungen. Freie
+      Zeitfenster finden Sie über die Hallenübersicht.</p>
+  {% endif %}
+  <p><a href="{{ url_for('web.start') }}">Zur Hallenübersicht</a></p>
+{% endblock %}

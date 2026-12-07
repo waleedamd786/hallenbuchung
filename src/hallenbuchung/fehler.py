@@ -3,13 +3,15 @@
 Die Ausnahmen trennen fachliche Ablehnungen (belegtes Zeitfenster,
 ungültige Auswahl, fehlende oder fremde Buchung) von technischen
 Datenbankfehlern (``sqlite3.Error``). Repositorys und Services lösen
-sie aus; Routen übersetzen sie später in verständliche Hinweise,
-ohne interne Details anzuzeigen (Entwurf §2.1).
+sie aus; Routen übersetzen sie in verständliche Hinweise, ohne
+interne Details anzuzeigen (Entwurf §2.1).
 
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 03.12.2026 (Commit 75d448c)
 Überarbeitet: 04.12.2026 (Dokumentation nach Review)
 Überarbeitet: 07.12.2026, Issue #29: VergangenerTagError (REQ-04.4)
+Überarbeitet: 07.12.2026, Issue #30: Modulkommentar aktualisiert;
+BuchungNichtVerfuegbarError wird nun beim Stornieren genutzt (REQ-05)
 Bezug: REQ-03, REQ-04, REQ-05; NFR-04; Issues #25, #31
 KI-Unterstützung: ChatGPT bei der Implementierung gemäß
 Detailentwurf; Claude Code (Opus) beim Review und bei der

@@ -263,6 +263,67 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 
 **Ergebnis des automatisierten Laufs:** 13 von 13 Schritten wie erwartet. Klickpfad NFR-02 unverändert **3 Klicks** (Hallenlink, Datumslink, „Buchen“). Datenbank-Endstand: vier Buchungen (10.12.: Nr. 2 und 3 von Nutzer 1, Nr. 4 von Nutzer 2; 11.12.: Nr. 2 von Nutzer 1). Ein erster Versuch brach in Schritt 12 mit HTTP 400 ab: Das Skript hatte das CSRF-Token vor der Anmeldung gelesen, die Anmeldung leert aber die Session. Nach der Korrektur im Skript (Token nach der Anmeldung lesen) lief der vollständige Durchgang erneut von Schritt 1 an. Die Anwendung wurde dafür nicht geändert. Die menschliche Ausführung (Tabelle oben, Schritte 1 bis 13) bleibt offen.
 
+## AT-05 – Eigene Buchungen verwalten (REQ-05)
+
+| Angabe | Inhalt |
+|---|---|
+| Bezug | REQ-05.1 bis REQ-05.3; AK-05.1 bis AK-05.3; US-05; UC-05 mit 2a und 3a, UC-06 mit 2a, 2b und 3a; Issue #30 |
+| Automatisierte Entsprechung | TC-09, TC-10, TC-106 bis TC-124 ([testfaelle.md](testfaelle.md), Abschnitt 3.6) |
+| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK`; zwei Browserfenster mit getrennten Sitzungen, z. B. ein normales und ein privates Fenster (A: demo1, B: demo2) |
+| Testdaten | Fiktive Demo-Konten demo1 und demo2 (README); Demo-Halle Nord (Halle 1); zwei Tage aus der Datums-Schnellauswahl |
+
+| Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|
+| 1 | In Fenster B als demo2 anmelden und bei „Demo-Halle Nord“ am zweiten Datumslink 20:00–21:00 buchen | Bestätigung; Zeitfenster „belegt“ | offen | offen |
+| 2 | In Fenster A als demo1 anmelden und bei „Demo-Halle Nord“ am ersten Datumslink 18:00–19:00 buchen | Bestätigung „Das Zeitfenster wurde für Sie gebucht.“ | offen | offen |
+| 3 | In Fenster A oben auf „Meine Buchungen“ klicken | Seite „Meine Buchungen“ | offen | offen |
+| 4 | Tabelle ansehen | Genau eine Zeile: „Demo-Halle Nord (Flensburg)“, das gebuchte Datum, „18:00–19:00“, Button „Stornieren“ (AK-05.1) | offen | offen |
+| 5 | Prüfen, ob die Buchung von demo2 erscheint | Weder das Datum noch 20:00–21:00 von demo2 sind zu sehen (AK-05.1) | offen | offen |
+| 6 | „Stornieren“ klicken | Meldung „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“ (AK-05.2) | offen | offen |
+| 7 | Übersicht ansehen | Keine Buchung mehr; Hinweis „Sie haben derzeit keine Buchungen.“ | offen | offen |
+| 8 | Zeitfenster der Halle am selben Tag öffnen | 18:00–19:00 „frei“ mit Button „Buchen“ (AK-05.2) | offen | offen |
+| 9 | Optional, nur mit Entwicklerwerkzeugen: in Fenster A die Formularadresse eines Stornieren-Buttons auf die ID der Buchung von demo2 ändern und absenden | Meldung „Diese Buchung kann nicht storniert werden. Sie besteht nicht mehr oder gehört nicht zu Ihrem Konto.“; keine Daten von demo2 (AK-05.3) | offen | offen |
+| 10 | In Fenster B „Meine Buchungen“ und die Zeitfenster am zweiten Tag öffnen | Buchung von demo2 unverändert; 20:00–21:00 weiterhin „belegt“ (AK-05.3) | offen | offen |
+| 11 | In Fenster A abmelden und `…/buchungen` direkt aufrufen | Weiterleitung zur Anmeldung mit „Bitte zuerst anmelden, um Ihre Buchungen zu verwalten.“; kein Menüpunkt „Meine Buchungen“ | offen | offen |
+| 12 | Optional: „Meine Buchungen“ auf einem Smartphone oder in schmaler Fensterbreite öffnen | Tabelle und Button ohne waagerechtes Scrollen erreichbar | offen | offen |
+
+| Gesamturteil | Prüfer | Datum | Anmerkungen |
+|---|---|---|---|
+| offen | offen | offen | – |
+
+### AT-05 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
+
+| Angabe | Inhalt |
+|---|---|
+| Durchführung | Claude Code (Opus), 07.12.2026, vor dem Abschlusslauf; Systemdatum 07.12.2026, **Anwendungsdatum fest 10.12.2026** über `HEUTE`, weil die Schritte feste Tage verwenden |
+| Browser | Google Chrome 158.0.8127.108 im Headless-Modus (`--headless=new`, Fenster 1280 × 900) mit eigenem, temporärem Profil; gesteuert über das Chrome DevTools Protocol. **Nutzer A, Nutzer B und der Gast arbeiten in getrennten Browser-Kontexten** (`Target.createBrowserContext`, eigene Cookies und Sessions) |
+| Werkzeug | Skript nur mit der Python-Standardbibliothek auf Grundlage des AT-04-Skripts, außerhalb des Repositorys im Scratchpad. Klicks als echte Mausereignisse (`Input.dispatchMouseEvent`); Eingaben über `Input.insertText`. Der Datenbankzustand wurde nach den Schritten direkt per SQL gelesen |
+| Umgebung | Windows 10, Python 3.12.10 (`.venv`), Flask 3.1.3, tzdata 2026.6; Start über das Startskript aus AT-04 (`create_app({"HEUTE": …})`, Port 5070); zufälliger `HALLENBUCHUNG_SECRET_KEY`; neue, isolierte Datenbank im Scratchpad |
+| Codestand | Branch `req-05-buchungsverwaltung`, Arbeitsstand vor dem Commit auf Basis `370c897` (Prüfgegenstand im [Reviewprotokoll #30](reviewprotokoll-30.md)) |
+
+| Schritt | Beobachtetes Ergebnis | Erwartung erfüllt |
+|---|---|---|
+| 1 | Anmeldung demo1 (Kontext A) → `/`, „Angemeldet als demo1@example.test“. Vorbedingung: demo2 (Kontext B) bucht über die Oberfläche Nord, 11.12.2026, Nr. 4 (20:00–21:00) | ja |
+| 2 | demo1 klickt Hallenlink, Datumslink 10.12. und „Buchen“ bei 18:00–19:00 → Bestätigung; Datenbank `(1, 2026-12-11, Nutzer 2, Halle 1, Nr. 4)`, `(2, 2026-12-10, Nutzer 1, Halle 1, Nr. 2)` | ja |
+| 3 | Klick auf „Meine Buchungen“ im Kopf → `/buchungen` | ja |
+| 4 | Genau eine Zeile: ID 2, „Demo-Halle Nord (Flensburg)“, „10.12.2026“, „18:00–19:00“ (AK-05.1) | ja |
+| 5 | Buchung von demo2 (ID 1, 11.12.2026, 20:00–21:00) kommt im Seitentext nicht vor (AK-05.1) | ja |
+| 6 | Klick auf „Stornieren“ → `/buchungen`, Meldung „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“; Buchung 2 nicht mehr in der Datenbank (AK-05.2) | ja |
+| 7 | Übersicht ohne Zeilen; Hinweis „Sie haben derzeit keine Buchungen.“ | ja |
+| 8 | Zeitfensteransicht Nord, 10.12.2026: Nr. 2 „frei“ mit Buchen-Formular (AK-05.2) | ja |
+| 9 | Manipulierter Versuch: Im Browser von demo1 wird ein Formular mit dem gültigen CSRF-Token von demo1, der Adresse `/buchungen/1/stornieren` (Buchung von demo2) und einem untergeschobenen Feld `nutzer_id=2` erzeugt und per Mausklick abgeschickt → `/buchungen` mit „Diese Buchung kann nicht storniert werden. …“; keine Daten von demo2 im Seitentext (AK-05.3) | ja |
+| 10 | Datenbank unverändert `(1, 2026-12-11, Nutzer 2, Halle 1, Nr. 4)`; demo2 sieht seine Buchung weiterhin; Nr. 4 am 11.12. „belegt“ (AK-05.3) | ja |
+| 11 | Gast (eigener Kontext) ruft `/buchungen` auf → `/anmelden` mit „Bitte zuerst anmelden, um Ihre Buchungen zu verwalten.“; kein Menüpunkt „Meine Buchungen“ | ja |
+| 12 | Smartphone-Breite 390 × 844 (Geräteemulation): Übersicht von demo2 ohne waagerechtes Scrollen (`scrollWidth` 390 = Fensterbreite), Button „Stornieren“ vollständig sichtbar | ja |
+
+**Ergebnis des automatisierten Laufs:** 12 von 12 Schritten wie erwartet. Datenbank-Endstand: eine Buchung (demo2, 11.12.2026, Nr. 4). AT-04 lief nach der Menüänderung als Regression erneut mit 13/13 Schritten und 3 Klicks. Die menschliche Ausführung (Tabelle oben) bleibt offen.
+
+**Hinweise:**
+
+- Schritt 9 ist ein Manipulationsversuch. In der menschlichen Ausführung ist er optional; automatisiert ist er zusätzlich mit TC-116 bis TC-120 abgedeckt.
+- Die Gleichzeitigkeit zweier Stornierungen ist im Browser nicht verlässlich nachstellbar und wird mit TC-122 geprüft.
+
 ---
 
-**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
+**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.

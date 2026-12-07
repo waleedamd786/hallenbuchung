@@ -22,6 +22,8 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Unit-Tests TC-99 bis TC-101 und TC-105 sowie Integrationstests TC-102 bis TC-104 zu REQ-04.4 (AK-04.5 bis AK-04.7); AT-04 um vergangene, heutige und morgige Buchung erweitert (automatisierter Browserlauf 13/13, menschliche Ausführung offen); Reviewbefunde R29-17 bis R29-31 (#29).
 - Direkte Datumslinks für die nächsten sieben Tage auf der Zeitfensterseite, damit eine Buchung nach der Anmeldung mit 3 Klicks möglich ist (NFR-02, R29-02, #29).
 - Unit-Tests TC-01 bis TC-08 (BuchungService, 100 % Zweigüberdeckung, NFR-05) und Integrationstests TC-22, TC-86 bis TC-98 einschließlich wiederholter Gleichzeitigkeitstests (NFR-04) und Buchen mit anderer Zeitfenstereinteilung (NFR-06); Akzeptanztest AT-04 (automatisierter Browserlauf 10/10 mit 3 Klicks, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-29.md` (#29).
+- Eigene Buchungen anzeigen und stornieren (REQ-05): `BuchungService.eigene_buchungen` und `storniere` (atomares Löschen nur eigener Buchungen über `loesche_eigene`, `BuchungNichtVerfuegbarError` für fehlende und fremde Buchungen); Seite „Meine Buchungen“ unter `/buchungen` mit Halle, Datum, Zeitfenster und Button „Stornieren“, Hinweis bei leerer Liste; Menüpunkt nur für Angemeldete; Route `POST /buchungen/<id>/stornieren` mit CSRF-Schutz, Nutzer-ID nur aus der Session und Post/Redirect/Get; keine Stornierungsfrist (#30).
+- Unit-Tests TC-09, TC-10, TC-106 bis TC-109 und Integrationstests TC-110 bis TC-124 einschließlich gleichzeitiger Stornierungen und NFR-06 in der Übersicht; Akzeptanztest AT-05 (automatisierter Browserlauf mit getrennten Browser-Kontexten 12/12, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-30.md` (#30).
 
 ### Geändert
 
@@ -43,6 +45,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Anforderungen, Use Cases und Detailentwurf um REQ-04.4 ergänzt: AK-04.5 bis AK-04.7, UC-04 Schritt 3 und Szenario 3a (bisherige Szenarien 3a/4a jetzt 4a/5a), Klassen- und Sequenzdiagramm mit Datumsgeber; Traceability mit Nachweisen (#29).
 - Freigaben des Projektverantwortlichen vom 07.12.2026 dokumentiert: sieben Datumslinks (R29-02) und `HallenService.halle_anzeigen` (R28-04); NFR-04-Testzahlen nach historischem und aktuellem Stand getrennt und korrigiert (R29-32, #29).
 - Datumslinks der Zeitfensterseite verwenden dasselbe Anwendungsdatum wie die Buchungsregel statt `date.today()`; bestehende Buchungstests geben das Anwendungsdatum fest vor, damit sie nicht vom Ausführungstag abhängen (R29-19, R29-20, #29).
+- Hinweis der allgemeinen Fehlerseite nennt auch „Meine Buchungen“; Weiterleitung von Gästen zur Anmeldung in einer Hilfsfunktion gebündelt; veraltete Kommentare in `buchung_service.py`, `fehler.py` und `test_sqlite_repository.py` aktualisiert (R30-07, R30-08, #30).
 - Befund S-17 (`__init__.py` mit `create_app()`) behoben; Traceability für REQ-01 und NFR-03, README und Testdokumentation aktualisiert (#26).
 
 ## [v0.3] – 2026-12-03
