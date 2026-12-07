@@ -92,8 +92,10 @@ class HalleRepositoryAttrappe(HalleRepository):
         self._hallen = hallen
         self.abfragen: list[int] = []
 
-    def liste(self, stadt: str | None = None) -> list[Halle]:
-        """Wird beim Buchen nicht benötigt."""
+    def liste(
+        self, stadt: str | None = None, plz: str | None = None
+    ) -> list[Halle]:
+        """Wird beim Buchen nicht benötigt (Signatur seit #73)."""
         raise AssertionError("liste ist beim Buchen nicht erwartet")
 
     def finde(self, halle_id: int) -> Halle | None:

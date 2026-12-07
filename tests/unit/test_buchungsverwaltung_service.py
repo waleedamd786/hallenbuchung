@@ -64,8 +64,10 @@ NIE_VERGEBENE_ID = 999
 class NichtErwartetHalleRepository(HalleRepository):
     """Jeder Zugriff ist ein Testfehler; Verwaltung braucht keine."""
 
-    def liste(self, stadt: str | None = None) -> list[Halle]:
-        """Wird bei der Buchungsverwaltung nicht benötigt."""
+    def liste(
+        self, stadt: str | None = None, plz: str | None = None
+    ) -> list[Halle]:
+        """Bei der Verwaltung nicht benötigt (Signatur seit #73)."""
         raise AssertionError("HalleRepository.liste nicht erwartet")
 
     def finde(self, halle_id: int) -> Halle | None:

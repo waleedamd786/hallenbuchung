@@ -9,7 +9,8 @@ jede Testattrappe einhalten muss.
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 03.12.2026 (Commit 75d448c)
 Überarbeitet: 04.12.2026 (Dokumentation nach Review); 06.12.2026
-(NutzerRepository.finde für die Anmeldung, #26)
+(NutzerRepository.finde für die Anmeldung, #26); 07.12.2026
+(HalleRepository.liste mit optionalem Postleitzahlfilter, #73)
 Bezug: REQ-01 bis REQ-05; NFR-04, NFR-05; ADR-01;
 Issues #25, #26, #31
 KI-Unterstützung: ChatGPT bei der Implementierung gemäß
@@ -57,16 +58,24 @@ class HalleRepository(ABC):
     """Lesender Zugriff auf Hallen (REQ-02)."""
 
     @abstractmethod
-    def liste(self, stadt: str | None = None) -> list[Halle]:
-        """Liefere alle Hallen oder nur die Hallen einer Stadt.
+    def liste(
+        self, stadt: str | None = None, plz: str | None = None
+    ) -> list[Halle]:
+        """Liefere alle Hallen oder nur die zu den Filtern passenden.
+
+        Beide Filter sind optional; sind beide gesetzt, muss eine
+        Halle beide erfüllen (UND-Verknüpfung). Hallen ohne
+        Postleitzahl passen nie zu einem Postleitzahlfilter.
 
         Args:
-            stadt: Exakter Stadtname als Filter; ``None``
-                liefert alle Hallen.
+            stadt: Exakter Stadtname als Filter; ``None`` filtert
+                nicht nach Stadt.
+            plz: Exakte, bereits geprüfte Postleitzahl als Filter;
+                ``None`` filtert nicht nach Postleitzahl.
 
         Returns:
             Hallen in stabiler Reihenfolge; eine leere Liste,
-            wenn keine Halle zum Filter passt.
+            wenn keine Halle zu den Filtern passt.
         """
 
     @abstractmethod

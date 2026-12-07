@@ -31,9 +31,13 @@ bis AK-05.3; Entwurf §4).
 Obergrenze für jede ID im Pfad, behebt den vorbestehenden HTTP-500
 der Routen aus #28/#29 (R30-03); Rückfrage vor dem Stornieren
 (R30-09).
+Überarbeitet: 07.12.2026, Issue #73: Postleitzahlsuche in der
+Hallenübersicht, kombinierbar mit dem Stadtfilter (REQ-02.3 bis
+REQ-02.5; UC-09; AK-02.3 bis AK-02.7; nachträgliche, vom
+Projektverantwortlichen freigegebene Erweiterung).
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
 freigegebenen Implementierungsplan (#26) und den Arbeitsaufträgen
-(#27 bis #30). Prüfung durch den Projektverantwortlichen steht aus.
+(#27 bis #30, #73). Prüfung durch den Projektverantwortlichen steht aus.
 """
 
 from datetime import date, timedelta
@@ -55,6 +59,7 @@ from werkzeug.wrappers import Response
 from hallenbuchung.fehler import (
     BuchungNichtVerfuegbarError,
     UngueltigeAuswahlError,
+    UngueltigePostleitzahlError,
     VergangenerTagError,
     ZeitfensterBelegtError,
 )
@@ -125,6 +130,15 @@ RUECKFRAGE_STORNIEREN = "Möchtest du diese Buchung wirklich stornieren?"
 # Name des GET-Parameters für den Stadtfilter (UC-08). GET, weil der
 # Filter nichts ändert und die gefilterte Ansicht verlinkbar bleibt.
 PARAMETER_STADT = "stadt"
+
+# GET-Parameter der Postleitzahlsuche (UC-09), aus demselben Grund wie
+# der Stadtfilter per GET. Die Wortlaute sind in AK-02.4 und AK-02.5
+# verbindlich festgelegt.
+PARAMETER_PLZ = "plz"
+MELDUNG_UNGUELTIGE_PLZ = (
+    "Bitte geben Sie eine gültige fünfstellige Postleitzahl ein."
+)
+MELDUNG_KEINE_TREFFER = "Für Ihre Suche wurden keine Sporthallen gefunden."
 
 # GET-Parameter für den Tag der Zeitfensteransicht (UC-03). Erwartet
 # wird das Format JJJJ-MM-TT, das Datumsfelder im Browser senden.
@@ -282,29 +296,44 @@ def lade_angemeldeten_nutzer() -> None:
 
 
 @bp.get("/")
-def start() -> str:
-    """Zeige die Hallenübersicht mit Stadtfilter (UC-02, UC-08).
+def start() -> tuple[str, int]:
+    """Zeige die Hallenübersicht mit Stadt- und PLZ-Filter.
 
-    Frei zugänglich für Gäste und angemeldete Nutzer. Der optionale
-    GET-Parameter ``stadt`` grenzt die Liste auf eine Stadt ein.
+    Frei zugänglich für Gäste und angemeldete Nutzer (UC-02). Die
+    optionalen GET-Parameter ``stadt`` (UC-08) und ``plz`` (UC-09)
+    grenzen die Liste ein; sind beide gesetzt, gelten beide.
 
     Returns:
         Die Startseite mit den angezeigten Hallen, den wählbaren
-        Städten und dem aktiven Filter.
+        Städten und den aktiven Filtern, dazu Status 200. Bei einer
+        ungültigen Postleitzahl Status 400 mit Hinweis und ohne
+        Hallenliste (AK-02.4).
     """
     stadt = request.args.get(PARAMETER_STADT, "").strip()
+    # Randleerzeichen entfernt die Route nur für die Anzeige im
+    # Suchfeld; geprüft wird die Eingabe im HallenService.
+    plz = request.args.get(PARAMETER_PLZ, "").strip()
     service = _hallen_service()
     # Die Auswahlliste entsteht aus allen Hallen, damit sie auch bei
     # aktivem Filter jede Stadt anbietet und keine Stadt fest im
     # Template steht.
     alle_hallen = service.hallen_anzeigen(None)
-    hallen = service.hallen_anzeigen(stadt) if stadt else alle_hallen
+    werte = {"staedte": _staedte(alle_hallen), "stadt": stadt, "plz": plz}
+    try:
+        hallen = service.hallen_anzeigen(stadt, plz)
+    except UngueltigePostleitzahlError:
+        return render_template(
+            "start.html",
+            hallen=[],
+            plz_fehler=MELDUNG_UNGUELTIGE_PLZ,
+            **werte,
+        ), HTTPStatus.BAD_REQUEST
     return render_template(
         "start.html",
         hallen=hallen,
-        staedte=_staedte(alle_hallen),
-        stadt=stadt,
-    )
+        keine_treffer=MELDUNG_KEINE_TREFFER,
+        **werte,
+    ), HTTPStatus.OK
 
 
 @bp.get(f"/hallen/<{ID_IM_PFAD}:halle_id>/zeitfenster")

@@ -11,7 +11,8 @@ Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 03.12.2026 (Commit 75d448c)
 Überarbeitet: 04.12.2026 (Dokumentation, Lesbarkeit nach Review);
 06.12.2026 (SqliteNutzerRepository.finde, #26);
-07.12.2026 (Postleitzahl und Adresse der Hallen, #71)
+07.12.2026 (Postleitzahl und Adresse der Hallen, #71);
+07.12.2026 (Postleitzahlfilter in SqliteHalleRepository.liste, #73)
 Bezug: REQ-01 bis REQ-05; NFR-04, NFR-06; ADR-01 bis ADR-03;
 Issues #25, #26, #31
 KI-Unterstützung: ChatGPT bei der Implementierung; Claude Code
@@ -125,7 +126,7 @@ class SqliteNutzerRepository(NutzerRepository):
 
 
 class SqliteHalleRepository(HalleRepository):
-    """Liest Hallen aus SQLite und filtert nach Stadt (REQ-02)."""
+    """Liest Hallen aus SQLite, filtert nach Stadt und PLZ (REQ-02)."""
 
     def __init__(self, db_pfad: str) -> None:
         """Initialisiere das Repository.
@@ -135,28 +136,41 @@ class SqliteHalleRepository(HalleRepository):
         """
         self._db_pfad = db_pfad
 
-    def liste(self, stadt: str | None = None) -> list[Halle]:
-        """Liefere alle Hallen oder nur die Hallen einer Stadt.
+    def liste(
+        self, stadt: str | None = None, plz: str | None = None
+    ) -> list[Halle]:
+        """Liefere alle Hallen oder nur die zu den Filtern passenden.
 
         Args:
-            stadt: Exakter Stadtname als Filter; ``None``
-                liefert alle Hallen.
+            stadt: Exakter Stadtname als Filter; ``None`` filtert
+                nicht nach Stadt.
+            plz: Exakte Postleitzahl als Filter; ``None`` filtert
+                nicht nach Postleitzahl.
 
         Returns:
             Hallen aufsteigend nach ID; leer, wenn keine Halle
-            zum Filter passt.
+            zu den Filtern passt.
         """
+        # Die WHERE-Klausel besteht nur aus festen Textbausteinen;
+        # Stadt und PLZ gehen ausschließlich als gebundene Parameter
+        # an SQLite. Hallen mit plz NULL (Demo-Hallen) schließt der
+        # Vergleich "plz = ?" von selbst aus.
+        bedingungen: list[str] = []
+        werte: list[str] = []
+        if stadt is not None:
+            bedingungen.append("stadt = ?")
+            werte.append(stadt)
+        if plz is not None:
+            bedingungen.append("plz = ?")
+            werte.append(plz)
+        filter_sql = (
+            " WHERE " + " AND ".join(bedingungen) if bedingungen else ""
+        )
         with verbindung(self._db_pfad) as conn:
-            if stadt is None:
-                rows = conn.execute(
-                    f"SELECT {HALLE_SPALTEN} FROM halle ORDER BY id"
-                ).fetchall()
-            else:
-                rows = conn.execute(
-                    f"SELECT {HALLE_SPALTEN} FROM halle "
-                    "WHERE stadt = ? ORDER BY id",
-                    (stadt,),
-                ).fetchall()
+            rows = conn.execute(
+                f"SELECT {HALLE_SPALTEN} FROM halle{filter_sql} ORDER BY id",
+                werte,
+            ).fetchall()
         return [_halle(row) for row in rows]
 
     def finde(self, halle_id: int) -> Halle | None:

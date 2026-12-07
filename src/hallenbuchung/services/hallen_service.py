@@ -15,20 +15,58 @@ ADR-01; Entwurf §2; Issue #27
 (REQ-03.1, REQ-03.2; US-03; UC-03; AK-03.1, AK-03.2; NFR-01, NFR-06;
 ADR-02, ADR-03); Konstruktor um ZeitfensterRepository und
 BuchungRepository ergänzt (freigegebener Umsetzungsschritt R27-04).
+Überarbeitet: 07.12.2026, Issue #73: optionaler Postleitzahlfilter in
+``hallen_anzeigen`` mit fachlicher Prüfung der Eingabe (REQ-02.3,
+REQ-02.4; AK-02.3 bis AK-02.6; nachträgliche, vom
+Projektverantwortlichen freigegebene Erweiterung).
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach den
-Arbeitsaufträgen zu #27 und #28. Prüfung durch den
+Arbeitsaufträgen zu #27, #28 und #73. Prüfung durch den
 Projektverantwortlichen steht aus.
 """
 
+import re
 from datetime import date
 
-from hallenbuchung.fehler import UngueltigeAuswahlError
+from hallenbuchung.fehler import (
+    UngueltigeAuswahlError,
+    UngueltigePostleitzahlError,
+)
 from hallenbuchung.models import Halle, Zeitfenster
 from hallenbuchung.repositories.schnittstellen import (
     BuchungRepository,
     HalleRepository,
     ZeitfensterRepository,
 )
+
+# Genau fünf ASCII-Ziffern (REQ-02.4). Bewusst [0-9] statt \d: \d
+# erkennt in Python auch andere Unicode-Ziffern, etwa vollbreite
+# oder arabisch-indische, die keine deutsche Postleitzahl bilden.
+POSTLEITZAHL_MUSTER = re.compile(r"[0-9]{5}")
+
+
+def pruefe_postleitzahl(eingabe: str | None) -> str | None:
+    """Prüfe eine Postleitzahleingabe und bereinige sie (REQ-02.4).
+
+    Args:
+        eingabe: Text aus dem Suchfeld oder ``None``.
+
+    Returns:
+        Die Postleitzahl ohne Randleerzeichen als Zeichenkette,
+        damit führende Nullen erhalten bleiben; ``None``, wenn die
+        Eingabe fehlt oder leer ist (kein Postleitzahlfilter).
+
+    Raises:
+        UngueltigePostleitzahlError: Wenn die Eingabe nicht leer ist
+            und nicht aus genau fünf ASCII-Ziffern besteht.
+    """
+    text = eingabe.strip() if eingabe is not None else ""
+    if not text:
+        return None
+    if POSTLEITZAHL_MUSTER.fullmatch(text) is None:
+        raise UngueltigePostleitzahlError(
+            "Postleitzahl muss aus genau fünf Ziffern bestehen"
+        )
+    return text
 
 
 class HallenService:
@@ -57,24 +95,40 @@ class HallenService:
         self._zeitfenster_repository = zeitfenster_repository
         self._buchung_repository = buchung_repository
 
-    def hallen_anzeigen(self, stadt: str | None) -> list[Halle]:
-        """Liefere alle Hallen oder nur die Hallen einer Stadt.
+    def hallen_anzeigen(
+        self, stadt: str | None, plz: str | None = None
+    ) -> list[Halle]:
+        """Liefere alle Hallen oder nur die zu den Filtern passenden.
+
+        Sind Stadt und Postleitzahl angegeben, muss eine Halle beide
+        Bedingungen erfüllen (REQ-02.3). Ohne Postleitzahl verhält
+        sich die Methode wie vor #73.
 
         Args:
             stadt: Gewählter Stadtname. ``None``, eine leere oder nur
                 aus Leerzeichen bestehende Angabe bedeutet „kein
                 Filter“. Sonst wird der Name ohne Randleerzeichen
                 exakt verglichen.
+            plz: Eingegebene Postleitzahl; Regeln wie in
+                ``pruefe_postleitzahl``. Eine gültige Postleitzahl
+                wird exakt verglichen, ohne Teilwort- oder
+                Umkreissuche.
 
         Returns:
             Hallen in der stabilen Reihenfolge des Repositorys; eine
-            leere Liste, wenn keine Halle in der Stadt liegt.
+            leere Liste, wenn keine Halle zu den Filtern passt.
+
+        Raises:
+            UngueltigePostleitzahlError: Bei einer nicht leeren,
+                ungültigen Postleitzahl; das Repository wird dann
+                nicht abgefragt.
         """
+        plzfilter = pruefe_postleitzahl(plz)
         # Ein leeres Auswahlfeld ("Alle Städte") kommt als leerer
         # Text an. Als Filter auf "" ergäbe es eine leere Liste statt
         # der Gesamtübersicht, deshalb gilt es als "kein Filter".
         stadtfilter = stadt.strip() if stadt is not None else ""
-        return self._halle_repository.liste(stadtfilter or None)
+        return self._halle_repository.liste(stadtfilter or None, plzfilter)
 
     def halle_anzeigen(self, halle_id: int) -> Halle:
         """Liefere die gewählte Halle für die Zeitfensteransicht.

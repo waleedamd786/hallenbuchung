@@ -43,6 +43,8 @@ Stand 07.12.2026: Auf dem Branch `req-05-buchungsverwaltung` sind die eigene Buc
 
 Stand 07.12.2026 (#71): Auf dem Branch `reale-hallendaten` enthalten die Startdaten zusätzlich 30 reale Sporthallen in Schleswig-Holstein mit Postleitzahl und Adresse; die Übersicht zeigt beides, und jede Seite weist auf das Studienprojekt hin. Diese nachträgliche Erweiterung hat der Projektverantwortliche freigegeben. 240 automatisierte Testfälle bestehen.
 
+Stand 07.12.2026 (#73): Auf dem Branch `plz-suche` lässt sich die Hallenübersicht zusätzlich nach einer exakten fünfstelligen Postleitzahl filtern, auch zusammen mit dem Stadtfilter (z. B. `/?plz=25746` oder `/?stadt=Kiel&plz=24118`). Ungültige Eingaben werden mit einem Hinweis abgelehnt; „Filter zurücksetzen“ hebt beide Filter auf. Auch diese nachträgliche Erweiterung hat der Projektverantwortliche freigegeben. 297 automatisierte Testfälle bestehen.
+
 ## Installation und Start
 Lauffähig sind die Anmeldung, die Hallenübersicht mit Stadtfilter, die Zeitfensteransicht, das Buchen und die Verwaltung eigener Buchungen mit Stornieren (Stand 07.12.2026, Windows, Python 3.12.10).
 

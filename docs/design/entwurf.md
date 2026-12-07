@@ -50,7 +50,7 @@ classDiagram
         -_halle_repository : HalleRepository
         -_zeitfenster_repository : ZeitfensterRepository
         -_buchung_repository : BuchungRepository
-        +hallen_anzeigen(stadt: Optional~str~) list~Halle~
+        +hallen_anzeigen(stadt: Optional~str~, plz: Optional~str~ = None) list~Halle~
         +halle_anzeigen(halle_id: int) Halle
         +zeitfenster_anzeigen(halle_id: int, datum: date) list~Zeitfenster~
         +ist_belegt(halle_id: int, datum: date, nummer: int) bool
@@ -72,7 +72,7 @@ classDiagram
     }
     class HalleRepository {
         <<abstract>>
-        +liste(stadt: Optional~str~) list~Halle~
+        +liste(stadt: Optional~str~ = None, plz: Optional~str~ = None) list~Halle~
         +finde(halle_id: int) Optional~Halle~
     }
     class ZeitfensterRepository {
@@ -120,6 +120,7 @@ classDiagram
 
 - `Buchung` enthält die Beziehungen `nutzer`, `halle` und `zeitfenster` zu den jeweiligen Fachobjekten bzw. deren eindeutiger Identität. Im Python-Entwurf wird für `nutzer` die verifizierte Identität `nutzer_id` übergeben; ein vollständiges Nutzerobjekt einschließlich Passwort-Hash ist für die Buchungsverarbeitung nicht nötig. Für die Persistenz werden die IDs der Beziehungen verwendet. Eine neue Buchung hat zunächst `id=None`; nach dem Einfügen liefert `speichere` ein neues unveränderliches Objekt mit vergebener ID. Die Beziehungen werden in der unveränderlichen Python-Datenklasse `Buchung` durch die fachlichen Identitäten `nutzer_id: int`, `halle_id: int` und `zeitfenster_nummer: int` repräsentiert. Die UML-Assoziationen zeigen dieselben Beziehungen; im ER-Diagramm stehen die zugehörigen Fremdschlüssel.
 - `Optional[T]` bezeichnet einen Wert vom Typ T oder `None`. Die Repository-Klassen sind abstrakte Basisklassen (`ABC`, `abstractmethod`); die SQLite-Klassen implementieren deren Operationen. Die öffentliche Methodensignatur bleibt in der Implementierung gleich.
+- **Postleitzahlsuche (REQ-02.3 bis REQ-02.5, #73):** `HallenService.hallen_anzeigen(stadt, plz=None)` prüft die Postleitzahl mit der Modulfunktion `pruefe_postleitzahl` in `services/hallen_service.py`. Sie entfernt Randleerzeichen und nimmt nur genau fünf ASCII-Ziffern an (regulärer Ausdruck `[0-9]{5}` mit `fullmatch`). Ein leerer Wert bedeutet „kein Filter“; jede andere Eingabe löst `UngueltigePostleitzahlError` aus, bevor ein Repository abgefragt wird. `HalleRepository.liste(stadt=None, plz=None)` verknüpft beide Filter mit UND und vergleicht exakt; Hallen ohne Postleitzahl passen nie zu einem Postleitzahlfilter. Die Postleitzahl bleibt auf allen Schichten eine Zeichenkette. Die Route übersetzt die Ausnahme in den Hinweis aus AK-02.4 mit Status 400 und ohne Hallenliste.
 - `HallenService.zeitfenster_anzeigen` liest die hinterlegten Zeitfenster; `ist_belegt` ermittelt den Status je Halle, Datum und Nummer. Die Route kombiniert beides für die Darstellung. Eine bloße Anzeige begründet noch kein exklusives Buchungsrecht.
 - `AnmeldungService.anmelden` sucht ein vorhandenes Konto und vergleicht den Hash mit `check_password_hash`. Bei Erfolg speichert die Route ausschließlich die Nutzer-ID in der geprüften Flask-Session; bei Misserfolg bleibt die Person Gast. Der Hash wird nicht an die HTML-Oberfläche übergeben.
 - `BuchungService.buche` erhält die Nutzer-ID ausschließlich aus einer gültigen Session (nie aus einer frei übermittelten Formular-Nutzer-ID), prüft Halle, Zeitfenster und Datum und delegiert die Persistenz an `BuchungRepository`. Die Route prüft die Anmeldung vor dem Service-Aufruf.
@@ -353,7 +354,7 @@ Die [Traceability-Matrix](../traceability.md) wird um die Entwurfszuordnungen er
 | Anforderung | Entwurfsbezug |
 |---|---|
 | REQ-01 / UC-01 | Abschnitt 2 (AnmeldungService, NutzerRepository); Abschnitt 5 (nutzer); Abschnitt 7 (QS-03) |
-| REQ-02 / UC-02, UC-08 | Abschnitt 2 (HallenService, HalleRepository); Abschnitt 5 (halle) |
+| REQ-02 / UC-02, UC-08, UC-09 | Abschnitt 2 (HallenService, HalleRepository), §2.1 (Postleitzahlsuche, #73); Abschnitt 5 (halle) |
 | REQ-03 / UC-03 | Abschnitt 2 (HallenService, ZeitfensterRepository, BuchungRepository); Abschnitt 5; Abschnitt 7 |
 | REQ-04 (REQ-04.1 bis REQ-04.4) / UC-04, UC-07; AK-04.1 bis AK-04.7 | Abschnitt 1 (REQ-04.4); Abschnitt 2 (BuchungService mit Datumsgeber); Abschnitt 2.1 und 2.2 (Datumsprüfung, zentrale Datumsquelle); Abschnitt 3 (Sequenzdiagramm einschließlich Datumsprüfung); Abschnitt 5; Abschnitt 7 (AK-04.5 bis AK-04.7) |
 | REQ-05 / UC-05, UC-06 | Abschnitte 2, 4 und 5 |
@@ -399,5 +400,16 @@ Vor Release v0.3 prüfen: Mermaid-Darstellung aller vier Diagramme in GitHub; Ty
   - `base.html` zeigt auf jeder Seite den Hinweis, dass die Anwendung ein Studienprojekt ist. Die Hallenstandorte sind real, Verfügbarkeiten und Buchungen werden ausschließlich simuliert, und es besteht keine Kooperation mit den Betreibern.
 - **Nicht umgesetzt:** Suche nach Postleitzahl oder Umkreis, Karten, externe Dienste und umfassende Gestaltung.
 - **Nachweise:** TC-130 bis TC-145 und AT-06, siehe [Reviewprotokoll #71](../testing/reviewprotokoll-71.md).
+
+Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.
+
+**Nachträgliche Erweiterung: Postleitzahlsuche (Issue #73, 07.12.2026, vom Projektverantwortlichen freigegeben):**
+
+- **Anforderungen:** REQ-02.3 bis REQ-02.5, AK-02.3 bis AK-02.7, UC-09. Der Ausschluss „Suche nach Postleitzahl“ im Abschnitt zu #71 galt nur für #71.
+- **Schnittstellen, kompatibel erweitert:** `HalleRepository.liste(stadt=None, plz=None)` und `HallenService.hallen_anzeigen(stadt, plz=None)`. Bisherige Aufrufe ohne Postleitzahl verhalten sich unverändert. Neu sind die Funktion `pruefe_postleitzahl` und die Ausnahme `UngueltigePostleitzahlError` in `fehler.py`. Das Klassendiagramm in §2 ist angepasst.
+- **Verantwortung:** Die fachliche Prüfung liegt im HallenService, nicht in der Route und nicht im Template. Das Suchfeld hat bewusst kein `pattern` und kein `maxlength`, damit jede ungültige Eingabe denselben deutschen Hinweis vom Server erhält. `SqliteHalleRepository.liste` setzt die WHERE-Klausel nur aus festen Textbausteinen zusammen; Stadt und Postleitzahl gehen ausschließlich als gebundene Parameter an SQLite. Datenmodell und Schema bleiben unverändert (vorhandene Spalte `plz`), eine Migration ist nicht nötig.
+- **Route und Oberfläche:** `GET /?stadt=…&plz=…`. Ungültige Eingabe: Status 400, Hinweis, keine Hallenliste. Gültige Eingabe ohne Treffer: Status 200 mit „Für Ihre Suche wurden keine Sporthallen gefunden.“. Das Suchfeld behält den Wert, aktive Filter werden genannt, „Filter zurücksetzen“ hebt beide Filter auf. Eingabefeld mit `inputmode="numeric"` und `autocomplete="postal-code"`. Ohne Postleitzahl bleibt der bisherige Hinweis für eine leere Stadtliste.
+- **Nicht umgesetzt:** Umkreissuche, Standortbestimmung, Karten, externe Dienste, bundesweite Suche, weitere Hallen und umfassende Gestaltung.
+- **Nachweise:** TC-146 bis TC-171 und AT-07, siehe [Reviewprotokoll #73](../testing/reviewprotokoll-73.md).
 
 Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.

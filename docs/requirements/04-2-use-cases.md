@@ -8,7 +8,7 @@ Das betrachtete System ist die Web-Anwendung **HallenBuchung**. Die Akteure steh
 
 | Akteur | Beschreibung | Zugeordnete Use Cases |
 |---|---|---|
-| Besucher (abstrakter Oberakteur) | Gemeinsame Rolle für Personen, die Hallen und Zeitfenster ansehen. Keine zusätzliche Berechtigungsstufe und kein eigenständiger Nutzerkontotyp. | UC-02, UC-03, UC-08 |
+| Besucher (abstrakter Oberakteur) | Gemeinsame Rolle für Personen, die Hallen und Zeitfenster ansehen. Keine zusätzliche Berechtigungsstufe und kein eigenständiger Nutzerkontotyp. | UC-02, UC-03, UC-08; seit #73 auch UC-09 |
 | Gast | Nicht angemeldete Person; spezialisiert Besucher. | Erbt UC-02, UC-03 und UC-08; zusätzlich UC-01. |
 | Nutzer | Angemeldete Person; spezialisiert Besucher. | Erbt UC-02, UC-03 und UC-08; zusätzlich UC-04, UC-05 und UC-06. |
 
@@ -16,7 +16,7 @@ Die Stakeholder S-01 (Sportgruppe) und S-02 (Vereinstrainer) können je nach Anm
 
 ## 2. Use-Case-Diagramm und Beziehungen
 
-**Diagrammstatus:** Erstellt und eingebunden. Die vorhandene Diagrammstruktur mit acht Use Cases bleibt unverändert. Die finale Kontrolle der im Repository gespeicherten SVG-Datei erfolgt vor dem Release v0.1.
+**Diagrammstatus:** Erstellt und eingebunden. Die vorhandene Diagrammstruktur mit acht Use Cases bleibt unverändert. Die finale Kontrolle der im Repository gespeicherten SVG-Datei erfolgt vor dem Release v0.1. Seit #73 (07.12.2026) enthält das Diagramm zusätzlich UC-09; siehe Nachtrag unten.
 
 ![UML-Use-Case-Diagramm von HallenBuchung](use-cases.drawio.svg)
 
@@ -28,6 +28,9 @@ Modellierte UML-Beziehungen:
 | Assoziation | Besucher — UC-02, UC-03, UC-08; Gast — UC-01; Nutzer — UC-04, UC-05, UC-06 | Die Akteure nehmen an den jeweiligen Use Cases teil. |
 | «include» | UC-04 → UC-07 | Jeder Buchungsversuch eines angemeldeten Nutzers für ein zulässiges Datum muss die Verfügbarkeit des ausgewählten Zeitfensters prüfen. Die Prüfung ist nicht optional. |
 | «extend» | UC-08 → UC-02 | Das Filtern nach Stadt ist optional. Bedingung: Der Besucher wählt eine Stadt aus. Erweiterungspunkt: Hallenliste eingrenzen. |
+| «extend» (seit #73) | UC-09 → UC-02 | Die Suche nach Postleitzahl ist optional und mit UC-08 kombinierbar. Bedingung: Der Besucher gibt eine Postleitzahl ein. Erweiterungspunkt: Hallenliste eingrenzen. |
+
+**Nachtrag 07.12.2026 (Issue #73, Abschlusskorrekturen):** Das Diagramm zeigt UC-09 „Nach Postleitzahl suchen“ mit der Assoziation zum Besucher und «extend» UC-09 → UC-02 mit der Bedingung [Postleitzahl eingegeben] am Erweiterungspunkt „Hallenliste eingrenzen“. Alle bisherigen acht Use Cases, Akteure und Beziehungen sind unverändert enthalten; die unteren Elemente sind nur um 90 Pixel nach unten gerückt. Bearbeitbare Quelle ist `use-cases.drawio` (draw.io-Format) im selben Ordner; dasselbe Modell ist auch im SVG eingebettet. Die frühere Aussage, es gebe keine bearbeitbare Quelle, war falsch: Das SVG enthielt das Modell schon seit Commit `50b3cbe` im Attribut `content` (Reviewprotokoll #73, R73-08).
 
 Die Anmeldung (UC-01) ist ein eigenständiger Use Case. Ein gültiger Anmeldestatus ist Vorbedingung der Buchungsverwaltung. Daher wird keine verpflichtende erneute Anmeldung per «include» bei jedem Buchungs- oder Stornierungsvorgang modelliert. Diese Modellierungsentscheidung weicht bewusst vom Beispiel im Claude-Gesamtplan ab und hält Diagramm und Vorbedingungen konsistent.
 
@@ -47,6 +50,7 @@ Alle aufgeführten Use Cases konkretisieren Must-Anforderungen des MVP. Grundlag
 | UC-06 | Eigene Buchungen ansehen | US-05 | REQ-05.1, REQ-05.3 | AK-05.1, AK-05.3 | Z-2 |
 | UC-07 | Verfügbarkeit prüfen | US-04 | REQ-04.2 | AK-04.1, AK-04.2, AK-04.4 | Z-3, Z-3.1 |
 | UC-08 | Stadtfilter anwenden | US-02 | REQ-02.2 | AK-02.2 | Z-1 |
+| UC-09 | Nach Postleitzahl suchen (seit #73) | US-02 | REQ-02.3 bis REQ-02.5 | AK-02.3 bis AK-02.7 | Z-1 |
 
 ### Interviewbezüge und Projektentscheidungen
 
@@ -59,6 +63,7 @@ Alle aufgeführten Use Cases konkretisieren Must-Anforderungen des MVP. Grundlag
 | UC-05, UC-06 | Eigene Buchungsverwaltung und Stornierung sind MVP-Entscheidungen. I-02-A6 hat nur einen indirekten Bezug zu kurzfristigen Ausfällen. |
 | UC-07 | MVP-Entscheidung zur Vermeidung von Doppelbuchungen (Z-3, Z-3.1, REQ-04.2, NFR-04). Kein ausdrücklich bestätigter Interviewwunsch. |
 | UC-08 | Stadtfilter als MVP-Ausgestaltung von REQ-02.2, nicht ausdrücklich in den Interviews gefordert. |
+| UC-09 | Nachträgliche, vom Projektverantwortlichen freigegebene Erweiterung (#73). Nicht aus den Interviews und nicht aus einer Vorgabe der Lehrveranstaltung. |
 
 Die Quellen sind in [I-01](erhebung/interview-01.md), [I-02](erhebung/interview-02.md) und der [Interviewauswertung](erhebung/auswertung.md) dokumentiert. Die Anforderungsbeziehungen werden in der [Traceability-Matrix](../traceability.md) zusammengeführt. Qualitätsbezüge: UC-03 zu NFR-01, UC-04 zu NFR-02 und NFR-04, UC-01 zu NFR-03 sowie UC-03/UC-04 zu NFR-06; NFR-05 betrifft die Testbarkeit der Buchungslogik. Siehe [NFR-Dokumentation](05-nfr.md).
 
@@ -237,6 +242,31 @@ Buchungen für heute (AK-04.6) und für zukünftige Tage (AK-04.7) folgen dem Ha
 **Hauptszenario:** 1. Der Besucher wählt eine Stadt. 2. Das System filtert die Hallenliste. 3. Das System zeigt die gefilterte Liste an.
 
 **Alternativszenario 3a:** Es gibt keine passende Halle. Das System zeigt eine leere Ergebnisliste an (vorgeschlagenes Detail, noch zu validieren).
+
+### UC-09 – Nach Postleitzahl suchen (erweiternder Use Case, seit #73)
+
+Nachträgliche, vom Projektverantwortlichen am 07.12.2026 freigegebene Erweiterung (Issue #73); nicht aus den Interviews und nicht aus einer Vorgabe der Lehrveranstaltung.
+
+| Feld | Inhalt |
+|---|---|
+| Priorität | Wie REQ-02 angeboten; ihre Nutzung ist optional. |
+| Akteur | Besucher (Gast oder Nutzer) |
+| Beschreibung | Der Besucher grenzt die Hallenliste auf eine exakte fünfstellige Postleitzahl ein, wahlweise zusammen mit dem Stadtfilter (UC-08). |
+| Auslöser | Der Besucher gibt in der Hallenübersicht eine Postleitzahl ein und wählt „Filtern“. |
+| Vorbedingungen | UC-02 läuft am Erweiterungspunkt „Hallenliste eingrenzen“. |
+| Nachbedingungen | Nur Hallen mit genau dieser Postleitzahl (und gegebenenfalls in der gewählten Stadt) werden angezeigt; die Eingabe bleibt im Suchfeld, der aktive Filter wird genannt. Gebucht oder gespeichert wird nichts. |
+| Extends | UC-02; Bedingung: Postleitzahl eingegeben. |
+| Verweise | US-02, REQ-02.3 bis REQ-02.5, AK-02.3 bis AK-02.7 |
+
+**Hauptszenario:** 1. Der Besucher gibt eine Postleitzahl ein, optional mit einer Stadt. 2. Das System entfernt Leerzeichen am Anfang und Ende und prüft die Eingabe. 3. Das System filtert die Hallenliste exakt nach Postleitzahl und gegebenenfalls Stadt. 4. Das System zeigt die gefilterte Liste und den aktiven Filter an.
+
+**Alternativszenario 2a:** Das Suchfeld ist leer. Das System filtert nicht nach Postleitzahl; es gilt UC-02 bzw. UC-08.
+
+**Alternativszenario 2b:** Die Eingabe besteht nicht aus genau fünf Ziffern. Das System zeigt „Bitte geben Sie eine gültige fünfstellige Postleitzahl ein.“ und keine Hallenliste (AK-02.4).
+
+**Alternativszenario 3a:** Keine Halle passt. Das System zeigt „Für Ihre Suche wurden keine Sporthallen gefunden.“ (AK-02.5, AK-02.6).
+
+**Alternativszenario 4a:** Der Besucher wählt „Filter zurücksetzen“. Das System hebt Stadt- und Postleitzahlfilter auf und zeigt alle Hallen (AK-02.7).
 
 ## 5. Validierung und offene Aufgaben
 
