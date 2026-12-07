@@ -246,3 +246,33 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge und Schließen des Issues; PLZ
 - **Skriptfehler:** Beim Erstellen von Hilfsskripten im Scratchpad wurden Escape-Sequenzen durch die Shell verändert. Die Skripte wurden korrigiert; im Repository ist davon nichts betroffen.
 - **Nachtrag 07.12.2026:** Die Entscheidungen des Projektverantwortlichen zu R71-01 (Verteilung akzeptiert) und R71-06 (für das Webdesign-Issue vorgemerkt) hat Claude Code im Reviewprotokoll #71 (Abschnitt 2a), im Quellenverzeichnis und in AT-06 dokumentiert; keine funktionale Änderung. Prompt sinngemäß: Entscheidungen nachvollziehbar dokumentieren, Diff prüfen, Dokumentation committen und pushen.
 - **Ergebnisse:** Alle stammen aus tatsächlichen Läufen. Ausstehend sind die persönliche Testausführung, die menschliche Quellcodeprüfung, die menschliche Ausführung von AT-06 mit der Quellenstichprobe und der GitHub-Actions-Lauf nach dem Push.
+
+## Nachträgliche Erweiterung – Postleitzahlsuche (#73)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 07.12.2026 | Git-Vorbereitung: Merge von PR #72 geprüft (`bf08a0e`), `pull --ff-only` auf `main`, Branch `plz-suche` | Claude Code (Opus) | Arbeitsstand prüfen und Branch für #73 anlegen | Vorgabe des Projektverantwortlichen; keine Dateiänderung |
+| 07.12.2026 | `04-1-epics-user-stories.md` (REQ-02.3 bis REQ-02.5, AK-02.3 bis AK-02.7), `04-2-use-cases.md` (UC-09) | Claude Code (Opus): Formulierung nach den Vorgaben im Auftrag | REQ-02 um eindeutig identifizierbare, prüfbare Unteranforderungen erweitern; als nachträgliche, freigegebene Erweiterung kennzeichnen; bestehende IDs beibehalten | Prüfung durch den Projektverantwortlichen ausstehend |
+| 07.12.2026 | `fehler.py`, `repositories/schnittstellen.py`, `repositories/sqlite_repository.py`, `services/hallen_service.py`, `routes.py`, `templates/start.html` | Claude Code (Opus): Implementierung nach dem Auftrag | Genau fünf Ziffern als Zeichenkette, exakte Suche, UND mit Stadtfilter, serverseitige Prüfung ohne HTTP 500, feste Hinweise, Schichten nach ADR-01, parametrisiertes SQL, keine Migration | Menschliche Quellcodeprüfung ausstehend |
+| 07.12.2026 | `tests/unit/test_plz_suche_service.py` (TC-146 bis TC-153), `tests/integration/test_plz_suche_routen.py` (TC-154 bis TC-171); Signatur der Testattrappen in drei Unit-Testmodulen | Claude Code (Opus): Testentwurf und Implementierung; Ruff (Projekt und erweitert) ohne Befunde; pytest 297 passed, 465/465 Anweisungen, 64/64 Zweige, BuchungService aus Unit-Tests 10/10; Wirksamkeitsproben M34 bis M49 | Unit- und Integrationstests für alle im Auftrag genannten Fälle; synthetische Daten für führende Nullen; Tests nicht abschwächen | Ergebnisse aus tatsächlichen Läufen; persönliche Testausführung ausstehend |
+| 07.12.2026 | AT-07 automatisiert; AT-04, AT-05 und AT-06 als Regression; Start mit `flask run` auf Port 5001 mit drei Screenshots | Claude Code (Opus): Headless Chrome 158 über das DevTools-Protokoll; AT-07 10/10, AT-04 13/13, AT-05 13/13, AT-06 8/8; echte Anwendung 3/3 | Browserprüfung der Suche mit gültiger PLZ, ohne Treffer, mit ungültiger Eingabe, mit Stadt und Zurücksetzen; danach Zeitfenster, Buchen, Stornieren | Kein Ersatz für die menschliche Ausführung |
+| 07.12.2026 | `reviewprotokoll-73.md`, `testfaelle.md`, `akzeptanztests.md`, `docs/testing/README.md`, Entwurf, Traceability, `docs/requirements/README.md`, README, CHANGELOG, `src/README.md`, `tests/README.md`, diese Datei | Claude Code (Opus): zwei KI-Review-Durchgänge nach Checkliste A–J (R73-01 bis R73-10) und Dokumentation | Erweiterung als nachträgliche, freigegebene Verbesserung dokumentieren; keine menschliche Prüfung vortäuschen | Menschliche Prüfung ausstehend |
+
+**Aufgabenstellung (sinngemäß, Projektverantwortlicher, 07.12.2026):** Implementierungsauftrag zu Issue #73. Die Hallenübersicht erhält eine Suche nach exakter fünfstelliger Postleitzahl, kombinierbar mit dem Stadtfilter. Zum Auftrag gehören:
+
+- Erweiterung von REQ-02 um prüfbare Unteranforderungen und Akzeptanzkriterien;
+- feste Prüf- und Meldungsregeln, serverseitige Validierung ohne HTTP 500;
+- Zurücksetzen beider Filter, Anzeige aktiver Filter, smartphonegerechte Eingabe;
+- Schichtenarchitektur, parametrisiertes SQL, keine Migration, keine neuen Bibliotheken;
+- neue Unit- und Integrationstests ab TC-146, AT-07, Regression von AT-04 bis AT-06, Mutationsprüfungen, zwei KI-Reviews;
+- Dokumentation, Commit und Push.
+
+Ausdrücklich ausgeschlossen: Pull Request, Merge und Schließen des Issues; Umkreissuche, GPS, Karten, externe Schnittstellen, bundesweite Suche, weitere Hallen und Gestaltung.
+
+**Transparenzhinweise zu #73:**
+
+- **Herkunft:** Die Erweiterung ist eine nachträgliche, vom Projektverantwortlichen freigegebene Verbesserung. Sie stammt nicht aus den Interviews und nicht aus einer Vorgabe der Lehrveranstaltung.
+- **Datum:** In einigen Modulköpfen stand zunächst irrtümlich der 08.12.2026; vor dem Commit wurde das auf das tatsächliche Datum 07.12.2026 korrigiert.
+- **Regressionslauf:** Im ersten Durchgang teilten sich AT-04 bis AT-06 wegen eines Fehlers in der Shell-Ersetzung des Aufrufs eine Datenbank; AT-05 und AT-06 zeigten deshalb Abweichungen. Mit getrennten neuen Datenbanken liefen alle wie erwartet (Reviewprotokoll #73, Abschnitt 3).
+- **Port der Vorführung:** Die echte Anwendung lief auf Port 5001; Port 5000 blieb unberührt, ein dort laufender Server des Nutzers wurde nicht beendet.
+- **Ergebnisse:** Alle stammen aus tatsächlichen Läufen. Ausstehend sind die persönliche Testausführung, die menschliche Quellcodeprüfung, die menschliche Ausführung von AT-07 (einschließlich Smartphone), die Aktualisierung des Use-Case-Diagramms und der GitHub-Actions-Lauf nach dem Push.

@@ -21,8 +21,11 @@ Bezug: REQ-02.1, REQ-02.2; UC-02, UC-08; AK-02.1, AK-02.2; Issue #27
 Überarbeitet: 07.12.2026, Issue #28: Konstruktor mit drei
 Repositorys; TC-68 bis TC-72 (REQ-03.1, REQ-03.2; UC-03; AK-03.1,
 AK-03.2; ADR-03).
+Überarbeitet: 07.12.2026, Issue #73: Attrappe an die erweiterte
+Signatur ``liste(stadt, plz)`` angepasst; sie filtert auch nach
+Postleitzahl und zeichnet diese getrennt auf. Testorakel unverändert.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
-Implementierung nach den Arbeitsaufträgen zu #27 und #28. Prüfung
+Implementierung nach den Arbeitsaufträgen zu #27, #28 und #73. Prüfung
 durch den Projektverantwortlichen steht aus.
 """
 
@@ -58,13 +61,20 @@ class HalleRepositoryAttrappe(HalleRepository):
         """Lege die Attrappe mit festen Hallen an."""
         self._hallen = hallen
         self.filteraufrufe: list[str | None] = []
+        self.plz_aufrufe: list[str | None] = []
 
-    def liste(self, stadt: str | None = None) -> list[Halle]:
-        """Filtere exakt nach Stadt, wie es der Vertrag verlangt."""
+    def liste(
+        self, stadt: str | None = None, plz: str | None = None
+    ) -> list[Halle]:
+        """Filtere exakt nach Stadt und PLZ, wie es der Vertrag will."""
         self.filteraufrufe.append(stadt)
-        if stadt is None:
-            return list(self._hallen)
-        return [halle for halle in self._hallen if halle.stadt == stadt]
+        self.plz_aufrufe.append(plz)
+        return [
+            halle
+            for halle in self._hallen
+            if (stadt is None or halle.stadt == stadt)
+            and (plz is None or halle.plz == plz)
+        ]
 
     def finde(self, halle_id: int) -> Halle | None:
         """Suche eine Halle anhand ihrer ID (seit #28 benötigt)."""

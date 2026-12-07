@@ -8,6 +8,10 @@
   Überarbeitet 07.12.2026, #28: Link je Halle zu den Zeitfenstern.
   Überarbeitet 07.12.2026, #71: Postleitzahl und Adresse je Halle;
   fiktive Demo-Hallen ohne Anschrift werden als solche benannt.
+  Überarbeitet 07.12.2026, #73: Suchfeld für die Postleitzahl (UC-09,
+  REQ-02.3 bis REQ-02.5). Bewusst ohne pattern und maxlength: Die
+  Prüfung liegt im Server, und jede ungültige Eingabe erhält dort
+  denselben deutschen Hinweis statt einer Browsermeldung.
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
@@ -24,8 +28,14 @@
                 {%- if name == stadt %} selected{% endif %}>{{ name }}</option>
       {% endfor %}
     </select>
+    <label for="plz">Postleitzahl</label>
+    <input id="plz" name="plz" type="text" inputmode="numeric"
+           autocomplete="postal-code" placeholder="z. B. 25746"
+           value="{{ plz }}"
+           {%- if plz_fehler %} aria-invalid="true"
+           aria-describedby="plz-fehler"{% endif %}>
     <button type="submit">Filtern</button>
-    {% if stadt %}
+    {% if stadt or plz %}
       <a id="filter-zuruecksetzen"
          href="{{ url_for('web.start') }}">Filter zurücksetzen</a>
     {% endif %}
@@ -33,7 +43,13 @@
   {% if stadt %}
     <p id="aktiver-filter">Gefiltert nach Stadt: {{ stadt }}</p>
   {% endif %}
-  {% if hallen %}
+  {% if plz and not plz_fehler %}
+    <p id="aktiver-plz-filter">Gefiltert nach Postleitzahl: {{ plz }}</p>
+  {% endif %}
+  {% if plz_fehler %}
+    {# AK-02.4: ungültige Eingabe, keine Suche und keine Liste. #}
+    <p id="plz-fehler" role="alert">{{ plz_fehler }}</p>
+  {% elif hallen %}
     <table id="hallen">
       <thead>
         <tr>
@@ -55,6 +71,9 @@
         {% endfor %}
       </tbody>
     </table>
+  {% elif plz %}
+    {# AK-02.5: gültige Postleitzahl ohne passende Halle. #}
+    <p id="keine-hallen">{{ keine_treffer }}</p>
   {% else %}
     {# Alternativszenario 3a von UC-02/UC-08: leere Ergebnisliste. #}
     <p id="keine-hallen">Keine Halle gefunden. Bitte eine andere Stadt

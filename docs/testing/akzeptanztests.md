@@ -404,4 +404,64 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 
 ---
 
-**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Testentwurf AT-06 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
+## AT-07 – Postleitzahlsuche (nachträgliche Erweiterung, Issue #73)
+
+| Angabe | Inhalt |
+|---|---|
+| Bezug | Issue #73 (nachträgliche, vom Projektverantwortlichen freigegebene Erweiterung); REQ-02.3 bis REQ-02.5; AK-02.3 bis AK-02.7; UC-09; Regression REQ-03.1, REQ-04.1, REQ-05.2 |
+| Automatisierte Entsprechung | TC-146 bis TC-171 ([testfaelle.md](testfaelle.md), Abschnitt 3.9) |
+| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK` |
+| Testdaten | Fiktives Demo-Konto demo1 (README); Hallen aus den Startdaten. Erwartete Treffer vorab in der Übersicht ohne Filter oder in `schema.sql` nachsehen, nicht aus der Suche übernehmen. |
+
+| Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|
+| 1 | Startseite als Gast öffnen | Alle Hallen einschließlich der Demo-Hallen; Suchfeld „Postleitzahl“ leer mit Platzhalter „z. B. 25746“ | offen | offen |
+| 2 | „25746“ eingeben, „Filtern“ | Genau die Hallen mit PLZ 25746 laut Startdaten, keine Demo-Halle; Suchfeld zeigt 25746; „Gefiltert nach Postleitzahl: 25746“; Link „Filter zurücksetzen“ | offen | offen |
+| 3 | „99999“ eingeben, „Filtern“ | „Für Ihre Suche wurden keine Sporthallen gefunden.“; keine Tabelle | offen | offen |
+| 4 | Nacheinander „2574“, „257466“, „25a46“, „abcde“ eingeben, jeweils „Filtern“ | Jeweils „Bitte geben Sie eine gültige fünfstellige Postleitzahl ein.“; keine Tabelle, keine Fehlerseite; Eingabe bleibt im Feld | offen | offen |
+| 5 | Stadt „Kiel“ wählen, „24118“ eingeben, „Filtern“ | Nur Kieler Hallen mit 24118; beide aktiven Filter genannt | offen | offen |
+| 6 | Stadt „Heide“ wählen, „24768“ eingeben, „Filtern“ | „Für Ihre Suche wurden keine Sporthallen gefunden.“ | offen | offen |
+| 7 | „Filter zurücksetzen“ | Alle Hallen; Stadt „Alle Städte“, Suchfeld leer, kein aktiver Filter | offen | offen |
+| 8 | Als demo1 anmelden, nach 25746 suchen, bei der ersten Halle „Zeitfenster anzeigen“ und den ersten Datumslink wählen | Fünf Zeitfenster, alle „frei“ | offen | offen |
+| 9 | Bei 18:00–19:00 „Buchen“ | „Das Zeitfenster wurde für Sie gebucht.“; 18:00–19:00 „belegt“ | offen | offen |
+| 10 | „Meine Buchungen“, „Stornieren“, Rückfrage bestätigen | „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“; keine Buchung mehr | offen | offen |
+| 11 | Auf einem Smartphone das Suchfeld antippen | Ziffernblock als Bildschirmtastatur; Suche bedienbar | offen | offen |
+
+| Gesamturteil | Prüfer | Datum | Anmerkungen |
+|---|---|---|---|
+| offen | offen | offen | – |
+
+### AT-07 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
+
+| Angabe | Inhalt |
+|---|---|
+| Durchführung | Claude Code (Opus), 07.12.2026; **Anwendungsdatum fest 10.12.2026** über `HEUTE` (Startskript aus AT-04, Port 5070) |
+| Browser und Werkzeug | Google Chrome 158.0.8127.108 headless (1280 × 900), gesteuert über das DevTools-Protokoll mit dem Skript aus AT-04/AT-05 (nur Standardbibliothek, außerhalb des Repositorys); Eingaben über `Input.insertText` in das Suchfeld, echte Mausklicks auf „Filtern“; HTTP-Status aus der Navigation Timing API; erwartete Treffer direkt per SQL aus der Datenbank |
+| Umgebung | Windows 10, Python 3.12.10 (`.venv`), Flask 3.1.3; zufälliger `HALLENBUCHUNG_SECRET_KEY`; neue, isolierte Datenbank im Scratchpad |
+| Codestand | Branch `plz-suche`, Arbeitsstand vor dem Commit auf Basis `bf08a0e` |
+
+| Schritt | Beobachtetes Ergebnis | Erwartung erfüllt |
+|---|---|---|
+| 1 | `/`: 33 Zeilen wie per SQL, Demo-Hallen 1 bis 3 enthalten; Feld mit Beschriftung „Postleitzahl“, Platzhalter „z. B. 25746“, `type="text"`, `inputmode="numeric"`, `autocomplete="postal-code"`; kein Link zum Zurücksetzen | ja |
+| 2 | `/?stadt=&plz=25746`, Status 200: Hallen-IDs 7, 8, 9, 10, 11, identisch mit SQL; jede Zeile mit PLZ 25746; Suchfeld „25746“; „Gefiltert nach Postleitzahl: 25746“; Link zum Zurücksetzen | ja |
+| 3 | „99999“: Status 200, keine Zeile, „Für Ihre Suche wurden keine Sporthallen gefunden.“ (per SQL: keine Halle mit 99999) | ja |
+| 4 | „2574“, „257466“, „25a46“, „abcde“: jeweils Status 400, keine Zeile, „Bitte geben Sie eine gültige fünfstellige Postleitzahl ein.“, Eingabe im Feld, `aria-invalid="true"` | ja |
+| 5 | Kiel + 24118: IDs 14, 15, 18, identisch mit SQL; „Gefiltert nach Stadt: Kiel“ und „Gefiltert nach Postleitzahl: 24118“ | ja |
+| 6 | Heide + 24768: Status 200, keine Zeile, Hinweis aus AK-02.5 (per SQL: 24768 nur in Rendsburg) | ja |
+| 7 | Klick auf „Filter zurücksetzen“ → `/`, 33 Zeilen, beide Felder leer, kein aktiver Filter | ja |
+| 8 | Anmeldung demo1, Suche 25746, erste Halle → „Zeitfenster: Helmut-Lanzke-Halle (Heide)“, Datumslink 10.12., fünf Zeitfenster frei | ja |
+| 9 | „Buchen“ bei Nr. 2 → Erfolgsmeldung; Datenbank `(1, 2026-12-10, Nutzer 1, Halle 7, Nr. 2)`; Nr. 2 „belegt“ | ja |
+| 10 | „Meine Buchungen“ → „Stornieren“ → Dialog `confirm` bestätigt → Erfolgsmeldung; Datenbank leer | ja |
+
+**Ergebnis:** 10 von 10 automatisierten Schritten wie erwartet. Schritt 11 (Bildschirmtastatur auf einem echten Smartphone) ist eine menschliche Prüfung und wurde nicht automatisiert.
+
+**Beobachtung ohne Sollwert:** In der Smartphone-Emulation (390 × 844) mit der Suche nach 25746 meldete der Browser eine Layoutbreite von 396 Pixeln bei 396 Pixeln Seitenbreite, also eine leicht verbreiterte Darstellung. Für schmale Bildschirme gibt es keine Anforderung. Die Gestaltung bleibt dem vorgemerkten Issue zu professionellem und responsivem Webdesign vorbehalten (R71-06).
+
+**Regression:** AT-04 (13/13, 3 Klicks), AT-05 (13/13 einschließlich Rückfrage) und AT-06 (8/8) liefen mit dem Stand von #73 erneut wie erwartet, jeweils mit eigener neuer Datenbank.
+
+**Start der echten Anwendung:** Die Anwendung lief wie im README mit `flask --app hallenbuchung run` auf Port 5001 und einer neuen Datenbank im Scratchpad. Port 5000 blieb für einen anderen, lokal laufenden Server frei. Im Headless-Chrome wurden drei Suchen über das Formular ausgeführt: „25746“ (Status 200, 5 Hallen), „99999“ (Status 200, Hinweis ohne Treffer) und „25a46“ (Status 400, Hinweis auf ungültige Eingabe). Die Screenshots liegen im Scratchpad, nicht im Repository.
+
+---
+
+**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Testentwurf AT-06 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71. Testentwurf AT-07, automatisierter Browserlauf und Regressionsläufe von AT-04 bis AT-06 mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #73. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
