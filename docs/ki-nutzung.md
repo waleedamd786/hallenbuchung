@@ -337,3 +337,14 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Unterbrechung:** Die Sitzung wurde durch das Nutzungslimit unterbrochen und mit dem Auftrag „Fortsetzung der letzten Abschlusskorrekturen“ weitergeführt. Der vorhandene Arbeitsstand blieb erhalten; der dort präzisierte Hinweistext wurde nachgezogen, und betroffene Prüfungen liefen erneut.
 - **Port:** Prüfungen liefen auf Port 5070; ein Server des Nutzers auf Port 5000 wurde nicht beendet.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
+
+**Unit-Tests abschließend prüfen (#34, 09.12.2026):**
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 09.12.2026 | `tests/unit/test_anmeldung_service.py` (TC-204) | Claude Code (Opus): Bestandsaufnahme der Unit-Tests, Mutationsprobe U01 bis U26, Ergänzung eines fachlich begründeten Tests | Unit-Tests auf Vollständigkeit prüfen; nur begründete Lücken schließen, keine künstlichen Tests | Menschliche Prüfung ausstehend |
+| 09.12.2026 | `reviewprotokoll-34.md`, Testfälle 3.13, Traceability, READMEs, CHANGELOG, diese Datei | Claude Code (Opus): KI-Review der Unit-Tests und Dokumentation | Unit-Tests getrennt von der Gesamtsuite dokumentieren; #35 bis #39 nicht vorwegnehmen | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise:**
+- **Issue-Text:** Der Text von Issue #34 war zunächst nicht abrufbar (privates Repository, kein `gh`). Grundlage war der Arbeitsauftrag. Danach hat der Projektverantwortliche den Originaltext per Screenshot bestätigt; Claude Code hat den Abgleich im Reviewprotokoll #34, Abschnitt 6a, dokumentiert.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.

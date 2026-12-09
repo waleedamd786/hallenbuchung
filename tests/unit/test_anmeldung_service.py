@@ -11,15 +11,21 @@ Testfall-IDs und Ergebnisse: ``docs/testing/testfaelle.md``.
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 06.12.2026
 Bezug: REQ-01.1, REQ-01.2; AK-01.1, AK-01.2; NFR-03; Issue #26
+Überarbeitet: 09.12.2026, Issue #34: TC-204 prüft, dass der
+Dummy-Hash dasselbe Verfahren und denselben Aufwand hat wie die
+Kontenhashes der Startdaten (Lücke aus der Mutationsprobe U06).
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem freigegebenen Plan. Prüfung durch den
 Projektverantwortlichen steht aus.
 """
 
+import re
+
 import pytest
 from werkzeug.security import generate_password_hash
 
 from hallenbuchung.models import Nutzer
+from hallenbuchung.repositories.datenbank import SCHEMA_DATEI
 from hallenbuchung.repositories.schnittstellen import NutzerRepository
 from hallenbuchung.services import anmeldung_service
 from hallenbuchung.services.anmeldung_service import AnmeldungService
@@ -168,3 +174,27 @@ def test_tc50_angemeldeter_nutzer(
     Erwartet: das Konto bzw. ``None`` für eine unbekannte ID.
     """
     assert service.angemeldeter_nutzer(nutzer_id) == erwartet
+
+
+# Werkzeug-Hashes beginnen mit "Verfahren:Hashfunktion:Iterationen"
+# vor dem ersten "$"; dieser Teil bestimmt den Rechenaufwand.
+HASH_PARAMETER = re.compile(r"'(pbkdf2:[a-z0-9]+:[0-9]+)\$")
+
+
+def test_tc204_dummy_hash_mit_aufwand_der_konten() -> None:
+    """TC-204 (REQ-01.2, AK-01.2, Entscheidung 4): gleicher Aufwand.
+
+    Die Dummy-Prüfung (TC-47) schützt nur dann vor dem Ermitteln
+    registrierter Konten über die Antwortzeit, wenn sie so teuer ist
+    wie die Prüfung eines echten Kontos. Statt einer unzuverlässigen
+    Zeitmessung vergleicht der Test die Hashparameter.
+    Orakel: die Kontenhashes in ``schema.sql`` (Startdaten), nicht
+    der Service. Erwartet: Alle Konten nutzen dieselben Parameter,
+    und der Dummy-Hash beginnt mit genau diesen.
+    """
+    schema = SCHEMA_DATEI.read_text(encoding="utf-8")
+    kontoparameter = set(HASH_PARAMETER.findall(schema))
+
+    assert len(kontoparameter) == 1, kontoparameter
+    dummy_parameter = anmeldung_service._dummy_hash().split("$")[0]
+    assert dummy_parameter == kontoparameter.pop()
