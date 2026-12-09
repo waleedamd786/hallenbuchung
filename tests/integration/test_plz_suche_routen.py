@@ -21,6 +21,8 @@ Erstellt: 07.12.2026
 Bezug: REQ-02.3, REQ-02.4, REQ-02.5; AK-02.3 bis AK-02.7; UC-09;
 NFR-01; ADR-01, ADR-02; Issue #73 (nachträgliche, vom
 Projektverantwortlichen freigegebene Erweiterung)
+Überarbeitet: 07.12.2026, Issue #75: Muster auf Hallenkarten und
+Zeitfensterliste umgestellt; Testorakel unverändert.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #73. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -80,13 +82,20 @@ NFR01_GRENZE_SEKUNDEN = 1.0
 NFR01_MESSUNGEN = 20
 
 CSRF_FELD = re.compile(r'name="csrf_token" value="([^"]+)"')
+# Eine Hallenkarte der Übersicht (#75): Name, Stadt, PLZ, Adresse und
+# Link zu den Zeitfenstern, in dieser Reihenfolge und ohne Lücken.
 HALLENZEILE = re.compile(
-    r"<tr><td>([^<]*)</td><td>([^<]*)</td>\s*"
-    r"<td>([^<]*)</td><td>([^<]*)</td>\s*"
-    r'<td><a href="/hallen/(\d+)/zeitfenster"'
+    r'<h3 class="hallenkarte-name">([^<]*)</h3>\s*'
+    r'<dl class="hallenkarte-daten">\s*'
+    r"<div><dt>Stadt</dt><dd>([^<]*)</dd></div>\s*"
+    r"<div><dt>PLZ</dt><dd>([^<]*)</dd></div>\s*"
+    r"<div><dt>Adresse</dt><dd>([^<]*)</dd></div>\s*"
+    r'</dl>\s*<a class="knopf knopf-voll"\s+'
+    r'href="/hallen/(\d+)/zeitfenster"'
 )
 ZEITFENSTERZEILE = re.compile(
-    r'<tr data-nummer="(\d+)"\s+data-status="(frei|belegt)">'
+    r'<li data-nummer="(\d+)"\s+data-status="(frei|belegt)"\s+'
+    r'class="slot slot-\2">'
 )
 PLZ_FELDWERT = re.compile(r'<input id="plz"[^>]*value="([^"]*)"')
 
@@ -128,7 +137,7 @@ def _hallen_sql(db: str) -> list[tuple]:
 def _erwartete_zeilen(
     db: str, plz: str, stadt: str | None = None
 ) -> list[tuple]:
-    """Erwartete Tabellenzeilen der Übersicht für einen Filter."""
+    """Erwartete Hallenkarten der Übersicht für einen Filter."""
     return [
         (name, s, p, adresse, str(hid))
         for hid, name, s, p, adresse in _hallen_sql(db)

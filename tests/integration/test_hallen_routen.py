@@ -22,6 +22,8 @@ zusätzliche Spalte mit dem Zeitfenster-Link angepasst; Prüfungen
 unverändert.
 Überarbeitet: 07.12.2026, Issue #71: Testdatenbank auf die drei
 Demo-Hallen beschränkt (siehe oben); Testorakel unverändert.
+Überarbeitet: 07.12.2026, Issue #75: Muster auf die Hallenkarten der
+gestalteten Übersicht umgestellt; Testorakel unverändert.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #27. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -51,7 +53,11 @@ WEST = ("Demo-Halle West", "Heide")
 
 # Die ersten beiden Zellen einer Hallenzeile; seit #28 folgt eine
 # dritte Zelle mit dem Link zu den Zeitfenstern.
-TABELLENZEILE = re.compile(r"<tr><td>(.*?)</td><td>(.*?)</td>")
+# Name und Stadt einer Hallenkarte der Übersicht (#75).
+TABELLENZEILE = re.compile(
+    r'<h3 class="hallenkarte-name">(.*?)</h3>\s*'
+    r'<dl class="hallenkarte-daten">\s*<div><dt>Stadt</dt><dd>(.*?)</dd>'
+)
 GEWAEHLTE_OPTION = re.compile(r'<option value="([^"]*)" selected>')
 HINWEIS_LEER = 'id="keine-hallen"'
 LINK_ZURUECKSETZEN = 'id="filter-zuruecksetzen"'
@@ -91,7 +97,7 @@ def _seite(client: FlaskClient, pfad: str) -> str:
 
 
 def _hallen(html: str) -> list[tuple[str, str]]:
-    """Lies die angezeigten Hallen als (Name, Stadt) aus der Tabelle."""
+    """Lies die angezeigten Hallen als (Name, Stadt) aus den Karten."""
     return TABELLENZEILE.findall(html)
 
 

@@ -464,4 +464,92 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 
 ---
 
-**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Testentwurf AT-06 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71. Testentwurf AT-07, automatisierter Browserlauf und Regressionsläufe von AT-04 bis AT-06 mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #73. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
+## AT-08 – Professionelles und responsives Webdesign (Issue #75)
+
+| Angabe | Inhalt |
+|---|---|
+| Bezug | Issue #75; [Gestaltungskonzept](../design/gestaltungskonzept.md); R30-12, R30-13, R71-06; Regression REQ-01 bis REQ-05, NFR-02 |
+| Automatisierte Entsprechung | TC-172 bis TC-185 ([testfaelle.md](testfaelle.md), Abschnitt 3.10) |
+| Umgebung | Betriebssystem: offen · Browser und Version: offen · Gerät/Bildschirmbreite: offen · Python: offen · Commit-Hash: offen |
+| Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK` |
+| Testdaten | Fiktives Demo-Konto demo1 (README); Hallen aus den Startdaten |
+
+**Hinweis zu den Texten älterer Akzeptanztests:** Seit #75 duzt die Oberfläche. Wo AT-01 bis AT-07 noch „für Sie gebucht“, „Bitte geben Sie …“, „Für Ihre Suche …“ oder „Sie haben derzeit keine Buchungen.“ nennen, lautet die Meldung jetzt „für dich gebucht“, „Bitte gib …“, „Für deine Suche …“ bzw. „Du hast derzeit keine Buchungen. …“. Tabellen in AT-02, AT-06 und AT-07 sind jetzt Hallenkarten. Fachliches Verhalten und Schrittfolge sind unverändert.
+
+| Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|
+| 1 | Startseite als Gast öffnen | Logo, Navigation „Sporthallen“ (aktuell) und „Anmelden“; Hinweisleiste zum Studienprojekt; ruhiges, einheitliches Erscheinungsbild | offen | offen |
+| 2 | Übersicht ansehen | Je Halle eine Karte mit Name, Stadt, PLZ, Adresse und „Zeitfenster anzeigen“; Demo-Hallen mit Abzeichen „Demo-Halle“; Kennzahlen reale Hallen und Städte; Trefferzahl | offen | offen |
+| 3 | Stadt „Kiel“ wählen, „Filtern“ | Nur Kieler Hallen; Filterchip; Trefferzahl passt | offen | offen |
+| 4 | Stadt zurück auf „Alle Städte“, PLZ „25746“, „Filtern“ | Nur Hallen mit 25746 | offen | offen |
+| 5 | PLZ „99999“ | „Für deine Suche wurden keine Sporthallen gefunden.“ als Leerzustand | offen | offen |
+| 6 | PLZ „25a46“ | „Bitte gib eine gültige fünfstellige Postleitzahl ein.“; Feld rot umrandet; keine Hallen | offen | offen |
+| 7 | Anmelden: erst falsches, dann richtiges Passwort | Neutrale Fehlermeldung; danach „Meine Buchungen“ und „Abmelden“ in der Navigation | offen | offen |
+| 8 | Halle wählen, Datums-Chip eines anderen Tages | Gewählter Tag ist hervorgehoben | offen | offen |
+| 9 | Zeitfenster ansehen | „Frei“/„Belegt“ als Wort mit Symbol, farblich unterscheidbar; „Buchen“ nur bei freien | offen | offen |
+| 10 | Freies Zeitfenster buchen, Klicks seit der Übersicht zählen | „Das Zeitfenster wurde für dich gebucht.“; höchstens 3 Klicks (NFR-02) | offen | offen |
+| 11 | „Meine Buchungen“ | Buchungskarte mit Halle, Stadt, Datum, Zeitfenster | offen | offen |
+| 12 | „Stornieren“, Rückfrage abbrechen | Buchung bleibt | offen | offen |
+| 13 | „Stornieren“, Rückfrage bestätigen | Erfolgsmeldung; Leerzustand „Du hast derzeit keine Buchungen. …“ | offen | offen |
+| 14 | `/gibt-es-nicht` aufrufen | Deutsche Seite „Seite nicht gefunden“ mit Navigation und Link zur Übersicht | offen | offen |
+| 15 | Auf einem Smartphone (oder Fensterbreite 320/390 px) alle Seiten ansehen | Kein waagerechtes Scrollen; Karten einspaltig; Texte lesbar; Knöpfe gut antippbar | offen | offen |
+| 16 | Auf einem Tablet (oder 768 px) ansehen | Zwei Spalten; nichts abgeschnitten | offen | offen |
+| 17 | Nur mit Tastatur bedienen (Tab, Enter) | Erst „Zum Inhalt springen“; Fokus immer sichtbar; Suche und Buchen ohne Maus möglich | offen | offen |
+| 18 | Hinweis prüfen | Auf jeder Seite oben die Hinweisleiste und unten der vollständige Hinweis | offen | offen |
+
+| Gesamturteil | Prüfer | Datum | Anmerkungen |
+|---|---|---|---|
+| offen | offen | offen | – |
+
+### AT-08 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
+
+| Angabe | Inhalt |
+|---|---|
+| Durchführung | Claude Code (Opus), während der Implementierung und als Wiederholung am 09.12.2026 auf dem Endstand; **Anwendungsdatum fest 10.12.2026** über `HEUTE` (Startskript aus AT-04, Port 5070; Port 5000 unberührt) |
+| Browser und Werkzeug | Google Chrome 158.0.8127.108 headless (1440 × 900; für Schritte 15/16 Geräteemulation mit 390, 320 und 768 px Breite), gesteuert über das DevTools-Protokoll mit Skripten nur aus der Standardbibliothek, außerhalb des Repositorys; echte Mausklicks und Tastatureingaben; erwartete Werte direkt per SQL |
+| Umgebung | Windows 10, Python 3.12.10 (`.venv`), Flask 3.1.3; zufälliger `HALLENBUCHUNG_SECRET_KEY`; neue, isolierte Datenbank im Scratchpad |
+| Codestand | Branch `professionelles-webdesign`, Arbeitsstand vor dem Commit auf Basis `60c3b44` |
+
+| Schritt | Beobachtetes Ergebnis | Erwartung erfüllt |
+|---|---|---|
+| 1 | H1 „Deine Halle. Deine Trainingszeit.“; Navigation „Sporthallen“ (aktuell), „Anmelden“; Logo geladen; Hintergrund `rgb(245, 247, 246)` | ja |
+| 2 | 33 Karten (SQL 33), Demo-Hallen 1–3 mit Abzeichen; „33 Sporthallen gefunden“; Kennzahlen „30 reale Sporthallen“, „6 Städte“; 3 Spalten bei 1440 px | ja |
+| 3 | Kiel: IDs 13–18 wie SQL; Chip „Gefiltert nach Stadt: Kiel“; „6 Sporthallen gefunden“ | ja |
+| 4 | `/?stadt=&plz=25746`: IDs 7–11 wie SQL; „5 Sporthallen gefunden“ | ja |
+| 5 | „Für deine Suche wurden keine Sporthallen gefunden.“; „0 Sporthallen gefunden“ | ja |
+| 6 | Status 400; Hinweis in Du-Form; Feld `aria-invalid="true"`, `aria-describedby="plz-fehler"`, Rand `rgb(161, 42, 42)` | ja |
+| 7 | Neutrale Fehlermeldung; danach Navigation „Sporthallen“, „Meine Buchungen“, „Abmelden“ | ja |
+| 8 | `/hallen/7/zeitfenster?datum=2026-12-10`; Chip „DO 10.12.“ markiert | ja |
+| 9 | Zeitfenster 1–5 mit „Frei“/„Belegt“ und Symbol; Randfarben frei `rgb(23, 102, 63)`, belegt `rgb(161, 42, 42)` | ja |
+| 10 | „Das Zeitfenster wurde für dich gebucht.“; Fenster 4 „Belegt“; Datenbank `(2, 7, 2026-12-10, 4)`; Klicks nach Anmeldung: „Zeitfenster anzeigen“, Datum 10.12., „Buchen“ = **3** | ja |
+| 11 | Karte „Helmut-Lanzke-Halle (Heide)“, 10.12.2026, 20:00–21:00; „Meine Buchungen“ aktuell | ja |
+| 12 | Dialog „Möchtest du diese Buchung wirklich stornieren?“ abgebrochen; keine Anfrage; Datenbank unverändert | ja |
+| 13 | Bestätigt: `POST /buchungen/2/stornieren`; Erfolgsmeldung; Leerzustand in Du-Form | ja |
+| 14 | Status 404; H1 „Seite nicht gefunden“; Link zur Übersicht | ja |
+| 15 | 390 und 320 px: keine Befunde zu waagerechtem Überlauf; einspaltig | ja |
+| 16 | 768 px: zwei Spalten; Dokument- und Seitenbreite 768 | ja |
+| 17 | Fokusfolge Sprunglink → Logo → Navigation → „Anmelden“ → Stadt → PLZ; Fokusrahmen `solid 3px rgb(180, 83, 9)`; Suche nach 24118 per Enter → IDs 14, 15, 18 | ja |
+| 18 | 10 von 10 Seiten mit Hinweisleiste und Fußhinweis | ja |
+
+**Ergebnis:** 18 von 18 automatisierten Schritten wie erwartet, im Lauf vom 09.12.2026 auf dem Endstand.
+- Die Bewertung „ruhig, einheitlich“ (Schritt 1) ist ein Urteil von Claude Code anhand der Bildschirmfotos, keine menschliche Abnahme.
+- „Gut antippbar“ (Schritt 15) auf einem echten Gerät ist nicht geprüft.
+- Bildschirmfotos liegen im Scratchpad, nicht im Repository.
+
+**Responsive Messung:** Bei 320, 375, 390, 768, 1024, 1440 und 1920 px wurden zehn Seitenzustände gemessen; in keinem gab es waagerechtes Scrollen. Einzelheiten stehen im [Reviewprotokoll #75](reviewprotokoll-75.md), Abschnitt 4. Damit sind die Beobachtungen zu R71-06 in AT-06 (472 px bei 390 px) und AT-07 (396 px) erledigt.
+
+**Regression am 09.12.2026 (Endstand, je eigene neue Datenbank):** Die Skripte von AT-01 bis AT-07 wurden nur an Selektoren und Wortlaute von #75 angepasst; die geprüften Eigenschaften sind dieselben.
+
+| Lauf | Ergebnis | Bemerkung |
+|---|---|---|
+| AT-01 | 8/8 | |
+| AT-02 | 1/8 | vorbestehend: Das Orakel erwartet den Datenstand vor #71/#73 (3 Hallen, URL ohne `plz`). Mit den Originalskripten auf `main` (`60c3b44`) identisch; fachlich durch AT-06/AT-07 abgedeckt |
+| AT-03 | 9/10 | vorbestehend, gleiche Ursache (Schritt 1 erwartet 3 Hallenlinks); NFR-01 im Browser: Median 12,6 ms, Maximum 73,3 ms bei 1000 Buchungen |
+| AT-04 | 13/13 | NFR-02: 3 Klicks |
+| AT-05 | 13/13 | Meldung in Schritt 9 jetzt in Du-Form |
+| AT-06 | 8/8 | Hinweis- und Kartentexte aus #75 |
+| AT-07 | 10/10 | Hinweise in Du-Form |
+
+---
+
+**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Testentwurf AT-06 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71. Testentwurf AT-07, automatisierter Browserlauf und Regressionsläufe von AT-04 bis AT-06 mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #73. Testentwurf AT-08, automatisierter Browserlauf und Regressionsläufe von AT-01 bis AT-07 mit Claude Code (Opus) am 09.12.2026 nach dem Implementierungsauftrag zu #75. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.

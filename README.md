@@ -45,8 +45,10 @@ Stand 07.12.2026 (#71): Auf dem Branch `reale-hallendaten` enthalten die Startda
 
 Stand 07.12.2026 (#73): Auf dem Branch `plz-suche` lässt sich die Hallenübersicht zusätzlich nach einer exakten fünfstelligen Postleitzahl filtern, auch zusammen mit dem Stadtfilter (z. B. `/?plz=25746` oder `/?stadt=Kiel&plz=24118`). Ungültige Eingaben werden mit einem Hinweis abgelehnt; „Filter zurücksetzen“ hebt beide Filter auf. Auch diese nachträgliche Erweiterung hat der Projektverantwortliche freigegeben. 297 automatisierte Testfälle bestehen.
 
+Stand 09.12.2026 (#75): Auf dem Branch `professionelles-webdesign` hat die Anwendung ein durchgehendes, responsives Erscheinungsbild: eigenes Logo, Hallenkarten statt Tabelle, Datums-Chips, Zeitfenster mit Status als Text und Symbol, Buchungskarten, eine deutsche 404-Seite und durchgehende Du-Ansprache. Grundlage ist das [Gestaltungskonzept](docs/design/gestaltungskonzept.md), eine Projektentscheidung des Projektverantwortlichen. Funktionen, Formulare und Sicherheitsmechanismen sind unverändert. Es gibt keine Frameworks, kein CDN und keine Webfonts. Die menschliche Prüfung steht aus.
+
 ## Installation und Start
-Lauffähig sind die Anmeldung, die Hallenübersicht mit Stadtfilter, die Zeitfensteransicht, das Buchen und die Verwaltung eigener Buchungen mit Stornieren (Stand 07.12.2026, Windows, Python 3.12.10).
+Lauffähig sind die Anmeldung, die Hallenübersicht mit Stadt- und Postleitzahlfilter, die Zeitfensteransicht, das Buchen und die Verwaltung eigener Buchungen mit Stornieren (Stand 09.12.2026, Windows, Python 3.12.10).
 
 Entwicklungsumgebung einrichten und Prüfungen ausführen (PowerShell, im Projektverzeichnis):
 
@@ -67,13 +69,15 @@ $env:HALLENBUCHUNG_SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; 
 .\.venv\Scripts\flask.exe --app hallenbuchung run
 ```
 
+Ist Port 5000 bereits belegt, etwa durch einen anderen lokalen Server, kann die Anwendung auf einem anderen Port starten, z. B. mit `.\.venv\Scripts\flask.exe --app hallenbuchung run --port 5001`; dann `http://127.0.0.1:5001/` öffnen.
+
 Danach im Browser `http://127.0.0.1:5000/` öffnen: Die Startseite zeigt die Hallenübersicht mit Stadtfilter, auch ohne Anmeldung. Über „Zeitfenster anzeigen“ und ein Datum (Datumslink oder Datumsfeld) erscheinen die Zeitfenster der Halle mit Status frei oder belegt. Angemeldete Nutzer sehen an jedem freien Zeitfenster den Button „Buchen“ und im Kopf den Menüpunkt „Meine Buchungen“ (`http://127.0.0.1:5000/buchungen`) mit ihren Buchungen und je einem Button „Stornieren“, der vor dem Absenden nachfragt. Die Anmeldung ist unter `http://127.0.0.1:5000/anmelden` erreichbar. Die Datenbank entsteht beim Start automatisch unter `src/instance/hallenbuchung.db` (von Git ignoriert); ein anderer Pfad kann über die Umgebungsvariable `HALLENBUCHUNG_DATENBANK` gesetzt werden.
 
 ### Hallendaten und Hinweis auf das Studienprojekt
 
 Neben drei fiktiven Demo-Hallen enthält die Anwendung 30 reale Sporthallen in Flensburg, Heide, Husum, Kiel, Rendsburg und Neumünster. Name, Postleitzahl und Adresse stammen aus öffentlich abrufbaren Quellen ([Quellenverzeichnis](docs/requirements/hallendaten-quellen.md), Stand 07.12.2026).
 
-**Diese Anwendung ist ein Studienprojekt. Die Hallenstandorte sind real, die Verfügbarkeiten und Buchungen werden ausschließlich simuliert.** Es besteht keine Kooperation mit den Hallenbetreibern; Buchungen in der Anwendung reservieren keine echte Halle.
+**Diese Anwendung ist ein Studienprojekt. Die Hallenstandorte sind real, die Verfügbarkeiten und Buchungen werden ausschließlich simuliert.** Es besteht keine Kooperation mit den Hallenbetreibern; Buchungen in der Anwendung reservieren keine echte Halle. Die Anwendung zeigt diesen Hinweis auf jeder Seite oben als Hinweisleiste und unten in der Fußzeile.
 
 Eine bereits vorhandene lokale Datenbank wird beim nächsten Start automatisch um Postleitzahl, Adresse und die realen Hallen ergänzt. Vorhandene Buchungen bleiben dabei erhalten. Ein laufender Server zeigt die Änderung erst nach einem Neustart.
 

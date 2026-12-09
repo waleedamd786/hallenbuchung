@@ -16,6 +16,8 @@ Bezug: REQ-03.1, REQ-03.2; US-03; UC-03; AK-03.1, AK-03.2; NFR-01,
 NFR-06; QS-01, QS-06; ADR-02, ADR-03; Issue #28
 Überarbeitet: 07.12.2026, Issue #30: TC-125 und TC-126 für zu große
 Hallen-IDs (R30-03, vorbestehender Fehler aus #28)
+Überarbeitet: 07.12.2026, Issue #75: Muster auf die Zeitfensterliste
+umgestellt; Hallenname als Überschrift, Stadt in der Ortszeile.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #28. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -73,8 +75,8 @@ MVP_ZEITEN = [
 ALLE_FREI = ["frei"] * len(MVP_ZEITEN)
 
 ZEILE = re.compile(
-    r'<tr data-nummer="(\d+)"\s+data-status="(frei|belegt)">\s*'
-    r"<td>([^<]*)</td>"
+    r'<li data-nummer="(\d+)"\s+data-status="(frei|belegt)"\s+'
+    r'class="slot slot-\2">\s*<span class="slot-zeit">([^<]*)</span>'
 )
 MELDUNG = re.compile(r'<p role="alert">([^<]*)</p>')
 
@@ -150,7 +152,9 @@ def test_tc73_alle_zeitfenster_frei(client: FlaskClient) -> None:
 
     assert zeiten == MVP_ZEITEN
     assert status == ALLE_FREI
-    assert "Demo-Halle Nord (Flensburg)" in html
+    # Seit #75 Name als Überschrift, Stadt in der Ortszeile darunter.
+    assert "<h1>Demo-Halle Nord</h1>" in html
+    assert "<span>Flensburg \u2013 fiktive Demo-Halle" in html
     assert "Datum: 10.12.2026" in html
 
 

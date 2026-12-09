@@ -25,6 +25,9 @@ AK-05.3; NFR-04, NFR-06; QS-04, QS-06; ADR-01 bis ADR-03; Entwurf
 §2.1, §4; Issue #30
 Überarbeitet: 07.12.2026, Issue #30 (Abschlusskorrekturen): TC-129
 für die Rückfrage vor dem Stornieren (R30-09)
+Überarbeitet: 07.12.2026, Issue #75: Muster auf Buchungskarten und
+Zeitfensterliste umgestellt; leere Übersicht in Du-Ansprache
+(R30-12).
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #30. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -95,9 +98,13 @@ RUECKFRAGE = "Möchtest du diese Buchung wirklich stornieren?"
 WIEDERHOLUNGEN = 30
 
 CSRF_FELD = re.compile(r'name="csrf_token" value="([^"]+)"')
+# Eine Buchungskarte (#75): ID, Halle mit Stadt, Datum, Zeitfenster.
 BUCHUNGSZEILE = re.compile(
-    r'<tr data-buchung-id="(\d+)">\s*<td>([^<]*)</td>\s*'
-    r"<td>([^<]*)</td>\s*<td>([^<]*)</td>"
+    r'<li data-buchung-id="(\d+)" class="buchungskarte">\s*'
+    r'<h2 class="buchungskarte-halle">([^<]*)</h2>\s*'
+    r'<dl class="buchungskarte-daten">\s*'
+    r"<div><dt>Datum</dt><dd>([^<]*)</dd></div>\s*"
+    r"<div><dt>Zeitfenster</dt><dd>([^<]*)</dd></div>"
 )
 STORNIEREN_FORMULAR = re.compile(
     r'<form method="post"\s+action="/buchungen/(\d+)/stornieren"\s+'
@@ -105,7 +112,8 @@ STORNIEREN_FORMULAR = re.compile(
     r'<input type="hidden" name="csrf_token"\s+value="[^"]+">'
 )
 ZEITFENSTERZEILE = re.compile(
-    r'<tr data-nummer="(\d+)"\s+data-status="(frei|belegt)">'
+    r'<li data-nummer="(\d+)"\s+data-status="(frei|belegt)"\s+'
+    r'class="slot slot-\2">'
 )
 
 
@@ -295,7 +303,7 @@ def test_tc112_leere_buchungsuebersicht(app: Flask) -> None:
     """TC-112 (REQ-05.1, UC-06 3a): keine eigenen Buchungen.
 
     Vorbedingung: Nur Nutzer B hat eine Buchung; A ist angemeldet.
-    Erwartet: 200, verständlicher Hinweis, keine Tabelle und kein
+    Erwartet: 200, verständlicher Hinweis, keine Buchungsliste und kein
     Stornieren-Formular.
     """
     _buchen(_angemeldeter_client(app, DEMO2), HALLE_NORD, 1, TAG)
@@ -305,7 +313,7 @@ def test_tc112_leere_buchungsuebersicht(app: Flask) -> None:
 
     html = antwort.get_data(as_text=True)
     assert antwort.status_code == HTTPStatus.OK
-    assert "Sie haben derzeit keine Buchungen." in html
+    assert "Du hast derzeit keine Buchungen." in html
     assert 'id="buchungen"' not in html
     assert "/stornieren" not in html
 

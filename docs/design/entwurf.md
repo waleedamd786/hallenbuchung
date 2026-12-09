@@ -408,8 +408,30 @@ Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortl
 - **Anforderungen:** REQ-02.3 bis REQ-02.5, AK-02.3 bis AK-02.7, UC-09. Der Ausschluss „Suche nach Postleitzahl“ im Abschnitt zu #71 galt nur für #71.
 - **Schnittstellen, kompatibel erweitert:** `HalleRepository.liste(stadt=None, plz=None)` und `HallenService.hallen_anzeigen(stadt, plz=None)`. Bisherige Aufrufe ohne Postleitzahl verhalten sich unverändert. Neu sind die Funktion `pruefe_postleitzahl` und die Ausnahme `UngueltigePostleitzahlError` in `fehler.py`. Das Klassendiagramm in §2 ist angepasst.
 - **Verantwortung:** Die fachliche Prüfung liegt im HallenService, nicht in der Route und nicht im Template. Das Suchfeld hat bewusst kein `pattern` und kein `maxlength`, damit jede ungültige Eingabe denselben deutschen Hinweis vom Server erhält. `SqliteHalleRepository.liste` setzt die WHERE-Klausel nur aus festen Textbausteinen zusammen; Stadt und Postleitzahl gehen ausschließlich als gebundene Parameter an SQLite. Datenmodell und Schema bleiben unverändert (vorhandene Spalte `plz`), eine Migration ist nicht nötig.
-- **Route und Oberfläche:** `GET /?stadt=…&plz=…`. Ungültige Eingabe: Status 400, Hinweis, keine Hallenliste. Gültige Eingabe ohne Treffer: Status 200 mit „Für Ihre Suche wurden keine Sporthallen gefunden.“. Das Suchfeld behält den Wert, aktive Filter werden genannt, „Filter zurücksetzen“ hebt beide Filter auf. Eingabefeld mit `inputmode="numeric"` und `autocomplete="postal-code"`. Ohne Postleitzahl bleibt der bisherige Hinweis für eine leere Stadtliste.
+- **Route und Oberfläche:** `GET /?stadt=…&plz=…`. Ungültige Eingabe: Status 400, Hinweis, keine Hallenliste. Gültige Eingabe ohne Treffer: Status 200 mit „Für Ihre Suche wurden keine Sporthallen gefunden.“ (seit #75: „Für deine Suche …“). Das Suchfeld behält den Wert, aktive Filter werden genannt, „Filter zurücksetzen“ hebt beide Filter auf. Eingabefeld mit `inputmode="numeric"` und `autocomplete="postal-code"`. Ohne Postleitzahl bleibt der bisherige Hinweis für eine leere Stadtliste.
 - **Nicht umgesetzt:** Umkreissuche, Standortbestimmung, Karten, externe Dienste, bundesweite Suche, weitere Hallen und umfassende Gestaltung.
 - **Nachweise:** TC-146 bis TC-171 und AT-07, siehe [Reviewprotokoll #73](../testing/reviewprotokoll-73.md).
+
+Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.
+
+**Nachträgliche Gestaltung: professionelles und responsives Webdesign (Issue #75, 07.–09.12.2026, vom Projektverantwortlichen beauftragt):**
+
+- **Grundlage:** [Gestaltungskonzept](gestaltungskonzept.md). Es ist eine Projektentscheidung, keine Interview- oder Lehrveranstaltungsvorgabe. Anforderungen und Klickweg (NFR-02) bleiben unverändert; die Hinweise aus REQ-02.4/02.5 sprechen die Nutzer jetzt mit „du“ an (R30-12).
+- **Statische Dateien:** Flask-Standardordner `src/hallenbuchung/static/`, eingebunden mit `url_for('static', …)`:
+  - `css/hallenbuchung.css`: ein Stylesheet, kein Framework, keine Webfonts;
+  - `img/logo.svg`, `img/sporthalle.svg` und `img/spielfeld.svg`: eigene SVG-Grafiken.
+- **Templates:**
+  - `base.html` bildet das Grundgerüst: Sprunglink, Hinweisleiste, Kopfzeile mit Navigation und Anmeldestatus, Inhaltsbereich mit Meldungen, Fußzeile.
+  - Neu ist `_symbole.html` (Jinja-Makro `symbol(name)` für Inline-SVG-Symbole, immer `aria-hidden`).
+  - Neu ist `nicht_gefunden.html` (deutsche 404-Seite).
+  - Übersicht, Zeitfenster und Meine Buchungen zeigen Karten bzw. Listen statt Tabellen (R71-06).
+  - Formulare, Felder, HTTP-Methoden und CSRF-Token sind unverändert.
+- **Routen (`routes.py`), ohne neue Schnittstellen:**
+  - Die Meldungskonstanten stehen in Du-Form.
+  - Die private Hilfsfunktion `_anzahl_reale_hallen(hallen) -> int` zählt die bereits geladenen Hallen mit PLZ für die Kennzahl der Startseite. Es gibt keine zusätzliche Datenbankabfrage, und es wird keine feste Zahl ins Template geschrieben (NFR-06).
+  - Neuer Fehlerhandler `nicht_gefunden` über `app_errorhandler(404)` (R30-13). Die fachliche 404-Antwort der Zeitfensterroute für eine unbekannte Halle bleibt unverändert.
+- **Hinweistext aus #71:** Die Hinweisleiste und die Fußzeile in `base.html` lauten jetzt: „Diese Anwendung ist ein Studienprojekt. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.“ Die Fußzeile ergänzt: „Die Hallenstandorte sind real, ausgenommen die als fiktiv gekennzeichneten Hallen ohne Anschrift.“
+- **Unverändert:** Datenmodell, Repositorys, Services, Methodensignaturen, Berechtigungsprüfung, Abhängigkeiten.
+- **Nachweise:** TC-172 bis TC-185 und AT-08, siehe [Reviewprotokoll #75](../testing/reviewprotokoll-75.md).
 
 Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.

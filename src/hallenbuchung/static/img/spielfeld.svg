@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" width="320" height="140" preserveAspectRatio="xMidYMid slice">
+  <!-- Dekorative Kartengrafik (#75): neutrales Hallenspielfeld in
+       Draufsicht. Stellt keine bestimmte reale Halle dar. Eigene
+       Zeichnung, 07.12.2026, mit KI-Unterstützung (Claude Code). -->
+  <rect width="320" height="140" fill="#E4EFEA"/>
+  <path d="M0 140 320 0V140z" fill="#D7E8E0"/>
+  <rect x="40" y="22" width="240" height="96" rx="4" fill="#2F8A6B"/>
+  <g fill="none" stroke="#E9F7F0" stroke-width="2.2">
+    <rect x="48" y="30" width="224" height="80" rx="2"/>
+    <path d="M160 30v80"/>
+    <circle cx="160" cy="70" r="14"/>
+    <path d="M48 46a24 24 0 0 1 0 48M272 46a24 24 0 0 0 0 48"/>
+    <path d="M48 58h12v24H48M272 58h-12v24h12"/>
+  </g>
+  <circle cx="160" cy="70" r="2.5" fill="#E9F7F0"/>
+  <g transform="translate(214 52)">
+    <circle r="9" fill="#F2B544" stroke="#103C31" stroke-width="1.6"/>
+    <path d="M-9 0h18M0-9v18M-6-6.5c3 3 3 10 0 13M6-6.5c-3 3-3 10 0 13"
+          fill="none" stroke="#103C31" stroke-width="1.2"/>
+  </g>
+</svg>

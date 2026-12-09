@@ -6,6 +6,8 @@
 
 **Ergänzung 07.12.2026 (#73, nachträgliche Erweiterung):** Postleitzahlsuche bei REQ-02 eingetragen: REQ-02.3 bis REQ-02.5, AK-02.3 bis AK-02.7 und UC-09 (exakte fünfstellige PLZ, kombinierbar mit dem Stadtfilter, serverseitige Prüfung, feste Hinweise). Die Erweiterung ist vom Projektverantwortlichen freigegeben und stammt nicht aus den Interviews oder einer Vorgabe der Lehrveranstaltung; REQ-02.1, REQ-02.2, AK-02.1 und AK-02.2 bleiben unverändert. Nachweise TC-146 bis TC-171 und AT-07 (automatisiert 10/10); NFR-01 zusätzlich für die PLZ-Suche (TC-171). Die menschliche Prüfung steht aus.
 
+**Ergänzung 09.12.2026 (#75, Gestaltung):** Professionelles und responsives Webdesign nach dem [Gestaltungskonzept](design/gestaltungskonzept.md). Das ist eine Projektentscheidung des Projektverantwortlichen und keine neue Anforderung. Die offenen Befunde R30-12 (Du-Ansprache; Wortlaut von REQ-02.4/02.5, AK-02.4/02.5 und UC-09 mit Änderungsvermerk angepasst), R30-13 (deutsche 404-Seite) und R71-06 (schmale Bildschirme) sind erledigt. Nachweise: TC-172 bis TC-185 und AT-08 (automatisiert 18/18); Regression AT-01, AT-04 bis AT-07 bestanden; NFR-02 weiterhin 3 Klicks, NFR-05 10/10 Zweige. Details im [Reviewprotokoll #75](testing/reviewprotokoll-75.md). Die menschliche Prüfung steht aus.
+
 **Ergänzung 07.12.2026 (#30, Abschlusskorrekturen):** Rückfrage vor dem Stornieren (R30-09, TC-129, AT-05 Schritte 6a/6b) bei REQ-05 eingetragen; vorbestehender HTTP-500-Fehler bei zu großen Pfad-IDs der Routen aus #28/#29 behoben (R30-03, TC-125 bis TC-128); R30-04 unter Bedingungen akzeptiert. 216/216 bestanden, automatisierter Browserlauf AT-05 13/13. Die menschliche Prüfung steht aus.
 
 ## 1. Zweck

@@ -21,6 +21,9 @@ Erstellt: 07.12.2026
 Bezug: REQ-02.1, REQ-02.2, REQ-03, REQ-04, REQ-05; NFR-06; ADR-01,
 ADR-02; Entwurf §5; Issue #71 (nachträgliche, vom
 Projektverantwortlichen freigegebene Erweiterung)
+Überarbeitet: 07.12.2026, Issue #75: Muster auf Hallenkarten und
+Zeitfensterliste umgestellt; Hinweis im Wortlaut von #75, die realen
+Standorte prüft TC-144 zusätzlich im Fußbereich.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #71. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -80,11 +83,14 @@ DEMO_HALLEN = [
 PLZ_MUSTER = re.compile(r"2\d{4}")
 HAUSNUMMER = re.compile(r"\d")
 
+# Wortlaut seit #75 (Hinweisleiste und Fußbereich); dass die
+# Standorte real sind (#71), nennt zusätzlich der Fußbereich.
 HINWEIS = (
-    "Diese Anwendung ist ein Studienprojekt. Die Hallenstandorte sind "
-    "real, die Verfügbarkeiten und Buchungen werden ausschließlich "
-    "simuliert."
+    "Diese Anwendung ist ein Studienprojekt. Verfügbarkeiten und "
+    "Buchungen werden ausschließlich simuliert. Es besteht keine "
+    "Kooperation mit den Hallenbetreibern."
 )
+HINWEIS_STANDORTE = "Die Hallenstandorte sind real"
 
 HEUTE = date(2026, 12, 10)
 FENSTER_18_19 = 2
@@ -95,13 +101,20 @@ NFR01_MESSUNGEN = 20
 ANZAHL_ZEITFENSTER = 5
 
 CSRF_FELD = re.compile(r'name="csrf_token" value="([^"]+)"')
+# Eine Hallenkarte der Übersicht (#75): Name, Stadt, PLZ, Adresse und
+# Link zu den Zeitfenstern, in dieser Reihenfolge und ohne Lücken.
 HALLENZEILE = re.compile(
-    r"<tr><td>([^<]*)</td><td>([^<]*)</td>\s*"
-    r"<td>([^<]*)</td><td>([^<]*)</td>\s*"
-    r'<td><a href="/hallen/(\d+)/zeitfenster"'
+    r'<h3 class="hallenkarte-name">([^<]*)</h3>\s*'
+    r'<dl class="hallenkarte-daten">\s*'
+    r"<div><dt>Stadt</dt><dd>([^<]*)</dd></div>\s*"
+    r"<div><dt>PLZ</dt><dd>([^<]*)</dd></div>\s*"
+    r"<div><dt>Adresse</dt><dd>([^<]*)</dd></div>\s*"
+    r'</dl>\s*<a class="knopf knopf-voll"\s+'
+    r'href="/hallen/(\d+)/zeitfenster"'
 )
 ZEITFENSTERZEILE = re.compile(
-    r'<tr data-nummer="(\d+)"\s+data-status="(frei|belegt)">'
+    r'<li data-nummer="(\d+)"\s+data-status="(frei|belegt)"\s+'
+    r'class="slot slot-\2">'
 )
 GEWAEHLTE_OPTION = re.compile(r'<option value="([^"]*)" selected>')
 
@@ -568,7 +581,7 @@ def test_tc144_hinweis_studienprojekt(app: Flask) -> None:
         html = " ".join(seite.get_data(as_text=True).split())
         assert seite.status_code == HTTPStatus.OK
         assert HINWEIS in html
-        assert "keine Kooperation mit den Hallenbetreibern" in html
+        assert HINWEIS_STANDORTE in html
 
 
 def test_tc145_nfr01_uebersicht_mit_allen_hallen(app: Flask) -> None:

@@ -29,6 +29,16 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Integrationstests TC-130 bis TC-145 (Startdaten, Eindeutigkeit, PLZ und Adresse, neue und bestehende Datenbank, Stadtfilter, Zeitfenster, Buchen und Stornieren realer Hallen, Hinweis, NFR-01 der Übersicht); Akzeptanztest AT-06 (automatisierter Browserlauf 8/8, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-71.md` (#71).
 - Postleitzahlsuche in der Hallenübersicht (REQ-02.3 bis REQ-02.5, UC-09): Suchfeld „Postleitzahl“ mit Platzhalter „z. B. 25746“ und Ziffernblock auf Smartphones; exakte Suche nach genau fünf Ziffern als Zeichenkette (führende Nullen bleiben erhalten), Randleerzeichen werden entfernt, leeres Feld filtert nicht; kombinierbar mit dem Stadtfilter (UND); Hinweise „Bitte geben Sie eine gültige fünfstellige Postleitzahl ein.“ (Status 400) und „Für Ihre Suche wurden keine Sporthallen gefunden.“; aktive Filter werden angezeigt, „Filter zurücksetzen“ hebt beide auf. Neu: `pruefe_postleitzahl`, `UngueltigePostleitzahlError`. Nachträgliche, vom Projektverantwortlichen freigegebene Erweiterung (#73).
 - Unit-Tests TC-146 bis TC-153 und Integrationstests TC-154 bis TC-171 (Prüfregel, Repository mit echter SQLite-Datenbank, Übersicht, Kombination, Zurücksetzen, Buchen und Stornieren nach der Suche, NFR-01); Akzeptanztest AT-07 (automatisierter Browserlauf 10/10, menschliche Ausführung offen); Reviewprotokoll `docs/testing/reviewprotokoll-73.md` (#73).
+- Professionelles und responsives Webdesign (#75), nach dem [Gestaltungskonzept](docs/design/gestaltungskonzept.md):
+  - zentrales Stylesheet `static/css/hallenbuchung.css` ohne Framework, CDN oder Webfonts;
+  - eigenes Logo (auch Favicon) und eigene SVG-Grafiken;
+  - Symbol-Makro `_symbole.html`;
+  - Einstiegsbereich mit Kennzahlen aus den Daten, Suchkarte, Trefferzahl und Filterchips; Hallenkarten statt Tabelle;
+  - Datums-Chips; Zeitfenster mit Status als Text und Symbol; Buchungskarten; zentrierte Anmeldekarte;
+  - Sprunglink, sichtbarer Fokus und Hinweisleiste auf jeder Seite;
+  - Raster mit 1/2/3 Spalten ab 320 px ohne waagerechtes Scrollen.
+- Eigene deutsche 404-Seite `nicht_gefunden.html` über einen App-weiten Fehlerhandler; der Status bleibt 404 (R30-13).
+- Integrationstests TC-172 bis TC-185 (19 Ausführungen); Akzeptanztest AT-08 (automatisierter Browserlauf 18/18, menschliche Ausführung offen); Reviewprotokoll #75.
 
 ### Geändert
 
@@ -60,6 +70,10 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - `HalleRepository.liste` und `HallenService.hallen_anzeigen` um den optionalen Parameter `plz` erweitert; bisherige Aufrufe verhalten sich unverändert. `SqliteHalleRepository.liste` setzt den Filter aus festen SQL-Bausteinen mit gebundenen Parametern zusammen. Keine Schemaänderung (#73).
 - Anforderungen um REQ-02.3 bis REQ-02.5 und AK-02.3 bis AK-02.7 ergänzt, Use Case UC-09, Klassendiagramm und Traceability aktualisiert; bestehende IDs unverändert. Testattrappen von `HalleRepository` an die erweiterte Signatur angepasst, Orakel unverändert (#73).
 - Use-Case-Diagramm um UC-09 mit Assoziation zum Besucher und «extend» zu UC-02 ergänzt; bearbeitbare draw.io-Quelle `docs/requirements/use-cases.drawio` hinterlegt (R73-08). Nachuntersuchung der nicht erkannten Mutation M42 dokumentiert; kein zusätzlicher Test (R73-05, #73).
+- Oberfläche durchgehend in Du-Form (R30-12), einschließlich der Meldungen beim Buchen, Stornieren, zur Anmeldung und zur Postleitzahlsuche (jetzt „Bitte gib eine gültige fünfstellige Postleitzahl ein.“ und „Für deine Suche wurden keine Sporthallen gefunden.“). REQ-02.4/02.5, AK-02.4/02.5 und UC-09 mit Änderungsvermerk angepasst, fachlich unverändert (#75).
+- Hinweis zum Studienprojekt als Hinweisleiste oben und vollständig in der Fußzeile; Inhalt wie in #71 (#75).
+- Zeitfensterseite mit dem Hallennamen im Seitentitel (#75).
+- Bestandstests: Selektoren an die Karten- und Listenstruktur angepasst, Wortlaute an die Du-Form; Orakel gleich streng, kein Test entfernt (#75).
 
 ### Behoben
 

@@ -28,6 +28,8 @@ AK-04.7)
 Überarbeitet: 07.12.2026, Issue #30: TC-127 und TC-128 für zu große
 Hallen-IDs und Zeitfensternummern (R30-03, vorbestehender Fehler aus
 #29)
+Überarbeitet: 07.12.2026, Issue #75: Muster auf die Zeitfensterliste
+umgestellt; Testorakel unverändert.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach den Arbeitsaufträgen zu #29. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -100,7 +102,8 @@ WIEDERHOLUNGEN = 30
 
 CSRF_FELD = re.compile(r'name="csrf_token" value="([^"]+)"')
 ZEILE = re.compile(
-    r'<tr data-nummer="(\d+)"\s+data-status="(frei|belegt)">'
+    r'<li data-nummer="(\d+)"\s+data-status="(frei|belegt)"\s+'
+    r'class="slot slot-\2">'
 )
 BUCHEN_FORMULAR = re.compile(
     r'<form method="post"\s+action="/hallen/(\d+)/zeitfenster/(\d+)/buchen"'
