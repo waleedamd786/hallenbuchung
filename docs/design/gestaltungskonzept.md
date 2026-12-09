@@ -80,7 +80,7 @@ Bewusst keine Fotos realer Hallen: Rechte und Aktualität wären nicht gesichert
 | Knöpfe | `.knopf`, `.knopf-zweit`, `.knopf-gefahr`, `.knopf-voll` | Primäraktion, Nebenaktion, Stornieren, volle Breite |
 | Karten | `.karte`, `.hallenkarte`, `.buchungskarte`, `.suchkarte` | Gruppierte Inhalte mit Schatten und Radius |
 | Hinweise | `.hinweis-erfolg`, `.hinweis-fehler`, `.hinweis-info` | Rückmeldungen mit Symbol und Rolle (`status`/`alert`) |
-| Abzeichen | `.abzeichen` | z. B. „Demo-Halle“ |
+| Abzeichen | `.abzeichen` | z. B. „Demo-Halle“; seit 09.12.2026 nur bei Demo-Hallen aus Altbeständen, in den regulären Startdaten nicht mehr sichtbar |
 | Leerzustand | `.leerzustand` | Keine Treffer, keine Buchungen |
 | Zeitfenster | `.slot`, `.slot-frei`, `.slot-belegt`, `.status` | Zeitfensterliste mit Text und Symbol |
 
@@ -137,3 +137,5 @@ Die Anwendung duzt durchgehend: Überschriften, Hinweise, Fehlermeldungen und di
 | G-4 | Kopfzeile erst ab 40rem fixiert | Auf kleinen Bildschirmen nahm die fixierte Kopfzeile zu viel Höhe ein (R75-01) |
 | G-5 | Eigene SVG-Grafiken statt Fotos | Keine Rechte- und Kooperationsfragen; geringe Dateigröße |
 | G-6 | 404-Handler auf App-Ebene | Deutsche Seite auch für Adressen außerhalb des Blueprints (R30-13); die fachliche 404 „Halle nicht gefunden“ bleibt unverändert (TC-181) |
+| G-7 | Einstiegsgrafik auch auf Smartphones laden (R75-08) | Vom Projektverantwortlichen am 09.12.2026 akzeptiert: 3,3 KB, keine Fremdanfrage, NFR-01 eingehalten |
+| G-8 | Rückfrage vor dem Stornieren als JavaScript-Dialog (R75-07, R30-14) | Vom Projektverantwortlichen am 09.12.2026 als bekannte Einschränkung akzeptiert. Ohne JavaScript entfällt nur die Rückfrage; Anmeldung, CSRF-Token und Eigentümerprüfung prüft der Server unabhängig davon |

@@ -31,6 +31,7 @@ from http import HTTPStatus
 from pathlib import Path
 
 import pytest
+from demo_hallen import fuege_demo_hallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 
@@ -88,13 +89,20 @@ NFR01_MESSUNGEN = 20
 
 @pytest.fixture
 def app(tmp_path: Path) -> Flask:
-    """Erzeuge die Anwendung mit isolierter Testdatenbank."""
-    return create_app(
+    """Erzeuge die Anwendung mit isolierter Testdatenbank.
+
+    Die Testdatenbank erhält zusätzlich die drei fiktiven Demo-Hallen
+    (seit #75 nicht mehr in den Startdaten), mit denen die Testfälle
+    unverändert prüfen.
+    """
+    app = create_app(
         {
             "SECRET_KEY": TEST_SECRET_KEY,
             "DATENBANK": str(tmp_path / "hallenbuchung.db"),
         }
     )
+    fuege_demo_hallen_ein(app.config["DATENBANK"])
+    return app
 
 
 @pytest.fixture

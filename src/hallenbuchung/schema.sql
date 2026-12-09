@@ -1,5 +1,5 @@
--- Modul schema.sql: Tabellen, Integritätsregeln und Demo-Startdaten
--- von HallenBuchung (SQLite).
+-- Modul schema.sql: Tabellen, Integritätsregeln und Startdaten von
+-- HallenBuchung (SQLite).
 --
 -- Autor: waleedamd786 (Projektverantwortlicher)
 -- Erstellt: 03.12.2026 (Commit 75d448c)
@@ -8,7 +8,10 @@
 -- 07.12.2026, Issue #71: Postleitzahl und Adresse je Halle, eindeutige
 -- Kombination aus Name und Stadt, 30 reale Hallenstandorte
 -- (nachträgliche, vom Projektverantwortlichen freigegebene
--- Erweiterung; Quellen in docs/requirements/hallendaten-quellen.md)
+-- Erweiterung; Quellen in docs/requirements/hallendaten-quellen.md);
+-- 09.12.2026, Issue #75: die drei fiktiven Demo-Hallen sind nicht
+-- mehr Teil der Startdaten (Entscheidung des Projektverantwortlichen);
+-- bestehende Datenbanken bereinigt initialisiere_datenbank.
 -- Bezug: REQ-01 bis REQ-05; NFR-03, NFR-04, NFR-06;
 -- ADR-02, ADR-03; Entwurf §5; Issues #25, #31
 -- KI-Unterstützung: ChatGPT beim Schema; Claude Code (Opus) beim
@@ -27,8 +30,10 @@ CREATE TABLE IF NOT EXISTS nutzer (
     passwort_hash TEXT NOT NULL
 );
 
--- plz und adresse kamen mit #71 hinzu und sind nur für die fiktiven
--- Demo-Hallen leer. Für Datenbanken von vor #71 ergänzt
+-- plz und adresse kamen mit #71 hinzu. Leer sind sie nur bei den
+-- früheren fiktiven Demo-Hallen, die seit #75 nicht mehr zu den
+-- Startdaten gehören, aber in älteren Datenbanken noch vorkommen.
+-- Für Datenbanken von vor #71 ergänzt
 -- initialisiere_datenbank (datenbank.py) dieselben Spalten per
 -- ALTER TABLE, bevor dieses Skript läuft; die Definitionen müssen
 -- deshalb dort gleich lauten (geprüft durch einen Test).
@@ -83,12 +88,9 @@ CREATE TABLE IF NOT EXISTS buchung (
     UNIQUE (halle_id, datum, zeitfenster_nummer)
 );
 
--- Demo-Startdaten (Entwurf §5.2): drei Hallen in zwei Städten.
-INSERT INTO halle (id, name, stadt) VALUES
-    (1, 'Demo-Halle Nord', 'Flensburg'),
-    (2, 'Demo-Halle Süd', 'Flensburg'),
-    (3, 'Demo-Halle West', 'Heide')
-ON CONFLICT(id) DO NOTHING;
+-- Die IDs 1 bis 3 gehörten bis #75 den fiktiven Demo-Hallen und
+-- bleiben frei, damit alte Buchungen nie einer anderen Halle
+-- zugeordnet werden (Entwurf §5.2).
 
 -- 30 reale Sporthallen in Schleswig-Holstein (Issue #71), geprüft am
 -- 07.12.2026; Quelle je Halle in docs/requirements/

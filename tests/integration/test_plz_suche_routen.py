@@ -23,6 +23,11 @@ NFR-01; ADR-01, ADR-02; Issue #73 (nachträgliche, vom
 Projektverantwortlichen freigegebene Erweiterung)
 Überarbeitet: 07.12.2026, Issue #75: Muster auf Hallenkarten und
 Zeitfensterliste umgestellt; Testorakel unverändert.
+Überarbeitet: 09.12.2026, Issue #75: Die Startdaten enthalten nur noch
+die 30 realen Hallen (Entscheidung des Projektverantwortlichen).
+TC-169 erwartet deshalb 30 statt 33 Hallen; TC-165 und TC-168 legen
+die Demo-Hallen in ihrer Testdatenbank an, damit sie weiterhin
+prüfen, dass Hallen ohne Postleitzahl ohne PLZ-Filter erscheinen.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #73. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -36,6 +41,7 @@ from http import HTTPStatus
 from pathlib import Path
 
 import pytest
+from demo_hallen import fuege_demo_hallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
@@ -68,7 +74,8 @@ PLZ_KIEL = "24118"
 PLZ_RENDSBURG = "24768"
 # Gültig aufgebaut, aber in den Startdaten nicht vorhanden.
 PLZ_OHNE_TREFFER = "99999"
-ANZAHL_HALLEN = 33
+# Seit #75 regulär nur die 30 realen Hallen (vorher 33 mit Demo-Hallen).
+ANZAHL_HALLEN = 30
 DEMO_HALLEN_IDS = {"1", "2", "3"}
 
 # Synthetische Halle nur für die Testdatenbank (führende Null).
@@ -411,15 +418,17 @@ def test_tc165_leeres_feld_ohne_filter(app: Flask, eingabe: str) -> None:
     """TC-165 (REQ-02.4, AK-02.3): leeres Feld bedeutet kein Filter.
 
     Erwartet: Status 200, alle Hallen einschließlich der Demo-Hallen,
-    kein Hinweis und kein aktiver PLZ-Filter.
+    kein Hinweis und kein aktiver PLZ-Filter. Seit #75 legt der Test
+    die Demo-Hallen selbst in seiner Testdatenbank an.
     """
+    fuege_demo_hallen_ein(app.config["DATENBANK"])
     antwort = app.test_client().get("/", query_string={"plz": eingabe})
     html = antwort.get_data(as_text=True)
     zeilen = HALLENZEILE.findall(html)
 
     assert antwort.status_code == HTTPStatus.OK
     assert len(zeilen) == len(_hallen_sql(app.config["DATENBANK"]))
-    assert len(zeilen) == ANZAHL_HALLEN
+    assert len(zeilen) == ANZAHL_HALLEN + len(DEMO_HALLEN_IDS)
     assert DEMO_HALLEN_IDS.issubset(zeile[4] for zeile in zeilen)
     assert MELDUNG_UNGUELTIGE_PLZ not in html
     assert "Gefiltert nach Postleitzahl" not in html
@@ -463,8 +472,10 @@ def test_tc168_stadtfilter_unveraendert(app: Flask) -> None:
 
     Erwartet: Ohne PLZ filtert die Übersicht wie bisher nach Stadt,
     Demo-Hallen der Stadt eingeschlossen; kein PLZ-Filter aktiv.
+    Seit #75 legt der Test die Demo-Hallen selbst an.
     """
     db = app.config["DATENBANK"]
+    fuege_demo_hallen_ein(db)
     html = app.test_client().get("/?stadt=Heide").get_data(as_text=True)
     erwartet = [str(h[0]) for h in _hallen_sql(db) if h[2] == "Heide"]
 
@@ -478,7 +489,8 @@ def test_tc169_filter_zuruecksetzen(app: Flask) -> None:
     """TC-169 (REQ-02.3, AK-02.7): Zurücksetzen hebt beide Filter auf.
 
     Erwartet: Der Link führt zur ungefilterten Übersicht mit allen
-    Hallen, leerem Suchfeld und ohne aktiven Filter.
+    Hallen (seit #75 die 30 realen), leerem Suchfeld und ohne
+    aktiven Filter.
     """
     client = app.test_client()
     gefiltert = client.get(

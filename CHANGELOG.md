@@ -39,6 +39,8 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
   - Raster mit 1/2/3 Spalten ab 320 px ohne waagerechtes Scrollen.
 - Eigene deutsche 404-Seite `nicht_gefunden.html` über einen App-weiten Fehlerhandler; der Status bleibt 404 (R30-13).
 - Integrationstests TC-172 bis TC-185 (19 Ausführungen); Akzeptanztest AT-08 (automatisierter Browserlauf 18/18, menschliche Ausführung offen); Reviewprotokoll #75.
+- Bereinigung bestehender Datenbanken: `initialisiere_datenbank()` entfernt die drei fiktiven Demo-Hallen, sofern keine Buchung auf sie verweist (`_entferne_demo_hallen`, #75).
+- Integrationstests TC-186 bis TC-193 (12 Ausführungen) und Testhelfer `tests/integration/demo_hallen.py`; automatisierte Abschlussläufe AT-01 bis AT-08 ohne Abweichung (#75).
 
 ### Geändert
 
@@ -74,6 +76,10 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Hinweis zum Studienprojekt als Hinweisleiste oben und vollständig in der Fußzeile; Inhalt wie in #71 (#75).
 - Zeitfensterseite mit dem Hallennamen im Seitentitel (#75).
 - Bestandstests: Selektoren an die Karten- und Listenstruktur angepasst, Wortlaute an die Du-Form; Orakel gleich streng, kein Test entfernt (#75).
+- Startdaten ohne die drei fiktiven Demo-Hallen; die Übersicht zeigt nur noch die 30 realen Hallen. Das ist eine nachträgliche Entscheidung des Projektverantwortlichen, die Anforderungen sind im Wortlaut unverändert (#75).
+- Bestandstests legen Demo-Hallen bei Bedarf selbst in ihrer isolierten Datenbank an; die erwartete Hallenzahl ist jetzt 30 statt 33 (#75).
+- Akzeptanztests AT-02 und AT-03: veraltete Orakel aus der Zeit vor #71/#73 nachvollziehbar an die aktuellen Daten angepasst, ohne Schritte zu streichen (#75).
+- R75-07 (Rückfrage per JavaScript) als bekannte Einschränkung und R75-08 (Einstiegsgrafik auf Smartphones) vom Projektverantwortlichen akzeptiert (#75).
 
 ### Behoben
 

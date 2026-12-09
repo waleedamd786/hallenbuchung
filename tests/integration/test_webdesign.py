@@ -24,6 +24,9 @@ ADR-01; Issue #75
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #75. Prüfung durch den
 Projektverantwortlichen steht aus.
+Überarbeitet: 09.12.2026, Issue #75: Seitenaufrufe und Buchungen
+nutzen eine reale Halle, weil die Startdaten keine Demo-Hallen mehr
+enthalten; Testorakel unverändert.
 """
 
 import re
@@ -55,6 +58,9 @@ HEUTE = date(2026, 12, 10)
 FENSTER_18_19 = 2
 PLZ_HEIDE = "25746"
 PLZ_OHNE_HALLE = "99999"
+# Reale Halle der Startdaten (Dreifeldhalle Altes Gymnasium,
+# Flensburg); seit #75 gibt es regulär keine Demo-Halle mehr.
+HALLE = 4
 # Fünf Zeitfenster laut Startdaten (Entwurf §5.2); die Anzahl prüft
 # TC-182 nur als Vorbedingung, die Zeiten selbst kommen aus den Daten.
 ANZAHL_ZEITFENSTER = 5
@@ -181,6 +187,7 @@ def _seiten(app: Flask) -> dict[str, str]:
     gast = app.test_client()
     nutzer = _angemeldeter_client(app)
     tag = HEUTE.isoformat()
+    zeitfenster = f"/hallen/{HALLE}/zeitfenster"
     seiten = {
         "start": gast.get("/"),
         "plz-ungueltig": gast.get("/?plz=2574"),
@@ -194,15 +201,15 @@ def _seiten(app: Flask) -> dict[str, str]:
                 "passwort": "falsch",
             },
         ),
-        "zeitfenster-gast": gast.get(f"/hallen/1/zeitfenster?datum={tag}"),
-        "zeitfenster-ohne-datum": gast.get("/hallen/1/zeitfenster"),
+        "zeitfenster-gast": gast.get(f"{zeitfenster}?datum={tag}"),
+        "zeitfenster-ohne-datum": gast.get(zeitfenster),
         "buchungen-leer": nutzer.get("/buchungen"),
         "nicht-gefunden": gast.get("/gibt-es-nicht"),
     }
     html = {name: antwort.get_data(as_text=True)
             for name, antwort in seiten.items()}
-    html["gebucht"] = _folge(nutzer, _buchen(nutzer, 1, FENSTER_18_19))
-    html["belegt"] = _folge(nutzer, _buchen(nutzer, 1, FENSTER_18_19))
+    html["gebucht"] = _folge(nutzer, _buchen(nutzer, HALLE, FENSTER_18_19))
+    html["belegt"] = _folge(nutzer, _buchen(nutzer, HALLE, FENSTER_18_19))
     html["buchungen"] = nutzer.get("/buchungen").get_data(as_text=True)
     buchung_id = re.findall(r'data-buchung-id="(\d+)"', html["buchungen"])[0]
     stornieren = f"/buchungen/{buchung_id}/stornieren"
@@ -320,7 +327,8 @@ def test_tc175_hallenkarten_vollstaendig(app: Flask) -> None:
     der Datenbank genau eine Karte in derselben Reihenfolge, mit Name,
     Stadt und Link zu ihren Zeitfenstern. Genau die Hallen ohne
     Postleitzahl sind als „Demo-Halle“ gekennzeichnet; reale Hallen
-    zeigen Postleitzahl und Adresse.
+    zeigen Postleitzahl und Adresse. Seit #75 enthält die reguläre
+    Datenbank nur reale Hallen; die Kennzeichnung prüft TC-140.
     """
     hallen = _hallen_sql(app.config["DATENBANK"])
 
@@ -495,15 +503,16 @@ def test_tc181_andere_fehlerarten_unveraendert(app: Flask) -> None:
 def test_tc182_status_als_text_und_symbol(app: Flask) -> None:
     """TC-182 (#75, REQ-03.2, REQ-04.1): Status nicht nur über Farbe.
 
-    Vorbedingung: 18 bis 19 Uhr in Halle 1 am Szenariotag gebucht.
+    Vorbedingung: 18 bis 19 Uhr in Halle ``HALLE`` am Szenariotag
+    gebucht.
     Erwartet: Jedes freie Zeitfenster zeigt den Text „Frei“, jedes
     belegte den Text „Belegt“, jeweils mit Symbol. Angemeldete sehen
     genau bei freien Zeitfenstern einen Buchen-Button; belegte haben
     keinen. Gäste sehen keinen Button, aber den Anmeldehinweis.
     """
     nutzer = _angemeldeter_client(app)
-    _buchen(nutzer, 1, FENSTER_18_19)
-    pfad = f"/hallen/1/zeitfenster?datum={HEUTE.isoformat()}"
+    _buchen(nutzer, HALLE, FENSTER_18_19)
+    pfad = f"/hallen/{HALLE}/zeitfenster?datum={HEUTE.isoformat()}"
 
     ansicht_nutzer = nutzer.get(pfad).get_data(as_text=True)
     ansicht_gast = app.test_client().get(pfad).get_data(as_text=True)
@@ -554,10 +563,10 @@ def test_tc184_formulare_behalten_sicherheitsmerkmale(app: Flask) -> None:
     Nutzer-ID oder einen Passwort-Hash.
     """
     nutzer = _angemeldeter_client(app)
-    _buchen(nutzer, 1, FENSTER_18_19)
+    _buchen(nutzer, HALLE, FENSTER_18_19)
     seiten = [
         app.test_client().get("/anmelden"),
-        nutzer.get(f"/hallen/1/zeitfenster?datum={HEUTE.isoformat()}"),
+        nutzer.get(f"/hallen/{HALLE}/zeitfenster?datum={HEUTE.isoformat()}"),
         nutzer.get("/buchungen"),
     ]
 

@@ -306,3 +306,17 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Port:** Prüfungen liefen auf Port 5070; ein Server des Nutzers auf Port 5000 wurde nicht beendet.
 - **Skriptfehler:** Beim Erstellen von Hilfsskripten im Scratchpad veränderte die Shell erneut Backslashes in regulären Ausdrücken. Das wurde vor jedem Testlauf korrigiert und im Diff geprüft.
 - **Ergebnisse:** Alle stammen aus tatsächlichen Läufen. Ausstehend sind die persönliche Testausführung, die menschliche Quellcodeprüfung, die menschliche Ausführung von AT-08 (einschließlich Smartphone, Tablet und Tastatur) und der GitHub-Actions-Lauf nach dem Push.
+
+**Abschlusskorrektur zu #75 (09.12.2026):**
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 09.12.2026 | `schema.sql`, `repositories/datenbank.py` (`DEMO_HALLEN`, `_entferne_demo_hallen`), `tests/integration/demo_hallen.py`, `tests/integration/test_demo_hallen_entfernt.py` (TC-186 bis TC-193), angepasste Fixtures und Orakel in acht Integrationstestdateien | Claude Code (Opus): Implementierung, Tests, Mutationen M65 bis M71; Ruff ohne Befunde; pytest 328 passed, 474/474 Anweisungen, 64/64 Zweige; NFR-05 10/10 | Demo-Hallen aus den Startdaten entfernen, ohne vorhandene Buchungen unkontrolliert zu löschen; keine unnötige Schemaänderung; Konflikte melden | Menschliche Quellcodeprüfung ausstehend |
+| 09.12.2026 | Skripte der automatisierten Akzeptanztests (Scratchpad), `akzeptanztests.md` | Claude Code (Opus): Ursachenanalyse AT-02/AT-03, Anpassung veralteter Orakel, Abschlussläufe AT-01 bis AT-08 (alle ohne Abweichung), 68 Bildschirmfotos | Ursachen trennen (veraltetes Orakel oder echter Fehler), keine Schritte streichen oder abschwächen | Menschliche Ausführung der Akzeptanztests ausstehend |
+| 09.12.2026 | Anforderungen (Änderungsvermerk), Entwurf §5.2, Gestaltungskonzept (G-7, G-8), Traceability, Testfälle 3.11, Reviewprotokoll #75 Abschnitt 8, Reviewprotokoll #30 (Status R30-14), READMEs, CHANGELOG, Quellenverzeichnis, diese Datei | Claude Code (Opus): dritter KI-Reviewdurchgang (R75-09 bis R75-12) und Dokumentation | Entfernen als spätere, freigegebene Projektentscheidung dokumentieren; historische Stände nicht verfälschen | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise zur Abschlusskorrektur:**
+- **Konflikt gemeldet:** Eine Demo-Halle mit Buchungen in einer bestehenden Datenbank bleibt erhalten und bis zum Start ohne Buchungen buchbar (R75-09). Das wurde nicht eigenmächtig über eine neue Fachregel oder Schemaänderung gelöst.
+- **Orakel:** AT-02 und AT-03 wichen wegen veralteter Erwartungen ab. Es gab keinen Fehler der Anwendung. Die Begründung je Schritt steht in `akzeptanztests.md`. Historische Läufe und Testtabellen wurden nicht rückwirkend geändert.
+- **Port:** Prüfungen liefen auf den Ports 5058, 5059 und 5070. Ein Server des Nutzers auf Port 5000 wurde nicht beendet.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht. Alle bisher ausstehenden menschlichen Prüfungen bleiben offen.

@@ -45,7 +45,7 @@ Stand 07.12.2026 (#71): Auf dem Branch `reale-hallendaten` enthalten die Startda
 
 Stand 07.12.2026 (#73): Auf dem Branch `plz-suche` lässt sich die Hallenübersicht zusätzlich nach einer exakten fünfstelligen Postleitzahl filtern, auch zusammen mit dem Stadtfilter (z. B. `/?plz=25746` oder `/?stadt=Kiel&plz=24118`). Ungültige Eingaben werden mit einem Hinweis abgelehnt; „Filter zurücksetzen“ hebt beide Filter auf. Auch diese nachträgliche Erweiterung hat der Projektverantwortliche freigegeben. 297 automatisierte Testfälle bestehen.
 
-Stand 09.12.2026 (#75): Auf dem Branch `professionelles-webdesign` hat die Anwendung ein durchgehendes, responsives Erscheinungsbild: eigenes Logo, Hallenkarten statt Tabelle, Datums-Chips, Zeitfenster mit Status als Text und Symbol, Buchungskarten, eine deutsche 404-Seite und durchgehende Du-Ansprache. Grundlage ist das [Gestaltungskonzept](docs/design/gestaltungskonzept.md), eine Projektentscheidung des Projektverantwortlichen. Funktionen, Formulare und Sicherheitsmechanismen sind unverändert. Es gibt keine Frameworks, kein CDN und keine Webfonts. Die menschliche Prüfung steht aus.
+Stand 09.12.2026 (#75): Auf dem Branch `professionelles-webdesign` hat die Anwendung ein durchgehendes, responsives Erscheinungsbild: eigenes Logo, Hallenkarten statt Tabelle, Datums-Chips, Zeitfenster mit Status als Text und Symbol, Buchungskarten, eine deutsche 404-Seite und durchgehende Du-Ansprache. Grundlage ist das [Gestaltungskonzept](docs/design/gestaltungskonzept.md), eine Projektentscheidung des Projektverantwortlichen. Funktionen, Formulare und Sicherheitsmechanismen sind unverändert. Es gibt keine Frameworks, kein CDN und keine Webfonts. Die menschliche Prüfung steht aus. Zum Abschluss von #75 wurden die fiktiven Demo-Hallen aus den Startdaten entfernt; die Übersicht zeigt nur noch die 30 realen Hallen. Die automatisierten Akzeptanztests AT-01 bis AT-08 laufen ohne Abweichung; insgesamt 328 Testausführungen.
 
 ## Installation und Start
 Lauffähig sind die Anmeldung, die Hallenübersicht mit Stadt- und Postleitzahlfilter, die Zeitfensteransicht, das Buchen und die Verwaltung eigener Buchungen mit Stornieren (Stand 09.12.2026, Windows, Python 3.12.10).
@@ -75,11 +75,13 @@ Danach im Browser `http://127.0.0.1:5000/` öffnen: Die Startseite zeigt die Hal
 
 ### Hallendaten und Hinweis auf das Studienprojekt
 
-Neben drei fiktiven Demo-Hallen enthält die Anwendung 30 reale Sporthallen in Flensburg, Heide, Husum, Kiel, Rendsburg und Neumünster. Name, Postleitzahl und Adresse stammen aus öffentlich abrufbaren Quellen ([Quellenverzeichnis](docs/requirements/hallendaten-quellen.md), Stand 07.12.2026).
+Die Anwendung enthält 30 reale Sporthallen in Flensburg, Heide, Husum, Kiel, Rendsburg und Neumünster. Die drei fiktiven Demo-Hallen früherer Stände sind seit dem 09.12.2026 auf Entscheidung des Projektverantwortlichen entfernt (#75). Name, Postleitzahl und Adresse stammen aus öffentlich abrufbaren Quellen ([Quellenverzeichnis](docs/requirements/hallendaten-quellen.md), Stand 07.12.2026).
 
 **Diese Anwendung ist ein Studienprojekt. Die Hallenstandorte sind real, die Verfügbarkeiten und Buchungen werden ausschließlich simuliert.** Es besteht keine Kooperation mit den Hallenbetreibern; Buchungen in der Anwendung reservieren keine echte Halle. Die Anwendung zeigt diesen Hinweis auf jeder Seite oben als Hinweisleiste und unten in der Fußzeile.
 
 Eine bereits vorhandene lokale Datenbank wird beim nächsten Start automatisch um Postleitzahl, Adresse und die realen Hallen ergänzt. Vorhandene Buchungen bleiben dabei erhalten. Ein laufender Server zeigt die Änderung erst nach einem Neustart.
+
+Seit #75 entfernt der nächste Start aus einer vorhandenen lokalen Datenbank die drei Demo-Hallen automatisch, sofern zu ihnen keine Buchung gespeichert ist. Eine Demo-Halle mit Buchungen bleibt mit diesen Buchungen erhalten, bis die Buchungen storniert sind; nichts wird ungefragt gelöscht.
 
 Hinweis: Lokale SQLite-Datenbanken aus Versionen vor dem 04.12.2026 enthalten weder die Datumsprüfung noch die aktuellen Demo-Hashes. Sie sollten gelöscht und neu angelegt werden.
 

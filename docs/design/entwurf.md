@@ -295,6 +295,14 @@ Vorgesehen sind drei Hallen in zwei Städten, zwei vorhandene Testkonten mit Pas
 
 **Aktualisierung bestehender Datenbanken (#71):** `initialisiere_datenbank()` ergänzt in einer Tabelle `halle` von vor #71 zuerst die fehlenden Spalten `plz` und `adresse` per `ALTER TABLE … ADD COLUMN` mit denselben Regeln wie in `schema.sql` (Konstante `HALLE_NEUE_SPALTEN` in `repositories/datenbank.py`) und führt danach das unveränderte idempotente Schema-Skript aus. Dieses legt den eindeutigen Index an und fügt die realen Hallen mit `ON CONFLICT(id) DO NOTHING` ein. Vorhandene Hallen, Nutzer, Zeitfenster und Buchungen werden weder gelöscht noch verändert; wiederholtes Ausführen erzeugt keine Duplikate. Eine spätere Korrektur einer realen Halle in `schema.sql` erreicht bestehende Datenbanken deshalb nicht automatisch; sie bräuchte eine eigene, freigegebene Aktualisierung.
 
+**Entfernen der Demo-Hallen (09.12.2026, Abschlusskorrektur zu #75):** Auf Entscheidung des Projektverantwortlichen enthalten die Startdaten nur noch die 30 realen Hallen. Der erste Satz dieses Abschnitts und der Satz zu den Demo-Hallen beschreiben den Stand bis dahin.
+- `schema.sql` fügt die Demo-Hallen nicht mehr ein. Die IDs 1 bis 3 werden nicht neu vergeben, damit eine alte Buchung nie einer anderen Halle zugeordnet wird.
+- `initialisiere_datenbank()` ruft nach dem Schema-Skript die private Funktion `_entferne_demo_hallen()` auf (Konstante `DEMO_HALLEN` in `repositories/datenbank.py`). In derselben Transaktion löscht sie eine Halle nur, wenn ID, Name und Stadt genau einer Demo-Halle entsprechen, PLZ und Adresse leer sind und **keine Buchung** auf sie verweist. Die Anweisung ist parametrisiert.
+- Bestehende Datenbanken ohne Buchungen für Demo-Hallen verlieren die drei Demo-Hallen beim nächsten Start. Hat eine Demo-Halle Buchungen, bleiben Halle und Buchungen erhalten: Die Buchung erscheint unter „Meine Buchungen“ und lässt sich stornieren. Bei einem späteren Start ohne Buchung wird die Halle entfernt. Es geht keine Buchung verloren.
+- Grenze (R75-09): Bis dahin bleibt eine solche Halle in der Übersicht sichtbar und buchbar. Sie vollständig zu sperren hätte eine Fachregel im BuchungService oder eine Schemaänderung erfordert und ist nicht umgesetzt.
+- Unverändert bleiben Tabellenschema, Klassen, Methodensignaturen, Services, Routen und Templates. Die Kennzeichnung „Demo-Halle“ bleibt für solche Altbestände im Template.
+- Tests in isolierten Datenbanken legen Demo-Hallen bei Bedarf selbst an (`tests/integration/demo_hallen.py`). Nachweise: TC-186 bis TC-193, Mutationen M65 bis M71 ([Reviewprotokoll #75](../testing/reviewprotokoll-75.md), Abschnitt 8).
+
 Zeitfenster der Startdaten:
 
 | Nummer | Beginn | Ende |
@@ -396,7 +404,7 @@ Vor Release v0.3 prüfen: Mermaid-Darstellung aller vier Diagramme in GitHub; Ty
 - **Unverändert:** Schnittstellen, Services, Routen, Methodensignaturen und die fünf Zeitfenster. Stadtfilter, Zeitfensteransicht, Buchen und Stornieren gelten ohne Codeänderung auch für die neuen Hallen.
 - **Oberfläche:**
   - Die Hallenübersicht hat zusätzlich die Spalten „PLZ“ und „Adresse“.
-  - Bei Demo-Hallen steht „–“ und „fiktive Demo-Halle ohne Anschrift“.
+  - Bei Demo-Hallen steht „–“ und „fiktive Demo-Halle ohne Anschrift“ (seit dem Entfernen der Demo-Hallen am 09.12.2026 nur noch bei Altbeständen, §5.2).
   - `base.html` zeigt auf jeder Seite den Hinweis, dass die Anwendung ein Studienprojekt ist. Die Hallenstandorte sind real, Verfügbarkeiten und Buchungen werden ausschließlich simuliert, und es besteht keine Kooperation mit den Betreibern.
 - **Nicht umgesetzt:** Suche nach Postleitzahl oder Umkreis, Karten, externe Dienste und umfassende Gestaltung.
 - **Nachweise:** TC-130 bis TC-145 und AT-06, siehe [Reviewprotokoll #71](../testing/reviewprotokoll-71.md).

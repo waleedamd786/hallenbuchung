@@ -1,10 +1,11 @@
 """Integrationstests der Hallenübersicht über den Flask-Testclient.
 
 Jeder Test erzeugt die Anwendung mit ``create_app`` und einer eigenen
-temporären SQLite-Datenbank (pytest ``tmp_path``) mit den Demo-Hallen
-aus ``schema.sql``: Nord und Süd in Flensburg, West in Heide. Seit
-#71 enthalten die Startdaten zusätzlich 30 reale Hallen; die
-Fixture entfernt sie aus der Testdatenbank, damit diese Tests das
+temporären SQLite-Datenbank (pytest ``tmp_path``) mit den drei
+fiktiven Demo-Hallen: Nord und Süd in Flensburg, West in Heide. Seit
+#75 gehören sie nicht mehr zu den Startdaten; die Fixture legt sie nur
+in der Testdatenbank an. Die 30 realen Hallen aus #71 entfernt die
+Fixture aus der Testdatenbank, damit diese Tests das
 Verhalten von REQ-02 mit einem kleinen, festen Datenbestand prüfen
 und nicht von den realen Startdaten abhängen. Die realen Hallen
 prüft ``test_reale_hallen.py``. Die
@@ -24,6 +25,9 @@ unverändert.
 Demo-Hallen beschränkt (siehe oben); Testorakel unverändert.
 Überarbeitet: 07.12.2026, Issue #75: Muster auf die Hallenkarten der
 gestalteten Übersicht umgestellt; Testorakel unverändert.
+Überarbeitet: 09.12.2026, Issue #75: Demo-Hallen nicht mehr aus den
+Startdaten, sondern über ``fuege_demo_hallen_ein``; Testorakel
+unverändert.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #27. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -34,6 +38,7 @@ from http import HTTPStatus
 from pathlib import Path
 
 import pytest
+from demo_hallen import fuege_demo_hallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 
@@ -43,7 +48,8 @@ from hallenbuchung.routes import SESSION_NUTZER_ID
 
 TEST_SECRET_KEY = "nur-fuer-tests"
 
-# IDs der fiktiven Demo-Hallen in schema.sql (Entwurf §5.2).
+# IDs der fiktiven Demo-Hallen (Entwurf §5.2, seit #75 nur in
+# Testdatenbanken).
 DEMO_HALLEN_IDS = (1, 2, 3)
 
 # Erwartete Zeilen aus den Startdaten in schema.sql (Name, Stadt).
@@ -76,6 +82,7 @@ def app(tmp_path: Path) -> Flask:
             "DATENBANK": str(tmp_path / "hallenbuchung.db"),
         }
     )
+    fuege_demo_hallen_ein(app.config["DATENBANK"])
     with verbindung(app.config["DATENBANK"]) as conn:
         conn.execute(
             "DELETE FROM halle WHERE id NOT IN (?, ?, ?)", DEMO_HALLEN_IDS
