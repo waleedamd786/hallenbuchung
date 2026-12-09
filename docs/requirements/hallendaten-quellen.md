@@ -4,7 +4,7 @@
 
 ## 1. Zweck und Einordnung
 
-Die Startdaten von HallenBuchung enthalten seit Issue #71 zusätzlich zu den drei fiktiven Demo-Hallen (IDs 1 bis 3) 30 reale Sporthallen in Schleswig-Holstein mit Postleitzahl und Adresse. Die Erweiterung ist eine **nachträgliche, vom Projektverantwortlichen freigegebene Verbesserung** der Startdaten (Implementierungsauftrag zu #71). Sie stammt weder aus den Interviews noch aus einer Vorgabe der Lehrveranstaltung.
+Die Startdaten von HallenBuchung enthalten seit Issue #71 zusätzlich zu den drei fiktiven Demo-Hallen (IDs 1 bis 3) 30 reale Sporthallen in Schleswig-Holstein mit Postleitzahl und Adresse. Die Erweiterung ist eine **nachträgliche, vom Projektverantwortlichen freigegebene Verbesserung** der Startdaten (Implementierungsauftrag zu #71). Sie stammt weder aus den Interviews noch aus einer Vorgabe der Lehrveranstaltung. **Seit dem 09.12.2026** (Abschlusskorrektur zu #75, Entscheidung des Projektverantwortlichen) enthalten die Startdaten nur noch diese 30 realen Hallen; die Demo-Hallen sind entfernt (Entwurf §5.2).
 
 Die Anwendung bleibt ein Studienprojekt:
 

@@ -10,49 +10,70 @@
   Absenden per confirm(). Sie verhindert nur versehentliches
   Stornieren; ohne JavaScript entfällt sie, CSRF-Schutz und
   Eigentumsprüfung auf dem Server bleiben in jedem Fall wirksam.
+  Überarbeitet 07.12.2026, #75: Buchungen als Karten statt Tabelle,
+  gestalteter Leerzustand und Du-Ansprache (R30-12). Formular,
+  Rückfrage und Route unverändert; R30-14 gilt weiter.
+  Überarbeitet 09.12.2026, #75 (R75-09, R75-11): Altbuchungen
+  ehemaliger Demo-Hallen sind mit einem Abzeichen gekennzeichnet; sie
+  bleiben sichtbar und stornierbar, die Halle ist nicht neu buchbar.
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
 {% extends "base.html" %}
+{% from "_symbole.html" import symbol %}
 {% block titel %}Meine Buchungen – HallenBuchung{% endblock %}
 {% block inhalt %}
-  <h1>Meine Buchungen</h1>
+  <div class="seitenkopf">
+    <div>
+      <h1>Meine Buchungen</h1>
+      <p>Hier siehst du deine gebuchten Zeitfenster und kannst sie
+        stornieren.</p>
+    </div>
+    <a class="knopf knopf-zweit" href="{{ url_for('web.start') }}">
+      {{- symbol("halle") }} Zur Hallenübersicht</a>
+  </div>
   {% if zeilen %}
-    <table id="buchungen">
-      <thead>
-        <tr>
-          <th scope="col">Halle</th><th scope="col">Datum</th>
-          <th scope="col">Zeitfenster</th><th scope="col">Aktion</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for buchung, halle, fenster in zeilen %}
-          <tr data-buchung-id="{{ buchung.id }}">
-            <td>{{ halle.name }} ({{ halle.stadt }})</td>
-            <td>{{ buchung.datum.strftime('%d.%m.%Y') }}</td>
-            <td>{{ fenster.beginn.strftime('%H:%M') }}–
-              {{- fenster.ende.strftime('%H:%M') }}</td>
-            <td>
-              {# Abbrechen im Dialog verhindert das Absenden;
-                 es entsteht keine Anfrage an den Server. #}
-              <form method="post"
-                    action="{{ url_for('web.stornieren',
-                                       buchung_id=buchung.id) }}"
-                    data-rueckfrage="{{ rueckfrage }}"
-                    onsubmit="return confirm(this.dataset.rueckfrage)">
-                <input type="hidden" name="csrf_token"
-                       value="{{ csrf_token() }}">
-                <button type="submit">Stornieren</button>
-              </form>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <ul id="buchungen" class="buchungsliste">
+      {% for buchung, halle, fenster in zeilen %}
+        {% set tag = buchung.datum.strftime('%d.%m.%Y') %}
+        {% set zeit = fenster.beginn.strftime('%H:%M') ~ "–"
+                      ~ fenster.ende.strftime('%H:%M') %}
+        <li data-buchung-id="{{ buchung.id }}" class="buchungskarte">
+          <h2 class="buchungskarte-halle">{{ halle.name }} ({{ halle.stadt }})</h2>
+          {% if halle.ist_ehemalige_demo_halle %}
+            <p class="abzeichen">{{ symbol("info") }} Ehemalige fiktive
+              Demo-Halle – nicht mehr buchbar</p>
+          {% endif %}
+          <dl class="buchungskarte-daten">
+            <div><dt>Datum</dt><dd>{{ tag }}</dd></div>
+            <div><dt>Zeitfenster</dt><dd>{{ zeit }}</dd></div>
+          </dl>
+          {# Abbrechen im Dialog verhindert das Absenden;
+             es entsteht keine Anfrage an den Server. #}
+          <form method="post"
+                action="{{ url_for('web.stornieren',
+                                   buchung_id=buchung.id) }}"
+                data-rueckfrage="{{ rueckfrage }}"
+                onsubmit="return confirm(this.dataset.rueckfrage)">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+            <button type="submit" class="knopf knopf-gefahr knopf-voll">
+              {{- symbol("schliessen") }} Stornieren
+              <span class="nur-screenreader">{{ halle.name }}, {{ tag }},
+                {{ zeit }}</span>
+            </button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
   {% else %}
     {# UC-06, Alternativszenario 3a: keine eigenen Buchungen. #}
-    <p id="keine-buchungen">Sie haben derzeit keine Buchungen. Freie
-      Zeitfenster finden Sie über die Hallenübersicht.</p>
+    <div class="leerzustand">
+      {{ symbol("kalender", "symbol-gross") }}
+      <p id="keine-buchungen">Du hast derzeit keine Buchungen. Freie
+        Zeitfenster findest du über die Hallenübersicht.</p>
+      <a class="knopf" href="{{ url_for('web.start') }}">
+        {{- symbol("suche") }} Sporthallen entdecken</a>
+    </div>
   {% endif %}
-  <p><a href="{{ url_for('web.start') }}">Zur Hallenübersicht</a></p>
 {% endblock %}

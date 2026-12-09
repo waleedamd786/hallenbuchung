@@ -10,82 +10,134 @@
   (POST mit CSRF-Token, ohne Nutzer-ID; REQ-04.1, REQ-04.3) und
   direkte Datumslinks ("schnellauswahl") für höchstens drei Klicks
   (NFR-02).
+  Überarbeitet 07.12.2026, #75: Kopfbereich mit Anschrift, Datumskarte
+  mit Wochentagen und Zeitfenster als Liste. Der Status steht als
+  Text "Frei" oder "Belegt" mit Symbol, nie nur als Farbe. Formulare,
+  Klickweg und Datumsregeln unverändert.
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
 {% extends "base.html" %}
-{% block titel %}Zeitfenster – HallenBuchung{% endblock %}
+{% from "_symbole.html" import symbol %}
+{% block titel %}
+  {%- if halle %}{{ halle.name }} – {% endif %}Zeitfenster – HallenBuchung
+{%- endblock %}
 {% block inhalt %}
+  {# Kurzformen nach date.weekday(); unabhängig von der Locale. #}
+  {% set wochentage = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"] %}
+  <p class="zurueck"><a class="textlink" href="{{ url_for('web.start') }}">
+    {{- symbol("pfeil-links") }} Zur Hallenübersicht</a></p>
   {% if halle %}
-    <h1>Zeitfenster: {{ halle.name }} ({{ halle.stadt }})</h1>
-    <form method="get"
-          action="{{ url_for('web.zeitfenster', halle_id=halle.id) }}">
-      <label for="datum">Datum</label>
-      <input id="datum" name="datum" type="date"
-             value="{{ datum.isoformat() if datum else '' }}" required>
-      <button type="submit">Anzeigen</button>
-    </form>
-    <nav id="schnellauswahl" aria-label="Datum direkt wählen">
-      {% for tag in schnellauswahl %}
-        <a href="{{ url_for('web.zeitfenster', halle_id=halle.id,
-                            datum=tag.isoformat()) }}"
-           {%- if tag == datum %} aria-current="date"{% endif %}>
-          {{- tag.strftime('%d.%m.') -}}
-        </a>
-      {% endfor %}
-    </nav>
+    <div class="hallenkopf">
+      {% if not halle.plz %}
+        <p class="abzeichen">{{ symbol("info") }} Demo-Halle</p>
+      {% endif %}
+      <h1>{{ halle.name }}</h1>
+      <p class="hallenkopf-ort">
+        {{- symbol("standort") }}
+        {% if halle.plz %}
+          <span>{{ halle.adresse }}, {{ halle.plz }} {{ halle.stadt }}</span>
+        {% else %}
+          <span>{{ halle.stadt }} – fiktive Demo-Halle ohne Anschrift</span>
+        {% endif %}
+      </p>
+    </div>
+    <div class="zeitfenster-layout">
+      <section class="karte" aria-labelledby="datum-titel">
+        <h2 id="datum-titel">Datum wählen</h2>
+        <form class="datumsformular" method="get"
+              action="{{ url_for('web.zeitfenster', halle_id=halle.id) }}">
+          <label for="datum">Datum</label>
+          <input id="datum" name="datum" type="date"
+                 value="{{ datum.isoformat() if datum else '' }}" required>
+          <button type="submit" class="knopf knopf-zweit">Anzeigen</button>
+        </form>
+        <p class="schnellauswahl-titel">Oder direkt einen der nächsten Tage:</p>
+        <nav id="schnellauswahl" class="schnellauswahl"
+             aria-label="Datum direkt wählen">
+          {% for tag in schnellauswahl %}
+            <a href="{{ url_for('web.zeitfenster', halle_id=halle.id,
+                                datum=tag.isoformat()) }}"
+               {%- if tag == datum %} aria-current="date"{% endif %}>
+              <span class="schnellauswahl-wochentag">
+                {{- wochentage[tag.weekday()] }}</span>
+              <span>{{ tag.strftime('%d.%m.') }}</span>
+            </a>
+          {% endfor %}
+        </nav>
+      </section>
+      <section class="karte" aria-labelledby="zeitfenster-titel">
+        {% if fehler %}
+          <div class="hinweis hinweis-fehler">
+            {{ symbol("warnung") }}
+            <p role="alert">{{ fehler }}</p>
+          </div>
+        {% endif %}
+        {% if datum %}
+          <div class="zeitfenster-kopf">
+            <h2 id="zeitfenster-titel">Zeitfenster</h2>
+            <p id="gewaehltes-datum">Datum: {{ datum.strftime('%d.%m.%Y') }}</p>
+          </div>
+          <ol id="zeitfenster" class="slotliste">
+            {% for fenster, belegt in eintraege %}
+              {% set zeit = fenster.beginn.strftime('%H:%M') ~ "–"
+                            ~ fenster.ende.strftime('%H:%M') %}
+              <li data-nummer="{{ fenster.nummer }}"
+                  data-status="{{ 'belegt' if belegt else 'frei' }}"
+                  class="slot slot-{{ 'belegt' if belegt else 'frei' }}">
+                <span class="slot-zeit">{{ zeit }}</span>
+                <div class="slot-aktion">
+                  {% if belegt %}
+                    <span class="status status-belegt">
+                      {{- symbol("belegt") }} Belegt</span>
+                  {% else %}
+                    <span class="status status-frei">
+                      {{- symbol("frei") }} Frei</span>
+                    {% if g.nutzer %}
+                      <form method="post"
+                            action="{{ url_for('web.buchen', halle_id=halle.id,
+                                               nummer=fenster.nummer) }}">
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+                        <input type="hidden" name="datum"
+                               value="{{ datum.isoformat() }}">
+                        <button type="submit" class="knopf">Buchen
+                          <span class="nur-screenreader">{{ zeit }}</span>
+                        </button>
+                      </form>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </li>
+            {% else %}
+              <li class="slot-leer">Keine Zeitfenster hinterlegt.</li>
+            {% endfor %}
+          </ol>
+          {% if not g.nutzer %}
+            <div id="anmeldehinweis" class="hinweis hinweis-info">
+              {{ symbol("info") }}
+              <p>Zum Buchen bitte
+                <a href="{{ url_for('web.anmeldeformular') }}">anmelden</a>.</p>
+            </div>
+          {% endif %}
+        {% elif not fehler %}
+          <h2 id="zeitfenster-titel" class="nur-screenreader">Zeitfenster</h2>
+          <div class="leerzustand">
+            {{ symbol("kalender", "symbol-gross") }}
+            <p id="datum-waehlen">Bitte ein Datum wählen.</p>
+          </div>
+        {% else %}
+          <h2 id="zeitfenster-titel" class="nur-screenreader">Zeitfenster</h2>
+        {% endif %}
+      </section>
+    </div>
   {% else %}
     <h1>Zeitfenster</h1>
-  {% endif %}
-  {% if fehler %}
-    <p role="alert">{{ fehler }}</p>
-  {% endif %}
-  {% if datum %}
-    <p id="gewaehltes-datum">Datum: {{ datum.strftime('%d.%m.%Y') }}</p>
-    <table id="zeitfenster">
-      <thead>
-        <tr>
-          <th scope="col">Zeit</th><th scope="col">Status</th>
-          {% if g.nutzer %}<th scope="col">Aktion</th>{% endif %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for fenster, belegt in eintraege %}
-          <tr data-nummer="{{ fenster.nummer }}"
-              data-status="{{ 'belegt' if belegt else 'frei' }}">
-            <td>{{ fenster.beginn.strftime('%H:%M') }}–
-              {{- fenster.ende.strftime('%H:%M') }}</td>
-            <td>{{ 'belegt' if belegt else 'frei' }}</td>
-            {% if g.nutzer %}
-              <td>
-                {% if not belegt %}
-                  <form method="post"
-                        action="{{ url_for('web.buchen', halle_id=halle.id,
-                                           nummer=fenster.nummer) }}">
-                    <input type="hidden" name="csrf_token"
-                           value="{{ csrf_token() }}">
-                    <input type="hidden" name="datum"
-                           value="{{ datum.isoformat() }}">
-                    <button type="submit">Buchen</button>
-                  </form>
-                {% endif %}
-              </td>
-            {% endif %}
-          </tr>
-        {% else %}
-          <tr>
-            <td colspan="{{ 3 if g.nutzer else 2 }}">
-              Keine Zeitfenster hinterlegt.</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% if not g.nutzer %}
-      <p id="anmeldehinweis">Zum Buchen bitte
-        <a href="{{ url_for('web.anmeldeformular') }}">anmelden</a>.</p>
+    {% if fehler %}
+      <div class="hinweis hinweis-fehler">
+        {{ symbol("warnung") }}
+        <p role="alert">{{ fehler }}</p>
+      </div>
     {% endif %}
-  {% elif halle and not fehler %}
-    <p id="datum-waehlen">Bitte ein Datum wählen.</p>
   {% endif %}
-  <p><a href="{{ url_for('web.start') }}">Zur Hallenübersicht</a></p>
 {% endblock %}

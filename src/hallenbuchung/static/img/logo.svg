@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Logo HallenBuchung (#75): Hallendach über einem Spielfeld mit
+       Kalenderpunkt. Eigene Zeichnung, 07.12.2026, keine fremden
+       Vorlagen. Erstellt mit KI-Unterstützung (Claude Code). -->
+  <rect width="48" height="48" rx="12" fill="#103C31"/>
+  <path d="M9 21.5 24 11l15 10.5" fill="none" stroke="#FFFFFF"
+        stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="12.5" y="24" width="23" height="14" rx="2" fill="#287B60"
+        stroke="#9EE0C2" stroke-width="1.6"/>
+  <path d="M24 24v14" stroke="#9EE0C2" stroke-width="1.6"/>
+  <circle cx="24" cy="31" r="3" fill="none" stroke="#9EE0C2"
+          stroke-width="1.6"/>
+  <circle cx="36.5" cy="14.5" r="4.5" fill="#F2B544" stroke="#103C31"
+          stroke-width="1.5"/>
+  <path d="m34.6 14.6 1.4 1.4 2.5-2.6" fill="none" stroke="#103C31"
+        stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

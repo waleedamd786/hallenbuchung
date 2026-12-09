@@ -262,11 +262,13 @@ Nachträgliche, vom Projektverantwortlichen am 07.12.2026 freigegebene Erweiteru
 
 **Alternativszenario 2a:** Das Suchfeld ist leer. Das System filtert nicht nach Postleitzahl; es gilt UC-02 bzw. UC-08.
 
-**Alternativszenario 2b:** Die Eingabe besteht nicht aus genau fünf Ziffern. Das System zeigt „Bitte geben Sie eine gültige fünfstellige Postleitzahl ein.“ und keine Hallenliste (AK-02.4).
+**Alternativszenario 2b:** Die Eingabe besteht nicht aus genau fünf Ziffern. Das System zeigt „Bitte gib eine gültige fünfstellige Postleitzahl ein.“ und keine Hallenliste (AK-02.4).
 
-**Alternativszenario 3a:** Keine Halle passt. Das System zeigt „Für Ihre Suche wurden keine Sporthallen gefunden.“ (AK-02.5, AK-02.6).
+**Alternativszenario 3a:** Keine Halle passt. Das System zeigt „Für deine Suche wurden keine Sporthallen gefunden.“ (AK-02.5, AK-02.6).
 
 **Alternativszenario 4a:** Der Besucher wählt „Filter zurücksetzen“. Das System hebt Stadt- und Postleitzahlfilter auf und zeigt alle Hallen (AK-02.7).
+
+**Änderung 09.12.2026 (Issue #75, R30-12):** Die Hinweise in 2b und 3a sprechen die Nutzer jetzt mit „du“ an (bisher „Bitte geben Sie …“ und „Für Ihre Suche …“). Ablauf und Ergebnis bleiben unverändert.
 
 ## 5. Validierung und offene Aufgaben
 

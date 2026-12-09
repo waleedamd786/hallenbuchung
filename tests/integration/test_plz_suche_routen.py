@@ -21,6 +21,16 @@ Erstellt: 07.12.2026
 Bezug: REQ-02.3, REQ-02.4, REQ-02.5; AK-02.3 bis AK-02.7; UC-09;
 NFR-01; ADR-01, ADR-02; Issue #73 (nachträgliche, vom
 Projektverantwortlichen freigegebene Erweiterung)
+Überarbeitet: 07.12.2026, Issue #75: Muster auf Hallenkarten und
+Zeitfensterliste umgestellt; Testorakel unverändert.
+Überarbeitet: 09.12.2026, Issue #75: Die Startdaten enthalten nur noch
+die 30 realen Hallen (Entscheidung des Projektverantwortlichen).
+TC-169 erwartet deshalb 30 statt 33 Hallen; TC-165 und TC-168 legen
+die Demo-Hallen in ihrer Testdatenbank an, damit sie weiterhin
+prüfen, dass Hallen ohne Postleitzahl ohne PLZ-Filter erscheinen.
+Seit R75-09 erscheinen die exakten Demo-Hallen nicht mehr in der
+Übersicht; TC-165 und TC-168 legen deshalb gleichartige Testhallen
+ohne Postleitzahl an (gleiche IDs und Städte, andere Namen).
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #73. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -34,6 +44,7 @@ from http import HTTPStatus
 from pathlib import Path
 
 import pytest
+from demo_hallen import fuege_testhallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
@@ -66,8 +77,10 @@ PLZ_KIEL = "24118"
 PLZ_RENDSBURG = "24768"
 # Gültig aufgebaut, aber in den Startdaten nicht vorhanden.
 PLZ_OHNE_TREFFER = "99999"
-ANZAHL_HALLEN = 33
-DEMO_HALLEN_IDS = {"1", "2", "3"}
+# Seit #75 regulär nur die 30 realen Hallen (vorher 33 mit Demo-Hallen).
+ANZAHL_HALLEN = 30
+# IDs der Testhallen ohne PLZ (TC-165, TC-168).
+TESTHALLEN_IDS = {"1", "2", "3"}
 
 # Synthetische Halle nur für die Testdatenbank (führende Null).
 TESTHALLE_NULL = ("Testhalle Null", "Teststadt", "01067", "Testweg 1")
@@ -80,13 +93,20 @@ NFR01_GRENZE_SEKUNDEN = 1.0
 NFR01_MESSUNGEN = 20
 
 CSRF_FELD = re.compile(r'name="csrf_token" value="([^"]+)"')
+# Eine Hallenkarte der Übersicht (#75): Name, Stadt, PLZ, Adresse und
+# Link zu den Zeitfenstern, in dieser Reihenfolge und ohne Lücken.
 HALLENZEILE = re.compile(
-    r"<tr><td>([^<]*)</td><td>([^<]*)</td>\s*"
-    r"<td>([^<]*)</td><td>([^<]*)</td>\s*"
-    r'<td><a href="/hallen/(\d+)/zeitfenster"'
+    r'<h3 class="hallenkarte-name">([^<]*)</h3>\s*'
+    r'<dl class="hallenkarte-daten">\s*'
+    r"<div><dt>Stadt</dt><dd>([^<]*)</dd></div>\s*"
+    r"<div><dt>PLZ</dt><dd>([^<]*)</dd></div>\s*"
+    r"<div><dt>Adresse</dt><dd>([^<]*)</dd></div>\s*"
+    r'</dl>\s*<a class="knopf knopf-voll"\s+'
+    r'href="/hallen/(\d+)/zeitfenster"'
 )
 ZEITFENSTERZEILE = re.compile(
-    r'<tr data-nummer="(\d+)"\s+data-status="(frei|belegt)">'
+    r'<li data-nummer="(\d+)"\s+data-status="(frei|belegt)"\s+'
+    r'class="slot slot-\2">'
 )
 PLZ_FELDWERT = re.compile(r'<input id="plz"[^>]*value="([^"]*)"')
 
@@ -128,7 +148,7 @@ def _hallen_sql(db: str) -> list[tuple]:
 def _erwartete_zeilen(
     db: str, plz: str, stadt: str | None = None
 ) -> list[tuple]:
-    """Erwartete Tabellenzeilen der Übersicht für einen Filter."""
+    """Erwartete Hallenkarten der Übersicht für einen Filter."""
     return [
         (name, s, p, adresse, str(hid))
         for hid, name, s, p, adresse in _hallen_sql(db)
@@ -280,7 +300,7 @@ def test_tc158_plz_suche_mehrere_treffer(app: Flask) -> None:
     assert antwort.status_code == HTTPStatus.OK
     assert zeilen == _erwartete_zeilen(app.config["DATENBANK"], PLZ_HEIDE)
     assert len(zeilen) > 1
-    assert not DEMO_HALLEN_IDS & {zeile[4] for zeile in zeilen}
+    assert not TESTHALLEN_IDS & {zeile[4] for zeile in zeilen}
     assert PLZ_FELDWERT.findall(html) == [PLZ_HEIDE]
     assert f"Gefiltert nach Postleitzahl: {PLZ_HEIDE}" in html
     assert 'id="filter-zuruecksetzen"' in html
@@ -401,17 +421,19 @@ def test_tc164_randleerzeichen(app: Flask, eingabe: str) -> None:
 def test_tc165_leeres_feld_ohne_filter(app: Flask, eingabe: str) -> None:
     """TC-165 (REQ-02.4, AK-02.3): leeres Feld bedeutet kein Filter.
 
-    Erwartet: Status 200, alle Hallen einschließlich der Demo-Hallen,
-    kein Hinweis und kein aktiver PLZ-Filter.
+    Erwartet: Status 200, alle Hallen einschließlich der Hallen ohne
+    Postleitzahl, kein Hinweis und kein aktiver PLZ-Filter. Seit #75
+    legt der Test drei Testhallen ohne PLZ selbst an (R75-09).
     """
+    fuege_testhallen_ein(app.config["DATENBANK"])
     antwort = app.test_client().get("/", query_string={"plz": eingabe})
     html = antwort.get_data(as_text=True)
     zeilen = HALLENZEILE.findall(html)
 
     assert antwort.status_code == HTTPStatus.OK
     assert len(zeilen) == len(_hallen_sql(app.config["DATENBANK"]))
-    assert len(zeilen) == ANZAHL_HALLEN
-    assert DEMO_HALLEN_IDS.issubset(zeile[4] for zeile in zeilen)
+    assert len(zeilen) == ANZAHL_HALLEN + len(TESTHALLEN_IDS)
+    assert TESTHALLEN_IDS.issubset(zeile[4] for zeile in zeilen)
     assert MELDUNG_UNGUELTIGE_PLZ not in html
     assert "Gefiltert nach Postleitzahl" not in html
 
@@ -453,9 +475,12 @@ def test_tc168_stadtfilter_unveraendert(app: Flask) -> None:
     """TC-168 (REQ-02.2, AK-02.2, Regression #73): nur Stadtfilter.
 
     Erwartet: Ohne PLZ filtert die Übersicht wie bisher nach Stadt,
-    Demo-Hallen der Stadt eingeschlossen; kein PLZ-Filter aktiv.
+    Hallen der Stadt ohne Postleitzahl eingeschlossen; kein
+    PLZ-Filter aktiv. Seit #75 legt der Test Testhallen ohne PLZ
+    selbst an (R75-09).
     """
     db = app.config["DATENBANK"]
+    fuege_testhallen_ein(db)
     html = app.test_client().get("/?stadt=Heide").get_data(as_text=True)
     erwartet = [str(h[0]) for h in _hallen_sql(db) if h[2] == "Heide"]
 
@@ -469,7 +494,8 @@ def test_tc169_filter_zuruecksetzen(app: Flask) -> None:
     """TC-169 (REQ-02.3, AK-02.7): Zurücksetzen hebt beide Filter auf.
 
     Erwartet: Der Link führt zur ungefilterten Übersicht mit allen
-    Hallen, leerem Suchfeld und ohne aktiven Filter.
+    Hallen (seit #75 die 30 realen), leerem Suchfeld und ohne
+    aktiven Filter.
     """
     client = app.test_client()
     gefiltert = client.get(

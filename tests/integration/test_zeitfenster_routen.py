@@ -1,14 +1,13 @@
 """Integrationstests der Zeitfensteransicht über den Flask-Testclient.
 
 Jeder Test erzeugt die Anwendung mit ``create_app`` und einer eigenen
-temporären SQLite-Datenbank (pytest ``tmp_path``) mit den Startdaten
-aus ``schema.sql``. Vorhandene Buchungen werden über das echte
-``SqliteBuchungRepository`` angelegt. Die Testorakel stammen aus
-REQ-03, AK-03.1/AK-03.2, UC-03 (Besucher ohne Anmeldung,
-Alternativszenario 3a, keine Buchung durch Anzeige), NFR-01 mit
-QS-01, NFR-06 mit ADR-03 und den Startdaten, nicht aus dem Verhalten
-des Codes. Testfall-IDs und Ergebnisse:
-``docs/testing/testfaelle.md``.
+temporären SQLite-Datenbank (pytest ``tmp_path``) mit den Startdaten aus
+``schema.sql`` und drei fiktiven Testhallen. Vorhandene Buchungen werden
+über das echte ``SqliteBuchungRepository`` angelegt. Die Testorakel
+stammen aus REQ-03, AK-03.1/AK-03.2, UC-03 (Besucher ohne Anmeldung,
+Alternativszenario 3a, keine Buchung durch Anzeige), NFR-01 mit QS-01,
+NFR-06 mit ADR-03 und den Startdaten, nicht aus dem Verhalten des Codes.
+Testfall-IDs und Ergebnisse: ``docs/testing/testfaelle.md``.
 
 Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 07.12.2026
@@ -16,6 +15,12 @@ Bezug: REQ-03.1, REQ-03.2; US-03; UC-03; AK-03.1, AK-03.2; NFR-01,
 NFR-06; QS-01, QS-06; ADR-02, ADR-03; Issue #28
 Überarbeitet: 07.12.2026, Issue #30: TC-125 und TC-126 für zu große
 Hallen-IDs (R30-03, vorbestehender Fehler aus #28)
+Überarbeitet: 07.12.2026, Issue #75: Muster auf die Zeitfensterliste
+umgestellt; Hallenname als Überschrift, Stadt in der Ortszeile.
+Überarbeitet: 09.12.2026, Issue #75: Die Startdaten enthalten keine
+Demo-Hallen mehr; die Fixture legt seit R75-09 gleichartige
+Testhallen (gleiche IDs und Städte, andere Namen) in der
+Testdatenbank an. Testorakel sonst unverändert.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #28. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -29,6 +34,7 @@ from http import HTTPStatus
 from pathlib import Path
 
 import pytest
+from demo_hallen import fuege_testhallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 
@@ -43,7 +49,7 @@ from hallenbuchung.routes import SESSION_NUTZER_ID
 TEST_SECRET_KEY = "nur-fuer-tests"
 
 # Halle A und Datum aus AK-03.1/AK-03.2; Halle A ist hier die
-# Demo-Halle Nord (ID 1) aus den Startdaten.
+# Testhalle Nord (ID 1) aus der Fixture.
 HALLE_A = 1
 HALLE_B = 2
 TAG = date(2026, 12, 10)
@@ -73,8 +79,8 @@ MVP_ZEITEN = [
 ALLE_FREI = ["frei"] * len(MVP_ZEITEN)
 
 ZEILE = re.compile(
-    r'<tr data-nummer="(\d+)"\s+data-status="(frei|belegt)">\s*'
-    r"<td>([^<]*)</td>"
+    r'<li data-nummer="(\d+)"\s+data-status="(frei|belegt)"\s+'
+    r'class="slot slot-\2">\s*<span class="slot-zeit">([^<]*)</span>'
 )
 MELDUNG = re.compile(r'<p role="alert">([^<]*)</p>')
 
@@ -86,13 +92,21 @@ NFR01_MESSUNGEN = 20
 
 @pytest.fixture
 def app(tmp_path: Path) -> Flask:
-    """Erzeuge die Anwendung mit isolierter Testdatenbank."""
-    return create_app(
+    """Erzeuge die Anwendung mit isolierter Testdatenbank.
+
+    Die Testdatenbank erhält zusätzlich drei fiktive Testhallen
+    (``fuege_testhallen_ein``), mit denen die Testfälle unverändert
+    prüfen. Die exakten Demo-Hallen sind seit R75-09 nicht mehr
+    buchbar; die Testhallen haben dieselben IDs und Städte.
+    """
+    app = create_app(
         {
             "SECRET_KEY": TEST_SECRET_KEY,
             "DATENBANK": str(tmp_path / "hallenbuchung.db"),
         }
     )
+    fuege_testhallen_ein(app.config["DATENBANK"])
+    return app
 
 
 @pytest.fixture
@@ -150,7 +164,9 @@ def test_tc73_alle_zeitfenster_frei(client: FlaskClient) -> None:
 
     assert zeiten == MVP_ZEITEN
     assert status == ALLE_FREI
-    assert "Demo-Halle Nord (Flensburg)" in html
+    # Seit #75 Name als Überschrift, Stadt in der Ortszeile darunter.
+    assert "<h1>Testhalle Nord</h1>" in html
+    assert "<span>Flensburg \u2013 fiktive Demo-Halle" in html
     assert "Datum: 10.12.2026" in html
 
 

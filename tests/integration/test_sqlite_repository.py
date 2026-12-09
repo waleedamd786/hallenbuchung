@@ -36,6 +36,7 @@ from pathlib import Path
 from threading import Barrier
 
 import pytest
+from demo_hallen import fuege_demo_hallen_ein
 from werkzeug.security import check_password_hash
 
 from hallenbuchung.fehler import ZeitfensterBelegtError
@@ -86,9 +87,14 @@ UNBEKANNTE_ID = 999
 
 @pytest.fixture
 def db_pfad(tmp_path: Path) -> str:
-    """Initialisiere eine isolierte Testdatenbank mit Startdaten."""
+    """Initialisiere eine isolierte Testdatenbank mit Startdaten.
+
+    Zusätzlich entstehen die drei fiktiven Demo-Hallen (seit #75 nicht
+    mehr in den Startdaten), auf die sich die Testfälle beziehen.
+    """
     pfad = str(tmp_path / "hallenbuchung.db")
     initialisiere_datenbank(pfad)
+    fuege_demo_hallen_ein(pfad)
     return pfad
 
 
@@ -574,15 +580,21 @@ def test_tc43_initialisierung_erhaelt_buchungen(
     Erwartet: vorhandene Buchungen und Startdaten bleiben
     unverändert, nichts wird doppelt angelegt. Seit #71 ist das
     Orakel für die Hallen der Bestand vor der erneuten
-    Initialisierung (strenger als eine feste Liste); die Demo-Hallen
-    stehen weiterhin unverändert am Anfang.
+    Initialisierung (strenger als eine feste Liste). Seit #75
+    entfernt die Initialisierung die Demo-Hallen ohne Buchung; die
+    gebuchte Demo-Halle A und alle übrigen Hallen bleiben.
     """
     hallen = SqliteHalleRepository(db_pfad)
     vorher = hallen.liste()
     buchung = buchungen.speichere(_neu())
     initialisiere_datenbank(db_pfad)
     assert buchungen.liste_fuer_nutzer(NUTZER_A) == [buchung]
-    assert hallen.liste() == vorher
+    ungebuchte_demo_hallen = {
+        halle.id for halle in ERWARTETE_HALLEN if halle.id != HALLE_A
+    }
+    assert hallen.liste() == [
+        halle for halle in vorher if halle.id not in ungebuchte_demo_hallen
+    ]
     assert vorher[: len(ERWARTETE_HALLEN)] == ERWARTETE_HALLEN
     assert (
         SqliteZeitfensterRepository(db_pfad).liste()
@@ -606,6 +618,7 @@ def alternativer_db_pfad(tmp_path: Path) -> str:
     """Erzeuge eine Testdatenbank mit alternativen Startdaten."""
     pfad = str(tmp_path / "alternativ.db")
     initialisiere_datenbank(pfad)
+    fuege_demo_hallen_ein(pfad)
     with verbindung(pfad) as conn:
         conn.execute("DELETE FROM zeitfenster")
         conn.executemany(

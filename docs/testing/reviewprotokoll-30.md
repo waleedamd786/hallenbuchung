@@ -69,9 +69,9 @@ Alle Bedingungen sind erfüllt; damit ist R30-04 in der Fassung des Codes akzept
 
 | ID | Grad | Datei | Befund und Auswirkung | Korrektur / Entscheidung | Nachweis | Status |
 |---|---|---|---|---|---|---|
-| R30-12 | Hinweis | `routes.py` (`RUECKFRAGE_STORNIEREN`) | Die vorgegebene Rückfrage duzt („Möchtest du …“), alle übrigen Texte der Anwendung siezen | Wortlaut unverändert wie vorgegeben übernommen; keine eigenmächtige Umformulierung. Vereinheitlichung der Anrede durch den Projektverantwortlichen zu entscheiden, etwa im späteren Gestaltungs-Issue | TC-129 prüft den vorgegebenen Wortlaut | offen (Entscheidung) |
-| R30-13 | Hinweis | `routes.py` | Zu große IDs ergeben die englische Standardseite „404 Not Found“ von Werkzeug ohne Navigation; das gilt wie bisher auch für nicht numerische IDs (TC-118). Keine technischen Details | Eine eigene deutsche 404-Seite ist Gestaltung und nicht beauftragt; Vorschlag für das spätere Gestaltungs-Issue | TC-125, TC-127 | offen (Vorschlag) |
-| R30-14 | Hinweis | `meine_buchungen.html` | Ohne JavaScript entfällt die Rückfrage, und das Formular wird direkt gesendet | Hingenommen, weil die Rückfrage nur vor Fehlklicks schützt; der Server prüft unabhängig davon. Inline-Handler, weil die Anwendung bisher kein JavaScript und keine Content-Security-Policy hat; bei einer späteren CSP wäre er in eine Skriptdatei zu verlagern | AT-05 Schritte 6a, 6b, 9 | dokumentiert |
+| R30-12 | Hinweis | `routes.py` (`RUECKFRAGE_STORNIEREN`) | Die vorgegebene Rückfrage duzt („Möchtest du …“), alle übrigen Texte der Anwendung siezen | Wortlaut unverändert wie vorgegeben übernommen; keine eigenmächtige Umformulierung. Vereinheitlichung der Anrede durch den Projektverantwortlichen zu entscheiden, etwa im späteren Gestaltungs-Issue | TC-129 prüft den vorgegebenen Wortlaut | **behoben in #75** (09.12.2026): Oberfläche durchgehend in Du-Form, siehe [Reviewprotokoll #75](reviewprotokoll-75.md) |
+| R30-13 | Hinweis | `routes.py` | Zu große IDs ergeben die englische Standardseite „404 Not Found“ von Werkzeug ohne Navigation; das gilt wie bisher auch für nicht numerische IDs (TC-118). Keine technischen Details | Eine eigene deutsche 404-Seite ist Gestaltung und nicht beauftragt; Vorschlag für das spätere Gestaltungs-Issue | TC-125, TC-127 | **behoben in #75** (09.12.2026): eigene deutsche 404-Seite, siehe [Reviewprotokoll #75](reviewprotokoll-75.md) |
+| R30-14 | Hinweis | `meine_buchungen.html` | Ohne JavaScript entfällt die Rückfrage, und das Formular wird direkt gesendet | Hingenommen, weil die Rückfrage nur vor Fehlklicks schützt; der Server prüft unabhängig davon. Inline-Handler, weil die Anwendung bisher kein JavaScript und keine Content-Security-Policy hat; bei einer späteren CSP wäre er in eine Skriptdatei zu verlagern | AT-05 Schritte 6a, 6b, 9 | dokumentiert; am 09.12.2026 vom Projektverantwortlichen als bekannte Einschränkung akzeptiert (siehe R75-07 in [reviewprotokoll-75.md](reviewprotokoll-75.md), Abschnitt 8) |
 
 ## 3. Dynamische Prüfung
 
@@ -231,7 +231,7 @@ Ergebnis der KI-, werkzeug- und skriptgestützten Bewertung: Alle betroffenen Pu
 4. ~~Abstimmung zu R30-04~~ – akzeptiert unter Bedingungen, Bedingungen geprüft (Abschnitt 2a).
 5. ~~R30-03~~ – behoben nach Freigabe (Abschnitt 2a).
 6. ~~R30-09~~ – Rückfrage umgesetzt (Abschnitt 2a).
-7. R30-12: Anrede der Rückfrage („du“) gegenüber „Sie“ in der übrigen Anwendung; Entscheidung des Projektverantwortlichen.
-8. R30-13: eigene deutsche 404-Seite als Vorschlag für das spätere Gestaltungs-Issue.
+7. R30-12: Anrede der Rückfrage („du“) gegenüber „Sie“ in der übrigen Anwendung; Entscheidung des Projektverantwortlichen. Nachtrag 09.12.2026: in #75 behoben.
+8. R30-13: eigene deutsche 404-Seite als Vorschlag für das spätere Gestaltungs-Issue. Nachtrag 09.12.2026: in #75 behoben.
 9. GitHub-Actions-Lauf nach dem Push.
 10. Offene menschliche Prüfungen aus #25 bis #29 bleiben unverändert offen.

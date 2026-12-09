@@ -10,50 +10,108 @@
   Überarbeitet 07.12.2026, #71: Hinweis auf jeder Seite, dass es sich
   um ein Studienprojekt mit simulierten Buchungen handelt; die realen
   Hallenstandorte sollen nicht als echtes Buchungsangebot erscheinen.
+  Überarbeitet 07.12.2026, #75: Gestaltung mit zentralem Stylesheet,
+  Logo, Navigation, Hinweisleiste und Fußbereich; einheitliche
+  Meldungen mit Symbol. Der Hinweis auf das Studienprojekt steht in
+  der Hinweisleiste und im Fußbereich, dort ergänzt um die realen
+  Standorte (#71). Formulare, Methoden und CSRF-Token unverändert.
+  Überarbeitet 09.12.2026, #75 (R75-11): ein einheitlicher Hinweis in
+  Hinweisleiste und Fußbereich nach Vorgabe des
+  Projektverantwortlichen; der Satz zu fiktiven Hallen entfällt, weil
+  die Übersicht nur noch reale Hallen zeigt.
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
+{% from "_symbole.html" import symbol -%}
 <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titel %}HallenBuchung{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml"
+        href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/hallenbuchung.css') }}">
 </head>
 <body>
-  <header>
-    <a href="{{ url_for('web.start') }}">HallenBuchung</a>
-    <nav>
-      {% if g.nutzer %}
-        <a href="{{ url_for('web.meine_buchungen') }}">Meine Buchungen</a>
-        <span>Angemeldet als {{ g.nutzer.email }}</span>
-        <form method="post" action="{{ url_for('web.abmelden') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit">Abmelden</button>
-        </form>
-      {% else %}
-        <a href="{{ url_for('web.anmeldeformular') }}">Anmelden</a>
-      {% endif %}
-    </nav>
-  </header>
-  <p id="studienprojekt-hinweis" role="note">Diese Anwendung ist ein
-    Studienprojekt. Die Hallenstandorte sind real, die Verfügbarkeiten
-    und Buchungen werden ausschließlich simuliert. Es besteht keine
-    Kooperation mit den Hallenbetreibern.</p>
-  <main>
-    {% with meldungen = get_flashed_messages(with_categories=true) %}
-      {% if meldungen %}
-        <div id="meldungen">
-          {% for kategorie, meldung in meldungen %}
-            <p class="meldung-{{ kategorie }}"
-               role="{{ 'status' if kategorie == 'erfolg' else 'alert' }}">
-              {{- meldung -}}
-            </p>
-          {% endfor %}
+  <a class="sprunglink" href="#inhalt">Zum Inhalt springen</a>
+  <div id="studienprojekt-hinweis" class="hinweisleiste" role="note">
+    <div class="container hinweisleiste-inhalt">
+      {{ symbol("info") }}
+      <p>Diese Anwendung ist ein Studienprojekt. Die in der
+        Hallenübersicht angezeigten Sporthallen existieren tatsächlich.
+        Verfügbarkeiten und Buchungen werden ausschließlich simuliert.
+        Es besteht keine Kooperation mit den Hallenbetreibern.</p>
+    </div>
+  </div>
+  <header class="kopf">
+    <div class="container kopf-inhalt">
+      <a class="marke" href="{{ url_for('web.start') }}">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}"
+             alt="" width="36" height="36">
+        <span>Hallen<span class="marke-akzent">Buchung</span></span>
+      </a>
+      <nav class="hauptnavigation" aria-label="Hauptnavigation">
+        <ul>
+          <li><a href="{{ url_for('web.start') }}"
+                 {%- if request.endpoint == 'web.start' %}
+                 aria-current="page"{% endif %}>Sporthallen</a></li>
+          {% if g.nutzer %}
+            <li><a href="{{ url_for('web.meine_buchungen') }}"
+                   {%- if request.endpoint == 'web.meine_buchungen' %}
+                   aria-current="page"{% endif %}>Meine Buchungen</a></li>
+          {% endif %}
+        </ul>
+        <div class="nutzerbereich">
+          {% if g.nutzer %}
+            <span class="nutzer">{{ symbol("nutzer") }}
+              <span>Angemeldet als {{ g.nutzer.email }}</span></span>
+            <form method="post" action="{{ url_for('web.abmelden') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="knopf knopf-zweit">
+                {{- symbol("abmelden") }} Abmelden</button>
+            </form>
+          {% else %}
+            <a class="knopf" href="{{ url_for('web.anmeldeformular') }}">
+              {{- symbol("anmelden") }} Anmelden</a>
+          {% endif %}
         </div>
-      {% endif %}
-    {% endwith %}
-    {% block inhalt %}{% endblock %}
+      </nav>
+    </div>
+  </header>
+  <main id="inhalt" class="inhalt" tabindex="-1">
+    <div class="container">
+      {% with meldungen = get_flashed_messages(with_categories=true) %}
+        {% if meldungen %}
+          <div id="meldungen" class="meldungen">
+            {% for kategorie, meldung in meldungen %}
+              <div class="hinweis hinweis-{{ kategorie }}"
+                   role="{{ 'status' if kategorie == 'erfolg' else 'alert' }}">
+                {{ symbol("frei" if kategorie == "erfolg" else "warnung") }}
+                <p class="meldung-{{ kategorie }}">{{ meldung }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block inhalt %}{% endblock %}
+    </div>
   </main>
+  <footer class="fuss">
+    <div class="container fuss-inhalt">
+      <div class="fuss-marke">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}"
+             alt="" width="28" height="28">
+        HallenBuchung
+      </div>
+      <p>Diese Anwendung ist ein Studienprojekt. Die in der
+        Hallenübersicht angezeigten Sporthallen existieren tatsächlich.
+        Verfügbarkeiten und Buchungen werden ausschließlich simuliert.
+        Es besteht keine Kooperation mit den Hallenbetreibern.</p>
+      <p>Einzelprojekt Software Engineering, Hochschule Flensburg,
+        Wintersemester 2026/27.</p>
+    </div>
+  </footer>
 </body>
 </html>

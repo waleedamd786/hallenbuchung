@@ -1,0 +1,28 @@
+{#
+  Vorlage nicht_gefunden.html: deutsche Fehlerseite für den Status 404
+  (Issue #75, R30-13). Autor: waleedamd786; erstellt: 07.12.2026.
+  Gilt für unbekannte Adressen und für IDs, die der Pfadkonverter
+  ablehnt; die unbekannte Halle in der Zeitfensteransicht behält
+  ihren eigenen Hinweis. Nennt keine technischen Details.
+  KI-Unterstützung: Claude Code (Opus). Prüfung durch den
+  Projektverantwortlichen steht aus.
+-#}
+{% extends "base.html" %}
+{% from "_symbole.html" import symbol %}
+{% block titel %}Seite nicht gefunden – HallenBuchung{% endblock %}
+{% block inhalt %}
+  <section id="nicht-gefunden" class="fehlerseite"
+           aria-labelledby="fehler-titel">
+    <p class="fehlerseite-code"><span class="nur-screenreader">Fehler
+      </span>404</p>
+    <h1 id="fehler-titel">Seite nicht gefunden</h1>
+    <p>Diese Seite gibt es in HallenBuchung nicht. Vielleicht ist der
+      Link veraltet oder die Adresse wurde nicht vollständig
+      eingegeben. Über die Hallenübersicht findest du alle
+      Sporthallen und ihre Zeitfenster.</p>
+    <div class="fehlerseite-aktionen">
+      <a class="knopf" href="{{ url_for('web.start') }}">
+        {{- symbol("halle") }} Zur Hallenübersicht</a>
+    </div>
+  </section>
+{% endblock %}

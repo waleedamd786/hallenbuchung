@@ -23,8 +23,12 @@ AK-04.7; Entwurf §2.1, §2.2)
 Überarbeitet: 07.12.2026, Issue #30: eigene Buchungen anzeigen und
 stornieren (REQ-05.1 bis REQ-05.3; US-05; UC-05, UC-06; AK-05.1 bis
 AK-05.3; Entwurf §2, §2.1, §4)
+Überarbeitet: 09.12.2026, Issue #75 (R75-09, vom
+Projektverantwortlichen freigegebene Korrektur): ehemalige
+Demo-Hallen sind nicht mehr buchbar; Anzeigen und Stornieren
+bestehender Buchungen bleiben unverändert.
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach den
-Arbeitsaufträgen zu #29 und #30. Prüfung durch den
+Arbeitsaufträgen zu #29, #30 und #75. Prüfung durch den
 Projektverantwortlichen steht aus.
 """
 
@@ -147,7 +151,8 @@ class BuchungService:
                 Kalenderdatum liegt (REQ-04.4); dann wird kein
                 Repository abgefragt.
             UngueltigeAuswahlError: Wenn Halle oder Zeitfenster
-                nicht existieren.
+                nicht existieren oder die Halle eine ehemalige
+                Demo-Halle ist (R75-09).
             ZeitfensterBelegtError: Wenn das Zeitfenster schon
                 gebucht ist oder eine gleichzeitige Anfrage es
                 zuerst gespeichert hat (REQ-04.2, NFR-04).
@@ -162,8 +167,13 @@ class BuchungService:
         # buchbar, auch wenn die Uhrzeit eines Fensters vorbei ist.
         if datum < self.heute():
             raise VergangenerTagError(f"Vergangener Tag {datum}")
-        if self._halle_repository.finde(halle_id) is None:
-            raise UngueltigeAuswahlError(f"Unbekannte Halle {halle_id}")
+        halle = self._halle_repository.finde(halle_id)
+        # R75-09: Ehemalige Demo-Hallen erscheinen nicht mehr in der
+        # Übersicht. Die Regel steht trotzdem hier, damit auch direkt
+        # gesendete POST-Anfragen keine neue Buchung anlegen; alte
+        # Buchungen bleiben davon unberührt.
+        if halle is None or halle.ist_ehemalige_demo_halle:
+            raise UngueltigeAuswahlError(f"Halle {halle_id} nicht buchbar")
         # Gültig ist jede Nummer, die in den Startdaten steht; es gibt
         # keinen fest kodierten Bereich 1 bis 5 (ADR-03, NFR-06).
         if self._zeitfenster_repository.finde(nummer) is None:

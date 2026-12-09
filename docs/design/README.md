@@ -17,6 +17,8 @@ Die folgenden Inhalte werden in der Datei `entwurf.md` dokumentiert:
 
 Die vier Diagramme sind in Mermaid vorgesehen.
 
+Ergänzend beschreibt [`gestaltungskonzept.md`](gestaltungskonzept.md) die Gestaltung der Oberfläche (Issue #75): Farben und Kontraste, Typografie, Grafiken, Komponenten, responsives Verhalten und Barrierearmut.
+
 ## Status
 Dieses Inhaltsverzeichnis gehört zum Projektgerüst (Issue #1). Die eigentlichen Entwurfsartefakte werden in Phase 3 für das Release v0.3 erstellt und mit den Anforderungen und der Architektur abgeglichen. Der Entwurf ist noch nicht abgeschlossen.
 

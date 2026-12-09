@@ -12,71 +12,147 @@
   REQ-02.3 bis REQ-02.5). Bewusst ohne pattern und maxlength: Die
   Prüfung liegt im Server, und jede ungültige Eingabe erhält dort
   denselben deutschen Hinweis statt einer Browsermeldung.
+  Überarbeitet 07.12.2026, #75: Einstiegsbereich mit Kennzahlen aus
+  den Hallendaten, hervorgehobene Suche, Trefferzahl und Hallenkarten
+  statt Tabelle (R71-06). Filterlogik, Parameter und Hinweise
+  unverändert; alle Hallen bleiben ohne Seitenaufteilung erreichbar.
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
 {% extends "base.html" %}
+{% from "_symbole.html" import symbol %}
 {% block titel %}Hallenübersicht – HallenBuchung{% endblock %}
 {% block inhalt %}
-  <h1>Hallenübersicht</h1>
-  <form method="get" action="{{ url_for('web.start') }}">
-    <label for="stadt">Stadt</label>
-    <select id="stadt" name="stadt">
-      <option value="">Alle Städte</option>
-      {% for name in staedte %}
-        <option value="{{ name }}"
-                {%- if name == stadt %} selected{% endif %}>{{ name }}</option>
-      {% endfor %}
-    </select>
-    <label for="plz">Postleitzahl</label>
-    <input id="plz" name="plz" type="text" inputmode="numeric"
-           autocomplete="postal-code" placeholder="z. B. 25746"
-           value="{{ plz }}"
-           {%- if plz_fehler %} aria-invalid="true"
-           aria-describedby="plz-fehler"{% endif %}>
-    <button type="submit">Filtern</button>
-    {% if stadt or plz %}
-      <a id="filter-zuruecksetzen"
-         href="{{ url_for('web.start') }}">Filter zurücksetzen</a>
+  <section class="einstieg" aria-labelledby="einstieg-titel">
+    <div>
+      <p class="einstieg-oberzeile">Sporthallen in Schleswig-Holstein</p>
+      <h1 id="einstieg-titel">Deine Halle. Deine Trainingszeit.</h1>
+      <p class="einstieg-untertitel">Entdecke Sporthallen in
+        Schleswig-Holstein und finde deine passende Trainingszeit.</p>
+      {# Beide Zahlen entstehen aus den Hallendaten; reale Hallen sind
+         die mit Anschrift, Demo-Hallen haben keine (#71). #}
+      <ul id="kennzahlen" class="kennzahlen" aria-label="Hallenbestand">
+        <li><strong>{{ anzahl_reale_hallen }}</strong> reale Sporthallen</li>
+        <li><strong>{{ staedte | length }}</strong> Städte</li>
+      </ul>
+    </div>
+    <img class="einstieg-bild"
+         src="{{ url_for('static', filename='img/sporthalle.svg') }}"
+         alt="" width="480" height="360">
+  </section>
+
+  <section class="karte suchkarte" aria-labelledby="suche-titel">
+    <h2 id="suche-titel">{{ symbol("suche") }} Halle finden</h2>
+    <form class="suchformular" method="get"
+          action="{{ url_for('web.start') }}">
+      <div class="feld">
+        <label for="stadt">Stadt</label>
+        <select id="stadt" name="stadt">
+          <option value="">Alle Städte</option>
+          {% for name in staedte %}
+            <option value="{{ name }}"
+                    {%- if name == stadt %} selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="feld">
+        <label for="plz">Postleitzahl</label>
+        <input id="plz" name="plz" type="text" inputmode="numeric"
+               autocomplete="postal-code" placeholder="z. B. 25746"
+               value="{{ plz }}"
+               {%- if plz_fehler %} aria-invalid="true"
+               aria-describedby="plz-fehler"{% endif %}>
+      </div>
+      <div class="suchformular-aktionen">
+        <button type="submit" class="knopf">
+          {{- symbol("suche") }} Filtern</button>
+        {% if stadt or plz %}
+          <a id="filter-zuruecksetzen"
+             href="{{ url_for('web.start') }}"
+             class="knopf knopf-zweit">
+            {{- symbol("schliessen") }} Filter zurücksetzen</a>
+        {% endif %}
+      </div>
+    </form>
+    {% if plz_fehler %}
+      {# AK-02.4: ungültige Eingabe, keine Suche und keine Liste. #}
+      <div class="hinweis hinweis-fehler">
+        {{ symbol("warnung") }}
+        <p id="plz-fehler" role="alert">{{ plz_fehler }}</p>
+      </div>
     {% endif %}
-  </form>
-  {% if stadt %}
-    <p id="aktiver-filter">Gefiltert nach Stadt: {{ stadt }}</p>
-  {% endif %}
-  {% if plz and not plz_fehler %}
-    <p id="aktiver-plz-filter">Gefiltert nach Postleitzahl: {{ plz }}</p>
-  {% endif %}
-  {% if plz_fehler %}
-    {# AK-02.4: ungültige Eingabe, keine Suche und keine Liste. #}
-    <p id="plz-fehler" role="alert">{{ plz_fehler }}</p>
-  {% elif hallen %}
-    <table id="hallen">
-      <thead>
-        <tr>
-          <th scope="col">Halle</th><th scope="col">Stadt</th>
-          <th scope="col">PLZ</th><th scope="col">Adresse</th>
-          <th scope="col">Zeitfenster</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for halle in hallen %}
-          <tr><td>{{ halle.name }}</td><td>{{ halle.stadt }}</td>
-            {% if halle.plz %}
-              <td>{{ halle.plz }}</td><td>{{ halle.adresse }}</td>
-            {% else %}
-              <td>–</td><td>fiktive Demo-Halle ohne Anschrift</td>
-            {% endif %}
-            <td><a href="{{ url_for('web.zeitfenster', halle_id=halle.id) }}"
-                >Zeitfenster anzeigen</a></td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% elif plz %}
-    {# AK-02.5: gültige Postleitzahl ohne passende Halle. #}
-    <p id="keine-hallen">{{ keine_treffer }}</p>
-  {% else %}
-    {# Alternativszenario 3a von UC-02/UC-08: leere Ergebnisliste. #}
-    <p id="keine-hallen">Keine Halle gefunden. Bitte eine andere Stadt
-      wählen oder den Filter zurücksetzen.</p>
+  </section>
+
+  {% if not plz_fehler %}
+    <section aria-labelledby="ergebnis-titel">
+      <div class="ergebniskopf">
+        <h2 id="ergebnis-titel">Sporthallen</h2>
+        <p id="trefferzahl" class="trefferzahl">
+          {{- hallen | length }}
+          {{ "Sporthalle" if hallen | length == 1 else "Sporthallen" }}
+          gefunden</p>
+      </div>
+      {% if stadt or plz %}
+        <div class="aktive-filter">
+          {% if stadt %}
+            <p id="aktiver-filter" class="filterchip">
+              {{- symbol("standort") }} Gefiltert nach Stadt: {{ stadt }}</p>
+          {% endif %}
+          {% if plz %}
+            <p id="aktiver-plz-filter" class="filterchip">
+              {{- symbol("suche") }} Gefiltert nach Postleitzahl: {{ plz }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
+      {% if hallen %}
+        <ul id="hallen" class="hallenraster">
+          {% for halle in hallen %}
+            <li class="hallenkarte
+                {%- if not halle.plz %} hallenkarte-demo{% endif %}"
+                data-halle-id="{{ halle.id }}">
+              <img class="hallenkarte-bild"
+                   src="{{ url_for('static', filename='img/spielfeld.svg') }}"
+                   alt="" width="320" height="140" loading="lazy">
+              <div class="hallenkarte-inhalt">
+                {% if not halle.plz %}
+                  <p class="abzeichen">{{ symbol("info") }} Demo-Halle</p>
+                {% endif %}
+                <h3 class="hallenkarte-name">{{ halle.name }}</h3>
+                <dl class="hallenkarte-daten">
+                  <div><dt>Stadt</dt><dd>{{ halle.stadt }}</dd></div>
+                  {% if halle.plz %}
+                    <div><dt>PLZ</dt><dd>{{ halle.plz }}</dd></div>
+                    <div><dt>Adresse</dt><dd>{{ halle.adresse }}</dd></div>
+                  {% else %}
+                    <div><dt>PLZ</dt><dd>–</dd></div>
+                    <div><dt>Adresse</dt><dd>fiktive Demo-Halle ohne Anschrift</dd></div>
+                  {% endif %}
+                </dl>
+                <a class="knopf knopf-voll"
+                   href="{{ url_for('web.zeitfenster', halle_id=halle.id) }}">
+                  {#- Der verborgene Zusatz unterscheidet die 33 gleich
+                      lautenden Links für Screenreader. -#}
+                  Zeitfenster anzeigen<span class="nur-screenreader">:
+                    {{ halle.name }}</span>
+                  {{- symbol("pfeil-rechts") }}</a>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% elif plz %}
+        {# AK-02.5: gültige Postleitzahl ohne passende Halle. #}
+        <div class="leerzustand">
+          {{ symbol("suche", "symbol-gross") }}
+          <p id="keine-hallen">{{ keine_treffer }}</p>
+        </div>
+      {% else %}
+        {# Alternativszenario 3a von UC-02/UC-08: leere Ergebnisliste. #}
+        <div class="leerzustand">
+          {{ symbol("suche", "symbol-gross") }}
+          <p id="keine-hallen">Keine Halle gefunden. Bitte eine andere Stadt
+            wählen oder den Filter zurücksetzen.</p>
+        </div>
+      {% endif %}
+    </section>
   {% endif %}
 {% endblock %}

@@ -11,6 +11,10 @@ Erstellt: 03.12.2026 (Commit 75d448c)
 Überarbeitet: 07.12.2026, Issue #71: ``Halle`` um Postleitzahl und
 Adresse ergänzt (nachträgliche, vom Projektverantwortlichen
 freigegebene Erweiterung um reale Hallenstandorte).
+Überarbeitet: 09.12.2026, Issue #75 (R75-09): Kennzeichnung der
+ehemaligen Demo-Hallen (``EHEMALIGE_DEMO_HALLEN``,
+``Halle.ist_ehemalige_demo_halle``) für die Fachregel, dass sie nicht
+mehr angezeigt und nicht neu gebucht werden.
 Bezug: REQ-01 bis REQ-05; NFR-03, NFR-06; ADR-01, ADR-03;
 Issues #25, #31
 KI-Unterstützung: ChatGPT beim Entwurf und bei der Implementierung;
@@ -20,6 +24,18 @@ Dokumentation. Prüfung durch den Projektverantwortlichen steht aus.
 
 from dataclasses import dataclass
 from datetime import date, time
+
+# Die drei fiktiven Demo-Hallen der Startdaten bis #75 als
+# (id, name, stadt), Entwurf §5.2. Sie gehören nicht mehr zum
+# Angebot, können in älteren Datenbanken aber noch mit Buchungen
+# vorkommen (R75-09). Als ehemalige Demo-Halle gilt nur ein Eintrag,
+# der in allen drei Werten übereinstimmt und keine Anschrift hat;
+# so wird keine reale oder sonstige Halle versehentlich erfasst.
+EHEMALIGE_DEMO_HALLEN = (
+    (1, "Demo-Halle Nord", "Flensburg"),
+    (2, "Demo-Halle Süd", "Flensburg"),
+    (3, "Demo-Halle West", "Heide"),
+)
 
 
 @dataclass(frozen=True)
@@ -62,6 +78,25 @@ class Halle:
     stadt: str
     plz: str | None = None
     adresse: str | None = None
+
+    @property
+    def ist_ehemalige_demo_halle(self) -> bool:
+        """Gib an, ob dies eine der früheren Demo-Hallen ist (R75-09).
+
+        Solche Hallen erscheinen nicht in der Übersicht und sind
+        nicht neu buchbar; bestehende Buchungen bleiben sichtbar
+        und stornierbar.
+
+        Returns:
+            ``True`` bei exakter Übereinstimmung von ID, Name und
+            Stadt mit ``EHEMALIGE_DEMO_HALLEN`` und fehlender
+            Anschrift, sonst ``False``.
+        """
+        return (
+            (self.id, self.name, self.stadt) in EHEMALIGE_DEMO_HALLEN
+            and self.plz is None
+            and self.adresse is None
+        )
 
 
 @dataclass(frozen=True)

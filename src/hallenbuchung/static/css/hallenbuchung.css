@@ -1,0 +1,1251 @@
+/*
+  Datei static/css/hallenbuchung.css: zentrales Stylesheet der
+  Anwendung HallenBuchung (Issue #75, professionelles und responsives
+  Webdesign). Autor: waleedamd786 (Projektverantwortlicher); erstellt:
+  07.12.2026. Bezug: Gestaltungskonzept docs/design/gestaltungskonzept.md,
+  R30-12, R30-13, R71-06; NFR-02 (Klickweg unverändert).
+  Aufbau: 1. Gestaltungsvariablen, 2. Grundlagen, 3. Layout (Kopf,
+  Hinweisleiste, Inhalt, Fuß), 4. Komponenten (Knöpfe, Formulare,
+  Karten, Hinweise, Abzeichen), 5. Seiten (Start, Zeitfenster,
+  Buchungen, Anmeldung, Fehlerseiten), 6. Bewegung und Barrierearmut.
+  Nur lokale Ressourcen: keine Webfonts, kein CDN, kein Framework.
+  KI-Unterstützung: Claude Code (Opus). Prüfung durch den
+  Projektverantwortlichen steht aus.
+*/
+
+/* 1. Gestaltungsvariablen ------------------------------------------ */
+
+:root {
+  /* Markenfarben aus dem Auftrag zu #75. */
+  --farbe-primaer: #103c31;
+  --farbe-sekundaer: #287b60;
+  --farbe-hintergrund: #f5f7f6;
+  --farbe-karte: #ffffff;
+  --farbe-text: #172b24;
+  --farbe-text-zweit: #52665d;
+
+  /* Abgeleitete Töne; Kontraste in gestaltungskonzept.md, Abschnitt 2. */
+  --farbe-primaer-hell: #e4efea;
+  --farbe-linie: #d5dfda;
+  --farbe-linie-stark: #76897f; /* ≥ 3:1 zu Weiß (Feldränder) */
+  --farbe-fuss: #e9efec;
+
+  /* Status: Farbe nie allein, immer mit Text und Symbol. */
+  --farbe-frei: #17663f;
+  --farbe-frei-flaeche: #e5f4eb;
+  --farbe-frei-rand: #9ccfb1;
+  --farbe-belegt: #a12a2a;
+  --farbe-belegt-flaeche: #fbeaea;
+  --farbe-belegt-rand: #e6b3b3;
+  --farbe-warnung: #6b4300;
+  --farbe-warnung-flaeche: #fff4d9;
+  --farbe-warnung-rand: #e8c26a;
+  --farbe-fokus: #b45309;
+
+  --schrift:
+    "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto,
+    Arial, sans-serif;
+
+  --radius-klein: 0.5rem;
+  --radius: 0.875rem;
+  --radius-gross: 1.25rem;
+  --schatten:
+    0 1px 2px rgb(16 60 49 / 0.06), 0 4px 14px rgb(16 60 49 / 0.06);
+  --schatten-hover:
+    0 2px 4px rgb(16 60 49 / 0.08), 0 10px 24px rgb(16 60 49 / 0.1);
+
+  --abstand-1: 0.25rem;
+  --abstand-2: 0.5rem;
+  --abstand-3: 0.75rem;
+  --abstand-4: 1rem;
+  --abstand-5: 1.5rem;
+  --abstand-6: 2rem;
+  --abstand-7: 3rem;
+
+  --breite-inhalt: 72rem;
+  --zielgroesse: 2.75rem; /* 44 px Mindestgröße für Touch-Ziele */
+}
+
+/* 2. Grundlagen ----------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--farbe-hintergrund);
+  color: var(--farbe-text);
+  font-family: var(--schrift);
+  font-size: 1rem;
+  line-height: 1.55;
+  /* Lange Hallennamen und E-Mail-Adressen umbrechen statt die Seite
+     zu verbreitern (R71-06). */
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--abstand-3);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--farbe-primaer);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+  font-weight: 800;
+}
+
+h2 {
+  font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0 0 var(--abstand-3);
+}
+
+a {
+  color: var(--farbe-sekundaer);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--farbe-primaer);
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+:focus-visible {
+  outline: 3px solid var(--farbe-fokus);
+  outline-offset: 2px;
+}
+
+.symbol {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.25em;
+}
+
+.nur-screenreader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sprunglink {
+  position: absolute;
+  left: var(--abstand-4);
+  top: -4rem;
+  z-index: 10;
+  padding: var(--abstand-2) var(--abstand-4);
+  border-radius: var(--radius-klein);
+  background: var(--farbe-primaer);
+  color: #fff;
+  font-weight: 600;
+}
+
+.sprunglink:focus {
+  top: var(--abstand-2);
+  color: #fff;
+}
+
+/* 3. Layout --------------------------------------------------------- */
+
+.container {
+  width: 100%;
+  max-width: var(--breite-inhalt);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.hinweisleiste {
+  background: var(--farbe-warnung-flaeche);
+  border-bottom: 1px solid var(--farbe-warnung-rand);
+  color: var(--farbe-warnung);
+  font-size: 0.875rem;
+}
+
+.hinweisleiste-inhalt {
+  display: flex;
+  gap: var(--abstand-2);
+  align-items: flex-start;
+  padding-block: var(--abstand-2);
+}
+
+.hinweisleiste p {
+  margin: 0;
+}
+
+.kopf {
+  background: var(--farbe-karte);
+  border-bottom: 1px solid var(--farbe-linie);
+  box-shadow: 0 1px 6px rgb(16 60 49 / 0.05);
+}
+
+.kopf-inhalt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--abstand-2) var(--abstand-5);
+  padding-block: var(--abstand-3);
+}
+
+.marke {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-2);
+  min-height: var(--zielgroesse);
+  color: var(--farbe-primaer);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.marke:hover {
+  color: var(--farbe-primaer);
+}
+
+.marke img {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.marke-akzent {
+  color: var(--farbe-sekundaer);
+}
+
+.hauptnavigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--abstand-2) var(--abstand-4);
+}
+
+.hauptnavigation ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--abstand-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hauptnavigation ul a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--zielgroesse);
+  padding: 0 var(--abstand-3);
+  border-radius: var(--radius-klein);
+  color: var(--farbe-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hauptnavigation ul a:hover {
+  background: var(--farbe-primaer-hell);
+  color: var(--farbe-primaer);
+}
+
+.hauptnavigation ul a[aria-current="page"] {
+  background: var(--farbe-primaer-hell);
+  color: var(--farbe-primaer);
+  box-shadow: inset 0 -3px 0 var(--farbe-sekundaer);
+}
+
+.nutzerbereich {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--abstand-2) var(--abstand-3);
+}
+
+.nutzerbereich form {
+  margin: 0;
+}
+
+.nutzer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-1);
+  color: var(--farbe-text-zweit);
+  font-size: 0.875rem;
+}
+
+.inhalt {
+  flex: 1 0 auto;
+  width: 100%;
+  padding-block: var(--abstand-6) var(--abstand-7);
+}
+
+.inhalt:focus {
+  outline: none;
+}
+
+.fuss {
+  margin-top: auto;
+  background: var(--farbe-fuss);
+  border-top: 1px solid var(--farbe-linie);
+  color: var(--farbe-text-zweit);
+  font-size: 0.875rem;
+}
+
+.fuss-inhalt {
+  display: grid;
+  gap: var(--abstand-3);
+  padding-block: var(--abstand-6);
+}
+
+.fuss-marke {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-2);
+  color: var(--farbe-primaer);
+  font-weight: 700;
+}
+
+.fuss-marke img {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.fuss p {
+  margin: 0;
+  max-width: 60rem;
+}
+
+/* 4. Komponenten ---------------------------------------------------- */
+
+.knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--abstand-2);
+  min-height: var(--zielgroesse);
+  padding: 0.5rem 1.125rem;
+  border: 2px solid var(--farbe-primaer);
+  border-radius: var(--radius-klein);
+  background: var(--farbe-primaer);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.knopf:hover {
+  border-color: var(--farbe-sekundaer);
+  background: var(--farbe-sekundaer);
+  color: #fff;
+}
+
+.knopf-zweit {
+  border-color: var(--farbe-linie-stark);
+  background: var(--farbe-karte);
+  color: var(--farbe-primaer);
+}
+
+.knopf-zweit:hover {
+  border-color: var(--farbe-sekundaer);
+  background: var(--farbe-primaer-hell);
+  color: var(--farbe-primaer);
+}
+
+.knopf-gefahr {
+  border-color: var(--farbe-belegt-rand);
+  background: var(--farbe-karte);
+  color: var(--farbe-belegt);
+}
+
+.knopf-gefahr:hover {
+  border-color: var(--farbe-belegt);
+  background: var(--farbe-belegt-flaeche);
+  color: var(--farbe-belegt);
+}
+
+.knopf-voll {
+  width: 100%;
+}
+
+.textlink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-1);
+  min-height: var(--zielgroesse);
+  font-weight: 600;
+}
+
+.karte {
+  min-width: 0;
+  padding: var(--abstand-5);
+  border: 1px solid var(--farbe-linie);
+  border-radius: var(--radius);
+  background: var(--farbe-karte);
+  box-shadow: var(--schatten);
+}
+
+.feld {
+  display: grid;
+  gap: var(--abstand-1);
+  min-width: 0;
+}
+
+label {
+  color: var(--farbe-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: var(--zielgroesse);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--farbe-linie-stark);
+  border-radius: var(--radius-klein);
+  background: var(--farbe-karte);
+  color: var(--farbe-text);
+  font: inherit;
+}
+
+input:hover,
+select:hover {
+  border-color: var(--farbe-sekundaer);
+}
+
+input:focus-visible,
+select:focus-visible {
+  border-color: var(--farbe-primaer);
+}
+
+input[aria-invalid="true"] {
+  border: 2px solid var(--farbe-belegt);
+  background: var(--farbe-belegt-flaeche);
+}
+
+/* Hinweise: Rückmeldungen nach Aktionen und Fehler auf der Seite. */
+.meldungen {
+  display: grid;
+  gap: var(--abstand-3);
+  margin-bottom: var(--abstand-5);
+}
+
+.hinweis {
+  display: flex;
+  gap: var(--abstand-3);
+  align-items: flex-start;
+  margin: 0 0 var(--abstand-4);
+  padding: var(--abstand-3) var(--abstand-4);
+  border: 1px solid var(--farbe-linie);
+  border-left-width: 5px;
+  border-radius: var(--radius-klein);
+  background: var(--farbe-karte);
+  color: var(--farbe-text);
+}
+
+.hinweis p {
+  margin: 0;
+}
+
+.hinweis .symbol {
+  margin-top: 0.1em;
+}
+
+.hinweis-erfolg {
+  border-color: var(--farbe-frei-rand);
+  border-left-color: var(--farbe-frei);
+  background: var(--farbe-frei-flaeche);
+}
+
+.hinweis-erfolg .symbol {
+  color: var(--farbe-frei);
+}
+
+.hinweis-fehler {
+  border-color: var(--farbe-belegt-rand);
+  border-left-color: var(--farbe-belegt);
+  background: var(--farbe-belegt-flaeche);
+}
+
+.hinweis-fehler .symbol {
+  color: var(--farbe-belegt);
+}
+
+.hinweis-info {
+  border-color: var(--farbe-linie);
+  border-left-color: var(--farbe-sekundaer);
+  background: var(--farbe-primaer-hell);
+}
+
+.hinweis-info .symbol {
+  color: var(--farbe-sekundaer);
+}
+
+.abzeichen {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-1);
+  width: fit-content;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--farbe-warnung-rand);
+  border-radius: 999px;
+  background: var(--farbe-warnung-flaeche);
+  color: var(--farbe-warnung);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.leerzustand {
+  display: grid;
+  justify-items: center;
+  gap: var(--abstand-2);
+  padding: var(--abstand-7) var(--abstand-5);
+  border: 1px dashed var(--farbe-linie-stark);
+  border-radius: var(--radius);
+  background: var(--farbe-karte);
+  text-align: center;
+}
+
+.leerzustand .symbol-gross {
+  width: 3rem;
+  height: 3rem;
+  color: var(--farbe-sekundaer);
+}
+
+.leerzustand p {
+  max-width: 34rem;
+  margin: 0;
+}
+
+.symbol-gross {
+  stroke-width: 1.4;
+}
+
+.zurueck {
+  margin: 0 0 var(--abstand-4);
+}
+
+/* 5. Seiten --------------------------------------------------------- */
+
+/* 5.1 Startseite: Einstieg, Suche, Hallenkarten */
+
+.einstieg {
+  position: relative;
+  display: grid;
+  gap: var(--abstand-5);
+  align-items: center;
+  margin-bottom: calc(-1 * var(--abstand-6));
+  padding: var(--abstand-6) clamp(1.25rem, 4vw, 3rem)
+    calc(var(--abstand-6) + var(--abstand-6));
+  border-radius: var(--radius-gross);
+  background:
+    radial-gradient(
+      circle at 85% 20%,
+      rgb(40 123 96 / 0.55),
+      transparent 55%
+    ),
+    var(--farbe-primaer);
+  color: #fff;
+  overflow: hidden;
+}
+
+.einstieg h1 {
+  margin-bottom: var(--abstand-3);
+  color: #fff;
+}
+
+.einstieg-oberzeile {
+  margin: 0 0 var(--abstand-2);
+  color: #bfe6d4;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.einstieg-untertitel {
+  max-width: 34rem;
+  margin-bottom: var(--abstand-5);
+  color: #e3f1eb;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+}
+
+.kennzahlen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--abstand-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kennzahlen li {
+  display: grid;
+  min-width: 7.5rem;
+  padding: var(--abstand-2) var(--abstand-4);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: var(--radius-klein);
+  background: rgb(255 255 255 / 0.08);
+  color: #e3f1eb;
+  font-size: 0.875rem;
+}
+
+.kennzahlen strong {
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.einstieg-bild {
+  display: none;
+}
+
+.suchkarte {
+  position: relative;
+  z-index: 1;
+  margin-inline: clamp(0rem, 2vw, 1.5rem);
+  margin-bottom: var(--abstand-6);
+}
+
+.suchkarte h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-2);
+  font-size: 1.25rem;
+}
+
+.suchformular {
+  display: grid;
+  gap: var(--abstand-4);
+  align-items: end;
+}
+
+.suchformular-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--abstand-2) var(--abstand-3);
+  align-items: center;
+}
+
+.ergebniskopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--abstand-2) var(--abstand-4);
+  margin-bottom: var(--abstand-3);
+}
+
+.ergebniskopf h2 {
+  margin: 0;
+}
+
+.trefferzahl {
+  margin: 0;
+  color: var(--farbe-text-zweit);
+  font-weight: 600;
+}
+
+.aktive-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--abstand-2);
+  margin-bottom: var(--abstand-4);
+}
+
+.filterchip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-1);
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--farbe-frei-rand);
+  border-radius: 999px;
+  background: var(--farbe-primaer-hell);
+  color: var(--farbe-primaer);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.hallenraster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--abstand-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hallenkarte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--farbe-linie);
+  border-radius: var(--radius);
+  background: var(--farbe-karte);
+  box-shadow: var(--schatten);
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.hallenkarte:hover {
+  box-shadow: var(--schatten-hover);
+  transform: translateY(-2px);
+}
+
+.hallenkarte-bild {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Flacher Streifen, damit auf Smartphones mehr Karten sichtbar
+     sind; der Bildausschnitt bleibt dank "cover" mittig. */
+  aspect-ratio: 16 / 5;
+  object-fit: cover;
+  background: var(--farbe-primaer-hell);
+}
+
+.hallenkarte-demo .hallenkarte-bild {
+  filter: grayscale(0.85);
+  opacity: 0.8;
+}
+
+.hallenkarte-inhalt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--abstand-3);
+  padding: var(--abstand-4) var(--abstand-5) var(--abstand-5);
+}
+
+.hallenkarte-name {
+  margin: 0;
+}
+
+.hallenkarte-daten,
+.buchungskarte-daten {
+  display: grid;
+  gap: var(--abstand-1);
+  margin: 0 0 auto;
+  font-size: 0.9375rem;
+}
+
+.hallenkarte-daten div,
+.buchungskarte-daten div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--abstand-2);
+}
+
+.hallenkarte-daten dt,
+.buchungskarte-daten dt {
+  color: var(--farbe-text-zweit);
+}
+
+.hallenkarte-daten dd,
+.buchungskarte-daten dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.hallenkarte .knopf {
+  margin-top: var(--abstand-2);
+}
+
+/* 5.2 Zeitfenster */
+
+.hallenkopf-ort .symbol {
+  margin-top: 0.2em;
+}
+
+.hallenkopf {
+  margin-bottom: var(--abstand-5);
+}
+
+.hallenkopf h1 {
+  margin-bottom: var(--abstand-2);
+}
+
+.hallenkopf-ort {
+  display: flex;
+  /* Symbol und Anschrift bleiben nebeneinander; nur die Anschrift
+     bricht um (Befund R75-02). */
+  gap: var(--abstand-2);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--farbe-text-zweit);
+  font-size: 1.0625rem;
+}
+
+.zeitfenster-layout {
+  display: grid;
+  gap: var(--abstand-5);
+  align-items: start;
+}
+
+.datumsformular {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--abstand-2) var(--abstand-3);
+  align-items: end;
+  margin-bottom: var(--abstand-4);
+}
+
+.datumsformular label {
+  grid-column: 1 / -1;
+}
+
+.datumsformular input {
+  grid-column: 1;
+}
+
+.schnellauswahl-titel {
+  margin: 0 0 var(--abstand-2);
+  color: var(--farbe-text-zweit);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.schnellauswahl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: var(--abstand-2);
+}
+
+.schnellauswahl a {
+  display: grid;
+  justify-items: center;
+  min-height: var(--zielgroesse);
+  padding: var(--abstand-1) var(--abstand-2);
+  border: 1px solid var(--farbe-linie-stark);
+  border-radius: var(--radius-klein);
+  background: var(--farbe-karte);
+  color: var(--farbe-primaer);
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.schnellauswahl a:hover {
+  border-color: var(--farbe-sekundaer);
+  background: var(--farbe-primaer-hell);
+}
+
+.schnellauswahl a[aria-current="date"] {
+  border-color: var(--farbe-primaer);
+  background: var(--farbe-primaer);
+  color: #fff;
+}
+
+.schnellauswahl-wochentag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.zeitfenster-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--abstand-1) var(--abstand-3);
+  align-items: baseline;
+  margin-bottom: var(--abstand-4);
+}
+
+.zeitfenster-kopf h2 {
+  margin: 0;
+}
+
+.zeitfenster-kopf p {
+  margin: 0;
+  color: var(--farbe-text-zweit);
+  font-weight: 600;
+}
+
+.slotliste {
+  display: grid;
+  gap: var(--abstand-3);
+  margin: 0 0 var(--abstand-4);
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--abstand-2) var(--abstand-3);
+  align-items: center;
+  min-height: 4rem;
+  padding: var(--abstand-3) var(--abstand-4);
+  border: 1px solid var(--farbe-linie);
+  border-left-width: 5px;
+  border-radius: var(--radius-klein);
+  background: var(--farbe-karte);
+}
+
+.slot-frei {
+  border-left-color: var(--farbe-frei);
+}
+
+.slot-belegt {
+  border-left-color: var(--farbe-belegt);
+  background: #fcf7f7;
+}
+
+.slot-zeit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-2);
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-zeit .symbol {
+  color: var(--farbe-text-zweit);
+}
+
+.slot-aktion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--abstand-2) var(--abstand-3);
+  align-items: center;
+}
+
+.slot-aktion form {
+  margin: 0;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-1);
+  padding: 0.25rem 0.75rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.status-frei {
+  border-color: var(--farbe-frei-rand);
+  background: var(--farbe-frei-flaeche);
+  color: var(--farbe-frei);
+}
+
+.status-belegt {
+  border-color: var(--farbe-belegt-rand);
+  background: var(--farbe-belegt-flaeche);
+  color: var(--farbe-belegt);
+}
+
+.slot-leer {
+  padding: var(--abstand-4);
+  border: 1px dashed var(--farbe-linie-stark);
+  border-radius: var(--radius-klein);
+  background: var(--farbe-karte);
+}
+
+/* 5.3 Meine Buchungen */
+
+.seitenkopf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--abstand-3);
+  align-items: flex-end;
+  margin-bottom: var(--abstand-5);
+}
+
+.seitenkopf h1 {
+  margin: 0;
+}
+
+.seitenkopf p {
+  margin: var(--abstand-2) 0 0;
+  color: var(--farbe-text-zweit);
+}
+
+.buchungsliste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--abstand-4);
+  margin: 0 0 var(--abstand-5);
+  padding: 0;
+  list-style: none;
+}
+
+.buchungskarte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--abstand-3);
+  min-width: 0;
+  padding: var(--abstand-5);
+  border: 1px solid var(--farbe-linie);
+  border-top: 4px solid var(--farbe-sekundaer);
+  border-radius: var(--radius);
+  background: var(--farbe-karte);
+  box-shadow: var(--schatten);
+}
+
+.buchungskarte-halle {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.buchungskarte form {
+  margin: var(--abstand-2) 0 0;
+}
+
+/* 5.4 Anmeldung */
+
+.anmeldung {
+  display: grid;
+  justify-items: center;
+  padding-block: var(--abstand-4);
+}
+
+.anmeldekarte {
+  width: 100%;
+  max-width: 28rem;
+  padding: clamp(1.25rem, 5vw, 2.25rem);
+}
+
+.anmeldekarte-kopf {
+  display: grid;
+  justify-items: center;
+  gap: var(--abstand-2);
+  margin-bottom: var(--abstand-5);
+  text-align: center;
+}
+
+.anmeldekarte-kopf img {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.anmeldekarte-kopf h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.anmeldekarte-kopf p {
+  margin: 0;
+  color: var(--farbe-text-zweit);
+}
+
+.anmeldeformular {
+  display: grid;
+  gap: var(--abstand-4);
+}
+
+.anmeldekarte-fuss {
+  margin: var(--abstand-5) 0 0;
+  color: var(--farbe-text-zweit);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* 5.5 Fehlerseiten */
+
+.fehlerseite {
+  display: grid;
+  justify-items: center;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: var(--abstand-6) var(--abstand-5);
+  text-align: center;
+}
+
+.fehlerseite-code {
+  margin: 0;
+  color: var(--farbe-sekundaer);
+  font-size: clamp(3rem, 2rem + 5vw, 5rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fehlerseite .symbol-gross {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: var(--abstand-3);
+  color: var(--farbe-sekundaer);
+}
+
+.fehlerseite .hinweis {
+  text-align: left;
+}
+
+.fehlerseite-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--abstand-3);
+  margin-top: var(--abstand-3);
+}
+
+/* Breakpoints: 40 rem (640 px) Tablet, 64 rem (1024 px) Desktop. */
+
+@media (min-width: 40rem) {
+  /* Erst ab Tablet-Breite fixiert: Auf Smartphones bricht die
+     Navigation in mehrere Zeilen um und würde sonst zu viel der
+     Bildschirmhöhe dauerhaft verdecken (Befund R75-01). */
+  .kopf {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .inhalt {
+    scroll-margin-top: 5rem;
+  }
+
+  .hallenraster,
+  .buchungsliste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .suchformular {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .suchformular-aktionen {
+    grid-column: 1 / -1;
+  }
+
+  .fuss-inhalt {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    column-gap: var(--abstand-6);
+  }
+
+  .fuss-inhalt > p {
+    grid-column: 2;
+  }
+
+  .fuss-marke {
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (min-width: 64rem) {
+  .hallenraster,
+  .buchungsliste {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .einstieg {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .einstieg-bild {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    justify-self: end;
+  }
+
+  .suchformular {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .suchformular-aktionen {
+    grid-column: auto;
+    flex-wrap: nowrap;
+  }
+
+  .zeitfenster-layout {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 26rem) {
+  .slot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .slot-aktion {
+    justify-content: flex-start;
+  }
+
+  .slot-aktion .knopf {
+    flex: 1 1 auto;
+  }
+
+  .kennzahlen li {
+    flex: 1 1 7rem;
+  }
+}
+
+/* 6. Bewegung und Barrierearmut ------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .hallenkarte:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .status,
+  .abzeichen,
+  .slot,
+  .hinweis {
+    border: 1px solid CanvasText;
+  }
+}

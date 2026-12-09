@@ -1,6 +1,6 @@
 # Testfälle – HallenBuchung
 
-**Stand:** Testfälle TC-20 bis TC-44 vom 05.12.2026 (Branch `datenbank-repositories`, Issues #25, #35); Testfälle TC-45 bis TC-57 vom 06.12.2026 (Branch `req-01-anmeldung`, Issue #26); Testfälle TC-58 bis TC-67 vom 06.12.2026 (Branch `req-02-hallenuebersicht`, Issue #27); Testfälle TC-68 bis TC-85 vom 07.12.2026 (Branch `req-03-zeitfenster`, Issue #28); Testfälle TC-01 bis TC-08, TC-22 und TC-86 bis TC-98 vom 07.12.2026 (Branch `req-04-buchung`, Issue #29); Testfälle TC-99 bis TC-105 vom 07.12.2026 zu REQ-04.4 (Branch `req-04-buchung`, Issue #29); Testfälle TC-09, TC-10 und TC-106 bis TC-124 vom 07.12.2026 zu REQ-05 (Branch `req-05-buchungsverwaltung`, Issue #30); Testfälle TC-125 bis TC-129 vom 07.12.2026 zu den Abschlusskorrekturen von #30 (R30-03, R30-09); Testfälle TC-130 bis TC-145 vom 07.12.2026 zu den realen Hallenstandorten (Branch `reale-hallendaten`, Issue #71); Testfälle TC-146 bis TC-171 vom 07.12.2026 zur Postleitzahlsuche (Branch `plz-suche`, Issue #73). Diese Datei beschreibt die automatisierten Testfälle mit ID, Anforderungsbezug, Vorbedingung/Eingabe, erwartetem Ergebnis (Testorakel), tatsächlichem Ergebnis und Urteil.
+**Stand:** Testfälle TC-20 bis TC-44 vom 05.12.2026 (Branch `datenbank-repositories`, Issues #25, #35); Testfälle TC-45 bis TC-57 vom 06.12.2026 (Branch `req-01-anmeldung`, Issue #26); Testfälle TC-58 bis TC-67 vom 06.12.2026 (Branch `req-02-hallenuebersicht`, Issue #27); Testfälle TC-68 bis TC-85 vom 07.12.2026 (Branch `req-03-zeitfenster`, Issue #28); Testfälle TC-01 bis TC-08, TC-22 und TC-86 bis TC-98 vom 07.12.2026 (Branch `req-04-buchung`, Issue #29); Testfälle TC-99 bis TC-105 vom 07.12.2026 zu REQ-04.4 (Branch `req-04-buchung`, Issue #29); Testfälle TC-09, TC-10 und TC-106 bis TC-124 vom 07.12.2026 zu REQ-05 (Branch `req-05-buchungsverwaltung`, Issue #30); Testfälle TC-125 bis TC-129 vom 07.12.2026 zu den Abschlusskorrekturen von #30 (R30-03, R30-09); Testfälle TC-130 bis TC-145 vom 07.12.2026 zu den realen Hallenstandorten (Branch `reale-hallendaten`, Issue #71); Testfälle TC-146 bis TC-171 vom 07.12.2026 zur Postleitzahlsuche (Branch `plz-suche`, Issue #73). Testfälle TC-172 bis TC-185 vom 09.12.2026 zum Webdesign (Branch `professionelles-webdesign`, Issue #75). Diese Datei beschreibt die automatisierten Testfälle mit ID, Anforderungsbezug, Vorbedingung/Eingabe, erwartetem Ergebnis (Testorakel), tatsächlichem Ergebnis und Urteil.
 
 ## 1. Vorgehen
 
@@ -33,6 +33,9 @@
 | Abschlusskorrekturen #30: zu große Pfad-IDs (R30-03, vorbestehend aus #28/#29), Rückfrage vor dem Stornieren (R30-09) | TC-125 bis TC-129 | neu am 07.12.2026 (#30), ausgeführt |
 | Reale Hallenstandorte #71 (nachträgliche Erweiterung): Startdaten, Aktualisierung bestehender Datenbanken, Übersicht, Stadtfilter, Zeitfenster, Buchen, Stornieren, Hinweis, NFR-01 | TC-130 bis TC-145 | neu am 07.12.2026 (#71), ausgeführt |
 | Postleitzahlsuche #73 (nachträgliche Erweiterung): Prüfregel, Service, Repository, Übersicht, Kombination mit Stadtfilter, Zurücksetzen, Regression, NFR-01 | TC-146 bis TC-171 | neu am 07.12.2026 (#73), ausgeführt |
+| Webdesign #75: Stylesheet, lokale Grafiken, Navigation, Hallenkarten, Trefferzahl, Kennzahlen, Hinweis, deutsche 404-Seite, Status als Text und Symbol, Du-Ansprache, Formularsicherheit, Grundlagen der Barrierearmut | TC-172 bis TC-185 | neu am 09.12.2026 (#75), ausgeführt |
+| Entfernen der Demo-Hallen #75 (Abschlusskorrektur): neue und bestehende Datenbanken, Buchungen von Demo-Hallen, Idempotenz, exakte Bereinigung, direkte Anfragen, Übersicht mit 30 Hallen, Gesamtablauf | TC-186 bis TC-193 | neu am 09.12.2026 (#75), ausgeführt |
+| Altbuchungen ehemaliger Demo-Hallen und einheitlicher Hinweis #75 (R75-09, R75-11): BuchungService, HallenService, Kennzeichnung, Übersicht, direkte Anfragen, Anzeige, Stornieren, Hinweis | TC-194 bis TC-203 | neu am 09.12.2026 (#75), ausgeführt |
 
 TC-11 bis TC-19 werden nicht verwendet, um Überschneidungen mit dem Gesamtplan auszuschließen. TC-09 und TC-10 sind mit #30 umgesetzt. Der Arbeitsauftrag zu #29 nannte für ergänzende Fälle den Beginn „ab TC-45“; TC-45 bis TC-85 sind jedoch bereits vergeben. Um keine ID doppelt zu vergeben, beginnen die ergänzenden Fälle zu #29 bei TC-86 (Reviewprotokoll #29, R29-01). Die Fälle zu REQ-04.4 schließen mit TC-99 an die höchste vergebene ID TC-98 an; TC-99 und höher waren vorher nirgends verwendet (Suche in `docs/`, `tests/`, `src/`, README und CHANGELOG). Die ergänzenden Fälle zu REQ-05 schließen mit TC-106 an die höchste vergebene ID TC-105 an; auch TC-106 und höher waren vorher nicht vergeben (Reviewprotokoll #30, R30-01). Die Fälle der Abschlusskorrekturen schließen mit TC-125 an TC-124 an; TC-125 und höher waren vorher nicht vergeben. Die Fälle zu #73 schließen mit TC-146 an die höchste vergebene ID TC-145 an; TC-146 und höher waren vorher nicht vergeben (Suche in `docs/`, `tests/` und `src/`).
 
@@ -302,7 +305,7 @@ Bestätigen und Abbrechen im echten Browser weist der automatisierte Lauf von AT
 
 **Regression:** Alle 206 bisherigen Testfälle bestehen unverändert; AT-04 (13/13, 3 Klicks) und AT-05 (13/13) im Browser.
 
-**Grenzen:** Zu große IDs ergeben die englische Standardseite „404 Not Found“ von Werkzeug (R30-13). Ohne JavaScript entfällt die Rückfrage; der Server prüft unabhängig davon (R30-14).
+**Grenzen:** Zu große IDs ergeben die englische Standardseite „404 Not Found“ von Werkzeug (R30-13). Nachtrag 09.12.2026: Seit #75 erscheint stattdessen eine deutsche 404-Seite (TC-180). Ohne JavaScript entfällt die Rückfrage; der Server prüft unabhängig davon (R30-14).
 
 ### 3.8 Reale Hallenstandorte (nachträgliche Erweiterung, Issue #71)
 
@@ -455,6 +458,148 @@ Bestätigen und Abbrechen im echten Browser weist der automatisierte Lauf von AT
 - Der Testclient prüft das Verhalten auf einem Desktop-Browser nicht. Bildschirmtastatur und Darstellung auf einem echten Smartphone sind nicht geprüft; AT-07 beobachtet nur die Breite von 390 px in der Emulation.
 - `str.strip()` entfernt auch Unicode-Leerzeichen wie das geschützte Leerzeichen am Rand. Eine solche Eingabe gilt nach dem Entfernen als gültig (R73-04).
 
+### 3.10 Professionelles und responsives Webdesign (Issue #75)
+
+**Lauf:**
+
+- **Wer, wann, wo:** Claude Code am 09.12.2026 auf Branch `professionelles-webdesign`, Basis `60c3b44`, mit Windows 10 und Python 3.12.10.
+- **Ruff:** Projektkonfiguration und erweiterter Regelsatz ohne Befunde.
+- **pytest:** `pytest --cov=hallenbuchung --cov-branch` → **316 passed in 145,42 s**. Davon sind 297 bisherige und 19 neue Ausführungen.
+- **Zählweise:** 14 neue Testfunktionen mit 19 Ausführungen: TC-176 mit 4 Fällen, TC-180 mit 3 Fällen, alle übrigen mit je einem.
+- **Fundort:** Integrationstests in [test_webdesign.py](../../tests/integration/test_webdesign.py). Jeder Test hat eine eigene temporäre SQLite-Datenbank, Flask-Testclient, aktiven CSRF-Schutz und festes Anwendungsdatum 10.12.2026. Die Hilfsfunktion `_seiten` sammelt alle Seitenvarianten: Start, Filter, ungültige PLZ, Anmeldung, Zeitfenster als Gast und angemeldet, Meine Buchungen mit und ohne Buchung, 404.
+
+**Testorakel:**
+
+- Auftrag des Projektverantwortlichen zu #75 und das [Gestaltungskonzept](../design/gestaltungskonzept.md).
+- Offene Befunde R30-12 (Du-Ansprache), R30-13 (deutsche 404-Seite) und R71-06 (schmale Bildschirme).
+- Unveränderte Sicherheitsvorgaben aus CLAUDE.md (CSRF, Nutzer-ID nur aus der Session).
+- Die erwarteten Hallenlisten und Kennzahlen liest der Test per SQL aus der Testdatenbank, nicht aus dem geprüften Code. TC-178 senkt die Zahl der realen Hallen per `DELETE` und erwartet die neue Zahl.
+- Darstellung und Breiten prüft der Testclient nicht. Sie sind mit AT-08 und den Messungen im [Reviewprotokoll #75](reviewprotokoll-75.md), Abschnitt 4, nachgewiesen.
+
+| ID | Bezug | Vorbedingung / Eingabe | Erwartetes Ergebnis (Quelle) | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|---|
+| TC-172 | #75, Gestaltungskonzept §2 | `GET /` und `GET /static/css/hallenbuchung.css` | Alle Seiten binden das lokale Stylesheet und den Viewport-Meta-Tag ein; Stylesheet 200, `text/css`, mit den Farbvariablen aus dem Konzept und `prefers-reduced-motion` | wie erwartet | bestanden |
+| TC-173 | #75 (keine Fremdressourcen) | alle Seitenvarianten; die drei SVG-Dateien | Kein `src`, `href` oder `action` mit externer Adresse (`http(s)://`, `//`) und kein `<script>`; SVG-Dateien 200, `image/svg+xml`, ohne Skript und ohne Fremdadresse | wie erwartet | bestanden |
+| TC-174 | REQ-01, REQ-05, #75 | Gast bzw. demo1 auf `/` und `/buchungen` | Gast: „Sporthallen“, „Anmelden“; angemeldet: zusätzlich „Meine Buchungen“, „Abmelden“-Formular; `aria-current="page"` auf der aktuellen Seite | wie erwartet | bestanden |
+| TC-175 | REQ-02.1, #71, #75 | `GET /` | Eine Karte je Halle (Anzahl per SQL); Name, Stadt, PLZ/Adresse; Abzeichen „Demo-Halle“ genau bei den Hallen ohne PLZ; Link „Zeitfenster anzeigen“ | wie erwartet | bestanden |
+| TC-176 | REQ-02, REQ-02.3, #75 | ohne Filter; PLZ 25746; Stadt Husum; PLZ ohne Halle (4 Fälle) | Trefferzahl gleich der SQL-Anzahl, Singular bei 1 („1 Sporthalle gefunden“), Plural sonst | 4/4 wie erwartet | bestanden |
+| TC-177 | REQ-02.4, AK-02.4 | `GET /?plz=25a46` | 400; Hinweis; **keine** Trefferzahl und keine Karten | wie erwartet | bestanden |
+| TC-178 | #75, NFR-06 | Startdaten; danach reale Halle per `DELETE` entfernt | Kennzahlen (bei den Startdaten 30 reale Sporthallen, 6 Städte) gleich den SQL-Werten; nach dem Löschen der Halle mit der höchsten ID um eins kleiner | wie erwartet | bestanden |
+| TC-179 | #71, #75 | alle Seitenvarianten einschließlich 404 und 400 | Studienprojekt-Hinweis genau zweimal (Leiste und Fußzeile); „Die Hallenstandorte sind real“ in der Fußzeile | wie erwartet | bestanden |
+| TC-180 | R30-13 | `/gibt-es-nicht`, `/hallen/2^63/zeitfenster`, `/buchungen/abc` (3 Fälle) | 404; deutsche Seite „Seite nicht gefunden“ mit Hauptnavigation und Link zur Übersicht; keine englische Standardseite | 3/3 wie erwartet | bestanden |
+| TC-181 | REQ-03, #26, #30 | unbekannte Halle; `GET /abmelden`; POST ohne CSRF-Token | Unverändert: eigene 404-Meldung der Zeitfensterroute; 405; 400 | wie erwartet | bestanden |
+| TC-182 | REQ-03.2, REQ-04, #75 | Zeitfenster 2 belegt; Ansicht als Gast und als demo1 | Jeder Slot hat das Wort „Frei“/„Belegt“ und das passende Symbol; „Buchen“ nur bei freien Slots und nur angemeldet | wie erwartet | bestanden |
+| TC-183 | R30-12 | alle Seitenvarianten, sichtbarer Text | Keine Sie-Formen (`Sie`, `Ihr`, `Ihre`, `Ihren`, `Ihrem`, `Ihnen` als ganze Wörter); alle Meldungen in der neuen Du-Fassung sichtbar | wie erwartet | bestanden |
+| TC-184 | CLAUDE.md (CSRF, Session), NFR-03 | alle POST-Formulare aller Seitenvarianten | Jedes enthält `csrf_token`; keines enthält `nutzer_id` oder `passwort_hash` | wie erwartet | bestanden |
+| TC-185 | #75, Gestaltungskonzept §8 | alle Seitenvarianten | `lang="de"`; genau eine `h1`; Sprunglink zu `#inhalt`; jedes `img` mit `alt`; jedes Inline-SVG `aria-hidden="true"`; jedes sichtbare Eingabefeld mit `<label>` | wie erwartet | bestanden |
+
+**Angepasste Bestandstests:** Die Tabellen der Übersicht, der Zeitfenster und der Buchungen wurden durch Karten bzw. Listen ersetzt. Deshalb wurden in sechs Integrationstestdateien die regulären Ausdrücke geändert, die Zeilen aus dem HTML lesen (`HALLENZEILE`, `ZEITFENSTERZEILE`, `BUCHUNGSZEILE`, `TABELLENZEILE`).
+- Sie lesen dieselben Werte wie vorher; die Orakel bleiben gleich streng.
+- Erwartete Texte wurden nur dort angepasst, wo #75 den Wortlaut bewusst ändert:
+  - Du-Form (u. a. TC-112: „Du hast derzeit keine Buchungen.“, TC-160/TC-161: PLZ-Hinweise);
+  - Studienprojekt-Hinweis (TC-144);
+  - Überschrift der Zeitfensterseite (TC-73).
+- Die Tabellen in den Abschnitten 3.1 bis 3.9 geben den Wortlaut zum Zeitpunkt des jeweiligen Laufs wieder; sie wurden nicht rückwirkend geändert.
+- Kein Test wurde entfernt.
+
+**Wirksamkeitsproben:** M51 bis M64 (14 Eingriffe), alle erkannt; Einzelheiten im [Reviewprotokoll #75](reviewprotokoll-75.md), Abschnitt 3.
+
+**Regression:** Alle 297 bisherigen Ausführungen bestehen. Im Browser liefen AT-01 (8/8), AT-04 (13/13, 3 Klicks), AT-05 (13/13), AT-06 (8/8) und AT-07 (10/10), dazu AT-08 (18/18) neu.
+- AT-02 (1/8) und AT-03 (9/10) zeigen dieselben Abweichungen wie mit den Originalskripten auf `main` (`60c3b44`). Ihre Orakel erwarten den Datenstand vor #71/#73; das ist kein Fehler aus #75.
+- NFR-05 wurde getrennt gemessen: 91 passed, 39 / 39 Anweisungen, **10 / 10 Zweige = 100 %**.
+
+**Grenzen:**
+- Der Testclient prüft HTML, nicht die Darstellung. Farben, Abstände und Umbrüche sind nur in den Browserläufen und Bildschirmfotos von Claude Code geprüft, nicht auf echten Geräten und nicht von einem Menschen.
+- TC-185 prüft Grundlagen, keine vollständige Barrierefreiheit.
+
+### 3.11 Entfernen der Demo-Hallen (Abschlusskorrektur zu Issue #75)
+
+Testorakel:
+- Abschlusskorrekturauftrag des Projektverantwortlichen vom 09.12.2026:
+  - In den regulären Startdaten stehen nur noch die 30 realen Hallen.
+  - Bestehende Buchungen gehen nicht verloren.
+  - Fiktive Hallen können nicht neu gebucht werden.
+  - Die Testkonten und der Hinweis zum Studienprojekt bleiben.
+- REQ-02.1 bis REQ-02.5, REQ-04.1, REQ-05.1 und REQ-05.2.
+- Entwurf §5.2: feste IDs 4 bis 33.
+
+Die erwarteten Hallen liest jeder Test per SQL aus der Testdatenbank; nur die Zahlen 30 und 6 stammen aus den Startdaten (Entwurf §5.2, [hallendaten-quellen.md](../requirements/hallendaten-quellen.md)). Alle Tests stehen in `tests/integration/test_demo_hallen_entfernt.py` und verwenden eine echte, temporäre SQLite-Datenbank.
+
+| ID | Bezug | Eingabe / Vorbedingung | Erwartetes Ergebnis (Orakel) | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|---|
+| TC-186 | REQ-02.1, Entwurf §5.2 | Neue Datenbank | Genau 30 Hallen, IDs 4 bis 33, alle mit PLZ und Adresse; keine Halle mit dem Namen einer Demo-Halle | wie erwartet | bestanden |
+| TC-187 | Auftrag, Entwurf §5.2 | Datenbank im Stand vor dem Entfernen (Demo-Hallen 1 bis 3 und 30 reale Hallen, keine Buchungen); erneute Initialisierung | Genau die drei Demo-Hallen entfernt; reale Hallen, Nutzer und Zeitfenster unverändert | wie erwartet | bestanden |
+| TC-188 | REQ-05.1, REQ-05.2, Auftrag | Wie TC-187, aber demo1 hat eine Buchung für Demo-Halle Nord; erneute Initialisierung, dann Anmeldung, „Meine Buchungen“, Stornieren, erneute Initialisierung | Nord und die Buchung bleiben, Süd und West werden entfernt. „Meine Buchungen“ zeigt „Demo-Halle Nord (Flensburg)“, und das Stornieren gelingt. Danach wird Nord bei der nächsten Initialisierung entfernt | wie erwartet | bestanden |
+| TC-189 | Entwurf §5.2 | Datenbank wie TC-188; dreimal initialisieren | 31 Hallen ohne Duplikate (IDs eindeutig); die Buchung ist unverändert | wie erwartet | bestanden |
+| TC-190 | Auftrag (kein Datenverlust) | Neben den Demo-Hallen eine Halle mit anderem Namen, eine mit Anschrift bzw. eine mit anderer ID, aber gleichem Namen und gleicher Stadt (3 Fälle) | Nur die exakt passenden Demo-Hallen ohne Buchung werden entfernt; die abweichende Halle bleibt | 3/3 wie erwartet | bestanden |
+| TC-191 | REQ-04.1, Auftrag | Reguläre Datenbank; angemeldet `GET /hallen/<id>/zeitfenster` und direktes POST zum Buchen mit gültigem CSRF-Token für die IDs 1, 2 und 3 (3 Fälle) | GET: 404 „Diese Halle gibt es nicht.“; POST: Hinweis auf eine ungültige Auswahl, keine Buchung in der Datenbank | 3/3 wie erwartet | bestanden |
+| TC-192 | REQ-02.1 bis REQ-02.3, AK-02.7, NFR-06 | Reguläre Datenbank; Gast; `/`, `/?stadt=Flensburg`, `/?plz=25746`, danach Zurücksetzen | 30 Karten, kein Abzeichen und kein Text „Demo-Halle“; „30 Sporthallen gefunden“; Kennzahlen 30 und 6; Studienprojekt-Hinweis vorhanden; Stadtfilter und PLZ-Suche liefern genau die Hallen laut SQL; nach dem Zurücksetzen wieder alle 30 | wie erwartet | bestanden |
+| TC-193 | REQ-01 bis REQ-05 | Reguläre Datenbank; demo1 und demo2 melden sich an; demo1 bucht Halle 4, sieht und storniert die Buchung | Beide Testkonten können sich anmelden. Die Buchung erscheint nur bei demo1, nicht bei demo2. Nach dem Stornieren ist das Zeitfenster frei. Der Hinweis zum Studienprojekt ist vorhanden | wie erwartet | bestanden |
+
+**Zählweise:** 8 neue Testfunktionen mit 12 Ausführungen. Gesamt **328 Ausführungen** (bisher 316).
+
+**Angepasste Bestandstests (Begründung):** Seit dem Entfernen fügt `schema.sql` die Demo-Hallen nicht mehr ein. Bestandstests, die Demo-Hallen als festen Testbestand voraussetzen, legen sie deshalb über den Testhelfer `tests/integration/demo_hallen.py` selbst in ihrer isolierten Datenbank an. Der Auftrag erlaubt Demo-Hallen in Testdatenbanken.
+
+| Testfälle | Änderung | Grund |
+|---|---|---|
+| Fixtures in `test_buchung_routen.py`, `test_buchungsverwaltung_routen.py`, `test_zeitfenster_routen.py`, `test_sqlite_repository.py` und `test_hallen_routen.py` (die Testfälle dieser Dateien) | Demo-Hallen werden in der Testvorrichtung eingefügt | gleicher Testbestand wie bisher; die Orakel bleiben unverändert |
+| TC-43 | Erwartet den Bestand vor der erneuten Initialisierung ohne die ungebuchten Demo-Hallen | Die erneute Initialisierung entfernt sie jetzt absichtlich |
+| TC-130, TC-135, TC-145 | 30 statt 33 Hallen; TC-130 genau die IDs 4 bis 33 | neue Startdaten |
+| TC-136, TC-138, TC-140 | Die Datenbank im Stand vor #71 bzw. der Testbestand enthält die Demo-Hallen über den Testhelfer. TC-136 erwartet, dass die gebuchte Demo-Halle Nord bleibt und die ungebuchten entfernt werden; TC-140 prüft die Kennzeichnung „fiktive Demo-Halle ohne Anschrift“ weiter | Altbestände sind weiterhin möglich (Abschnitt „Umgang mit bestehenden Datenbanken“ im Entwurf §5.2) |
+| TC-165, TC-168, TC-169 (`ANZAHL_HALLEN = 30`) | TC-165 und TC-168 fügen die Demo-Hallen selbst ein; TC-169 erwartet 30 | neue Startdaten; TC-165 und TC-168 prüfen weiter den Fall „Halle ohne PLZ“ |
+| TC-172 bis TC-185 (`test_webdesign.py`) | Reale Halle 4 statt Halle 1 | Halle 1 gibt es in den regulären Daten nicht mehr |
+
+Kein Test wurde entfernt, übersprungen oder gelockert. Die Tabellen in den Abschnitten 3.1 bis 3.10 geben den Stand zum Zeitpunkt des jeweiligen Laufs wieder (etwa „33 Hallen“ in TC-135, TC-140, TC-145, TC-165 und TC-169). Sie wurden nicht rückwirkend geändert; maßgeblich für den aktuellen Stand sind die Testdateien und diese Tabelle.
+
+**Wirksamkeitsproben:** M65 bis M71 (7 Eingriffe), alle erkannt. Einzelheiten stehen im [Reviewprotokoll #75](reviewprotokoll-75.md), Abschnitt 8.
+
+**Regression und Akzeptanztests:**
+- AT-01 bis AT-08 liefen automatisiert, jeweils mit eigener Datenbank: 8/8, 8/8, 10/10, 13/13, 13/13, 8/8, 10/10 und 18/18.
+- Für AT-02 und AT-03 wurden die Orakel angepasst; die Begründung steht in [akzeptanztests.md](akzeptanztests.md), Abschnitt „Abschlussläufe“.
+- Die menschliche Ausführung steht aus.
+
+### 3.12 Altbuchungen ehemaliger Demo-Hallen und einheitlicher Hinweis (R75-09, R75-11)
+
+Testorakel:
+- Auftrag „Letzte Abschlusskorrekturen – Issue #75“ des Projektverantwortlichen vom 09.12.2026:
+  - Die reguläre Übersicht zeigt nur die 30 realen Hallen.
+  - Ehemalige Demo-Hallen sind nicht neu buchbar, auch nicht über direkte HTTP-Anfragen.
+  - Bestehende Buchungen bleiben erhalten, sind sichtbar, eindeutig gekennzeichnet und stornierbar.
+  - Nach der letzten Stornierung greift die Bereinigung beim nächsten Start.
+  - Reale Hallen und Hallen-IDs bleiben unverändert.
+  - Einheitlicher Hinweistext laut Auftrag.
+- REQ-02.1 bis REQ-02.3, REQ-04.1, REQ-05.1 bis REQ-05.3; Entwurf §5.2.
+
+Die Unit-Tests verwenden die Testattrappen der Repository-Schnittstellen. Die Integrationstests nutzen eine echte, temporäre SQLite-Datenbank und den Flask-Testclient mit aktivem CSRF-Schutz.
+
+| ID | Bezug | Eingabe / Vorbedingung | Erwartetes Ergebnis (Orakel) | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|---|
+| TC-194 | R75-09, REQ-04.1, NFR-05 | Unit: `buche` für jede der drei ehemaligen Demo-Hallen; die Attrappe liefert sie (3 Fälle) | `UngueltigeAuswahlError`; weder Belegungsprüfung noch Speicherversuch | 3/3 wie erwartet | bestanden |
+| TC-195 | R75-09 (Grenzfälle) | Unit: Halle weicht in genau einem Merkmal von Demo-Halle Nord ab: mit PLZ, mit Adresse, anderer Name, andere ID, andere Stadt (5 Fälle) | Buchung gelingt wie in TC-01 | 5/5 wie erwartet | bestanden |
+| TC-196 | R75-09, REQ-02.1, REQ-05.1 | Unit: Repository liefert zwei ehemalige Demo-Hallen und eine reale Halle | Übersicht und Stadtfilter nur mit der realen Halle, Filter unverändert weitergegeben; `halle_anzeigen` lehnt die Demo-Hallen ab; `halle_einer_buchung` liefert sie; `zeitfenster_anzeigen` liefert die Zeitfenster; unbekannte ID ungültig | wie erwartet | bestanden |
+| TC-197 | R75-09 | Unit: Kennzeichnung `ist_ehemalige_demo_halle` für die drei Demo-Hallen und sechs Abweichungen (9 Fälle) | wahr genau bei den drei exakten Demo-Hallen ohne Anschrift | 9/9 wie erwartet | bestanden |
+| TC-198 | R75-09, REQ-02.1 bis REQ-02.3 | Altbestand mit gebuchter Demo-Halle Nord; `/`, `/?plz=`, `/?stadt=&plz=`, `/?stadt=Flensburg` | Genau die realen Hallen laut SQL, ohne Nord und ohne „Demo-Halle“; „30 Sporthallen gefunden“; Kennzahlen 30 und 6; Flensburg mit 3 Treffern | wie erwartet | bestanden |
+| TC-199 | R75-09, REQ-04.1 | Alle drei Demo-Hallen in der laufenden Anwendung; demo1 mit gültigem CSRF-Token: Zeitfensteransicht und direkter POST zum Buchen (3 Fälle) | 404 „Diese Halle gibt es nicht.“; Hinweis auf ungültige Auswahl; keine Buchung; Hallen unverändert | 3/3 wie erwartet | bestanden |
+| TC-200 | R75-09, R75-11, REQ-05.1, REQ-05.3 | Altbestand; demo1 hat Buchungen in Nord und einer realen Halle | Beide Buchungen sichtbar; nur die Karte von Nord mit „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“; demo2 sieht keine; Datenbank unverändert | wie erwartet | bestanden |
+| TC-201 | R75-09, REQ-05.2 | Wie TC-200; demo1 storniert die Buchung in Nord und versucht dann, Nord neu zu buchen; danach Neustart | Stornierung bestätigt, reale Buchung unverändert; neuer Versuch abgelehnt; kein Abzeichen mehr; nach dem Neustart ist Nord entfernt, die reale Buchung bleibt | wie erwartet | bestanden |
+| TC-202 | R75-09, REQ-04.1 | Altbestand; zusätzlich „Testhalle Süd“ (ID 2, ohne Anschrift); demo1 bucht eine weitere reale Halle und die Testhalle | Beide Buchungen bestätigt und belegt; genau diese zwei Buchungen kommen hinzu | wie erwartet | bestanden |
+| TC-203 | R75-11 | Altbestand; demo1; Übersicht, Stadtfilter, Anmeldung, Zeitfenster einer realen Halle, „Meine Buchungen“ mit Altbuchung, 404 für Nord und für eine unbekannte Adresse | Hinweistext laut Auftrag genau zweimal (Hinweisleiste und Fußbereich), ohne den Satz zu fiktiv gekennzeichneten Hallen | wie erwartet | bestanden |
+
+Ergänzt wurde außerdem TC-188: Die Karte der Altbuchung muss jetzt das Abzeichen tragen.
+
+**Zählweise:** 10 neue Testfunktionen mit 26 Ausführungen (18 Unit, 8 Integration). Gesamt **354 Ausführungen** (bisher 328).
+
+**Angepasste Bestandstests (Begründung):** Bisher nutzten einige Tests die exakten Demo-Hallen als gewöhnliche, buchbare Testhallen. Seit R75-09 sind genau diese Hallen absichtlich unsichtbar und nicht buchbar. Damit die ursprünglichen Testziele erhalten bleiben, legen die Tests jetzt gleichartige „Testhallen“ an. Sie haben dieselben IDs und Städte, keine Anschrift und unterscheiden sich nur im Namen („Testhalle Nord/Süd/West“, `fuege_testhallen_ein` in `tests/integration/demo_hallen.py`). Die exakten Demo-Hallen nutzen weiterhin TC-136, TC-138, TC-186 bis TC-191 und TC-198 bis TC-203.
+
+| Testfälle | Änderung | Grund |
+|---|---|---|
+| Fixtures von `test_buchung_routen.py`, `test_buchungsverwaltung_routen.py`, `test_zeitfenster_routen.py`, `test_hallen_routen.py` | Testhallen statt Demo-Hallen; erwartete Namen „Testhalle …“. Auch die Prüfungen auf das Fehlen fremder Daten (`"Testhalle" not in`) wurden mit umgestellt, damit sie nicht ins Leere laufen | Testziele unverändert; die Demo-Hallen sind jetzt absichtlich gesperrt |
+| TC-140, TC-165, TC-168 | Testhallen ohne Anschrift statt Demo-Hallen | geprüft bleibt die Darstellung bzw. Suche bei Hallen ohne Postleitzahl |
+| TC-144, TC-179 | Neuer Hinweistext laut Auftrag; zusätzlich: der frühere Satz zu fiktiven Hallen fehlt | R75-11; das Orakel wird damit strenger |
+| TC-192, TC-193 | Neuer Hinweistext | R75-11 |
+
+Kein Test wurde entfernt, übersprungen oder gelockert.
+
 ## 4. Überdeckung
 
 | Maß | Abschlusslauf 05.12.2026 | Abschlusslauf 06.12.2026 | Bezug |
@@ -581,6 +726,12 @@ NFR-05 bleibt **erfüllt**.
 
 **Lauf zu #73 am 07.12.2026** (297 Testfälle): `services/hallen_service.py` 32 / 32 Zeilen und 6 / 6 Zweige (neu: Postleitzahlprüfung), `repositories/sqlite_repository.py` 86 / 86 und 8 / 8 (neu: zusammengesetzter Filter), `routes.py` 163 / 163 und 24 / 24, `fehler.py` 5 / 5, `repositories/schnittstellen.py` 27 / 27; alle übrigen Module unverändert wie oben; **Gesamt 465 / 465 = 100 %** der Anweisungen und **64 / 64 = 100 %** der Zweige. NFR-05 getrennt gemessen (`pytest tests/unit --cov=hallenbuchung.services.buchung_service --cov-branch`, 91 passed): 39 / 39 Anweisungen, **10 / 10 Zweige = 100 %**; NFR-05 bleibt **erfüllt**. Templates misst `coverage` nicht; ihre Zweige prüfen TC-158 bis TC-169 und die Mutationen M44 bis M49.
 
+**Lauf zu #75 am 09.12.2026** (316 Testfälle): `routes.py` 168 / 168 Zeilen und 24 / 24 Zweige (neu: Kennzahl `_anzahl_reale_hallen`, 404-Handler `nicht_gefunden`); alle übrigen Module unverändert wie oben; **Gesamt 470 / 470 = 100 %** der Anweisungen und **64 / 64 = 100 %** der Zweige. NFR-05 getrennt gemessen (91 passed): 39 / 39 Anweisungen, **10 / 10 Zweige = 100 %**; NFR-05 bleibt **erfüllt**.
+
+**Lauf nach dem Entfernen der Demo-Hallen (#75) am 09.12.2026** (328 Testfälle): `repositories/datenbank.py` 32 / 32 Zeilen und 6 / 6 Zweige (neu: `_entferne_demo_hallen`); alle übrigen Module unverändert wie oben; **Gesamt 474 / 474 = 100 %** der Anweisungen und **64 / 64 = 100 %** der Zweige. NFR-05 getrennt gemessen (91 passed): 39 / 39 Anweisungen, **10 / 10 Zweige = 100 %**; NFR-05 bleibt **erfüllt**.
+
+**Lauf nach R75-09/R75-11 (#75) am 09.12.2026** (354 Testfälle): `models.py` 30 / 30 Zeilen (neu: `ist_ehemalige_demo_halle`), `services/hallen_service.py` 38 / 38 und 8 / 8 Zweige (neu: Ausschluss, `halle_einer_buchung`), `services/buchung_service.py` 40 / 40 und 10 / 10; alle übrigen Module unverändert wie oben; **Gesamt 485 / 485 = 100 %** der Anweisungen und **66 / 66 = 100 %** der Zweige. NFR-05 getrennt gemessen (109 passed): 40 / 40 Anweisungen, **10 / 10 Zweige = 100 %**; NFR-05 bleibt **erfüllt**. Die neue Bedingung in `buche` ist ein zusammengesetzter Ausdruck im selben Zweig; beide Teilbedingungen prüfen TC-02 und TC-194 gezielt.
+
 Die Überdeckung der Läufe vom 05.12. und 06.12. (vor #26) betrifft das damalige Paket `hallenbuchung` (Modelle, Fehler und Repositorys); der Lauf zu #26 zusätzlich App-Factory, Routen und AnmeldungService. Der BuchungService ist erst im Lauf zu #29 enthalten, `eigene_buchungen` und `storniere` erst im Lauf zu #30.
 
 ## 5. Wirksamkeitsprobe
@@ -602,6 +753,9 @@ S-30 (aus dem ChatGPT-Review): Am 05.12.2026 nachgestellt. Mit der Datumsregel o
 - NFR-01: mit TC-85 (Testclient) und einer informativen Browsermessung unter den dokumentierten Bedingungen erfüllt (07.12.2026); NFR-06: auf Repository-Ebene (TC-44), in der Anzeige (TC-84) und beim Buchen (TC-03, TC-04, TC-95) nachgewiesen.
 - Reale Hallenstandorte (#71): automatisiert mit TC-130 bis TC-145 und einem automatisierten Browserlauf von AT-06 (8/8) nachgewiesen (07.12.2026). Offen sind die menschliche Ausführung von AT-06 und die Stichprobe der Quellen (Schritt 9).
 - Postleitzahlsuche (#73): automatisiert mit TC-146 bis TC-171 und einem automatisierten Browserlauf von AT-07 (10/10) nachgewiesen (07.12.2026). Offen sind die menschliche Ausführung von AT-07 und die Prüfung auf einem echten Smartphone.
+- Webdesign (#75): automatisiert mit TC-172 bis TC-185 und einem automatisierten Browserlauf von AT-08 (18/18) nachgewiesen (09.12.2026); R30-12, R30-13 und R71-06 erledigt. Offen sind die menschliche Ausführung von AT-08, die Sichtprüfung auf echtem Smartphone und Tablet und eine Prüfung mit Screenreader; eine vollständige Barrierefreiheitsprüfung wurde nicht durchgeführt.
+- Entfernen der Demo-Hallen (#75, Abschlusskorrektur): automatisiert mit TC-186 bis TC-193 und den automatisierten Abschlussläufen AT-01 bis AT-08 nachgewiesen (09.12.2026). Offen sind die menschliche Ausführung der Akzeptanztests sowie die Entscheidungen zu R75-09 (gebuchte Alt-Demo-Hallen) und R75-11 (Fußhinweis).
+- Altbuchungen ehemaliger Demo-Hallen und einheitlicher Hinweis (#75, letzte Abschlusskorrekturen): Die Entscheidungen zu R75-09 und R75-11 sind getroffen und umgesetzt. Automatisiert nachgewiesen mit TC-194 bis TC-203, den Abschlussläufen AT-01 bis AT-08 und einem Browserlauf mit Altbestand (09.12.2026). Offen sind die menschliche Prüfung dieser Regel, ein eigener Lauf mit einer Datenbank, die noch eine gebuchte Demo-Halle enthält, und die menschliche Ausführung der Akzeptanztests.
 - NFR-02: im automatisierten Browserlauf AT-04 mit 3 Klicks nachgewiesen (#29); die sieben Datumslinks hat der Projektverantwortliche am 07.12.2026 freigegeben (R29-02); menschliche Zählung offen. NFR-04: TC-93/TC-94 ohne Doppelbuchung; historisch je 180 protokollierte Versuchspaare in sechs Läufen (Abschnitt 3.4), auf dem Code von `351bf8a` je 210 Versuchspaare in sieben Läufen (Abschnitt 3.5). NFR-05: 100 % Zweigüberdeckung im BuchungService, auch nach REQ-04.4 (8 / 8) und REQ-05 (10 / 10, Abschnitt 4). NFR-06 zusätzlich in der Buchungsübersicht nachgewiesen (TC-124).
 
 ---

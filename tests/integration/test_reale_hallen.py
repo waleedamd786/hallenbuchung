@@ -21,6 +21,19 @@ Erstellt: 07.12.2026
 Bezug: REQ-02.1, REQ-02.2, REQ-03, REQ-04, REQ-05; NFR-06; ADR-01,
 ADR-02; Entwurf §5; Issue #71 (nachträgliche, vom
 Projektverantwortlichen freigegebene Erweiterung)
+Überarbeitet: 07.12.2026, Issue #75: Muster auf Hallenkarten und
+Zeitfensterliste umgestellt; Hinweis im Wortlaut von #75, die realen
+Standorte prüft TC-144 zusätzlich im Fußbereich.
+Überarbeitet: 09.12.2026, Issue #75: Die Startdaten enthalten nur noch
+die 30 realen Hallen; die Initialisierung entfernt Demo-Hallen ohne
+Buchung (Entscheidung des Projektverantwortlichen). TC-130, TC-135
+und TC-145 erwarten deshalb 30 statt 33 Hallen; TC-136, TC-138 und
+TC-140 legen die Demo-Hallen als Vorbedingung selbst an und prüfen
+zusätzlich, dass eine gebuchte Demo-Halle erhalten bleibt.
+Überarbeitet: 09.12.2026, Issue #75 (R75-09, R75-11): Ehemalige
+Demo-Hallen erscheinen nicht mehr in der Übersicht; TC-140 prüft die
+Kennzeichnung von Hallen ohne Anschrift deshalb mit gleichartigen
+Testhallen. TC-144 prüft den einheitlichen Hinweis aus R75-11.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #71. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -36,6 +49,7 @@ from http import HTTPStatus
 from pathlib import Path
 
 import pytest
+from demo_hallen import fuege_demo_hallen_ein, fuege_testhallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
@@ -80,11 +94,18 @@ DEMO_HALLEN = [
 PLZ_MUSTER = re.compile(r"2\d{4}")
 HAUSNUMMER = re.compile(r"\d")
 
+# Einheitlicher Wortlaut seit R75-11 (Vorgabe des
+# Projektverantwortlichen, 09.12.2026) in Hinweisleiste und
+# Fußbereich; er nennt auch, dass die Hallen real sind (#71).
 HINWEIS = (
-    "Diese Anwendung ist ein Studienprojekt. Die Hallenstandorte sind "
-    "real, die Verfügbarkeiten und Buchungen werden ausschließlich "
-    "simuliert."
+    "Diese Anwendung ist ein Studienprojekt. Die in der "
+    "Hallenübersicht angezeigten Sporthallen existieren "
+    "tatsächlich. Verfügbarkeiten und Buchungen werden "
+    "ausschließlich simuliert. Es besteht keine Kooperation "
+    "mit den Hallenbetreibern."
 )
+# Bis R75-11 im Fußbereich; mit nur realen Hallen nicht mehr nötig.
+SATZ_FIKTIVE_HALLEN = "ausgenommen die als fiktiv gekennzeichneten"
 
 HEUTE = date(2026, 12, 10)
 FENSTER_18_19 = 2
@@ -95,13 +116,20 @@ NFR01_MESSUNGEN = 20
 ANZAHL_ZEITFENSTER = 5
 
 CSRF_FELD = re.compile(r'name="csrf_token" value="([^"]+)"')
+# Eine Hallenkarte der Übersicht (#75): Name, Stadt, PLZ, Adresse und
+# Link zu den Zeitfenstern, in dieser Reihenfolge und ohne Lücken.
 HALLENZEILE = re.compile(
-    r"<tr><td>([^<]*)</td><td>([^<]*)</td>\s*"
-    r"<td>([^<]*)</td><td>([^<]*)</td>\s*"
-    r'<td><a href="/hallen/(\d+)/zeitfenster"'
+    r'<h3 class="hallenkarte-name">([^<]*)</h3>\s*'
+    r'<dl class="hallenkarte-daten">\s*'
+    r"<div><dt>Stadt</dt><dd>([^<]*)</dd></div>\s*"
+    r"<div><dt>PLZ</dt><dd>([^<]*)</dd></div>\s*"
+    r"<div><dt>Adresse</dt><dd>([^<]*)</dd></div>\s*"
+    r'</dl>\s*<a class="knopf knopf-voll"\s+'
+    r'href="/hallen/(\d+)/zeitfenster"'
 )
 ZEITFENSTERZEILE = re.compile(
-    r'<tr data-nummer="(\d+)"\s+data-status="(frei|belegt)">'
+    r'<li data-nummer="(\d+)"\s+data-status="(frei|belegt)"\s+'
+    r'class="slot slot-\2">'
 )
 GEWAEHLTE_OPTION = re.compile(r'<option value="([^"]*)" selected>')
 
@@ -180,8 +208,11 @@ def _setze_auf_stand_vor_71(db: str) -> None:
 
     Entfernt die realen Hallen, den Index und die Spalten ``plz`` und
     ``adresse``. Danach entspricht die Tabelle halle dem Schema bis
-    Commit f1a2892 (id, name, stadt; nur die Demo-Hallen).
+    Commit f1a2892 (id, name, stadt; nur die Demo-Hallen). Seit #75
+    legt die Funktion die Demo-Hallen selbst an, weil die Startdaten
+    sie nicht mehr enthalten.
     """
+    fuege_demo_hallen_ein(db)
     with verbindung(db) as conn:
         conn.execute("DELETE FROM halle WHERE plz IS NOT NULL")
         conn.execute("DROP INDEX halle_name_stadt")
@@ -235,25 +266,25 @@ def _status(client: FlaskClient, halle_id: int) -> dict[int, str]:
 
 
 def test_tc130_dreissig_reale_hallen(db_pfad: str) -> None:
-    """TC-130 (#71): 30 reale Hallen zusätzlich zu den Demo-Hallen.
+    """TC-130 (#71, #75): genau die 30 realen Hallen.
 
     Erwartet: genau 30 Hallen mit Anschrift und den festen IDs 4 bis
-    33 in der dokumentierten Verteilung auf sechs Städte; die drei
-    Demo-Hallen bestehen unverändert und ohne Anschrift.
+    33 in der dokumentierten Verteilung auf sechs Städte. Seit #75
+    gibt es daneben keine Demo-Halle mehr; die IDs 1 bis 3 bleiben
+    frei.
     """
     hallen = _hallen_sql(db_pfad)
     reale = _reale_hallen_sql(db_pfad)
 
     assert len(reale) == ANZAHL_REALE_HALLEN
-    # Feste IDs direkt hinter den Demo-Hallen (Entwurf §5.2): Sie
-    # halten die Zuordnung von Buchungen über jede erneute
-    # Initialisierung stabil.
+    # Feste IDs direkt hinter den früheren Demo-Hallen (Entwurf
+    # §5.2): Sie halten die Zuordnung von Buchungen über jede
+    # erneute Initialisierung stabil.
     assert [halle[0] for halle in reale] == list(
-        range(len(DEMO_HALLEN) + 1, len(hallen) + 1)
+        range(len(DEMO_HALLEN) + 1, len(DEMO_HALLEN) + len(reale) + 1)
     )
     assert Counter(halle[2] for halle in reale) == Counter(VERTEILUNG)
-    assert hallen[: len(DEMO_HALLEN)] == DEMO_HALLEN
-    assert len(hallen) == len(DEMO_HALLEN) + ANZAHL_REALE_HALLEN
+    assert hallen == reale
 
 
 def test_tc131_eindeutige_halleneintraege(db_pfad: str) -> None:
@@ -340,7 +371,7 @@ def test_tc135_neue_datenbank_initialisiert(tmp_path: Path) -> None:
 
     Erwartet: Datei und Elternordner entstehen; die Tabelle halle hat
     die Spalten id, name, stadt, plz, adresse und den eindeutigen
-    Index auf Name und Stadt; 33 Hallen.
+    Index auf Name und Stadt; seit #75 genau die 30 realen Hallen.
     """
     pfad = str(tmp_path / "neu" / "hallenbuchung.db")
 
@@ -354,17 +385,19 @@ def test_tc135_neue_datenbank_initialisiert(tmp_path: Path) -> None:
         ).fetchone()
     assert index is not None
     assert index[0] == 1
-    assert len(_hallen_sql(pfad)) == len(DEMO_HALLEN) + ANZAHL_REALE_HALLEN
+    assert _hallen_sql(pfad) == _reale_hallen_sql(pfad)
+    assert len(_hallen_sql(pfad)) == ANZAHL_REALE_HALLEN
 
 
 def test_tc136_bestehende_datenbank_aktualisiert(db_pfad: str) -> None:
     """TC-136 (#71): Datenbank von vor #71 wird sicher ergänzt.
 
     Vorbedingung: Schema und Daten wie vor #71 (nur Demo-Hallen,
-    ohne plz/adresse), eine bestehende Buchung.
+    ohne plz/adresse), eine bestehende Buchung in Demo-Halle Nord.
     Erwartet: Spalten und Index werden ergänzt, die 30 realen Hallen
-    kommen hinzu, Demo-Hallen und Buchung bleiben unverändert, und
-    die PLZ-Regel gilt auch in der aktualisierten Datenbank.
+    kommen hinzu, die Buchung und ihre Demo-Halle bleiben
+    unverändert, und die PLZ-Regel gilt auch in der aktualisierten
+    Datenbank. Seit #75 entfallen die beiden ungebuchten Demo-Hallen.
     """
     _setze_auf_stand_vor_71(db_pfad)
     _speichere_buchung(db_pfad, DEMO_HALLEN[0][0], FENSTER_18_19)
@@ -374,7 +407,9 @@ def test_tc136_bestehende_datenbank_aktualisiert(db_pfad: str) -> None:
     initialisiere_datenbank(db_pfad)
 
     assert _spalten(db_pfad) == ["id", "name", "stadt", "plz", "adresse"]
-    assert _hallen_sql(db_pfad)[: len(DEMO_HALLEN)] == DEMO_HALLEN
+    assert _hallen_sql(db_pfad) == [
+        DEMO_HALLEN[0], *_reale_hallen_sql(db_pfad)
+    ]
     assert len(_reale_hallen_sql(db_pfad)) == ANZAHL_REALE_HALLEN
     assert _buchungen_sql(db_pfad) == buchungen_vorher
     # Die Regeln aus HALLE_NEUE_SPALTEN müssen denen in schema.sql
@@ -411,10 +446,11 @@ def test_tc138_buchungen_bleiben_erhalten(db_pfad: str) -> None:
     """TC-138 (#71): Bestandsschutz für Buchungen beider Hallenarten.
 
     Vorbedingung: je eine Buchung in einer Demo-Halle und in einer
-    realen Halle.
+    realen Halle (Demo-Hallen seit #75 vom Test angelegt).
     Erwartet: Nach erneuter Initialisierung sind beide Buchungen mit
-    allen Werten unverändert.
+    allen Werten unverändert; die gebuchte Demo-Halle bleibt.
     """
+    fuege_demo_hallen_ein(db_pfad)
     _speichere_buchung(db_pfad, DEMO_HALLEN[0][0], FENSTER_18_19)
     _speichere_buchung(
         db_pfad, _reale_hallen_sql(db_pfad)[0][0], FENSTER_18_19
@@ -425,6 +461,7 @@ def test_tc138_buchungen_bleiben_erhalten(db_pfad: str) -> None:
     initialisiere_datenbank(db_pfad)
 
     assert _buchungen_sql(db_pfad) == vorher
+    assert _hallen_sql(db_pfad)[0] == DEMO_HALLEN[0]
 
 
 # --- Anzeige, Filter, Zeitfenster, Buchen und Stornieren ---
@@ -463,8 +500,11 @@ def test_tc140_uebersicht_mit_anschrift(app: Flask) -> None:
     Erwartet: Jede Halle erscheint einmal mit Name, Stadt, PLZ,
     Adresse und Link zu ihren Zeitfenstern; Demo-Hallen sind als
     fiktiv ohne Anschrift gekennzeichnet; die Auswahl bietet alle
-    sechs Städte an.
+    sechs Städte an. Seit R75-09 erscheinen ehemalige Demo-Hallen
+    nicht mehr in der Übersicht; der Test legt deshalb gleichartige
+    Testhallen ohne Anschrift an, um deren Kennzeichnung zu prüfen.
     """
+    fuege_testhallen_ein(app.config["DATENBANK"])
     html = app.test_client().get("/").get_data(as_text=True)
     hallen = _hallen_sql(app.config["DATENBANK"])
     erwartet = [
@@ -551,8 +591,10 @@ def test_tc144_hinweis_studienprojekt(app: Flask) -> None:
     """TC-144 (#71): Hinweis auf Studienprojekt auf jeder Seite.
 
     Erwartet: Startseite, Anmeldung, Zeitfensteransicht und „Meine
-    Buchungen“ nennen das Studienprojekt mit simulierten Buchungen
-    und schließen eine Kooperation mit den Betreibern aus.
+    Buchungen“ nennen das Studienprojekt, die realen Hallen und die
+    simulierten Buchungen und schließen eine Kooperation mit den
+    Betreibern aus; seit R75-11 im einheitlichen Wortlaut ohne den
+    Satz zu fiktiven Hallen.
     """
     halle_id = _reale_hallen_sql(app.config["DATENBANK"])[0][0]
     gast = app.test_client()
@@ -568,13 +610,14 @@ def test_tc144_hinweis_studienprojekt(app: Flask) -> None:
         html = " ".join(seite.get_data(as_text=True).split())
         assert seite.status_code == HTTPStatus.OK
         assert HINWEIS in html
-        assert "keine Kooperation mit den Hallenbetreibern" in html
+        assert SATZ_FIKTIVE_HALLEN not in html
 
 
 def test_tc145_nfr01_uebersicht_mit_allen_hallen(app: Flask) -> None:
     """TC-145 (NFR-01, QS-01, #71): Antwortzeit der Übersicht.
 
-    Vorbedingung: alle 33 Hallen der Startdaten. Gemessen wird die
+    Vorbedingung: alle Hallen der Startdaten (seit #75 die 30
+    realen). Gemessen wird die
     vollständige Anfrage der ungefilterten Übersicht über den
     Flask-Testclient mit ``time.perf_counter``; ein erster Abruf
     wärmt Caches auf und zählt nicht. Erwartet: jede der 20
@@ -589,8 +632,7 @@ def test_tc145_nfr01_uebersicht_mit_allen_hallen(app: Flask) -> None:
         html = client.get("/").get_data(as_text=True)
         messwerte.append(time.perf_counter() - start)
 
-    alle = len(DEMO_HALLEN) + ANZAHL_REALE_HALLEN
-    assert len(HALLENZEILE.findall(html)) == alle
+    assert len(HALLENZEILE.findall(html)) == ANZAHL_REALE_HALLEN
     # Ausgabe der Einzelwerte für den Nachweis (pytest -s).
     print(
         "NFR-01 Übersicht, Messwerte in ms:",

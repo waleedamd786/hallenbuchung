@@ -35,9 +35,16 @@ der Routen aus #28/#29 (R30-03); Rückfrage vor dem Stornieren
 Hallenübersicht, kombinierbar mit dem Stadtfilter (REQ-02.3 bis
 REQ-02.5; UC-09; AK-02.3 bis AK-02.7; nachträgliche, vom
 Projektverantwortlichen freigegebene Erweiterung).
+Überarbeitet: 07.12.2026, Issue #75: Du-Ansprache in allen Hinweisen
+(R30-12), deutsche Fehlerseite für 404 (R30-13) und Kennzahl der
+realen Hallen für die gestaltete Startseite; Fachlogik unverändert.
+Überarbeitet: 09.12.2026, Issue #75 (R75-09): „Meine Buchungen“
+benennt Hallen über ``halle_einer_buchung``, damit Altbuchungen
+ehemaliger Demo-Hallen sichtbar und stornierbar bleiben.
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
 freigegebenen Implementierungsplan (#26) und den Arbeitsaufträgen
-(#27 bis #30, #73). Prüfung durch den Projektverantwortlichen steht aus.
+(#27 bis #30, #73, #75). Prüfung durch den Projektverantwortlichen
+steht aus.
 """
 
 from datetime import date, timedelta
@@ -88,10 +95,11 @@ SCHNELLAUSWAHL_TAGE = 7
 KATEGORIE_ERFOLG = "erfolg"
 KATEGORIE_FEHLER = "fehler"
 
-MELDUNG_GEBUCHT = "Das Zeitfenster wurde für Sie gebucht."
+# Anrede durchgehend „du“ (R30-12, Entscheidung zu #75).
+MELDUNG_GEBUCHT = "Das Zeitfenster wurde für dich gebucht."
 MELDUNG_BELEGT = (
-    "Das Zeitfenster ist bereits belegt. Bitte wählen Sie ein "
-    "anderes freies Zeitfenster."
+    "Das Zeitfenster ist bereits belegt. Bitte wähle ein anderes "
+    "freies Zeitfenster."
 )
 MELDUNG_ANMELDUNG_ERFORDERLICH = "Zum Buchen bitte zuerst anmelden."
 MELDUNG_UNGUELTIGE_AUSWAHL = (
@@ -106,11 +114,11 @@ MELDUNG_STORNIERT = (
 # Ein Wortlaut für fehlende und fremde Buchungen, damit niemand
 # erkennt, ob eine fremde Buchungs-ID existiert (REQ-05.3).
 MELDUNG_NICHT_VERFUEGBAR = (
-    "Diese Buchung kann nicht storniert werden. Sie besteht nicht "
-    "mehr oder gehört nicht zu Ihrem Konto."
+    "Diese Buchung kann nicht storniert werden, weil es sie nicht "
+    "mehr gibt oder sie nicht zu deinem Konto gehört."
 )
 MELDUNG_ANMELDUNG_VERWALTUNG = (
-    "Bitte zuerst anmelden, um Ihre Buchungen zu verwalten."
+    "Bitte zuerst anmelden, um deine Buchungen zu verwalten."
 )
 
 # Größter Wert, den SQLite als INTEGER speichern kann (64 Bit mit
@@ -133,12 +141,12 @@ PARAMETER_STADT = "stadt"
 
 # GET-Parameter der Postleitzahlsuche (UC-09), aus demselben Grund wie
 # der Stadtfilter per GET. Die Wortlaute sind in AK-02.4 und AK-02.5
-# verbindlich festgelegt.
+# verbindlich festgelegt (seit #75 in Du-Ansprache, R30-12).
 PARAMETER_PLZ = "plz"
 MELDUNG_UNGUELTIGE_PLZ = (
-    "Bitte geben Sie eine gültige fünfstellige Postleitzahl ein."
+    "Bitte gib eine gültige fünfstellige Postleitzahl ein."
 )
-MELDUNG_KEINE_TREFFER = "Für Ihre Suche wurden keine Sporthallen gefunden."
+MELDUNG_KEINE_TREFFER = "Für deine Suche wurden keine Sporthallen gefunden."
 
 # GET-Parameter für den Tag der Zeitfensteransicht (UC-03). Erwartet
 # wird das Format JJJJ-MM-TT, das Datumsfelder im Browser senden.
@@ -213,7 +221,13 @@ def _buchungszeilen(
     if not buchungen:
         return []
     service = _hallen_service()
-    hallen = {halle.id: halle for halle in service.hallen_anzeigen(None)}
+    # Nicht hallen_anzeigen: Die Übersicht lässt ehemalige
+    # Demo-Hallen weg, ihre Altbuchungen müssen aber sichtbar und
+    # stornierbar bleiben (R75-09).
+    hallen = {
+        halle_id: service.halle_einer_buchung(halle_id)
+        for halle_id in {buchung.halle_id for buchung in buchungen}
+    }
     # Die Zeitfenster gelten für alle Hallen und Tage gleich (Tabelle
     # zeitfenster ohne Hallenbezug, ADR-03); deshalb genügt ein
     # Aufruf mit einer beliebigen eigenen Buchung.
@@ -234,6 +248,16 @@ def _buchungszeilen(
 def _staedte(hallen: list[Halle]) -> list[str]:
     """Liefere die Städte der Hallen alphabetisch und ohne Doppel."""
     return sorted({halle.stadt for halle in hallen})
+
+
+def _anzahl_reale_hallen(hallen: list[Halle]) -> int:
+    """Zähle die realen Hallen für die Kennzahl der Startseite.
+
+    Real sind die Hallen mit Postleitzahl; die fiktiven Demo-Hallen
+    haben keine Anschrift (#71). So entsteht die Zahl aus den Daten
+    statt aus einem festen Wert im Template (#75).
+    """
+    return sum(1 for halle in hallen if halle.plz)
 
 
 def _datum_aus_text(text: str) -> date | None:
@@ -318,7 +342,12 @@ def start() -> tuple[str, int]:
     # aktivem Filter jede Stadt anbietet und keine Stadt fest im
     # Template steht.
     alle_hallen = service.hallen_anzeigen(None)
-    werte = {"staedte": _staedte(alle_hallen), "stadt": stadt, "plz": plz}
+    werte = {
+        "staedte": _staedte(alle_hallen),
+        "anzahl_reale_hallen": _anzahl_reale_hallen(alle_hallen),
+        "stadt": stadt,
+        "plz": plz,
+    }
     try:
         hallen = service.hallen_anzeigen(stadt, plz)
     except UngueltigePostleitzahlError:
@@ -502,6 +531,21 @@ def interner_fehler(_fehler: Exception) -> tuple[str, int]:
     return (
         render_template("fehler.html"),
         HTTPStatus.INTERNAL_SERVER_ERROR,
+    )
+
+
+@bp.app_errorhandler(HTTPStatus.NOT_FOUND)
+def nicht_gefunden(_fehler: Exception) -> tuple[str, int]:
+    """Zeige für unbekannte Adressen eine deutsche Fehlerseite (R30-13).
+
+    Gilt für Adressen ohne Route und für IDs, die der Pfadkonverter
+    ablehnt. Die Zeitfensteransicht einer unbekannten Halle liefert
+    ihre 404-Antwort selbst und bleibt davon unberührt. Der Status
+    bleibt 404; technische Details werden nicht ausgegeben.
+    """
+    return (
+        render_template("nicht_gefunden.html"),
+        HTTPStatus.NOT_FOUND,
     )
 
 

@@ -3,24 +3,50 @@
   Autor: waleedamd786; erstellt: 06.12.2026; Bezug: REQ-01.1,
   REQ-01.2, AK-01.2, Issue #26. "fehler" ist immer dieselbe neutrale
   Meldung. Überarbeitet 06.12.2026, #27: Endpunkte "web.*".
+  Überarbeitet 07.12.2026, #75: zentrierte Anmeldekarte mit Logo.
+  Felder, Methode, Ziel und CSRF-Token unverändert; keine
+  Registrierung und keine Passwort-Wiederherstellung.
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 #}
 {% extends "base.html" %}
+{% from "_symbole.html" import symbol %}
 {% block titel %}Anmelden – HallenBuchung{% endblock %}
 {% block inhalt %}
-  <h1>Anmelden</h1>
-  {% if fehler %}
-    <p role="alert">{{ fehler }}</p>
-  {% endif %}
-  <form method="post" action="{{ url_for('web.anmelden') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label for="email">E-Mail-Adresse</label>
-    <input id="email" name="email" type="email" autocomplete="username"
-           value="{{ email or '' }}" required>
-    <label for="passwort">Passwort</label>
-    <input id="passwort" name="passwort" type="password"
-           autocomplete="current-password" required>
-    <button type="submit">Anmelden</button>
-  </form>
+  <div class="anmeldung">
+    <section class="karte anmeldekarte" aria-labelledby="anmelden-titel">
+      <div class="anmeldekarte-kopf">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}"
+             alt="" width="56" height="56">
+        <h1 id="anmelden-titel">Anmelden</h1>
+        <p>Melde dich mit deinem Testkonto an, um Zeitfenster zu
+          buchen.</p>
+      </div>
+      {% if fehler %}
+        <div class="hinweis hinweis-fehler">
+          {{ symbol("warnung") }}
+          <p role="alert">{{ fehler }}</p>
+        </div>
+      {% endif %}
+      <form class="anmeldeformular" method="post"
+            action="{{ url_for('web.anmelden') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="feld">
+          <label for="email">E-Mail-Adresse</label>
+          <input id="email" name="email" type="email" autocomplete="username"
+                 value="{{ email or '' }}" required>
+        </div>
+        <div class="feld">
+          <label for="passwort">Passwort</label>
+          <input id="passwort" name="passwort" type="password"
+                 autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="knopf knopf-voll">
+          {{- symbol("anmelden") }} Anmelden</button>
+      </form>
+      <p class="anmeldekarte-fuss">In diesem Studienprojekt gibt es keine
+        Registrierung; die Anmeldung ist nur mit vorhandenen Testkonten
+        möglich.</p>
+    </section>
+  </div>
 {% endblock %}

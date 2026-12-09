@@ -1,10 +1,12 @@
 """Integrationstests der Hallenübersicht über den Flask-Testclient.
 
 Jeder Test erzeugt die Anwendung mit ``create_app`` und einer eigenen
-temporären SQLite-Datenbank (pytest ``tmp_path``) mit den Demo-Hallen
-aus ``schema.sql``: Nord und Süd in Flensburg, West in Heide. Seit
-#71 enthalten die Startdaten zusätzlich 30 reale Hallen; die
-Fixture entfernt sie aus der Testdatenbank, damit diese Tests das
+temporären SQLite-Datenbank (pytest ``tmp_path``) mit drei fiktiven
+Testhallen: Nord und Süd in Flensburg, West in Heide. Die Fixture
+legt sie nur in der Testdatenbank an (``fuege_testhallen_ein``); die
+exakten Demo-Hallen erscheinen seit R75-09 nicht mehr in der
+Übersicht. Die 30 realen Hallen aus #71 entfernt die
+Fixture aus der Testdatenbank, damit diese Tests das
 Verhalten von REQ-02 mit einem kleinen, festen Datenbestand prüfen
 und nicht von den realen Startdaten abhängen. Die realen Hallen
 prüft ``test_reale_hallen.py``. Die
@@ -22,6 +24,12 @@ zusätzliche Spalte mit dem Zeitfenster-Link angepasst; Prüfungen
 unverändert.
 Überarbeitet: 07.12.2026, Issue #71: Testdatenbank auf die drei
 Demo-Hallen beschränkt (siehe oben); Testorakel unverändert.
+Überarbeitet: 07.12.2026, Issue #75: Muster auf die Hallenkarten der
+gestalteten Übersicht umgestellt; Testorakel unverändert.
+Überarbeitet: 09.12.2026, Issue #75: Demo-Hallen nicht mehr aus den
+Startdaten; seit R75-09 statt der Demo-Hallen gleichartige
+Testhallen über ``fuege_testhallen_ein`` (nur andere Namen);
+Testorakel sonst unverändert.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #27. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -32,6 +40,7 @@ from http import HTTPStatus
 from pathlib import Path
 
 import pytest
+from demo_hallen import fuege_testhallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 
@@ -41,17 +50,22 @@ from hallenbuchung.routes import SESSION_NUTZER_ID
 
 TEST_SECRET_KEY = "nur-fuer-tests"
 
-# IDs der fiktiven Demo-Hallen in schema.sql (Entwurf §5.2).
-DEMO_HALLEN_IDS = (1, 2, 3)
+# IDs der fiktiven Testhallen (dieselben IDs wie die früheren
+# Demo-Hallen aus Entwurf §5.2).
+TESTHALLEN_IDS = (1, 2, 3)
 
-# Erwartete Zeilen aus den Startdaten in schema.sql (Name, Stadt).
-NORD = ("Demo-Halle Nord", "Flensburg")
-SUED = ("Demo-Halle Süd", "Flensburg")
-WEST = ("Demo-Halle West", "Heide")
+# Erwartete Zeilen der Testhallen (Name, Stadt).
+NORD = ("Testhalle Nord", "Flensburg")
+SUED = ("Testhalle Süd", "Flensburg")
+WEST = ("Testhalle West", "Heide")
 
 # Die ersten beiden Zellen einer Hallenzeile; seit #28 folgt eine
 # dritte Zelle mit dem Link zu den Zeitfenstern.
-TABELLENZEILE = re.compile(r"<tr><td>(.*?)</td><td>(.*?)</td>")
+# Name und Stadt einer Hallenkarte der Übersicht (#75).
+TABELLENZEILE = re.compile(
+    r'<h3 class="hallenkarte-name">(.*?)</h3>\s*'
+    r'<dl class="hallenkarte-daten">\s*<div><dt>Stadt</dt><dd>(.*?)</dd>'
+)
 GEWAEHLTE_OPTION = re.compile(r'<option value="([^"]*)" selected>')
 HINWEIS_LEER = 'id="keine-hallen"'
 LINK_ZURUECKSETZEN = 'id="filter-zuruecksetzen"'
@@ -59,7 +73,7 @@ LINK_ZURUECKSETZEN = 'id="filter-zuruecksetzen"'
 
 @pytest.fixture
 def app(tmp_path: Path) -> Flask:
-    """Erzeuge die Anwendung mit den drei Demo-Hallen als Bestand.
+    """Erzeuge die Anwendung mit den drei Testhallen als Bestand.
 
     Die realen Hallen aus #71 werden nach der Initialisierung aus der
     isolierten Testdatenbank entfernt (siehe Modulkommentar).
@@ -70,9 +84,10 @@ def app(tmp_path: Path) -> Flask:
             "DATENBANK": str(tmp_path / "hallenbuchung.db"),
         }
     )
+    fuege_testhallen_ein(app.config["DATENBANK"])
     with verbindung(app.config["DATENBANK"]) as conn:
         conn.execute(
-            "DELETE FROM halle WHERE id NOT IN (?, ?, ?)", DEMO_HALLEN_IDS
+            "DELETE FROM halle WHERE id NOT IN (?, ?, ?)", TESTHALLEN_IDS
         )
     return app
 
@@ -91,7 +106,7 @@ def _seite(client: FlaskClient, pfad: str) -> str:
 
 
 def _hallen(html: str) -> list[tuple[str, str]]:
-    """Lies die angezeigten Hallen als (Name, Stadt) aus der Tabelle."""
+    """Lies die angezeigten Hallen als (Name, Stadt) aus den Karten."""
     return TABELLENZEILE.findall(html)
 
 

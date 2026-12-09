@@ -295,6 +295,26 @@ Vorgesehen sind drei Hallen in zwei Städten, zwei vorhandene Testkonten mit Pas
 
 **Aktualisierung bestehender Datenbanken (#71):** `initialisiere_datenbank()` ergänzt in einer Tabelle `halle` von vor #71 zuerst die fehlenden Spalten `plz` und `adresse` per `ALTER TABLE … ADD COLUMN` mit denselben Regeln wie in `schema.sql` (Konstante `HALLE_NEUE_SPALTEN` in `repositories/datenbank.py`) und führt danach das unveränderte idempotente Schema-Skript aus. Dieses legt den eindeutigen Index an und fügt die realen Hallen mit `ON CONFLICT(id) DO NOTHING` ein. Vorhandene Hallen, Nutzer, Zeitfenster und Buchungen werden weder gelöscht noch verändert; wiederholtes Ausführen erzeugt keine Duplikate. Eine spätere Korrektur einer realen Halle in `schema.sql` erreicht bestehende Datenbanken deshalb nicht automatisch; sie bräuchte eine eigene, freigegebene Aktualisierung.
 
+**Entfernen der Demo-Hallen (09.12.2026, Abschlusskorrektur zu #75):** Auf Entscheidung des Projektverantwortlichen enthalten die Startdaten nur noch die 30 realen Hallen. Der erste Satz dieses Abschnitts und der Satz zu den Demo-Hallen beschreiben den Stand bis dahin.
+- `schema.sql` fügt die Demo-Hallen nicht mehr ein. Die IDs 1 bis 3 werden nicht neu vergeben, damit eine alte Buchung nie einer anderen Halle zugeordnet wird.
+- `initialisiere_datenbank()` ruft nach dem Schema-Skript die private Funktion `_entferne_demo_hallen()` auf (Konstante bis R75-09 `DEMO_HALLEN` in `repositories/datenbank.py`, seitdem `EHEMALIGE_DEMO_HALLEN` in `models.py`). In derselben Transaktion löscht sie eine Halle nur, wenn ID, Name und Stadt genau einer Demo-Halle entsprechen, PLZ und Adresse leer sind und **keine Buchung** auf sie verweist. Die Anweisung ist parametrisiert.
+- Bestehende Datenbanken ohne Buchungen für Demo-Hallen verlieren die drei Demo-Hallen beim nächsten Start. Hat eine Demo-Halle Buchungen, bleiben Halle und Buchungen erhalten: Die Buchung erscheint unter „Meine Buchungen“ und lässt sich stornieren. Bei einem späteren Start ohne Buchung wird die Halle entfernt. Es geht keine Buchung verloren.
+- Grenze (R75-09) im ersten Schritt: Bis dahin blieb eine solche Halle in der Übersicht sichtbar und buchbar. Seit der Korrektur unten ist das behoben.
+- Unverändert bleiben Tabellenschema, Klassen, Methodensignaturen, Services, Routen und Templates. Die Kennzeichnung „Demo-Halle“ bleibt für solche Altbestände im Template.
+- Tests in isolierten Datenbanken legen Demo-Hallen bei Bedarf selbst an (`tests/integration/demo_hallen.py`). Nachweise: TC-186 bis TC-193, Mutationen M65 bis M71 ([Reviewprotokoll #75](../testing/reviewprotokoll-75.md), Abschnitt 8).
+
+**Ehemalige Demo-Hallen (09.12.2026, R75-09, vom Projektverantwortlichen freigegebene Korrektur der Geschäftslogik):**
+- **Modell:** `EHEMALIGE_DEMO_HALLEN` und die Eigenschaft `Halle.ist_ehemalige_demo_halle` in `models.py`. Sie ist wahr, wenn ID, Name und Stadt genau einer früheren Demo-Halle entsprechen und PLZ und Adresse fehlen; das ist dasselbe Kriterium wie bei der Bereinigung. `datenbank.py` verwendet dieselbe Konstante, damit das Kriterium nur an einer Stelle steht.
+- **HallenService:**
+  - `hallen_anzeigen` lässt ehemalige Demo-Hallen weg. Damit gilt der Ausschluss für Übersicht, Stadtfilter, Postleitzahlsuche, Trefferzahl und Kennzahlen.
+  - `halle_anzeigen` lehnt sie mit `UngueltigeAuswahlError` ab; die Zeitfensteransicht antwortet deshalb mit 404.
+  - Neu ist `halle_einer_buchung(halle_id) -> Halle`. Die Methode liefert jede vorhandene Halle, also auch eine ehemalige Demo-Halle, für die Anzeige bestehender Buchungen. `zeitfenster_anzeigen` prüft nur noch die Existenz der Halle über diese Methode.
+  - Die bestehenden Signaturen bleiben unverändert. Eine neue Methode ist nötig, weil „Meine Buchungen“ Altbuchungen benennen muss, die die Übersicht nicht mehr enthält.
+- **BuchungService:** `buche` lehnt eine ehemalige Demo-Halle wie eine unbekannte Halle mit `UngueltigeAuswahlError` ab. Das geschieht vor Belegungsprüfung und Speichern, gilt also auch für direkte POST-Anfragen. `eigene_buchungen` und `storniere` sind unverändert.
+- **Route und Template:** `_buchungszeilen` benennt Hallen über `halle_einer_buchung`. `meine_buchungen.html` zeigt bei Altbuchungen das Abzeichen „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“.
+- **Unverändert:** Tabellenschema, Repositorys, Abhängigkeiten, reale Hallendaten und Hallen-IDs. Es wird keine Buchung gelöscht oder einer anderen Halle zugeordnet.
+- **Tests:** Bestandstests, die bisher die exakten Demo-Hallen als gewöhnliche Testhallen nutzten, legen jetzt gleichartige „Testhallen“ an: gleiche IDs und Städte, andere Namen (`fuege_testhallen_ein`). Nachweise: TC-194 bis TC-203 ([Reviewprotokoll #75](../testing/reviewprotokoll-75.md), Abschnitt 9).
+
 Zeitfenster der Startdaten:
 
 | Nummer | Beginn | Ende |
@@ -396,7 +416,7 @@ Vor Release v0.3 prüfen: Mermaid-Darstellung aller vier Diagramme in GitHub; Ty
 - **Unverändert:** Schnittstellen, Services, Routen, Methodensignaturen und die fünf Zeitfenster. Stadtfilter, Zeitfensteransicht, Buchen und Stornieren gelten ohne Codeänderung auch für die neuen Hallen.
 - **Oberfläche:**
   - Die Hallenübersicht hat zusätzlich die Spalten „PLZ“ und „Adresse“.
-  - Bei Demo-Hallen steht „–“ und „fiktive Demo-Halle ohne Anschrift“.
+  - Bei Demo-Hallen steht „–“ und „fiktive Demo-Halle ohne Anschrift“ (seit dem Entfernen der Demo-Hallen am 09.12.2026 nur noch bei Altbeständen, §5.2).
   - `base.html` zeigt auf jeder Seite den Hinweis, dass die Anwendung ein Studienprojekt ist. Die Hallenstandorte sind real, Verfügbarkeiten und Buchungen werden ausschließlich simuliert, und es besteht keine Kooperation mit den Betreibern.
 - **Nicht umgesetzt:** Suche nach Postleitzahl oder Umkreis, Karten, externe Dienste und umfassende Gestaltung.
 - **Nachweise:** TC-130 bis TC-145 und AT-06, siehe [Reviewprotokoll #71](../testing/reviewprotokoll-71.md).
@@ -408,8 +428,30 @@ Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortl
 - **Anforderungen:** REQ-02.3 bis REQ-02.5, AK-02.3 bis AK-02.7, UC-09. Der Ausschluss „Suche nach Postleitzahl“ im Abschnitt zu #71 galt nur für #71.
 - **Schnittstellen, kompatibel erweitert:** `HalleRepository.liste(stadt=None, plz=None)` und `HallenService.hallen_anzeigen(stadt, plz=None)`. Bisherige Aufrufe ohne Postleitzahl verhalten sich unverändert. Neu sind die Funktion `pruefe_postleitzahl` und die Ausnahme `UngueltigePostleitzahlError` in `fehler.py`. Das Klassendiagramm in §2 ist angepasst.
 - **Verantwortung:** Die fachliche Prüfung liegt im HallenService, nicht in der Route und nicht im Template. Das Suchfeld hat bewusst kein `pattern` und kein `maxlength`, damit jede ungültige Eingabe denselben deutschen Hinweis vom Server erhält. `SqliteHalleRepository.liste` setzt die WHERE-Klausel nur aus festen Textbausteinen zusammen; Stadt und Postleitzahl gehen ausschließlich als gebundene Parameter an SQLite. Datenmodell und Schema bleiben unverändert (vorhandene Spalte `plz`), eine Migration ist nicht nötig.
-- **Route und Oberfläche:** `GET /?stadt=…&plz=…`. Ungültige Eingabe: Status 400, Hinweis, keine Hallenliste. Gültige Eingabe ohne Treffer: Status 200 mit „Für Ihre Suche wurden keine Sporthallen gefunden.“. Das Suchfeld behält den Wert, aktive Filter werden genannt, „Filter zurücksetzen“ hebt beide Filter auf. Eingabefeld mit `inputmode="numeric"` und `autocomplete="postal-code"`. Ohne Postleitzahl bleibt der bisherige Hinweis für eine leere Stadtliste.
+- **Route und Oberfläche:** `GET /?stadt=…&plz=…`. Ungültige Eingabe: Status 400, Hinweis, keine Hallenliste. Gültige Eingabe ohne Treffer: Status 200 mit „Für Ihre Suche wurden keine Sporthallen gefunden.“ (seit #75: „Für deine Suche …“). Das Suchfeld behält den Wert, aktive Filter werden genannt, „Filter zurücksetzen“ hebt beide Filter auf. Eingabefeld mit `inputmode="numeric"` und `autocomplete="postal-code"`. Ohne Postleitzahl bleibt der bisherige Hinweis für eine leere Stadtliste.
 - **Nicht umgesetzt:** Umkreissuche, Standortbestimmung, Karten, externe Dienste, bundesweite Suche, weitere Hallen und umfassende Gestaltung.
 - **Nachweise:** TC-146 bis TC-171 und AT-07, siehe [Reviewprotokoll #73](../testing/reviewprotokoll-73.md).
+
+Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.
+
+**Nachträgliche Gestaltung: professionelles und responsives Webdesign (Issue #75, 07.–09.12.2026, vom Projektverantwortlichen beauftragt):**
+
+- **Grundlage:** [Gestaltungskonzept](gestaltungskonzept.md). Es ist eine Projektentscheidung, keine Interview- oder Lehrveranstaltungsvorgabe. Anforderungen und Klickweg (NFR-02) bleiben unverändert; die Hinweise aus REQ-02.4/02.5 sprechen die Nutzer jetzt mit „du“ an (R30-12).
+- **Statische Dateien:** Flask-Standardordner `src/hallenbuchung/static/`, eingebunden mit `url_for('static', …)`:
+  - `css/hallenbuchung.css`: ein Stylesheet, kein Framework, keine Webfonts;
+  - `img/logo.svg`, `img/sporthalle.svg` und `img/spielfeld.svg`: eigene SVG-Grafiken.
+- **Templates:**
+  - `base.html` bildet das Grundgerüst: Sprunglink, Hinweisleiste, Kopfzeile mit Navigation und Anmeldestatus, Inhaltsbereich mit Meldungen, Fußzeile.
+  - Neu ist `_symbole.html` (Jinja-Makro `symbol(name)` für Inline-SVG-Symbole, immer `aria-hidden`).
+  - Neu ist `nicht_gefunden.html` (deutsche 404-Seite).
+  - Übersicht, Zeitfenster und Meine Buchungen zeigen Karten bzw. Listen statt Tabellen (R71-06).
+  - Formulare, Felder, HTTP-Methoden und CSRF-Token sind unverändert.
+- **Routen (`routes.py`), ohne neue Schnittstellen:**
+  - Die Meldungskonstanten stehen in Du-Form.
+  - Die private Hilfsfunktion `_anzahl_reale_hallen(hallen) -> int` zählt die bereits geladenen Hallen mit PLZ für die Kennzahl der Startseite. Es gibt keine zusätzliche Datenbankabfrage, und es wird keine feste Zahl ins Template geschrieben (NFR-06).
+  - Neuer Fehlerhandler `nicht_gefunden` über `app_errorhandler(404)` (R30-13). Die fachliche 404-Antwort der Zeitfensterroute für eine unbekannte Halle bleibt unverändert.
+- **Hinweistext aus #71:** Die Hinweisleiste und die Fußzeile in `base.html` lauten jetzt: „Diese Anwendung ist ein Studienprojekt. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.“ Die Fußzeile ergänzt: „Die Hallenstandorte sind real, ausgenommen die als fiktiv gekennzeichneten Hallen ohne Anschrift.“ **Seit 09.12.2026 (R75-11)** lauten Hinweisleiste und Fußzeile einheitlich: „Diese Anwendung ist ein Studienprojekt. Die in der Hallenübersicht angezeigten Sporthallen existieren tatsächlich. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.“ Der Satz zu fiktiven Hallen ist entfallen.
+- **Unverändert:** Datenmodell, Repositorys, Services, Methodensignaturen, Berechtigungsprüfung, Abhängigkeiten.
+- **Nachweise:** TC-172 bis TC-185 und AT-08, siehe [Reviewprotokoll #75](../testing/reviewprotokoll-75.md).
 
 Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.

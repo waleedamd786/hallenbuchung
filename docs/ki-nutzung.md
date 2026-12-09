@@ -277,3 +277,63 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge und Schließen des Issues; Umk
 - **Port der Vorführung:** Die echte Anwendung lief auf Port 5001; Port 5000 blieb unberührt, ein dort laufender Server des Nutzers wurde nicht beendet.
 - **Ergebnisse:** Alle stammen aus tatsächlichen Läufen. Ausstehend sind die persönliche Testausführung, die menschliche Quellcodeprüfung, die menschliche Ausführung von AT-07 (einschließlich Smartphone) und der GitHub-Actions-Lauf nach dem Push.
 - **Abschlusskorrekturen 07.12.2026:** Claude Code (Opus) hat nach dem Auftrag „Abschlusskorrekturen – Issue #73“ das Use-Case-Diagramm aktualisiert. Ein Hilfsskript im Scratchpad las das im SVG eingebettete draw.io-Modell, ergänzte UC-09 mit Assoziation und «extend» nach 04-2 und erzeugte daraus `use-cases.drawio` und das SVG; das gerenderte Bild wurde geprüft. Außerdem untersuchte Claude Code die Mutation M42 mit den Gegenproben M50 und M42+M50 und dokumentierte die Entscheidungen des Projektverantwortlichen zu R73-03 bis R73-08 im Reviewprotokoll #73 (Abschnitt 2a). Prompt sinngemäß: Diagramm mit bearbeitbarer Quelle aktualisieren, keine Beziehungen erfinden; M42 untersuchen, keine künstlichen Tests; Reviewentscheidungen dokumentieren. Code und Tests unverändert. Die Kontrolle in draw.io selbst und alle menschlichen Prüfungen stehen aus.
+## Gestaltung – professionelles und responsives Webdesign (#75)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 07.12.2026 | `static/css/hallenbuchung.css`, `static/img/*.svg`, `templates/_symbole.html`, `templates/nicht_gefunden.html`, Überarbeitung aller Templates, `routes.py` (Du-Meldungen, `_anzahl_reale_hallen`, 404-Handler) | Claude Code (Opus): Gestaltung und Implementierung nach dem Auftrag | Professionelles, responsives Erscheinungsbild ohne Frameworks, CDN, Webfonts oder fremde Bilder; Du-Ansprache; deutsche 404-Seite; Funktionen, Formulare, CSRF und Berechtigungen unverändert | ausstehend |
+| 07.–09.12.2026 | `tests/integration/test_webdesign.py` (TC-172 bis TC-185); Selektoren und Wortlaute in sechs Integrationstestdateien | Claude Code (Opus): Testentwurf und Implementierung; Ruff (Projekt und erweitert) ohne Befunde; pytest 316 passed, 470/470 Anweisungen, 64/64 Zweige; NFR-05 10/10; Mutationen M51 bis M64 alle erkannt | Orakel aus Auftrag und Gestaltungskonzept, Bestandstests nicht abschwächen | ausstehend |
+| 07.–09.12.2026 | AT-08 automatisiert, Regression AT-01 bis AT-07, Bildschirmfotos bei sieben Breiten | Claude Code (Opus): Headless Chrome 158 über das DevTools-Protokoll, Port 5070; AT-08 18/18 | Sichtprüfung aller Seiten bei 320 bis 1920 px, optische Mängel beheben | Sichtprüfung durch Menschen und auf echten Geräten ausstehend |
+| 09.12.2026 | `gestaltungskonzept.md`, `reviewprotokoll-75.md`, Anforderungen (Änderungsvermerk R30-12), Entwurf, Traceability, Testfälle, Akzeptanztests, READMEs, CHANGELOG, Statusvermerke in Reviewprotokoll #30 und #71, diese Datei | Claude Code (Opus): zwei KI-Review-Durchgänge (R75-01 bis R75-08), Sicherheitsprüfung, Dokumentation | Fortsetzung von #75: offene Aufgaben abschließen, nichts verwerfen, Commit und Push ohne PR | ausstehend |
+
+**Aufgabenstellung (sinngemäß, Projektverantwortlicher, 07.12.2026, fortgesetzt am 09.12.2026):** Implementierungsauftrag zu Issue #75. HallenBuchung soll wie ein professionelles, vertrauenswürdiges Buchungsportal aussehen und auf Smartphone, Tablet und Desktop gut bedienbar sein. Zum Auftrag gehören:
+
+- vorgegebene Markenfarben und eigenes Logo;
+- Du-Ansprache und deutsche 404-Seite (R30-12, R30-13), schmale Bildschirme (R71-06);
+- keine Frameworks, kein CDN, keine bezahlten Schriften oder Bilder;
+- Schema, Hallendaten, Buchungslogik, Berechtigungen und CSRF unverändert;
+- Tests, AT-08, Regression, zwei KI-Reviews, Dokumentation, Commit und Push.
+
+Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Änderungen auf `main`.
+
+**Transparenzhinweise zu #75:**
+
+- **Herkunft:** Das Gestaltungskonzept ist eine Projektentscheidung des Projektverantwortlichen, keine Interview- oder Lehrveranstaltungsvorgabe.
+- **Fortsetzung:** Die Arbeit lief über zwei Sitzungen. In der zweiten wurde der vorhandene Arbeitsstand weitergeführt, ohne Reset und ohne Verwerfen von Änderungen.
+- **Sichtprüfung:** Die optische Bewertung der Bildschirmfotos (R75-01, R75-02) stammt von Claude Code, nicht von einem Menschen. Echte Geräte wurden nicht verwendet.
+- **Barrierearmut:** Umgesetzt sind einzelne Maßnahmen; eine vollständige Barrierefreiheitsprüfung wurde nicht durchgeführt.
+- **AT-02/AT-03:** Die Abweichungen (1/8, 9/10) sind vorbestehend und mit den Originalskripten auf `main` identisch; sie wurden nicht verdeckt.
+- **Port:** Prüfungen liefen auf Port 5070; ein Server des Nutzers auf Port 5000 wurde nicht beendet.
+- **Skriptfehler:** Beim Erstellen von Hilfsskripten im Scratchpad veränderte die Shell erneut Backslashes in regulären Ausdrücken. Das wurde vor jedem Testlauf korrigiert und im Diff geprüft.
+- **Ergebnisse:** Alle stammen aus tatsächlichen Läufen. Ausstehend sind die persönliche Testausführung, die menschliche Quellcodeprüfung, die menschliche Ausführung von AT-08 (einschließlich Smartphone, Tablet und Tastatur) und der GitHub-Actions-Lauf nach dem Push.
+
+**Abschlusskorrektur zu #75 (09.12.2026):**
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 09.12.2026 | `schema.sql`, `repositories/datenbank.py` (`DEMO_HALLEN`, `_entferne_demo_hallen`), `tests/integration/demo_hallen.py`, `tests/integration/test_demo_hallen_entfernt.py` (TC-186 bis TC-193), angepasste Fixtures und Orakel in acht Integrationstestdateien | Claude Code (Opus): Implementierung, Tests, Mutationen M65 bis M71; Ruff ohne Befunde; pytest 328 passed, 474/474 Anweisungen, 64/64 Zweige; NFR-05 10/10 | Demo-Hallen aus den Startdaten entfernen, ohne vorhandene Buchungen unkontrolliert zu löschen; keine unnötige Schemaänderung; Konflikte melden | Menschliche Quellcodeprüfung ausstehend |
+| 09.12.2026 | Skripte der automatisierten Akzeptanztests (Scratchpad), `akzeptanztests.md` | Claude Code (Opus): Ursachenanalyse AT-02/AT-03, Anpassung veralteter Orakel, Abschlussläufe AT-01 bis AT-08 (alle ohne Abweichung), 68 Bildschirmfotos | Ursachen trennen (veraltetes Orakel oder echter Fehler), keine Schritte streichen oder abschwächen | Menschliche Ausführung der Akzeptanztests ausstehend |
+| 09.12.2026 | Anforderungen (Änderungsvermerk), Entwurf §5.2, Gestaltungskonzept (G-7, G-8), Traceability, Testfälle 3.11, Reviewprotokoll #75 Abschnitt 8, Reviewprotokoll #30 (Status R30-14), READMEs, CHANGELOG, Quellenverzeichnis, diese Datei | Claude Code (Opus): dritter KI-Reviewdurchgang (R75-09 bis R75-12) und Dokumentation | Entfernen als spätere, freigegebene Projektentscheidung dokumentieren; historische Stände nicht verfälschen | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise zur Abschlusskorrektur:**
+- **Konflikt gemeldet:** Eine Demo-Halle mit Buchungen in einer bestehenden Datenbank bleibt erhalten und bis zum Start ohne Buchungen buchbar (R75-09). Das wurde nicht eigenmächtig über eine neue Fachregel oder Schemaänderung gelöst.
+- **Orakel:** AT-02 und AT-03 wichen wegen veralteter Erwartungen ab. Es gab keinen Fehler der Anwendung. Die Begründung je Schritt steht in `akzeptanztests.md`. Historische Läufe und Testtabellen wurden nicht rückwirkend geändert.
+- **Port:** Prüfungen liefen auf den Ports 5058, 5059 und 5070. Ein Server des Nutzers auf Port 5000 wurde nicht beendet.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht. Alle bisher ausstehenden menschlichen Prüfungen bleiben offen.
+
+**Letzte Abschlusskorrekturen zu #75 (09.12.2026):**
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 09.12.2026 | `models.py`, `services/hallen_service.py`, `services/buchung_service.py`, `routes.py`, `repositories/datenbank.py`, `templates/base.html`, `templates/meine_buchungen.html` | Claude Code (Opus): minimale Fachregel für ehemalige Demo-Hallen (R75-09), einheitlicher Hinweis (R75-11) | Ehemalige Demo-Hallen nicht mehr anzeigen und nicht neu buchbar machen, bestehende Buchungen erhalten, anzeigen und stornierbar lassen; einfachste wartbare Lösung ohne Schemaänderung und neue Abhängigkeit | Menschliche Quellcodeprüfung ausstehend |
+| 09.12.2026 | Unit-Tests TC-194 bis TC-197, Integrationstests TC-198 bis TC-203, Testhallen in `tests/integration/demo_hallen.py`, angepasste Fixtures und Orakel | Claude Code (Opus): Tests, Mutationen M72 bis M82 (11/11 erkannt); Ruff ohne Befunde; pytest 354 passed, 485/485 Anweisungen, 66/66 Zweige; NFR-05 10/10 | Gezielte Tests für Altbestand, Ausschluss, Ablehnung, Anzeige, Stornieren, reale Hallen, Kennzahlen und Hinweis; keine Testanforderungen abschwächen | Persönliche Testausführung ausstehend |
+| 09.12.2026 | Skripte der automatisierten Akzeptanztests (Scratchpad), `akzeptanztests.md` | Claude Code (Opus): Hinweis-Orakel von AT-06 und AT-08 angepasst, Abschlussläufe AT-01 bis AT-08 und Browserlauf mit Altbestand | Getrennte Datenbanken je Lauf | Menschliche Ausführung ausstehend |
+| 09.12.2026 | Anforderungen (Änderungsvermerke), Entwurf, Gestaltungskonzept, Traceability, Testfälle 3.12, Akzeptanztests, Reviewprotokoll #75 Abschnitt 9, READMEs, CHANGELOG, diese Datei | Claude Code (Opus): vierter KI-Reviewdurchgang und Dokumentation | Entscheidungen zu R75-09 bis R75-11 dokumentieren; keine menschlichen Prüfungen vortäuschen | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise:**
+- **Bestandstests:** Einige Tests nutzten die exakten Demo-Hallen als buchbare Testhallen und scheiterten nach der neuen Regel erwartungsgemäß. Sie verwenden jetzt gleichartige Testhallen mit anderem Namen; die Testziele und Orakel bleiben erhalten (R75-13).
+- **Skriptfehler:** Shell und Editor wandelten Escape-Sequenzen (`\u2013`) erneut in das Zeichen selbst um. Die Sequenzen wurden deshalb per Python-Skript geschrieben und mit Ruff geprüft.
+- **Browserlauf:** Bei einem Lauf von AT-02 überschritt nur das Beenden des Headless-Chrome nach allen 8 erfüllten Schritten die Wartezeit. Der Lauf wurde wiederholt; beide Ausgaben liegen im Scratchpad.
+- **Unterbrechung:** Die Sitzung wurde durch das Nutzungslimit unterbrochen und mit dem Auftrag „Fortsetzung der letzten Abschlusskorrekturen“ weitergeführt. Der vorhandene Arbeitsstand blieb erhalten; der dort präzisierte Hinweistext wurde nachgezogen, und betroffene Prüfungen liefen erneut.
+- **Port:** Prüfungen liefen auf Port 5070; ein Server des Nutzers auf Port 5000 wurde nicht beendet.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
