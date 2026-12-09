@@ -774,7 +774,7 @@ S-30 (aus dem ChatGPT-Review): Am 05.12.2026 nachgestellt. Mit der Datumsregel o
 
 ## 6. Offene Nachweise
 
-- Unit-Tests (#34): Bestand, Vollständigkeit und Qualität am 09.12.2026 durch ein KI-Review und Werkzeugläufe geprüft; TC-204 ergänzt. Offen sind die menschliche Prüfung der Unit-Tests, die persönliche Ausführung und der Abgleich mit dem Text von Issue #34.
+- Unit-Tests (#34): Bestand, Vollständigkeit und Qualität am 09.12.2026 durch ein KI-Review und Werkzeugläufe geprüft; TC-204 ergänzt. Der Abgleich mit der ursprünglichen Aufgabenstellung („Automatisierte Tests für die Kernlogik einschließlich Äquivalenzklassen und Grenzwerten erstellen.“) ist erledigt ([Reviewprotokoll #34](reviewprotokoll-34.md), Abschnitt 6a). Offen sind die menschliche Prüfung der Unit-Tests, die persönliche Ausführung und die abschließende Prüfung des Testkonzepts mit #38.
 - Eigene Buchungen (REQ-05): automatisiert mit TC-09, TC-10 und TC-106 bis TC-129 und einem automatisierten Browserlauf von AT-05 einschließlich Rückfrage nachgewiesen (07.12.2026). Offen ist die menschliche Ausführung von AT-05.
 - Zu große Pfad-IDs (R30-03, vorbestehend aus #28/#29): mit TC-125 bis TC-128 nachgewiesen (07.12.2026).
 - Buchen (REQ-04): automatisiert mit TC-01 bis TC-08, TC-22 und TC-86 bis TC-98 und einem automatisierten Browserlauf von AT-04 nachgewiesen (07.12.2026); REQ-04.4 mit AK-04.5 bis AK-04.7 automatisiert mit TC-99 bis TC-105 und den AT-04-Schritten 4, 11, 12 und 13 nachgewiesen (07.12.2026). Offen ist die menschliche Ausführung von AT-04 einschließlich der eigenen Klickzählung.

@@ -9,7 +9,7 @@
 |---|---|
 | Prüfgegenstand | Unit-Tests in `tests/unit/` auf Branch `unit-tests-34` (Basis `960e7eb`, Merge von PR #76) |
 | Auftrag | Arbeitsauftrag des Projektverantwortlichen zu #34 vom 09.12.2026: Bestandsaufnahme, Vollständigkeitsprüfung, nur fachlich begründete Ergänzungen, Review der Testqualität |
-| Issue-Text | **Nicht eingesehen.** Das Repository ist privat, `gh` ist nicht installiert, die öffentliche GitHub-API liefert „Not Found“. Grundlage ist deshalb nur der Arbeitsauftrag; weitere Akzeptanzkriterien des Issues wurden nicht erfunden |
+| Issue-Text | Bei der ersten Bearbeitung nicht abrufbar (privates Repository, kein `gh`). Am 09.12.2026 hat der Projektverantwortliche den Originaltext per GitHub-Screenshot bestätigt: „Automatisierte Tests für die Kernlogik einschließlich Äquivalenzklassen und Grenzwerten erstellen.“ Abgleich in Abschnitt 6a |
 | Grundlage | REQ-01 bis REQ-05, AK aus [04-1](../requirements/04-1-epics-user-stories.md), NFR-03 bis NFR-06 ([05](../requirements/05-nfr.md)), [Entwurf](../design/entwurf.md) §2 bis §5, ADR-01 bis ADR-03, Vorgehen in [testfaelle.md](testfaelle.md) Abschnitt 1, CLAUDE.md (Kapitel 5, QS-Regeln) |
 | Geändert | `tests/unit/test_anmeldung_service.py` (TC-204) |
 | Unverändert | gesamter Anwendungscode, alle übrigen Tests, Linter- und pytest-Konfiguration, Abhängigkeiten |
@@ -115,20 +115,34 @@ Ergebnis nach der Ergänzung: 25 von 26 Eingriffen erkannt; U01 ist begründet h
 | ID | Schwere | Ort | Befund | Bewertung / Korrektur | Nachweis | Status |
 |---|---|---|---|---|---|---|
 | R34-01 | Mittel | `test_anmeldung_service.py` | Die Dummy-Prüfung (AK-01.2, Entscheidung 4) schützt nur, wenn ihr Hash denselben Aufwand hat wie die gespeicherten Kontenhashes. TC-47 prüft nur, dass sie läuft; ein billigeres Verfahren blieb unbemerkt (U06) | **TC-204 ergänzt:** vergleicht die Hashparameter (Verfahren, Hashfunktion, Iterationen) des Dummy-Hashs mit denen der Konten in `schema.sql`. Deterministisch, ohne Zeitmessung | U06, U26 erkannt | behoben |
-| R34-02 | Hinweis | `anmeldung_service.py`, TC-47 | Dass bei leerer E-Mail das Repository nicht abgefragt wird, ist ungetestet (U01) | Hingenommen: Die Regel stammt aus dem Implementierungsplan zu #26, nicht aus Anforderungen oder Entwurf. Nach außen ist das Verhalten gleich (Ergebnis `None`, Dummy-Prüfung läuft). Ein Test dafür wäre künstlich | U01 | hingenommen |
-| R34-03 | Hinweis | TC-204 | Der Unit-Test liest `schema.sql` über die Konstante `SCHEMA_DATEI` aus `repositories/datenbank.py`. Es wird keine Datenbank geöffnet | Hingenommen: Die Kontenhashes der Startdaten sind das Orakel. Eine Kopie des Werts im Test würde bei geänderten Startdaten veralten | Lesen | hingenommen |
-| R34-04 | Hinweis | `tests/unit/` | Gleichnamige Testattrappen (z. B. `HalleRepositoryAttrappe`) in drei Dateien | Hingenommen: Sie zeichnen je Testziel Unterschiedliches auf; ein Zusammenlegen wäre ein Refactoring ohne Auftrag | Lesen | hingenommen |
-| R34-05 | Hinweis | TC-47, TC-204 | Zugriff auf die private Funktion `_dummy_hash` | Bewusster Whitebox-Zugriff auf eine Sicherheitsmaßnahme ohne öffentliche Schnittstelle | Lesen | hingenommen |
-| R34-06 | Hinweis | Überdeckung | Die Unit-Tests allein erreichen 293/485 Anweisungen, weil Routen, App-Factory und SQLite-Repositorys Integrationsgegenstand sind | Keine Lücke: Die fachliche Logik (Services, Prüffunktion, Modell) ist durch Unit-Tests vollständig überdeckt; die Gesamtmessung bleibt #37 vorbehalten | Abschnitt 4 | hingenommen |
-| R34-07 | Hinweis | Dokumentation | Es gibt kein eigenes Testkonzept-Dokument; das Vorgehen steht in [testfaelle.md](testfaelle.md), Abschnitt 1, und in CLAUDE.md. Der Text von Issue #34 war nicht einsehbar | Gemeldet; kein Dokument ohne Auftrag angelegt. Abgleich mit dem Issue durch den Projektverantwortlichen | – | offen |
+| R34-02 | Hinweis | `anmeldung_service.py`, TC-47 | Dass bei leerer E-Mail das Repository nicht abgefragt wird, ist ungetestet (U01) | Hingenommen: Die Regel stammt aus dem Implementierungsplan zu #26, nicht aus Anforderungen oder Entwurf. Nach außen ist das Verhalten gleich (Ergebnis `None`, Dummy-Prüfung läuft). Ein Test dafür wäre künstlich | U01 | akzeptiert mit der dokumentierten Begründung (Entscheidung des Projektverantwortlichen vom 09.12.2026) |
+| R34-03 | Hinweis | TC-204 | Der Unit-Test liest `schema.sql` über die Konstante `SCHEMA_DATEI` aus `repositories/datenbank.py`. Es wird keine Datenbank geöffnet | Hingenommen: Die Kontenhashes der Startdaten sind das Orakel. Eine Kopie des Werts im Test würde bei geänderten Startdaten veralten | Lesen | akzeptiert mit der dokumentierten Begründung (Entscheidung des Projektverantwortlichen vom 09.12.2026) |
+| R34-04 | Hinweis | `tests/unit/` | Gleichnamige Testattrappen (z. B. `HalleRepositoryAttrappe`) in drei Dateien | Hingenommen: Sie zeichnen je Testziel Unterschiedliches auf; ein Zusammenlegen wäre ein Refactoring ohne Auftrag | Lesen | akzeptiert mit der dokumentierten Begründung (Entscheidung des Projektverantwortlichen vom 09.12.2026) |
+| R34-05 | Hinweis | TC-47, TC-204 | Zugriff auf die private Funktion `_dummy_hash` | Bewusster Whitebox-Zugriff auf eine Sicherheitsmaßnahme ohne öffentliche Schnittstelle | Lesen | akzeptiert mit der dokumentierten Begründung (Entscheidung des Projektverantwortlichen vom 09.12.2026) |
+| R34-06 | Hinweis | Überdeckung | Die Unit-Tests allein erreichen 293/485 Anweisungen, weil Routen, App-Factory und SQLite-Repositorys Integrationsgegenstand sind | Keine Lücke: Die fachliche Logik (Services, Prüffunktion, Modell) ist durch Unit-Tests vollständig überdeckt; die Gesamtmessung bleibt #37 vorbehalten | Abschnitt 4 | akzeptiert mit der dokumentierten Begründung (Entscheidung des Projektverantwortlichen vom 09.12.2026) |
+| R34-07 | Hinweis | Dokumentation | Es gibt kein eigenes Testkonzept-Dokument; das Vorgehen steht in [testfaelle.md](testfaelle.md), Abschnitt 1, und in CLAUDE.md. Der Text von Issue #34 war zunächst nicht einsehbar | Der Abgleich mit dem Issue-Text ist erledigt (Abschnitt 6a). Die Vollständigkeit des Testkonzepts prüft der Projektverantwortliche spätestens mit #38 abschließend | Abschnitt 6a | teilweise erledigt: Abgleich erledigt; Testkonzept offen bis #38 |
 
 Es gibt keine sicherheitsrelevanten Befunde im Anwendungscode; dieser wurde nicht geändert.
+
+## 6a. Abgleich mit der ursprünglichen Aufgabenstellung von Issue #34
+
+Originaltext laut GitHub-Screenshot, bestätigt vom Projektverantwortlichen am 09.12.2026: „Automatisierte Tests für die Kernlogik einschließlich Äquivalenzklassen und Grenzwerten erstellen.“
+
+| Bestandteil der Aufgabe | Nachweis in den Unit-Tests | Ergebnis |
+|---|---|---|
+| Automatisierte Tests | 46 pytest-Testfunktionen mit 110 Ausführungen in `tests/unit/`, ausgeführt in jedem Testlauf und in der CI (`ci.yml`) | erfüllt |
+| Kernlogik | Alle fachlichen Services und Regeln ohne Web- und Datenbankschicht: `AnmeldungService`, `BuchungService` (Buchen, Datumsregel, eigene Buchungen, Stornieren), `HallenService`, `pruefe_postleitzahl`, `Halle.ist_ehemalige_demo_halle`; je 100 % Anweisungen und Zweige durch Unit-Tests allein (Abschnitt 4) | erfüllt |
+| Äquivalenzklassen | parametrisierte Klassen mit je einer ungültigen Klasse pro Negativfall, z. B. falsches Passwort (TC-46, 4 Klassen), fehlendes Konto (TC-47, 3), ungültige Zeitfensternummern (TC-04, 3), Belegung je Kombination (TC-08, 4), ungültige Postleitzahlen (TC-148, 10), Kennzeichnung ehemaliger Demo-Hallen (TC-197, 9) | erfüllt |
+| Grenzwerte | erste und letzte hinterlegte Zeitfensternummer und je eine außerhalb (TC-03, TC-04); gestern und heute (TC-99, TC-100); Mitternacht in Europe/Berlin im Winter und Sommer (TC-101); Postleitzahlen 00000 und 99999, vier und sechs Ziffern (TC-146, TC-148); keine, eine, mehrere eigene Buchungen (TC-106); Halle mit ID 0 (TC-69) | erfüllt |
+| „erstellen“ | Die Tests entstanden mit #26 bis #30, #73 und #75; #34 hat sie geprüft und um TC-204 ergänzt (R34-01) | erfüllt |
+
+Ergebnis: Die ursprüngliche Aufgabenstellung von #34 ist durch die vorhandenen Unit-Tests und TC-204 erfüllt (KI-Bewertung). Die abschließende Prüfung der Vollständigkeit des Testkonzepts bleibt Issue #38 vorbehalten (R34-07). Die menschliche Prüfung steht aus.
 
 ## 7. Offene Punkte
 
 1. Menschliche Prüfung der Unit-Tests und Eintrag in die Spalte „Menschliche Prüfung“ (Abschnitt 5).
 2. Persönliche Ausführung des Unit-Testlaufs und der NFR-05-Messung.
-3. Abgleich dieses Ergebnisses mit dem Text und den Akzeptanzkriterien von Issue #34 (R34-07).
+3. ~~Abgleich mit dem Text von Issue #34.~~ Erledigt am 09.12.2026 (Abschnitt 6a). Offen bleibt die abschließende Prüfung der Vollständigkeit des Testkonzepts spätestens mit #38 (R34-07).
 4. GitHub Actions nach dem Push prüfen.
 5. Die offenen menschlichen Prüfungen früherer Issues bleiben offen.
 

@@ -346,5 +346,5 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 | 09.12.2026 | `reviewprotokoll-34.md`, Testfälle 3.13, Traceability, READMEs, CHANGELOG, diese Datei | Claude Code (Opus): KI-Review der Unit-Tests und Dokumentation | Unit-Tests getrennt von der Gesamtsuite dokumentieren; #35 bis #39 nicht vorwegnehmen | Menschliche Prüfung ausstehend |
 
 **Transparenzhinweise:**
-- **Issue-Text:** Der Text von Issue #34 war nicht abrufbar (privates Repository, kein `gh`). Grundlage war allein der Arbeitsauftrag.
+- **Issue-Text:** Der Text von Issue #34 war zunächst nicht abrufbar (privates Repository, kein `gh`). Grundlage war der Arbeitsauftrag. Danach hat der Projektverantwortliche den Originaltext per Screenshot bestätigt; Claude Code hat den Abgleich im Reviewprotokoll #34, Abschnitt 6a, dokumentiert.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
