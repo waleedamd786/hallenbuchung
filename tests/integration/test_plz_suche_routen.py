@@ -28,6 +28,9 @@ die 30 realen Hallen (Entscheidung des Projektverantwortlichen).
 TC-169 erwartet deshalb 30 statt 33 Hallen; TC-165 und TC-168 legen
 die Demo-Hallen in ihrer Testdatenbank an, damit sie weiterhin
 prüfen, dass Hallen ohne Postleitzahl ohne PLZ-Filter erscheinen.
+Seit R75-09 erscheinen die exakten Demo-Hallen nicht mehr in der
+Übersicht; TC-165 und TC-168 legen deshalb gleichartige Testhallen
+ohne Postleitzahl an (gleiche IDs und Städte, andere Namen).
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #73. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -41,7 +44,7 @@ from http import HTTPStatus
 from pathlib import Path
 
 import pytest
-from demo_hallen import fuege_demo_hallen_ein
+from demo_hallen import fuege_testhallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
@@ -76,7 +79,8 @@ PLZ_RENDSBURG = "24768"
 PLZ_OHNE_TREFFER = "99999"
 # Seit #75 regulär nur die 30 realen Hallen (vorher 33 mit Demo-Hallen).
 ANZAHL_HALLEN = 30
-DEMO_HALLEN_IDS = {"1", "2", "3"}
+# IDs der Testhallen ohne PLZ (TC-165, TC-168).
+TESTHALLEN_IDS = {"1", "2", "3"}
 
 # Synthetische Halle nur für die Testdatenbank (führende Null).
 TESTHALLE_NULL = ("Testhalle Null", "Teststadt", "01067", "Testweg 1")
@@ -296,7 +300,7 @@ def test_tc158_plz_suche_mehrere_treffer(app: Flask) -> None:
     assert antwort.status_code == HTTPStatus.OK
     assert zeilen == _erwartete_zeilen(app.config["DATENBANK"], PLZ_HEIDE)
     assert len(zeilen) > 1
-    assert not DEMO_HALLEN_IDS & {zeile[4] for zeile in zeilen}
+    assert not TESTHALLEN_IDS & {zeile[4] for zeile in zeilen}
     assert PLZ_FELDWERT.findall(html) == [PLZ_HEIDE]
     assert f"Gefiltert nach Postleitzahl: {PLZ_HEIDE}" in html
     assert 'id="filter-zuruecksetzen"' in html
@@ -417,19 +421,19 @@ def test_tc164_randleerzeichen(app: Flask, eingabe: str) -> None:
 def test_tc165_leeres_feld_ohne_filter(app: Flask, eingabe: str) -> None:
     """TC-165 (REQ-02.4, AK-02.3): leeres Feld bedeutet kein Filter.
 
-    Erwartet: Status 200, alle Hallen einschließlich der Demo-Hallen,
-    kein Hinweis und kein aktiver PLZ-Filter. Seit #75 legt der Test
-    die Demo-Hallen selbst in seiner Testdatenbank an.
+    Erwartet: Status 200, alle Hallen einschließlich der Hallen ohne
+    Postleitzahl, kein Hinweis und kein aktiver PLZ-Filter. Seit #75
+    legt der Test drei Testhallen ohne PLZ selbst an (R75-09).
     """
-    fuege_demo_hallen_ein(app.config["DATENBANK"])
+    fuege_testhallen_ein(app.config["DATENBANK"])
     antwort = app.test_client().get("/", query_string={"plz": eingabe})
     html = antwort.get_data(as_text=True)
     zeilen = HALLENZEILE.findall(html)
 
     assert antwort.status_code == HTTPStatus.OK
     assert len(zeilen) == len(_hallen_sql(app.config["DATENBANK"]))
-    assert len(zeilen) == ANZAHL_HALLEN + len(DEMO_HALLEN_IDS)
-    assert DEMO_HALLEN_IDS.issubset(zeile[4] for zeile in zeilen)
+    assert len(zeilen) == ANZAHL_HALLEN + len(TESTHALLEN_IDS)
+    assert TESTHALLEN_IDS.issubset(zeile[4] for zeile in zeilen)
     assert MELDUNG_UNGUELTIGE_PLZ not in html
     assert "Gefiltert nach Postleitzahl" not in html
 
@@ -471,11 +475,12 @@ def test_tc168_stadtfilter_unveraendert(app: Flask) -> None:
     """TC-168 (REQ-02.2, AK-02.2, Regression #73): nur Stadtfilter.
 
     Erwartet: Ohne PLZ filtert die Übersicht wie bisher nach Stadt,
-    Demo-Hallen der Stadt eingeschlossen; kein PLZ-Filter aktiv.
-    Seit #75 legt der Test die Demo-Hallen selbst an.
+    Hallen der Stadt ohne Postleitzahl eingeschlossen; kein
+    PLZ-Filter aktiv. Seit #75 legt der Test Testhallen ohne PLZ
+    selbst an (R75-09).
     """
     db = app.config["DATENBANK"]
-    fuege_demo_hallen_ein(db)
+    fuege_testhallen_ein(db)
     html = app.test_client().get("/?stadt=Heide").get_data(as_text=True)
     erwartet = [str(h[0]) for h in _hallen_sql(db) if h[2] == "Heide"]
 

@@ -1,11 +1,11 @@
 """Integrationstests: eigene Buchungen anzeigen und stornieren.
 
 Jeder Test erzeugt die Anwendung mit ``create_app`` und einer eigenen
-temporären SQLite-Datenbank (pytest ``tmp_path``) mit den Startdaten
-aus ``schema.sql``. Angemeldet und gebucht wird über die echten
-Formulare mit aktivem CSRF-Schutz. Das Anwendungsdatum gibt jede
-Testanwendung über ``HEUTE`` fest vor (10.12.2026), weil die Tests
-an festen Tagen buchen. Der Datenbankzustand wird als unabhängiges
+temporären SQLite-Datenbank (pytest ``tmp_path``) mit den Startdaten aus
+``schema.sql`` und drei fiktiven Testhallen. Angemeldet und gebucht wird
+über die echten Formulare mit aktivem CSRF-Schutz. Das Anwendungsdatum
+gibt jede Testanwendung über ``HEUTE`` fest vor (10.12.2026), weil die
+Tests an festen Tagen buchen. Der Datenbankzustand wird als unabhängiges
 Orakel direkt per SQL gelesen, nicht über den geprüften Code.
 
 Die Testorakel stammen aus REQ-05.1 bis REQ-05.3, AK-05.1 bis
@@ -28,6 +28,10 @@ für die Rückfrage vor dem Stornieren (R30-09)
 Überarbeitet: 07.12.2026, Issue #75: Muster auf Buchungskarten und
 Zeitfensterliste umgestellt; leere Übersicht in Du-Ansprache
 (R30-12).
+Überarbeitet: 09.12.2026, Issue #75: Die Startdaten enthalten keine
+Demo-Hallen mehr; die Fixture legt seit R75-09 gleichartige
+Testhallen (gleiche IDs und Städte, andere Namen) in der
+Testdatenbank an. Testorakel sonst unverändert.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #30. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -42,7 +46,7 @@ from pathlib import Path
 from threading import Barrier
 
 import pytest
-from demo_hallen import fuege_demo_hallen_ein
+from demo_hallen import fuege_testhallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
@@ -72,8 +76,8 @@ DEMO2 = ("demo2@example.test", "Demo2-Passwort!")
 NUTZER_A = 1
 NUTZER_B = 2
 
-# Startdaten aus schema.sql: Halle 1 „Demo-Halle Nord“ (Flensburg),
-# Halle 3 „Demo-Halle West“ (Heide); Zeitfenster 2 ist 18 bis 19 Uhr.
+# Testhallen der Fixture: Halle 1 „Testhalle Nord“ (Flensburg),
+# Halle 3 „Testhalle West“ (Heide); Zeitfenster 2 ist 18 bis 19 Uhr.
 HALLE_NORD = 1
 HALLE_WEST = 3
 FENSTER_17_18 = 1
@@ -127,9 +131,10 @@ def _fester_tag() -> date:
 def app(tmp_path: Path) -> Flask:
     """Erzeuge die Anwendung mit Testdatenbank und festem Datum.
 
-    Die Testdatenbank erhält zusätzlich die drei fiktiven Demo-Hallen
-    (seit #75 nicht mehr in den Startdaten), mit denen die Testfälle
-    unverändert prüfen.
+    Die Testdatenbank erhält zusätzlich drei fiktive Testhallen
+    (``fuege_testhallen_ein``), mit denen die Testfälle unverändert
+    prüfen. Die exakten Demo-Hallen sind seit R75-09 nicht mehr
+    buchbar; die Testhallen haben dieselben IDs und Städte.
     """
     app = create_app(
         {
@@ -138,7 +143,7 @@ def app(tmp_path: Path) -> Flask:
             "HEUTE": _fester_tag,
         }
     )
-    fuege_demo_hallen_ein(app.config["DATENBANK"])
+    fuege_testhallen_ein(app.config["DATENBANK"])
     return app
 
 
@@ -269,14 +274,14 @@ def test_tc110_nur_eigene_buchungen_sichtbar(
     html_b = client_b.get("/buchungen").get_data(as_text=True)
 
     assert _zeilen(html_a) == [
-        (id_a, "Demo-Halle Nord (Flensburg)", "10.12.2026",
+        (id_a, "Testhalle Nord (Flensburg)", "10.12.2026",
          f"18:00{BIS}19:00")
     ]
-    for fremd in ("Demo-Halle West", "11.12.2026", f"20:00{BIS}21:00",
+    for fremd in ("Testhalle West", "11.12.2026", f"20:00{BIS}21:00",
                   f"/buchungen/{id_b}/"):
         assert fremd not in html_a
     assert _zeilen(html_b) == [
-        (id_b, "Demo-Halle West (Heide)", "11.12.2026",
+        (id_b, "Testhalle West (Heide)", "11.12.2026",
          f"20:00{BIS}21:00")
     ]
 
@@ -298,10 +303,10 @@ def test_tc111_mehrere_eigene_buchungen_sortiert(app: Flask) -> None:
     html = client.get("/buchungen").get_data(as_text=True)
 
     assert [zeile[1:] for zeile in _zeilen(html)] == [
-        ("Demo-Halle Nord (Flensburg)", "10.12.2026",
+        ("Testhalle Nord (Flensburg)", "10.12.2026",
          f"18:00{BIS}19:00"),
-        ("Demo-Halle West (Heide)", "10.12.2026", f"20:00{BIS}21:00"),
-        ("Demo-Halle Nord (Flensburg)", "11.12.2026",
+        ("Testhalle West (Heide)", "10.12.2026", f"20:00{BIS}21:00"),
+        ("Testhalle Nord (Flensburg)", "11.12.2026",
          f"17:00{BIS}18:00"),
     ]
     assert html.count('action="/buchungen/') == len(_alle_buchungen(app))
@@ -350,7 +355,7 @@ def test_tc113_gast_wird_abgewiesen(
     assert antwort.headers["Location"] == "/anmelden"
     html = _folge(gast, antwort)
     assert MELDUNG_ANMELDUNG_VERWALTUNG in html
-    assert "Demo-Halle" not in html
+    assert "Testhalle" not in html
     assert _alle_buchungen(app) == vorher
 
 
@@ -428,7 +433,7 @@ def test_tc116_fremde_buchung_nicht_stornierbar(
     html = _folge(client_a, antwort)
     assert MELDUNG_NICHT_VERFUEGBAR in html
     assert MELDUNG_STORNIERT not in html
-    assert "Demo-Halle West" not in html
+    assert "Testhalle West" not in html
     assert _alle_buchungen(app) == vorher
     assert _status(client_a, HALLE_WEST, MORGEN)[FENSTER_20_21] == "belegt"
 
@@ -534,7 +539,7 @@ def test_tc120_stornieren_per_get_nicht_erlaubt(
             f"/buchungen/{_id_von(app, nutzer_id)}/stornieren"
         )
         assert antwort.status_code == HTTPStatus.METHOD_NOT_ALLOWED
-        assert "Demo-Halle" not in antwort.get_data(as_text=True)
+        assert "Testhalle" not in antwort.get_data(as_text=True)
     assert _alle_buchungen(app) == vorher
 
 

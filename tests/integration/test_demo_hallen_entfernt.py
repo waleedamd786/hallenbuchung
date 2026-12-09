@@ -20,6 +20,11 @@ Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 09.12.2026
 Bezug: REQ-01 bis REQ-05; AK-02.1, AK-02.2, AK-02.3, AK-02.7;
 NFR-06; Entwurf §5.2; Issue #75
+Überarbeitet: 09.12.2026, Issue #75 (R75-09, R75-11): TC-198 bis
+TC-203 zu Altbuchungen ehemaliger Demo-Hallen (nicht sichtbar, nicht
+neu buchbar, weiter angezeigt, gekennzeichnet und stornierbar) und
+zum einheitlichen Studienprojekthinweis; TC-188 prüft zusätzlich die
+Kennzeichnung.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Abschlusskorrekturauftrag zu #75. Prüfung
 durch den Projektverantwortlichen steht aus.
@@ -32,7 +37,7 @@ from http import HTTPStatus
 from pathlib import Path
 
 import pytest
-from demo_hallen import DEMO_HALLEN, fuege_demo_hallen_ein
+from demo_hallen import DEMO_HALLEN, TESTHALLEN, fuege_demo_hallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
@@ -66,10 +71,13 @@ NORD, SUED, WEST = DEMO_IDS
 REALE_HALLE = ERSTE_REALE_ID
 PLZ_HEIDE = "25746"
 
+# Einheitlicher Wortlaut seit R75-11.
 HINWEIS = (
-    "Diese Anwendung ist ein Studienprojekt. Verfügbarkeiten und "
-    "Buchungen werden ausschließlich simuliert. Es besteht keine "
-    "Kooperation mit den Hallenbetreibern."
+    "Diese Anwendung ist ein Studienprojekt. Die in der "
+    "Hallenübersicht angezeigten Sporthallen existieren "
+    "tatsächlich. Verfügbarkeiten und Buchungen werden "
+    "ausschließlich simuliert. Es besteht keine Kooperation "
+    "mit den Hallenbetreibern."
 )
 CSRF_FELD = re.compile(r'name="csrf_token" value="([^"]+)"')
 HALLENKARTE = re.compile(
@@ -84,6 +92,19 @@ BUCHUNGSKARTE = re.compile(r'data-buchung-id="(\d+)"')
 ZEITFENSTER = re.compile(
     r'<li data-nummer="(\d+)"\s+data-status="(frei|belegt)"'
 )
+# Kennzeichnung einer Altbuchung unter „Meine Buchungen“ (R75-11).
+# Halbgeviertstrich wie im Template, als Escape lesbar gehalten.
+ABZEICHEN_ALTBUCHUNG = (
+    "Ehemalige fiktive Demo-Halle \u2013 nicht mehr buchbar"
+)
+BUCHUNGSKARTE_INHALT = re.compile(
+    r'<li data-buchung-id="(\d+)" class="buchungskarte">(.*?)</li>',
+    re.DOTALL,
+)
+# Hinweisleiste und Fußbereich enthalten den Hinweis je einmal.
+HINWEIS_STELLEN = 2
+# Bis R75-11 im Fußbereich, seither entfallen.
+SATZ_FIKTIVE_HALLEN = "als fiktiv gekennzeichneten"
 
 
 def _fester_tag() -> date:
@@ -291,6 +312,7 @@ def test_tc188_gebuchte_demo_halle_bleibt_verwaltbar(db_pfad: str) -> None:
     client = _angemeldet(app, DEMO1)
     html = client.get("/buchungen").get_data(as_text=True)
     assert "Demo-Halle Nord (Flensburg)" in html
+    assert ABZEICHEN_ALTBUCHUNG in _ohne_umbrueche(html)
     buchung_nord = buchungen_vorher[0][0]
     assert BUCHUNGSKARTE.findall(html) == [
         str(buchung[0]) for buchung in buchungen_vorher
@@ -481,3 +503,222 @@ def test_tc193_ablauf_mit_realer_halle(app: Flask) -> None:
 
     assert MELDUNG_STORNIERT in storniert
     assert _buchungen(db) == []
+
+
+# --- Altbuchungen ehemaliger Demo-Hallen (R75-09, R75-11) ---
+
+
+def _altbestand_mit_buchungen(db_pfad: str) -> Flask:
+    """Starte die Anwendung auf einem Altbestand mit Buchungen.
+
+    Vorbedingung wie TC-188: Datenbank wie vor #75; demo1 hat je eine
+    Buchung am Szenariotag, 18 bis 19 Uhr, in Demo-Halle Nord und in
+    der ersten realen Halle. Der Start entfernt Süd und West; Nord
+    bleibt wegen der Buchung bestehen.
+    """
+    _bestand_vor_75(db_pfad)
+    _speichere_buchung(db_pfad, 1, NORD)
+    _speichere_buchung(db_pfad, 1, REALE_HALLE)
+    return _neue_app(db_pfad)
+
+
+def _buchungskarten(html: str) -> dict[str, str]:
+    """Liefere je Buchungs-ID den Text der Karte ohne Umbrüche."""
+    return {
+        buchung_id: _ohne_umbrueche(inhalt)
+        for buchung_id, inhalt in BUCHUNGSKARTE_INHALT.findall(html)
+    }
+
+
+def test_tc198_altbestand_nicht_in_uebersicht(db_pfad: str) -> None:
+    """TC-198 (R75-09, REQ-02.1 bis REQ-02.3): Übersicht und Suche.
+
+    Vorbedingung: Altbestand mit gebuchter Demo-Halle Nord.
+    Erwartet: Übersicht, leere PLZ-Eingabe und Stadtfilter Flensburg
+    zeigen genau die realen Hallen laut SQL, ohne Nord und ohne
+    Demo-Kennzeichnung; Trefferzahlen und Kennzahlen (30 reale
+    Sporthallen, 6 Städte) zählen Nord nicht mit.
+    """
+    app = _altbestand_mit_buchungen(db_pfad)
+    hallen = _hallen(db_pfad)
+    reale = [halle[0] for halle in hallen if halle[0] not in DEMO_IDS]
+    flensburg = [
+        halle[0] for halle in hallen
+        if halle[2] == "Flensburg" and halle[0] not in DEMO_IDS
+    ]
+    client = app.test_client()
+
+    assert NORD in [halle[0] for halle in hallen]
+    assert len(reale) == ANZAHL_REALE_HALLEN
+    for pfad in ("/", "/?plz=", "/?stadt=&plz="):
+        html = client.get(pfad).get_data(as_text=True)
+        assert _karten_ids(html) == reale, pfad
+        assert "Demo-Halle" not in html, pfad
+        assert _trefferzahl(html) == (
+            f"{ANZAHL_REALE_HALLEN} Sporthallen gefunden"
+        )
+        assert KENNZAHL.findall(html) == [
+            (str(ANZAHL_REALE_HALLEN), "reale Sporthallen"),
+            (str(ANZAHL_STAEDTE), "Städte"),
+        ]
+    gefiltert = client.get("/?stadt=Flensburg").get_data(as_text=True)
+    assert _karten_ids(gefiltert) == flensburg
+    assert _trefferzahl(gefiltert) == f"{len(flensburg)} Sporthallen gefunden"
+    assert "Demo-Halle" not in gefiltert
+
+
+@pytest.mark.parametrize("halle_id", DEMO_IDS)
+def test_tc199_ehemalige_demo_halle_direkt_abgelehnt(
+    db_pfad: str, halle_id: int
+) -> None:
+    """TC-199 (R75-09, REQ-04.1): direkte Anfragen an Altbestände.
+
+    Vorbedingung: Alle drei Demo-Hallen existieren noch in der
+    laufenden Anwendung (bis zum nächsten Start ohne Buchung);
+    demo1 ist angemeldet und hat ein gültiges CSRF-Token.
+    Erwartet: Die Zeitfensteransicht antwortet mit 404 und „Diese
+    Halle gibt es nicht.“; ein direkter, manipulierter
+    Buchungsversuch erzeugt keine Buchung, sondern den Hinweis auf
+    eine ungültige Auswahl. Die Halle selbst bleibt unverändert.
+    """
+    app = _neue_app(db_pfad)
+    fuege_demo_hallen_ein(db_pfad)
+    hallen_vorher = _hallen(db_pfad)
+    client = _angemeldet(app, DEMO1)
+
+    ansicht = client.get(
+        f"/hallen/{halle_id}/zeitfenster?datum={HEUTE.isoformat()}"
+    )
+    html = _folge(client, _buchen(client, halle_id))
+
+    assert ansicht.status_code == HTTPStatus.NOT_FOUND
+    assert MELDUNG_UNBEKANNTE_HALLE in ansicht.get_data(as_text=True)
+    assert MELDUNG_UNGUELTIGE_AUSWAHL in html
+    assert MELDUNG_GEBUCHT not in html
+    assert _buchungen(db_pfad) == []
+    assert _hallen(db_pfad) == hallen_vorher
+
+
+def test_tc200_altbuchung_angezeigt_und_gekennzeichnet(
+    db_pfad: str,
+) -> None:
+    """TC-200 (R75-09, R75-11, REQ-05.1, REQ-05.3): Anzeige.
+
+    Vorbedingung: Altbestand mit zwei Buchungen von demo1.
+    Erwartet: „Meine Buchungen“ zeigt beide Buchungen; nur die Karte
+    der Demo-Halle Nord trägt das Abzeichen
+    ``ABZEICHEN_ALTBUCHUNG``. demo2 sieht keine der
+    Buchungen. Die Anzeige verändert die Datenbank nicht.
+    """
+    app = _altbestand_mit_buchungen(db_pfad)
+    buchungen = _buchungen(db_pfad)
+    id_nord = str(next(b[0] for b in buchungen if b[3] == NORD))
+    id_real = str(next(b[0] for b in buchungen if b[3] == REALE_HALLE))
+
+    karten = _buchungskarten(
+        _angemeldet(app, DEMO1).get("/buchungen").get_data(as_text=True)
+    )
+    fremde = _angemeldet(app, DEMO2).get("/buchungen").get_data(as_text=True)
+
+    assert set(karten) == {id_nord, id_real}
+    assert "Demo-Halle Nord (Flensburg)" in karten[id_nord]
+    assert ABZEICHEN_ALTBUCHUNG in karten[id_nord]
+    assert ABZEICHEN_ALTBUCHUNG not in karten[id_real]
+    assert BUCHUNGSKARTE.findall(fremde) == []
+    assert _buchungen(db_pfad) == buchungen
+
+
+def test_tc201_altbuchung_stornieren(db_pfad: str) -> None:
+    """TC-201 (R75-09, REQ-05.2): Stornieren einer Altbuchung.
+
+    Vorbedingung: Altbestand mit zwei Buchungen von demo1.
+    Erwartet:
+    - die Buchung in Nord lässt sich mit Bestätigung stornieren,
+      die reale Buchung bleibt unverändert;
+    - ein erneuter Buchungsversuch für Nord wird abgelehnt;
+    - „Meine Buchungen“ zeigt danach kein Abzeichen mehr;
+    - beim nächsten Start entfällt Nord, die reale Buchung bleibt.
+    """
+    app = _altbestand_mit_buchungen(db_pfad)
+    buchungen = _buchungen(db_pfad)
+    nord = next(b for b in buchungen if b[3] == NORD)
+    rest = [b for b in buchungen if b != nord]
+    client = _angemeldet(app, DEMO1)
+
+    html = _folge(
+        client,
+        client.post(
+            f"/buchungen/{nord[0]}/stornieren",
+            data={"csrf_token": _csrf_token(client)},
+        ),
+    )
+    erneut = _folge(client, _buchen(client, NORD))
+    uebersicht = client.get("/buchungen").get_data(as_text=True)
+
+    assert MELDUNG_STORNIERT in html
+    assert MELDUNG_UNGUELTIGE_AUSWAHL in erneut
+    assert _buchungen(db_pfad) == rest
+    assert ABZEICHEN_ALTBUCHUNG not in _ohne_umbrueche(uebersicht)
+    assert list(_buchungskarten(uebersicht)) == [str(rest[0][0])]
+    _neue_app(db_pfad)
+    assert NORD not in [halle[0] for halle in _hallen(db_pfad)]
+    assert _buchungen(db_pfad) == rest
+
+
+def test_tc202_reale_und_sonstige_hallen_buchbar(db_pfad: str) -> None:
+    """TC-202 (R75-09, REQ-04.1): Regel betrifft nur Demo-Hallen.
+
+    Vorbedingung: Altbestand mit gebuchter Demo-Halle Nord; zusätzlich
+    eine fiktive Testhalle mit der freien ID 2 („Testhalle Süd“),
+    die sich von der Demo-Halle Süd nur im Namen unterscheidet.
+    Erwartet: demo1 bucht eine weitere reale Halle und die Testhalle
+    jeweils um 18 bis 19 Uhr mit Bestätigung; genau diese beiden
+    Buchungen kommen hinzu.
+    """
+    app = _altbestand_mit_buchungen(db_pfad)
+    testhalle = TESTHALLEN[1]
+    with verbindung(db_pfad) as conn:
+        conn.execute(
+            "INSERT INTO halle (id, name, stadt) VALUES (?, ?, ?)", testhalle
+        )
+    vorher = _buchungen(db_pfad)
+    weitere_reale = REALE_HALLE + 1
+    client = _angemeldet(app, DEMO1)
+
+    for halle_id in (weitere_reale, testhalle[0]):
+        html = _folge(client, _buchen(client, halle_id))
+        assert MELDUNG_GEBUCHT in html, halle_id
+        assert (str(FENSTER_18_19), "belegt") in ZEITFENSTER.findall(html)
+
+    neue = [b[3] for b in _buchungen(db_pfad) if b not in vorher]
+    assert neue == [weitere_reale, testhalle[0]]
+
+
+def test_tc203_einheitlicher_studienprojekthinweis(db_pfad: str) -> None:
+    """TC-203 (R75-11): einheitlicher Hinweis auf allen Seitenarten.
+
+    Vorbedingung: Altbestand mit gebuchter Demo-Halle Nord; demo1
+    angemeldet.
+    Erwartet: Übersicht, Stadtfilter, Anmeldung, Zeitfenster einer
+    realen Halle, „Meine Buchungen“ mit Altbuchung und beide
+    404-Seiten enthalten den Wortlaut aus dem Auftrag genau zweimal
+    (Hinweisleiste und Fußbereich), aber nicht mehr den Satz zu
+    fiktiv gekennzeichneten Hallen.
+    """
+    app = _altbestand_mit_buchungen(db_pfad)
+    client = _angemeldet(app, DEMO1)
+    pfade = [
+        "/",
+        "/?stadt=Flensburg",
+        f"/hallen/{REALE_HALLE}/zeitfenster?datum={HEUTE.isoformat()}",
+        "/buchungen",
+        f"/hallen/{NORD}/zeitfenster",
+        "/gibt-es-nicht",
+    ]
+    seiten = {pfad: client.get(pfad) for pfad in pfade}
+    seiten["/anmelden"] = app.test_client().get("/anmelden")
+
+    for pfad, antwort in seiten.items():
+        text = _ohne_umbrueche(antwort.get_data(as_text=True))
+        assert text.count(HINWEIS) == HINWEIS_STELLEN, pfad
+        assert SATZ_FIKTIVE_HALLEN not in text, pfad

@@ -5,6 +5,7 @@
 >   - Erster Durchgang am 07./08.12.2026, während und nach der Implementierung, über Code, Templates, CSS und Tests (R75-01 bis R75-03).
 >   - Zweiter Durchgang am 09.12.2026 vor dem Commit, zusätzlich über Kommentare, Testdokumentation und die Doku (R75-04 bis R75-08).
 >   - Dritter Durchgang am 09.12.2026 nach dem Abschlusskorrekturauftrag über das Entfernen der Demo-Hallen (R75-09 bis R75-12, Abschnitt 8).
+>   - Vierter Durchgang am 09.12.2026 nach dem Auftrag „Letzte Abschlusskorrekturen“ über Altbuchungen ehemaliger Demo-Hallen und den einheitlichen Hinweis (R75-13, R75-14, Abschnitt 9).
 > - **Automatisierte Browserläufe:** AT-08 (18/18) und die Regression AT-01 bis AT-07 liefen in Headless Chrome 158 über das DevTools-Protokoll (Abschnitt 4). Das ist keine menschliche Prüfung.
 > - **Werkzeugläufe:** Ruff (Projektkonfiguration und erweiterter Lauf), pytest mit Zweigüberdeckung, getrennte NFR-05-Messung, 14 Wirksamkeitsproben (M51 bis M64) und Kontrastberechnung, alle ausgeführt durch Claude Code.
 > - **Noch ausstehend:**
@@ -171,9 +172,10 @@ Keine sicherheitsrelevanten Befunde.
 4. R75-07 / R30-14: Inline-Handler der Rückfrage bleibt; seit 09.12.2026 als bekannte Einschränkung akzeptiert (Abschnitt 8).
 5. ~~AT-02/AT-03: Die vorbestehenden Orakel sind auf den Datenstand vor #71/#73 ausgerichtet.~~ Erledigt am 09.12.2026 im Abschlusskorrekturauftrag: Orakel nachvollziehbar angepasst, AT-02 8/8 und AT-03 10/10 (Abschnitt 8, [akzeptanztests.md](akzeptanztests.md)).
 6. GitHub Actions nach dem Push prüfen.
-7. R75-09: Umgang mit noch gebuchten Alt-Demo-Hallen (bleiben bis zum Start ohne Buchungen sichtbar und buchbar). Entscheidung des Projektverantwortlichen.
-8. R75-11: Satz „ausgenommen die als fiktiv gekennzeichneten Hallen ohne Anschrift“ im Fußhinweis belassen oder kürzen. Entscheidung des Projektverantwortlichen.
+7. ~~R75-09: Umgang mit noch gebuchten Alt-Demo-Hallen.~~ Entschieden und behoben am 09.12.2026 (Abschnitt 9).
+8. ~~R75-11: Satz zu fiktiv gekennzeichneten Hallen im Fußhinweis.~~ Entschieden und behoben am 09.12.2026: einheitlicher Hinweis (Abschnitt 9).
 9. Menschliche Ausführung von AT-01 bis AT-08 nach dem Entfernen der Demo-Hallen; menschliche Prüfung von R75-09 bis R75-12.
+10. Menschliche Prüfung der Altbuchungsregel und des einheitlichen Hinweises (Abschnitt 9, R75-13, R75-14), einschließlich eines Laufs mit einer Datenbank, die noch eine gebuchte Demo-Halle enthält.
 
 ## 8. Abschlusskorrektur: Entfernen der Demo-Hallen und Akzeptanztests (09.12.2026)
 
@@ -208,9 +210,9 @@ Das Entfernen ist eine **spätere, ausdrücklich freigegebene Projektentscheidun
 
 | ID | Schwere | Ort | Befund | Bewertung / Korrektur | Nachweis | Status |
 |---|---|---|---|---|---|---|
-| R75-09 | Mittel | `datenbank.py` (`_entferne_demo_hallen`) | Hat eine Demo-Halle in einer bestehenden Datenbank noch Buchungen, bleibt sie mit Abzeichen in der Übersicht und ist bis zum nächsten Start ohne Buchungen weiterhin **buchbar**. Ein vollständiges Sperren bräuchte eine Fachregel (z. B. „Hallen ohne PLZ nicht buchbar“) mit Änderung am BuchungService und an dessen Testattrappen oder eine Schemaänderung. Beides widerspricht der Vorgabe ohne unnötige Schemaänderung und dem Auftrag, Demo-Hallen in Testdatenbanken weiter zu verwenden | Gemeldet statt eigenmächtig umgesetzt. Datenverlust ausgeschlossen. Betrifft weder neue Datenbanken noch die lokale Datenbank des Projektverantwortlichen (keine Buchungen). Bei Bedarf eigenes Issue | TC-188 | offen, Entscheidung des Projektverantwortlichen |
-| R75-10 | Hinweis | `schema.sql`, TC-186 | Würde der Demo-INSERT versehentlich in `schema.sql` zurückkehren, entfernte die Bereinigung die Hallen gleich wieder. TC-186 bemerkt das nicht, weil das Ergebnis gleich aussieht. Erkannt wird es nur über TC-190 (`andere-id`, Mutation M71) | Hingenommen: Für Nutzer ist das Ergebnis gleich, und ein Test erkennt es. Kein zusätzlicher Test nur für den Quelltext von `schema.sql` | M71 | hingenommen |
-| R75-11 | Hinweis | `base.html` (Fußzeile) | Der Fußhinweis lautet weiter „… ausgenommen die als fiktiv gekennzeichneten Hallen ohne Anschrift.“ Mit den regulären Startdaten gibt es keine solche Halle mehr; der Satz trifft nur noch auf Altbestände zu (R75-09) | Unverändert gelassen: Der Hinweis zum Studienprojekt sollte erhalten bleiben, der Satz ist nicht falsch, und TC-179 prüft ihn. Eine Kürzung bleibt dem Projektverantwortlichen vorbehalten | TC-179, TC-192 | offen, Entscheidung des Projektverantwortlichen |
+| R75-09 | Mittel | `datenbank.py` (`_entferne_demo_hallen`) | Hat eine Demo-Halle in einer bestehenden Datenbank noch Buchungen, bleibt sie mit Abzeichen in der Übersicht und ist bis zum nächsten Start ohne Buchungen weiterhin **buchbar**. Ein vollständiges Sperren bräuchte eine Fachregel (z. B. „Hallen ohne PLZ nicht buchbar“) mit Änderung am BuchungService und an dessen Testattrappen oder eine Schemaänderung. Beides widerspricht der Vorgabe ohne unnötige Schemaänderung und dem Auftrag, Demo-Hallen in Testdatenbanken weiter zu verwenden | Gemeldet statt eigenmächtig umgesetzt. Datenverlust ausgeschlossen. Betrifft weder neue Datenbanken noch die lokale Datenbank des Projektverantwortlichen (keine Buchungen). Bei Bedarf eigenes Issue | TC-188 | behoben am 09.12.2026 nach Entscheidung des Projektverantwortlichen (Abschnitt 9) |
+| R75-10 | Hinweis | `schema.sql`, TC-186 | Würde der Demo-INSERT versehentlich in `schema.sql` zurückkehren, entfernte die Bereinigung die Hallen gleich wieder. TC-186 bemerkt das nicht, weil das Ergebnis gleich aussieht. Erkannt wird es nur über TC-190 (`andere-id`, Mutation M71) | Hingenommen: Für Nutzer ist das Ergebnis gleich, und ein Test erkennt es. Kein zusätzlicher Test nur für den Quelltext von `schema.sql` | M71 | akzeptiert als dokumentierter Befund (Entscheidung des Projektverantwortlichen vom 09.12.2026) |
+| R75-11 | Hinweis | `base.html` (Fußzeile) | Der Fußhinweis lautet weiter „… ausgenommen die als fiktiv gekennzeichneten Hallen ohne Anschrift.“ Mit den regulären Startdaten gibt es keine solche Halle mehr; der Satz trifft nur noch auf Altbestände zu (R75-09) | Unverändert gelassen: Der Hinweis zum Studienprojekt sollte erhalten bleiben, der Satz ist nicht falsch, und TC-179 prüft ihn. Eine Kürzung bleibt dem Projektverantwortlichen vorbehalten | TC-179, TC-192 | behoben am 09.12.2026: einheitlicher Hinweis ohne diesen Satz (Abschnitt 9) |
 | R75-12 | Hinweis | `start.html`, `meine_buchungen.html` | Das Abzeichen „Demo-Halle“ und die Kennzeichnung „fiktive Demo-Halle ohne Anschrift“ bleiben im Template | Bewusst beibehalten, damit eine gebuchte Alt-Demo-Halle weiter gekennzeichnet ist (R75-09). Bei regulären Daten erscheint keins (TC-192) | TC-140, TC-175, TC-192 | erledigt |
 
 **Entscheidungen des Projektverantwortlichen (Auftrag vom 09.12.2026):**
@@ -262,4 +264,77 @@ Das Entfernen ist eine **spätere, ausdrücklich freigegebene Projektentscheidun
 - C Kommentare: Modulköpfe haben einen Überarbeitungsvermerk; der Docstring nennt Vorbedingung und Nebenwirkung; der Blockkommentar in `schema.sql` begründet die freien IDs.
 - G Datenintegrität: Das Löschen läuft in der Initialisierungstransaktion, Fremdschlüssel sind aktiv, gebuchte Hallen werden nie gelöscht.
 - J Sicherheit: Die SQL-Abfrage ist parametrisiert; direkte POST-Anfragen auf die Hallen 1 bis 3 werden abgewiesen (TC-191).
+- Es gibt keine sicherheitsrelevanten Befunde. Der Durchgang ist ein KI-Review, **keine menschliche Prüfung**.
+
+## 9. Letzte Abschlusskorrekturen: Altbuchungen und einheitlicher Hinweis (09.12.2026)
+
+**Auftrag:** „Letzte Abschlusskorrekturen – Issue #75“ des Projektverantwortlichen vom 09.12.2026, auf Basis `98755f6`, und die gleichlautende „Fortsetzung der letzten Abschlusskorrekturen“ nach einer Unterbrechung der Sitzung. Die Fortsetzung präzisiert den Hinweistext („Die in der Hallenübersicht angezeigten Sporthallen …“); er wurde in Templates, Tests und Akzeptanztestskripten nachgezogen. Der bis dahin erreichte Arbeitsstand wurde weitergeführt, ohne Reset und ohne Verwerfen von Änderungen. Die Implementierung wurde grundsätzlich akzeptiert. Entschieden wurde:
+- **R75-09:** Eine minimale fachliche Änderung ist freigegeben. Ehemalige Demo-Hallen erscheinen nicht mehr in der Übersicht und sind nicht mehr neu buchbar, auch nicht über direkte HTTP-Anfragen. Bestehende Buchungen bleiben vollständig erhalten, sind unter „Meine Buchungen“ sichtbar und stornierbar. Nach der letzten Stornierung greift die bestehende Bereinigung beim nächsten Start.
+- **R75-10:** als dokumentierter Befund akzeptiert.
+- **R75-11:** Der allgemeine Satz zu fiktiven Hallen entfällt. Es gilt ein einheitlicher Hinweis: „Diese Anwendung ist ein Studienprojekt. Die in der Hallenübersicht angezeigten Sporthallen existieren tatsächlich. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.“ Altbuchungen ehemaliger Demo-Hallen bleiben eindeutig gekennzeichnet.
+
+**Umsetzung (einfachste Lösung innerhalb der Schichten, ohne Schemaänderung und ohne neue Abhängigkeit):**
+- `models.py`: Die Konstante `EHEMALIGE_DEMO_HALLEN` (bisher `DEMO_HALLEN` in `datenbank.py`) liegt jetzt zentral im Modell. Die Eigenschaft `Halle.ist_ehemalige_demo_halle` ist genau dann wahr, wenn ID, Name und Stadt einer Demo-Halle entsprechen und PLZ und Adresse fehlen. Das ist dasselbe Kriterium wie bei der Bereinigung; ähnliche Hallen sind nicht betroffen.
+- `HallenService`:
+  - `hallen_anzeigen` lässt ehemalige Demo-Hallen weg; das gilt auch für Stadtfilter und Postleitzahlsuche.
+  - `halle_anzeigen` lehnt sie mit `UngueltigeAuswahlError` ab. Die Zeitfensteransicht antwortet deshalb mit der bestehenden 404-Seite „Diese Halle gibt es nicht.“
+  - Neu ist `halle_einer_buchung`: Es liefert jede vorhandene Halle, auch eine ehemalige Demo-Halle. „Meine Buchungen“ braucht sie für bestehende Buchungen. `zeitfenster_anzeigen` nutzt diese Prüfung auf bloßes Vorhandensein, weil die Übersicht der eigenen Buchungen damit die Zeitfenstertexte bildet.
+- `BuchungService.buche`: Die Buchung einer ehemaligen Demo-Halle wird vor jeder Belegungsprüfung und jedem Speicherversuch mit `UngueltigeAuswahlError` abgelehnt; die Route zeigt den bestehenden Hinweis zur ungültigen Auswahl. `storniere` bleibt unverändert, Stornieren ist also weiter möglich.
+- `routes.py` (`_buchungszeilen`): nutzt `halle_einer_buchung`.
+- `meine_buchungen.html`: Abzeichen „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“, nur bei ehemaligen Demo-Hallen.
+- `base.html`: einheitlicher Hinweis in Hinweisleiste und Fußbereich; der Satz „ausgenommen die als fiktiv gekennzeichneten Hallen ohne Anschrift“ ist entfernt.
+- Unverändert: Schema, `schema.sql`, Repositorys, Bereinigung `_entferne_demo_hallen` (nur die Konstante zieht um), reale Hallen und IDs, Methodensignaturen, Routen, HTTP-Methoden, CSRF-Schutz, Abhängigkeiten. Keine Buchung wird gelöscht oder einer anderen Halle zugeordnet.
+
+**Entscheidungen von Claude Code (zur Prüfung):**
+- Kennzeichnung über die exakte Identität statt über „Halle ohne PLZ“: Die Unit-Testattrappen des BuchungService („Halle A“ ohne Anschrift) und Testhallen ohne Anschrift bleiben gültig, und es gilt dasselbe Kriterium wie bei der Bereinigung.
+- Die Regel liegt im Service, nicht im Repository: Das Repository bleibt eine reine Datenzugriffsschicht, und die Unit-Tests können die Regel mit Testattrappen prüfen (TC-194, TC-196).
+- Die Templates `start.html` und `zeitfenster.html` sind unverändert. Ihre Kennzeichnung von Hallen ohne Anschrift erscheint für ehemalige Demo-Hallen nicht mehr, weil diese dort nicht mehr angezeigt werden.
+
+**Befunde dieses Durchgangs:**
+
+| ID | Schwere | Ort | Befund | Bewertung / Korrektur | Nachweis | Status |
+|---|---|---|---|---|---|---|
+| R75-13 | Hinweis | bestehende Integrationstests | Mehrere Fixtures nutzten die exakten Demo-Hallen als gewöhnliche, buchbare Testhallen. Nach R75-09 schlugen sie erwartungsgemäß fehl (51 failed, 21 errors) | Die Tests legen gleichartige „Testhallen“ an (gleiche IDs und Städte, ohne Anschrift, Name „Testhalle …“). Die Testziele bleiben erhalten, kein Test wurde gelockert ([testfaelle.md](testfaelle.md), Abschnitt 3.12) | 354 passed | erledigt |
+| R75-14 | Hinweis | `zeitfenster.html`, `start.html` | Die bisherige Kennzeichnung „fiktive Demo-Halle ohne Anschrift“ greift weiter für jede Halle ohne PLZ, etwa für Testhallen. Mit den regulären Daten erscheint sie nicht | Unverändert gelassen: keine weitere optische Änderung laut Auftrag; TC-140 und die Zeitfenstertests prüfen sie weiter | TC-140 | hingenommen |
+
+Statusänderungen in Abschnitt 8: R75-09 behoben, R75-10 akzeptiert, R75-11 behoben.
+
+**Werkzeugläufe (Claude Code, 09.12.2026):**
+
+| Lauf | Ergebnis |
+|---|---|
+| Ruff, Projektkonfiguration | 0 Meldungen |
+| Ruff, erweitert (wie Abschnitt 1) | 0 Meldungen; während der Arbeit gemeldete E501/W505, RUF001/RUF002 und PLR2004 wurden durch Umbruch, Escape-Sequenz bzw. benannte Konstante behoben, nicht unterdrückt |
+| `pytest --cov=hallenbuchung --cov-branch` | **354 passed** (bisher 328); 485/485 Anweisungen, 66/66 Zweige = 100 % |
+| NFR-05 getrennt | 109 passed; `buchung_service.py` 40/40 Anweisungen und 10/10 Zweige = 100 % |
+| NFR-01, serverseitig (Flask-Testclient, 1000 Buchungen, 30 Hallen, je 30 Messungen) | Übersicht: Median 2,00 ms, Maximum 2,60 ms; PLZ-Suche: Median 1,36 ms, Maximum 1,57 ms; Zeitfenster: Median 3,29 ms, Maximum 3,47 ms; NFR-01 bleibt erfüllt |
+| NFR-02 | 3 Klicks (AT-04, AT-08 Schritt 10) |
+| NFR-03, NFR-04, NFR-06 | Bestandstests bestanden; NFR-06: Kennzahlen „30“ und „6“ aus den Daten (TC-198) |
+| AT-01 bis AT-08 | 8/8, 8/8, 10/10, 13/13, 13/13, 8/8, 10/10, 18/18 (88/88), jeweils mit eigener Datenbank, auf dem Endstand mit präzisiertem Hinweistext ([akzeptanztests.md](akzeptanztests.md), Abschnitt „Läufe nach den letzten Abschlusskorrekturen“). In einem früheren Lauf vor der Präzisierung überschritt bei AT-02 nach 8 erfüllten Schritten nur das Beenden des Headless-Chrome die Wartezeit; die Wiederholung bestand 8/8 |
+| Altbestand im Browser | 5/5: Datenbank wie vor #75 mit gebuchter Demo-Halle Nord und einer realen Buchung; nach dem Start 31 Hallen (Süd und West entfernt); Übersicht 30 Karten ohne Demo-Halle; Zeitfensteransicht von Nord „Diese Halle gibt es nicht.“ ohne Buchen; „Meine Buchungen“ mit Abzeichen nur bei Nord und Hinweis genau zweimal; Stornieren per Klick mit bestätigter Rückfrage, danach nur noch die reale Buchung |
+
+**Wirksamkeitsproben (Mutationen, einzeln eingesetzt und wieder zurückgenommen; geprüft gegen die Unit-Tests und vier Integrationstestdateien):**
+
+| Nr. | Eingriff | Erkannt durch |
+|---|---|---|
+| M72 | `buche` ohne Demo-Regel | TC-194, TC-199, TC-201 |
+| M73 | Übersicht ohne Ausschluss | TC-196, TC-198 |
+| M74 | `halle_anzeigen` ohne Demo-Regel | TC-196, TC-199 |
+| M75 | `_buchungszeilen` über `halle_anzeigen` | TC-188, TC-200 |
+| M76 | `zeitfenster_anzeigen` mit Demo-Regel | TC-188, TC-196, TC-200 |
+| M77 | Kennzeichnung ohne PLZ-Bedingung | TC-197 |
+| M78 | Kennzeichnung nur nach ID | TC-195, TC-197, TC-202 und 25 weitere |
+| M79 | Abzeichen der Altbuchung entfernt | TC-188, TC-200 |
+| M80 | alter Satz wieder im Fußbereich | TC-144, TC-179, TC-203 |
+| M81 | Abzeichen bei jeder Halle ohne PLZ | TC-110, TC-111, TC-124 |
+| M82 | Hinweisleiste mit dem Wortlaut ohne „in der Hallenübersicht“ | TC-179, TC-203 |
+
+11 von 11 Mutationen wurden erkannt. M79 bis M82 liefen nach der Präzisierung des Hinweistexts erneut. Die Quelldateien wurden danach byteweise wiederhergestellt und mit einer Sicherung verglichen.
+
+**Vierter KI-Reviewdurchgang (Claude Code, 09.12.2026).** Claude Code hat den vollständigen Diff gegen `98755f6` nach der Checkliste A–J gelesen:
+- A Entwurf: keine SQL-Logik in Services oder Routen; Signaturen unverändert, eine neue öffentliche Methode (`halle_einer_buchung`), im Entwurf §5.2 begründet.
+- B Verantwortlichkeiten: Fachregel im Service, Kennzeichnung im Modell, Darstellung im Template.
+- C Kommentare: Überarbeitungsvermerke in allen geänderten Modulköpfen; Blockkommentare begründen, warum die Regel auch im BuchungService gilt (direkte HTTP-Anfragen) und warum „Meine Buchungen“ die Halle ohne Regel lädt.
+- G Datenintegrität: Keine Buchung wird gelöscht oder umgehängt; die Bereinigung ist unverändert.
+- J Sicherheit: Die Ablehnung erfolgt serverseitig vor jedem Schreibzugriff; CSRF und Eigentümerprüfung beim Stornieren unverändert.
 - Es gibt keine sicherheitsrelevanten Befunde. Der Durchgang ist ein KI-Review, **keine menschliche Prüfung**.

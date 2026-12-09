@@ -80,7 +80,7 @@ Bewusst keine Fotos realer Hallen: Rechte und Aktualität wären nicht gesichert
 | Knöpfe | `.knopf`, `.knopf-zweit`, `.knopf-gefahr`, `.knopf-voll` | Primäraktion, Nebenaktion, Stornieren, volle Breite |
 | Karten | `.karte`, `.hallenkarte`, `.buchungskarte`, `.suchkarte` | Gruppierte Inhalte mit Schatten und Radius |
 | Hinweise | `.hinweis-erfolg`, `.hinweis-fehler`, `.hinweis-info` | Rückmeldungen mit Symbol und Rolle (`status`/`alert`) |
-| Abzeichen | `.abzeichen` | z. B. „Demo-Halle“; seit 09.12.2026 nur bei Demo-Hallen aus Altbeständen, in den regulären Startdaten nicht mehr sichtbar |
+| Abzeichen | `.abzeichen` | z. B. „Demo-Halle“ für Hallen ohne Anschrift; seit R75-09 unter „Meine Buchungen“ „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“ bei Altbuchungen. In den regulären Daten ist keins sichtbar |
 | Leerzustand | `.leerzustand` | Keine Treffer, keine Buchungen |
 | Zeitfenster | `.slot`, `.slot-frei`, `.slot-belegt`, `.status` | Zeitfensterliste mit Text und Symbol |
 
@@ -97,7 +97,7 @@ Alle Seiten haben dasselbe Grundgerüst (`base.html`):
 - Hinweisleiste zum Studienprojekt;
 - Kopfzeile mit Logo, Navigation (`aria-current="page"`) und Anmeldestatus;
 - Inhaltsbereich mit Flash-Meldungen;
-- Fußzeile mit dem vollständigen Hinweis.
+- Fußzeile mit dem vollständigen Hinweis. Seit R75-11 steht in Hinweisleiste und Fußzeile derselbe Wortlaut: „Diese Anwendung ist ein Studienprojekt. Die in der Hallenübersicht angezeigten Sporthallen existieren tatsächlich. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.“
 
 ## 6. Responsives Verhalten
 

@@ -15,6 +15,10 @@
   Meldungen mit Symbol. Der Hinweis auf das Studienprojekt steht in
   der Hinweisleiste und im Fußbereich, dort ergänzt um die realen
   Standorte (#71). Formulare, Methoden und CSRF-Token unverändert.
+  Überarbeitet 09.12.2026, #75 (R75-11): ein einheitlicher Hinweis in
+  Hinweisleiste und Fußbereich nach Vorgabe des
+  Projektverantwortlichen; der Satz zu fiktiven Hallen entfällt, weil
+  die Übersicht nur noch reale Hallen zeigt.
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
@@ -35,9 +39,10 @@
   <div id="studienprojekt-hinweis" class="hinweisleiste" role="note">
     <div class="container hinweisleiste-inhalt">
       {{ symbol("info") }}
-      <p>Diese Anwendung ist ein Studienprojekt. Verfügbarkeiten und
-        Buchungen werden ausschließlich simuliert. Es besteht keine
-        Kooperation mit den Hallenbetreibern.</p>
+      <p>Diese Anwendung ist ein Studienprojekt. Die in der
+        Hallenübersicht angezeigten Sporthallen existieren tatsächlich.
+        Verfügbarkeiten und Buchungen werden ausschließlich simuliert.
+        Es besteht keine Kooperation mit den Hallenbetreibern.</p>
     </div>
   </div>
   <header class="kopf">
@@ -100,11 +105,10 @@
              alt="" width="28" height="28">
         HallenBuchung
       </div>
-      <p>Diese Anwendung ist ein Studienprojekt. Verfügbarkeiten und
-        Buchungen werden ausschließlich simuliert. Es besteht keine
-        Kooperation mit den Hallenbetreibern. Die Hallenstandorte sind
-        real, ausgenommen die als fiktiv gekennzeichneten Hallen ohne
-        Anschrift.</p>
+      <p>Diese Anwendung ist ein Studienprojekt. Die in der
+        Hallenübersicht angezeigten Sporthallen existieren tatsächlich.
+        Verfügbarkeiten und Buchungen werden ausschließlich simuliert.
+        Es besteht keine Kooperation mit den Hallenbetreibern.</p>
       <p>Einzelprojekt Software Engineering, Hochschule Flensburg,
         Wintersemester 2026/27.</p>
     </div>

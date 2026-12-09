@@ -41,6 +41,8 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Integrationstests TC-172 bis TC-185 (19 Ausführungen); Akzeptanztest AT-08 (automatisierter Browserlauf 18/18, menschliche Ausführung offen); Reviewprotokoll #75.
 - Bereinigung bestehender Datenbanken: `initialisiere_datenbank()` entfernt die drei fiktiven Demo-Hallen, sofern keine Buchung auf sie verweist (`_entferne_demo_hallen`, #75).
 - Integrationstests TC-186 bis TC-193 (12 Ausführungen) und Testhelfer `tests/integration/demo_hallen.py`; automatisierte Abschlussläufe AT-01 bis AT-08 ohne Abweichung (#75).
+- Altbuchungen ehemaliger Demo-Hallen: Die Hallen erscheinen nicht mehr in der Übersicht und sind nicht mehr neu buchbar, auch nicht über direkte HTTP-Anfragen. Bestehende Buchungen bleiben unter „Meine Buchungen“ sichtbar, tragen das Abzeichen „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“ und lassen sich stornieren. Neu: `Halle.ist_ehemalige_demo_halle`, `EHEMALIGE_DEMO_HALLEN`, `HallenService.halle_einer_buchung` (#75, R75-09).
+- Unit-Tests TC-194 bis TC-197 und Integrationstests TC-198 bis TC-203 (26 Ausführungen); Testhallen `fuege_testhallen_ein` für Tests, die buchbare Hallen ohne Anschrift brauchen; automatisierte Abschlussläufe AT-01 bis AT-08 erneut ohne Abweichung (#75).
 
 ### Geändert
 

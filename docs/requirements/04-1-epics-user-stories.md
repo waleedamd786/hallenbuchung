@@ -93,6 +93,16 @@ Als Gast möchte ich die verfügbaren Hallen anzeigen und nach Stadt filtern, um
 
 **Hinweistext seit Issue #75:** Der Hinweis zum Studienprojekt aus #71 steht als Hinweisleiste oben auf jeder Seite und in der Fußzeile: „Diese Anwendung ist ein Studienprojekt. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.“ Die Fußzeile ergänzt: „Die Hallenstandorte sind real, ausgenommen die als fiktiv gekennzeichneten Hallen ohne Anschrift.“ Inhaltlich entspricht das dem Hinweis aus #71.
 
+**Änderung 09.12.2026 (Issue #75, R75-11):** Auf Vorgabe des Projektverantwortlichen steht in der Hinweisleiste und in der Fußzeile seitdem derselbe Wortlaut: „Diese Anwendung ist ein Studienprojekt. Die in der Hallenübersicht angezeigten Sporthallen existieren tatsächlich. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.“ Der Satz der Fußzeile zu fiktiv gekennzeichneten Hallen entfällt, weil die Übersicht nur noch reale Hallen zeigt. Der Absatz oben beschreibt den Stand bis dahin.
+
+**Änderung 09.12.2026 (Issue #75, R75-09, ehemalige Demo-Hallen):** Der Projektverantwortliche hat eine minimale Fachregel für Altbestände ausdrücklich freigegeben. Eine ehemalige Demo-Halle ist eine Halle, die in ID, Name und Stadt genau einer der früheren Demo-Hallen entspricht und keine Anschrift hat. Für sie gilt:
+- Sie erscheint nicht in der Hallenübersicht, nicht in Stadtfilter oder Postleitzahlsuche und nicht in Treffer- oder Kennzahlen.
+- Sie kann nicht neu gebucht werden, auch nicht über direkte HTTP-Anfragen; die Zeitfensteransicht behandelt sie wie eine unbekannte Halle.
+- Bestehende Buchungen bleiben vollständig erhalten. Sie erscheinen unter „Meine Buchungen“ mit der Kennzeichnung „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“ und lassen sich stornieren (REQ-05.1, REQ-05.2 unverändert).
+- Nach der letzten Stornierung entfernt der nächste Start die Halle (Entwurf §5.2).
+
+Die Regel betrifft nur Datenbanken mit Altbeständen; die regulären Startdaten enthalten keine Demo-Hallen. REQ-02.1 bis REQ-02.5, REQ-04 und REQ-05 bleiben im Wortlaut unverändert.
+
 ### US-03 – Freie Zeitfenster ansehen (REQ-03)
 
 Als Gast möchte ich die freien Zeitfenster einer Halle an einem gewählten Datum sehen, um meine Sportaktivität planen zu können.

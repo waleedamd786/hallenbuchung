@@ -297,11 +297,23 @@ Vorgesehen sind drei Hallen in zwei Städten, zwei vorhandene Testkonten mit Pas
 
 **Entfernen der Demo-Hallen (09.12.2026, Abschlusskorrektur zu #75):** Auf Entscheidung des Projektverantwortlichen enthalten die Startdaten nur noch die 30 realen Hallen. Der erste Satz dieses Abschnitts und der Satz zu den Demo-Hallen beschreiben den Stand bis dahin.
 - `schema.sql` fügt die Demo-Hallen nicht mehr ein. Die IDs 1 bis 3 werden nicht neu vergeben, damit eine alte Buchung nie einer anderen Halle zugeordnet wird.
-- `initialisiere_datenbank()` ruft nach dem Schema-Skript die private Funktion `_entferne_demo_hallen()` auf (Konstante `DEMO_HALLEN` in `repositories/datenbank.py`). In derselben Transaktion löscht sie eine Halle nur, wenn ID, Name und Stadt genau einer Demo-Halle entsprechen, PLZ und Adresse leer sind und **keine Buchung** auf sie verweist. Die Anweisung ist parametrisiert.
+- `initialisiere_datenbank()` ruft nach dem Schema-Skript die private Funktion `_entferne_demo_hallen()` auf (Konstante bis R75-09 `DEMO_HALLEN` in `repositories/datenbank.py`, seitdem `EHEMALIGE_DEMO_HALLEN` in `models.py`). In derselben Transaktion löscht sie eine Halle nur, wenn ID, Name und Stadt genau einer Demo-Halle entsprechen, PLZ und Adresse leer sind und **keine Buchung** auf sie verweist. Die Anweisung ist parametrisiert.
 - Bestehende Datenbanken ohne Buchungen für Demo-Hallen verlieren die drei Demo-Hallen beim nächsten Start. Hat eine Demo-Halle Buchungen, bleiben Halle und Buchungen erhalten: Die Buchung erscheint unter „Meine Buchungen“ und lässt sich stornieren. Bei einem späteren Start ohne Buchung wird die Halle entfernt. Es geht keine Buchung verloren.
-- Grenze (R75-09): Bis dahin bleibt eine solche Halle in der Übersicht sichtbar und buchbar. Sie vollständig zu sperren hätte eine Fachregel im BuchungService oder eine Schemaänderung erfordert und ist nicht umgesetzt.
+- Grenze (R75-09) im ersten Schritt: Bis dahin blieb eine solche Halle in der Übersicht sichtbar und buchbar. Seit der Korrektur unten ist das behoben.
 - Unverändert bleiben Tabellenschema, Klassen, Methodensignaturen, Services, Routen und Templates. Die Kennzeichnung „Demo-Halle“ bleibt für solche Altbestände im Template.
 - Tests in isolierten Datenbanken legen Demo-Hallen bei Bedarf selbst an (`tests/integration/demo_hallen.py`). Nachweise: TC-186 bis TC-193, Mutationen M65 bis M71 ([Reviewprotokoll #75](../testing/reviewprotokoll-75.md), Abschnitt 8).
+
+**Ehemalige Demo-Hallen (09.12.2026, R75-09, vom Projektverantwortlichen freigegebene Korrektur der Geschäftslogik):**
+- **Modell:** `EHEMALIGE_DEMO_HALLEN` und die Eigenschaft `Halle.ist_ehemalige_demo_halle` in `models.py`. Sie ist wahr, wenn ID, Name und Stadt genau einer früheren Demo-Halle entsprechen und PLZ und Adresse fehlen; das ist dasselbe Kriterium wie bei der Bereinigung. `datenbank.py` verwendet dieselbe Konstante, damit das Kriterium nur an einer Stelle steht.
+- **HallenService:**
+  - `hallen_anzeigen` lässt ehemalige Demo-Hallen weg. Damit gilt der Ausschluss für Übersicht, Stadtfilter, Postleitzahlsuche, Trefferzahl und Kennzahlen.
+  - `halle_anzeigen` lehnt sie mit `UngueltigeAuswahlError` ab; die Zeitfensteransicht antwortet deshalb mit 404.
+  - Neu ist `halle_einer_buchung(halle_id) -> Halle`. Die Methode liefert jede vorhandene Halle, also auch eine ehemalige Demo-Halle, für die Anzeige bestehender Buchungen. `zeitfenster_anzeigen` prüft nur noch die Existenz der Halle über diese Methode.
+  - Die bestehenden Signaturen bleiben unverändert. Eine neue Methode ist nötig, weil „Meine Buchungen“ Altbuchungen benennen muss, die die Übersicht nicht mehr enthält.
+- **BuchungService:** `buche` lehnt eine ehemalige Demo-Halle wie eine unbekannte Halle mit `UngueltigeAuswahlError` ab. Das geschieht vor Belegungsprüfung und Speichern, gilt also auch für direkte POST-Anfragen. `eigene_buchungen` und `storniere` sind unverändert.
+- **Route und Template:** `_buchungszeilen` benennt Hallen über `halle_einer_buchung`. `meine_buchungen.html` zeigt bei Altbuchungen das Abzeichen „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“.
+- **Unverändert:** Tabellenschema, Repositorys, Abhängigkeiten, reale Hallendaten und Hallen-IDs. Es wird keine Buchung gelöscht oder einer anderen Halle zugeordnet.
+- **Tests:** Bestandstests, die bisher die exakten Demo-Hallen als gewöhnliche Testhallen nutzten, legen jetzt gleichartige „Testhallen“ an: gleiche IDs und Städte, andere Namen (`fuege_testhallen_ein`). Nachweise: TC-194 bis TC-203 ([Reviewprotokoll #75](../testing/reviewprotokoll-75.md), Abschnitt 9).
 
 Zeitfenster der Startdaten:
 
@@ -438,7 +450,7 @@ Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortl
   - Die Meldungskonstanten stehen in Du-Form.
   - Die private Hilfsfunktion `_anzahl_reale_hallen(hallen) -> int` zählt die bereits geladenen Hallen mit PLZ für die Kennzahl der Startseite. Es gibt keine zusätzliche Datenbankabfrage, und es wird keine feste Zahl ins Template geschrieben (NFR-06).
   - Neuer Fehlerhandler `nicht_gefunden` über `app_errorhandler(404)` (R30-13). Die fachliche 404-Antwort der Zeitfensterroute für eine unbekannte Halle bleibt unverändert.
-- **Hinweistext aus #71:** Die Hinweisleiste und die Fußzeile in `base.html` lauten jetzt: „Diese Anwendung ist ein Studienprojekt. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.“ Die Fußzeile ergänzt: „Die Hallenstandorte sind real, ausgenommen die als fiktiv gekennzeichneten Hallen ohne Anschrift.“
+- **Hinweistext aus #71:** Die Hinweisleiste und die Fußzeile in `base.html` lauten jetzt: „Diese Anwendung ist ein Studienprojekt. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.“ Die Fußzeile ergänzt: „Die Hallenstandorte sind real, ausgenommen die als fiktiv gekennzeichneten Hallen ohne Anschrift.“ **Seit 09.12.2026 (R75-11)** lauten Hinweisleiste und Fußzeile einheitlich: „Diese Anwendung ist ein Studienprojekt. Die in der Hallenübersicht angezeigten Sporthallen existieren tatsächlich. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.“ Der Satz zu fiktiven Hallen ist entfallen.
 - **Unverändert:** Datenmodell, Repositorys, Services, Methodensignaturen, Berechtigungsprüfung, Abhängigkeiten.
 - **Nachweise:** TC-172 bis TC-185 und AT-08, siehe [Reviewprotokoll #75](../testing/reviewprotokoll-75.md).
 

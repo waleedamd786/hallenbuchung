@@ -30,6 +30,10 @@ Buchung (Entscheidung des Projektverantwortlichen). TC-130, TC-135
 und TC-145 erwarten deshalb 30 statt 33 Hallen; TC-136, TC-138 und
 TC-140 legen die Demo-Hallen als Vorbedingung selbst an und prüfen
 zusätzlich, dass eine gebuchte Demo-Halle erhalten bleibt.
+Überarbeitet: 09.12.2026, Issue #75 (R75-09, R75-11): Ehemalige
+Demo-Hallen erscheinen nicht mehr in der Übersicht; TC-140 prüft die
+Kennzeichnung von Hallen ohne Anschrift deshalb mit gleichartigen
+Testhallen. TC-144 prüft den einheitlichen Hinweis aus R75-11.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem Arbeitsauftrag zu #71. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -45,7 +49,7 @@ from http import HTTPStatus
 from pathlib import Path
 
 import pytest
-from demo_hallen import fuege_demo_hallen_ein
+from demo_hallen import fuege_demo_hallen_ein, fuege_testhallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
@@ -90,14 +94,18 @@ DEMO_HALLEN = [
 PLZ_MUSTER = re.compile(r"2\d{4}")
 HAUSNUMMER = re.compile(r"\d")
 
-# Wortlaut seit #75 (Hinweisleiste und Fußbereich); dass die
-# Standorte real sind (#71), nennt zusätzlich der Fußbereich.
+# Einheitlicher Wortlaut seit R75-11 (Vorgabe des
+# Projektverantwortlichen, 09.12.2026) in Hinweisleiste und
+# Fußbereich; er nennt auch, dass die Hallen real sind (#71).
 HINWEIS = (
-    "Diese Anwendung ist ein Studienprojekt. Verfügbarkeiten und "
-    "Buchungen werden ausschließlich simuliert. Es besteht keine "
-    "Kooperation mit den Hallenbetreibern."
+    "Diese Anwendung ist ein Studienprojekt. Die in der "
+    "Hallenübersicht angezeigten Sporthallen existieren "
+    "tatsächlich. Verfügbarkeiten und Buchungen werden "
+    "ausschließlich simuliert. Es besteht keine Kooperation "
+    "mit den Hallenbetreibern."
 )
-HINWEIS_STANDORTE = "Die Hallenstandorte sind real"
+# Bis R75-11 im Fußbereich; mit nur realen Hallen nicht mehr nötig.
+SATZ_FIKTIVE_HALLEN = "ausgenommen die als fiktiv gekennzeichneten"
 
 HEUTE = date(2026, 12, 10)
 FENSTER_18_19 = 2
@@ -492,11 +500,11 @@ def test_tc140_uebersicht_mit_anschrift(app: Flask) -> None:
     Erwartet: Jede Halle erscheint einmal mit Name, Stadt, PLZ,
     Adresse und Link zu ihren Zeitfenstern; Demo-Hallen sind als
     fiktiv ohne Anschrift gekennzeichnet; die Auswahl bietet alle
-    sechs Städte an. Seit #75 legt der Test die Demo-Hallen selbst
-    an, weil eine gebuchte Demo-Halle in älteren Datenbanken
-    bestehen bleiben kann.
+    sechs Städte an. Seit R75-09 erscheinen ehemalige Demo-Hallen
+    nicht mehr in der Übersicht; der Test legt deshalb gleichartige
+    Testhallen ohne Anschrift an, um deren Kennzeichnung zu prüfen.
     """
-    fuege_demo_hallen_ein(app.config["DATENBANK"])
+    fuege_testhallen_ein(app.config["DATENBANK"])
     html = app.test_client().get("/").get_data(as_text=True)
     hallen = _hallen_sql(app.config["DATENBANK"])
     erwartet = [
@@ -583,8 +591,10 @@ def test_tc144_hinweis_studienprojekt(app: Flask) -> None:
     """TC-144 (#71): Hinweis auf Studienprojekt auf jeder Seite.
 
     Erwartet: Startseite, Anmeldung, Zeitfensteransicht und „Meine
-    Buchungen“ nennen das Studienprojekt mit simulierten Buchungen
-    und schließen eine Kooperation mit den Betreibern aus.
+    Buchungen“ nennen das Studienprojekt, die realen Hallen und die
+    simulierten Buchungen und schließen eine Kooperation mit den
+    Betreibern aus; seit R75-11 im einheitlichen Wortlaut ohne den
+    Satz zu fiktiven Hallen.
     """
     halle_id = _reale_hallen_sql(app.config["DATENBANK"])[0][0]
     gast = app.test_client()
@@ -600,7 +610,7 @@ def test_tc144_hinweis_studienprojekt(app: Flask) -> None:
         html = " ".join(seite.get_data(as_text=True).split())
         assert seite.status_code == HTTPStatus.OK
         assert HINWEIS in html
-        assert HINWEIS_STANDORTE in html
+        assert SATZ_FIKTIVE_HALLEN not in html
 
 
 def test_tc145_nfr01_uebersicht_mit_allen_hallen(app: Flask) -> None:

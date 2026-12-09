@@ -1,10 +1,11 @@
 """Integrationstests des Buchens über den Flask-Testclient.
 
 Jeder Test erzeugt die Anwendung mit ``create_app`` und einer eigenen
-temporären SQLite-Datenbank (pytest ``tmp_path``) mit den Startdaten
-aus ``schema.sql``. Angemeldet wird über das echte Formular mit
-aktivem CSRF-Schutz. Der Datenbankzustand wird als unabhängiges
-Orakel direkt per SQL gelesen, nicht über den geprüften Code.
+temporären SQLite-Datenbank (pytest ``tmp_path``) mit den Startdaten aus
+``schema.sql`` und drei fiktiven Testhallen. Angemeldet wird über das
+echte Formular mit aktivem CSRF-Schutz. Der Datenbankzustand wird als
+unabhängiges Orakel direkt per SQL gelesen, nicht über den geprüften
+Code.
 
 Das Anwendungsdatum gibt jede Testanwendung über ``HEUTE`` fest vor
 (10.12.2026 in Europe/Berlin, Szenariodatum aus AK-04.5 bis
@@ -30,6 +31,10 @@ Hallen-IDs und Zeitfensternummern (R30-03, vorbestehender Fehler aus
 #29)
 Überarbeitet: 07.12.2026, Issue #75: Muster auf die Zeitfensterliste
 umgestellt; Testorakel unverändert.
+Überarbeitet: 09.12.2026, Issue #75: Die Startdaten enthalten keine
+Demo-Hallen mehr; die Fixture legt seit R75-09 gleichartige
+Testhallen (gleiche IDs und Städte, andere Namen) in der
+Testdatenbank an. Testorakel sonst unverändert.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach den Arbeitsaufträgen zu #29. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -44,7 +49,7 @@ from pathlib import Path
 from threading import Barrier
 
 import pytest
-from demo_hallen import fuege_demo_hallen_ein
+from demo_hallen import fuege_testhallen_ein
 from flask import Flask
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
@@ -81,7 +86,7 @@ NUTZER_A = 1
 NUTZER_B = 2
 
 # AK-04.1: Halle A am 10.12.2026 von 18 bis 19 Uhr; Halle A ist die
-# Demo-Halle Nord (ID 1), 18 bis 19 Uhr ist Zeitfenster 2.
+# Testhalle Nord (ID 1), 18 bis 19 Uhr ist Zeitfenster 2.
 HALLE_A = 1
 HALLE_B = 2
 TAG = date(2026, 12, 10)
@@ -123,9 +128,10 @@ def _fester_tag() -> date:
 def app(tmp_path: Path) -> Flask:
     """Erzeuge die Anwendung mit Testdatenbank und festem Datum.
 
-    Die Testdatenbank erhält zusätzlich die drei fiktiven Demo-Hallen
-    (seit #75 nicht mehr in den Startdaten), mit denen die Testfälle
-    unverändert prüfen.
+    Die Testdatenbank erhält zusätzlich drei fiktive Testhallen
+    (``fuege_testhallen_ein``), mit denen die Testfälle unverändert
+    prüfen. Die exakten Demo-Hallen sind seit R75-09 nicht mehr
+    buchbar; die Testhallen haben dieselben IDs und Städte.
     """
     app = create_app(
         {
@@ -134,7 +140,7 @@ def app(tmp_path: Path) -> Flask:
             "HEUTE": _fester_tag,
         }
     )
-    fuege_demo_hallen_ein(app.config["DATENBANK"])
+    fuege_testhallen_ein(app.config["DATENBANK"])
     return app
 
 

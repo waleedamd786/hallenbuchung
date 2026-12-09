@@ -27,6 +27,9 @@ Projektverantwortlichen steht aus.
 Überarbeitet: 09.12.2026, Issue #75: Seitenaufrufe und Buchungen
 nutzen eine reale Halle, weil die Startdaten keine Demo-Hallen mehr
 enthalten; Testorakel unverändert.
+Überarbeitet: 09.12.2026, Issue #75 (R75-11): TC-179 prüft den
+einheitlichen Hinweis in Hinweisleiste und Fußbereich und das Fehlen
+des früheren Satzes zu fiktiven Hallen.
 """
 
 import re
@@ -438,21 +441,23 @@ def test_tc179_hinweis_auch_auf_fehlerseiten(app: Flask) -> None:
     """TC-179 (#75, #71): Studienprojekt-Hinweis auf allen Seitenarten.
 
     Ergänzt TC-144 um Fehlerseiten und Hinweise nach Aktionen.
-    Erwartet: Jede Seite enthält die Hinweisleiste mit dem Wortlaut
-    aus dem Auftrag und den Fußbereich mit dem Hinweis auf die realen
-    Standorte.
+    Erwartet: Hinweisleiste und Fußbereich jeder Seite enthalten
+    denselben Wortlaut aus dem Auftrag; seit R75-11 einheitlich und
+    ohne den früheren Satz zu fiktiven Hallen.
     """
     hinweis = (
-        "Diese Anwendung ist ein Studienprojekt. Verfügbarkeiten und "
-        "Buchungen werden ausschließlich simuliert. Es besteht keine "
-        "Kooperation mit den Hallenbetreibern."
+        "Diese Anwendung ist ein Studienprojekt. Die in der "
+        "Hallenübersicht angezeigten Sporthallen existieren "
+        "tatsächlich. Verfügbarkeiten und Buchungen werden "
+        "ausschließlich simuliert. Es besteht keine Kooperation "
+        "mit den Hallenbetreibern."
     )
 
     for name, html in _seiten(app).items():
         text = " ".join(html.split())
         assert 'id="studienprojekt-hinweis" class="hinweisleiste"' in text
         assert text.count(hinweis) == HINWEIS_STELLEN, name
-        assert "Die Hallenstandorte sind real" in text, name
+        assert "als fiktiv gekennzeichneten" not in text, name
 
 
 @pytest.mark.parametrize(

@@ -12,7 +12,8 @@ Erstellt: 03.12.2026 (Commit 75d448c)
 Datenbanken um die Hallenspalten ``plz`` und ``adresse``.
 Überarbeitet: 09.12.2026, Issue #75: Entfernen der drei fiktiven
 Demo-Hallen aus bestehenden Datenbanken, sofern keine Buchung auf
-sie verweist (Entscheidung des Projektverantwortlichen).
+sie verweist (Entscheidung des Projektverantwortlichen); die
+Kennung der Demo-Hallen steht seit R75-09 zentral in ``models``.
 Bezug: REQ-01 bis REQ-05; NFR-04, NFR-06; ADR-02, ADR-03;
 Issues #25, #31
 KI-Unterstützung: ChatGPT bei der Implementierung; Claude Code
@@ -24,6 +25,8 @@ import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+
+from hallenbuchung.models import EHEMALIGE_DEMO_HALLEN
 
 # Begrenzte Wartezeit, falls eine andere Verbindung gerade schreibt
 # (Entwurf §3). Danach meldet SQLite "database is locked" als
@@ -53,17 +56,6 @@ HALLE_NEUE_SPALTEN = (
         ),
     ),
     ("adresse", "TEXT CHECK (adresse IS NULL OR trim(adresse) <> '')"),
-)
-
-# Die drei fiktiven Demo-Hallen der Startdaten bis #75 (Entwurf §5.2)
-# als (id, name, stadt). Seit #75 bietet die Anwendung nur noch die
-# 30 realen Hallen an. Nur Einträge, die in allen drei Werten
-# übereinstimmen und keine Anschrift haben, gelten als Demo-Halle;
-# so bleibt jede andere Halle unberührt.
-DEMO_HALLEN = (
-    (1, "Demo-Halle Nord", "Flensburg"),
-    (2, "Demo-Halle Süd", "Flensburg"),
-    (3, "Demo-Halle West", "Heide"),
 )
 
 
@@ -155,9 +147,10 @@ def _entferne_demo_hallen(conn: sqlite3.Connection) -> None:
     Neue Datenbanken enthalten sie nicht mehr; ältere erhalten sie
     aus den Startdaten bis #75. Eine Demo-Halle, auf die noch eine
     Buchung verweist, bleibt bestehen, damit keine Buchung verloren
-    geht: Sie bleibt in "Meine Buchungen" sichtbar und stornierbar
-    und wird bei einer späteren Initialisierung ohne Buchung
-    entfernt. Ein wiederholter Aufruf ist wirkungslos.
+    geht: Sie bleibt in "Meine Buchungen" sichtbar und stornierbar,
+    ist aber nicht neu buchbar (``Halle.ist_ehemalige_demo_halle``,
+    R75-09), und wird bei einer späteren Initialisierung ohne
+    Buchung entfernt. Ein wiederholter Aufruf ist wirkungslos.
 
     Args:
         conn: Offene Verbindung zur Datenbank mit angelegtem Schema.
@@ -171,5 +164,5 @@ def _entferne_demo_hallen(conn: sqlite3.Connection) -> None:
         "AND plz IS NULL AND adresse IS NULL "
         "AND NOT EXISTS (SELECT 1 FROM buchung "
         "WHERE buchung.halle_id = halle.id)",
-        DEMO_HALLEN,
+        EHEMALIGE_DEMO_HALLEN,
     )

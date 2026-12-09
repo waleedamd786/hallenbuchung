@@ -636,6 +636,40 @@ Zusätzlich geprüft: ungültiges Datum und unbekannte Halle ergeben die festgel
 
 Die menschliche Ausführung von AT-01 bis AT-08, also die Tabellen mit „offen“, steht weiterhin aus.
 
+## Läufe nach den letzten Abschlusskorrekturen (Issue #75, R75-09 und R75-11, 09.12.2026)
+
+**Automatisierte Browserläufe (KI, keine menschliche Prüfung).** Claude Code (Opus) hat AT-01 bis AT-08 am 09.12.2026 auf dem Endstand erneut ausgeführt, jeweils mit eigener, neuer Datenbank. Browser, Server (Port 5070) und Vorgehen wie im vorigen Abschnitt; Codestand: nicht committeter Arbeitsstand auf Basis `98755f6`.
+
+**Angepasste Orakel (Begründung):** Seit R75-11 lautet der Hinweis in Hinweisleiste und Fußbereich einheitlich: „Diese Anwendung ist ein Studienprojekt. Die in der Hallenübersicht angezeigten Sporthallen existieren tatsächlich. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.“
+- AT-06, Schritt 1, und AT-08, Schritt 18, erwarten diesen Wortlaut.
+- AT-08, Schritt 18, prüft zusätzlich, dass der frühere Satz zu fiktiv gekennzeichneten Hallen fehlt. Das Orakel wird damit strenger.
+- Für die menschliche Ausführung gilt bei AT-06, Schritt 1, und AT-08, Schritte 1 und 18, ebenfalls dieser Wortlaut. Die Vorgabetabellen oben bleiben als historischer Stand unverändert.
+
+| Lauf | Ergebnis | Bemerkung |
+|---|---|---|
+| AT-01 | 8/8 | unverändert |
+| AT-02 | 8/8 | 30 Karten wie per SQL, keine Demo-Halle |
+| AT-03 | 10/10 | Halle 4 |
+| AT-04 | 13/13 | NFR-02: 3 Klicks |
+| AT-05 | 13/13 | Rückfrage und Stornieren |
+| AT-06 | 8/8 | neuer Hinweistext |
+| AT-07 | 10/10 | IDs 1 bis 3 kommen nicht vor |
+| AT-08 | 18/18 | 10 von 10 Seiten mit dem neuen Hinweis in Hinweisleiste und Fußbereich |
+
+In einem früheren Lauf derselben Sitzung, noch vor der Präzisierung des Hinweistexts, überschritt bei AT-02 nach 8 erfüllten Schritten nur das Beenden des Headless-Chrome die Wartezeit von 10 s. Der wiederholte Lauf bestand 8/8; beide Ausgaben liegen im Scratchpad.
+
+**Zusätzlicher Browserlauf mit Altbestand (R75-09), 5/5:**
+
+| Prüfung | Beobachtetes Ergebnis | Erwartung erfüllt |
+|---|---|---|
+| Start | Datenbank wie vor #75, demo1 mit je einer Buchung in Demo-Halle Nord und in Halle 4. Nach dem Start: 31 Hallen; Süd und West ohne Buchung entfernt, Nord bleibt | ja |
+| Übersicht | 30 Karten, keine „Demo-Halle“, „30 Sporthallen gefunden“ | ja |
+| Zeitfenster von Nord | „Diese Halle gibt es nicht.“, kein Buchen-Button | ja |
+| „Meine Buchungen“ | Beide Buchungen sichtbar; Abzeichen „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“ nur bei Nord; Hinweis genau zweimal | ja |
+| Stornieren | Klick mit bestätigter Rückfrage; Bestätigung „storniert“; danach nur noch die Buchung in Halle 4 | ja |
+
+Die Bildschirmfotos (Desktop, Smartphone) liegen im Scratchpad, nicht im Repository. Ihre Bewertung stammt von Claude Code. Die menschliche Ausführung von AT-01 bis AT-08 und ein eigener Lauf mit Altbestand stehen weiterhin aus.
+
 ---
 
 **KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Testentwurf AT-06 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71. Testentwurf AT-07, automatisierter Browserlauf und Regressionsläufe von AT-04 bis AT-06 mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #73. Testentwurf AT-08, automatisierter Browserlauf und Regressionsläufe von AT-01 bis AT-07 mit Claude Code (Opus) am 09.12.2026 nach dem Implementierungsauftrag zu #75. Anpassung der Testvorgaben an die Startdaten ohne Demo-Hallen, Ursachenanalyse und Abschlussläufe AT-01 bis AT-08 mit Claude Code (Opus) am 09.12.2026 nach dem Abschlusskorrekturauftrag zu #75. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.

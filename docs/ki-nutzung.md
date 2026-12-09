@@ -320,3 +320,20 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Orakel:** AT-02 und AT-03 wichen wegen veralteter Erwartungen ab. Es gab keinen Fehler der Anwendung. Die Begründung je Schritt steht in `akzeptanztests.md`. Historische Läufe und Testtabellen wurden nicht rückwirkend geändert.
 - **Port:** Prüfungen liefen auf den Ports 5058, 5059 und 5070. Ein Server des Nutzers auf Port 5000 wurde nicht beendet.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht. Alle bisher ausstehenden menschlichen Prüfungen bleiben offen.
+
+**Letzte Abschlusskorrekturen zu #75 (09.12.2026):**
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 09.12.2026 | `models.py`, `services/hallen_service.py`, `services/buchung_service.py`, `routes.py`, `repositories/datenbank.py`, `templates/base.html`, `templates/meine_buchungen.html` | Claude Code (Opus): minimale Fachregel für ehemalige Demo-Hallen (R75-09), einheitlicher Hinweis (R75-11) | Ehemalige Demo-Hallen nicht mehr anzeigen und nicht neu buchbar machen, bestehende Buchungen erhalten, anzeigen und stornierbar lassen; einfachste wartbare Lösung ohne Schemaänderung und neue Abhängigkeit | Menschliche Quellcodeprüfung ausstehend |
+| 09.12.2026 | Unit-Tests TC-194 bis TC-197, Integrationstests TC-198 bis TC-203, Testhallen in `tests/integration/demo_hallen.py`, angepasste Fixtures und Orakel | Claude Code (Opus): Tests, Mutationen M72 bis M82 (11/11 erkannt); Ruff ohne Befunde; pytest 354 passed, 485/485 Anweisungen, 66/66 Zweige; NFR-05 10/10 | Gezielte Tests für Altbestand, Ausschluss, Ablehnung, Anzeige, Stornieren, reale Hallen, Kennzahlen und Hinweis; keine Testanforderungen abschwächen | Persönliche Testausführung ausstehend |
+| 09.12.2026 | Skripte der automatisierten Akzeptanztests (Scratchpad), `akzeptanztests.md` | Claude Code (Opus): Hinweis-Orakel von AT-06 und AT-08 angepasst, Abschlussläufe AT-01 bis AT-08 und Browserlauf mit Altbestand | Getrennte Datenbanken je Lauf | Menschliche Ausführung ausstehend |
+| 09.12.2026 | Anforderungen (Änderungsvermerke), Entwurf, Gestaltungskonzept, Traceability, Testfälle 3.12, Akzeptanztests, Reviewprotokoll #75 Abschnitt 9, READMEs, CHANGELOG, diese Datei | Claude Code (Opus): vierter KI-Reviewdurchgang und Dokumentation | Entscheidungen zu R75-09 bis R75-11 dokumentieren; keine menschlichen Prüfungen vortäuschen | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise:**
+- **Bestandstests:** Einige Tests nutzten die exakten Demo-Hallen als buchbare Testhallen und scheiterten nach der neuen Regel erwartungsgemäß. Sie verwenden jetzt gleichartige Testhallen mit anderem Namen; die Testziele und Orakel bleiben erhalten (R75-13).
+- **Skriptfehler:** Shell und Editor wandelten Escape-Sequenzen (`\u2013`) erneut in das Zeichen selbst um. Die Sequenzen wurden deshalb per Python-Skript geschrieben und mit Ruff geprüft.
+- **Browserlauf:** Bei einem Lauf von AT-02 überschritt nur das Beenden des Headless-Chrome nach allen 8 erfüllten Schritten die Wartezeit. Der Lauf wurde wiederholt; beide Ausgaben liegen im Scratchpad.
+- **Unterbrechung:** Die Sitzung wurde durch das Nutzungslimit unterbrochen und mit dem Auftrag „Fortsetzung der letzten Abschlusskorrekturen“ weitergeführt. Der vorhandene Arbeitsstand blieb erhalten; der dort präzisierte Hinweistext wurde nachgezogen, und betroffene Prüfungen liefen erneut.
+- **Port:** Prüfungen liefen auf Port 5070; ein Server des Nutzers auf Port 5000 wurde nicht beendet.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.

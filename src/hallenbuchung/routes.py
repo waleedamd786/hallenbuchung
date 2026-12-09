@@ -38,6 +38,9 @@ Projektverantwortlichen freigegebene Erweiterung).
 Überarbeitet: 07.12.2026, Issue #75: Du-Ansprache in allen Hinweisen
 (R30-12), deutsche Fehlerseite für 404 (R30-13) und Kennzahl der
 realen Hallen für die gestaltete Startseite; Fachlogik unverändert.
+Überarbeitet: 09.12.2026, Issue #75 (R75-09): „Meine Buchungen“
+benennt Hallen über ``halle_einer_buchung``, damit Altbuchungen
+ehemaliger Demo-Hallen sichtbar und stornierbar bleiben.
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
 freigegebenen Implementierungsplan (#26) und den Arbeitsaufträgen
 (#27 bis #30, #73, #75). Prüfung durch den Projektverantwortlichen
@@ -218,7 +221,13 @@ def _buchungszeilen(
     if not buchungen:
         return []
     service = _hallen_service()
-    hallen = {halle.id: halle for halle in service.hallen_anzeigen(None)}
+    # Nicht hallen_anzeigen: Die Übersicht lässt ehemalige
+    # Demo-Hallen weg, ihre Altbuchungen müssen aber sichtbar und
+    # stornierbar bleiben (R75-09).
+    hallen = {
+        halle_id: service.halle_einer_buchung(halle_id)
+        for halle_id in {buchung.halle_id for buchung in buchungen}
+    }
     # Die Zeitfenster gelten für alle Hallen und Tage gleich (Tabelle
     # zeitfenster ohne Hallenbezug, ADR-03); deshalb genügt ein
     # Aufruf mit einer beliebigen eigenen Buchung.

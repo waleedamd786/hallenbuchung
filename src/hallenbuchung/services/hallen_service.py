@@ -19,8 +19,13 @@ BuchungRepository ergänzt (freigegebener Umsetzungsschritt R27-04).
 ``hallen_anzeigen`` mit fachlicher Prüfung der Eingabe (REQ-02.3,
 REQ-02.4; AK-02.3 bis AK-02.6; nachträgliche, vom
 Projektverantwortlichen freigegebene Erweiterung).
+Überarbeitet: 09.12.2026, Issue #75 (R75-09, vom
+Projektverantwortlichen freigegebene Korrektur): ehemalige
+Demo-Hallen erscheinen nicht in der Übersicht und haben keine
+Zeitfensteransicht; ``halle_einer_buchung`` liefert sie weiter für
+die Anzeige bestehender Buchungen.
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach den
-Arbeitsaufträgen zu #27, #28 und #73. Prüfung durch den
+Arbeitsaufträgen zu #27, #28, #73 und #75. Prüfung durch den
 Projektverantwortlichen steht aus.
 """
 
@@ -115,8 +120,9 @@ class HallenService:
                 Umkreissuche.
 
         Returns:
-            Hallen in der stabilen Reihenfolge des Repositorys; eine
-            leere Liste, wenn keine Halle zu den Filtern passt.
+            Hallen in der stabilen Reihenfolge des Repositorys, ohne
+            ehemalige Demo-Hallen (R75-09); eine leere Liste, wenn
+            keine Halle zu den Filtern passt.
 
         Raises:
             UngueltigePostleitzahlError: Bei einer nicht leeren,
@@ -128,7 +134,14 @@ class HallenService:
         # Text an. Als Filter auf "" ergäbe es eine leere Liste statt
         # der Gesamtübersicht, deshalb gilt es als "kein Filter".
         stadtfilter = stadt.strip() if stadt is not None else ""
-        return self._halle_repository.liste(stadtfilter or None, plzfilter)
+        hallen = self._halle_repository.liste(stadtfilter or None, plzfilter)
+        # R75-09: Ehemalige Demo-Hallen bleiben nur wegen alter
+        # Buchungen in der Datenbank und gehören nicht zum Angebot.
+        # Der Ausschluss hier wirkt auf Übersicht, Stadt- und PLZ-
+        # Suche, Trefferzahl und Kennzahlen zugleich.
+        return [
+            halle for halle in hallen if not halle.ist_ehemalige_demo_halle
+        ]
 
     def halle_anzeigen(self, halle_id: int) -> Halle:
         """Liefere die gewählte Halle für die Zeitfensteransicht.
@@ -141,7 +154,31 @@ class HallenService:
 
         Raises:
             UngueltigeAuswahlError: Wenn keine Halle mit dieser ID
-                existiert (Vorbedingung von UC-03).
+                existiert (Vorbedingung von UC-03) oder sie eine
+                ehemalige Demo-Halle ist (R75-09); diese wird wie
+                eine unbekannte Halle behandelt.
+        """
+        halle = self.halle_einer_buchung(halle_id)
+        if halle.ist_ehemalige_demo_halle:
+            raise UngueltigeAuswahlError(f"Ehemalige Demo-Halle {halle_id}")
+        return halle
+
+    def halle_einer_buchung(self, halle_id: int) -> Halle:
+        """Liefere die Halle zu einer bestehenden Buchung.
+
+        Anders als ``halle_anzeigen`` liefert die Methode auch eine
+        ehemalige Demo-Halle, damit ihre Altbuchungen unter „Meine
+        Buchungen“ benannt und storniert werden können (R75-09).
+
+        Args:
+            halle_id: ID der Halle aus einer Buchung.
+
+        Returns:
+            Die Halle mit Name, Stadt und gegebenenfalls Anschrift.
+
+        Raises:
+            UngueltigeAuswahlError: Wenn keine Halle mit dieser ID
+                existiert.
         """
         halle = self._halle_repository.finde(halle_id)
         if halle is None:
@@ -168,7 +205,11 @@ class HallenService:
         Raises:
             UngueltigeAuswahlError: Wenn die Halle nicht existiert.
         """
-        self.halle_anzeigen(halle_id)
+        # Nur die Existenz zählt: Die Uhrzeiten braucht auch die
+        # Anzeige von Altbuchungen ehemaliger Demo-Hallen (R75-09).
+        # Die Zeitfensteransicht lehnt solche Hallen vorher über
+        # halle_anzeigen ab.
+        self.halle_einer_buchung(halle_id)
         return self._zeitfenster_repository.liste()
 
     def ist_belegt(self, halle_id: int, datum: date, nummer: int) -> bool:

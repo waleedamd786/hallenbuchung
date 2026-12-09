@@ -13,6 +13,9 @@
   Überarbeitet 07.12.2026, #75: Buchungen als Karten statt Tabelle,
   gestalteter Leerzustand und Du-Ansprache (R30-12). Formular,
   Rückfrage und Route unverändert; R30-14 gilt weiter.
+  Überarbeitet 09.12.2026, #75 (R75-09, R75-11): Altbuchungen
+  ehemaliger Demo-Hallen sind mit einem Abzeichen gekennzeichnet; sie
+  bleiben sichtbar und stornierbar, die Halle ist nicht neu buchbar.
   KI-Unterstützung: Claude Code (Opus). Prüfung durch den
   Projektverantwortlichen steht aus.
 -#}
@@ -37,6 +40,10 @@
                       ~ fenster.ende.strftime('%H:%M') %}
         <li data-buchung-id="{{ buchung.id }}" class="buchungskarte">
           <h2 class="buchungskarte-halle">{{ halle.name }} ({{ halle.stadt }})</h2>
+          {% if halle.ist_ehemalige_demo_halle %}
+            <p class="abzeichen">{{ symbol("info") }} Ehemalige fiktive
+              Demo-Halle – nicht mehr buchbar</p>
+          {% endif %}
           <dl class="buchungskarte-daten">
             <div><dt>Datum</dt><dd>{{ tag }}</dd></div>
             <div><dt>Zeitfenster</dt><dd>{{ zeit }}</dd></div>

@@ -24,6 +24,9 @@ AK-03.2; ADR-03).
 Überarbeitet: 07.12.2026, Issue #73: Attrappe an die erweiterte
 Signatur ``liste(stadt, plz)`` angepasst; sie filtert auch nach
 Postleitzahl und zeichnet diese getrennt auf. Testorakel unverändert.
+Überarbeitet: 09.12.2026, Issue #75 (R75-09): TC-196 und TC-197 zu
+ehemaligen Demo-Hallen (Übersicht, Zeitfensteransicht, Anzeige von
+Altbuchungen, Kennzeichnung im Modell).
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach den Arbeitsaufträgen zu #27, #28 und #73. Prüfung
 durch den Projektverantwortlichen steht aus.
@@ -300,3 +303,88 @@ def test_tc72_keine_zeitfenster_hinterlegt(
     )
 
     assert service.zeitfenster_anzeigen(HALLE_A.id, TAG) == []
+
+
+# --- Ehemalige Demo-Hallen (R75-09, Issue #75) ---
+
+# Eigenes Orakel aus der Entscheidung zu R75-09, nicht aus dem Code.
+DEMO_NORD = Halle(1, "Demo-Halle Nord", "Flensburg")
+DEMO_WEST = Halle(3, "Demo-Halle West", "Heide")
+REAL_FLENSBURG = Halle(4, "Reale Halle", "Flensburg", "24937", "Weg 1")
+
+
+def test_tc196_ehemalige_demo_hallen_im_service(
+    zeiten: ZeitfensterRepositoryAttrappe,
+    buchungen: BuchungRepositoryAttrappe,
+) -> None:
+    """TC-196 (R75-09, REQ-02.1, REQ-05.1): Service-Regeln.
+
+    Vorbedingung: Das Repository liefert zwei ehemalige Demo-Hallen
+    und eine reale Halle (Altbestand).
+    Erwartet:
+    - Übersicht und Stadtfilter enthalten nur die reale Halle; der
+      Filter wird unverändert an das Repository gegeben;
+    - ``halle_anzeigen`` lehnt die Demo-Hallen wie unbekannte Hallen
+      ab;
+    - ``halle_einer_buchung`` liefert sie für Altbuchungen, und
+      ``zeitfenster_anzeigen`` liefert dafür die Zeitfenster;
+    - eine unbekannte ID bleibt in beiden Methoden ungültig.
+    """
+    repository = HalleRepositoryAttrappe(
+        [DEMO_NORD, DEMO_WEST, REAL_FLENSBURG]
+    )
+    service = HallenService(repository, zeiten, buchungen)
+
+    assert service.hallen_anzeigen(None) == [REAL_FLENSBURG]
+    assert service.hallen_anzeigen("Flensburg") == [REAL_FLENSBURG]
+    assert service.hallen_anzeigen("Heide") == []
+    assert repository.filteraufrufe == [None, "Flensburg", "Heide"]
+    assert service.halle_anzeigen(REAL_FLENSBURG.id) == REAL_FLENSBURG
+    for demo in (DEMO_NORD, DEMO_WEST):
+        with pytest.raises(UngueltigeAuswahlError):
+            service.halle_anzeigen(demo.id)
+        assert service.halle_einer_buchung(demo.id) == demo
+    assert service.zeitfenster_anzeigen(DEMO_NORD.id, TAG) == [
+        FENSTER_1,
+        FENSTER_2,
+        FENSTER_3,
+    ]
+    with pytest.raises(UngueltigeAuswahlError):
+        service.halle_einer_buchung(999)
+
+
+@pytest.mark.parametrize(
+    ("halle", "erwartet"),
+    [
+        (Halle(1, "Demo-Halle Nord", "Flensburg"), True),
+        (Halle(2, "Demo-Halle Süd", "Flensburg"), True),
+        (Halle(3, "Demo-Halle West", "Heide"), True),
+        (Halle(1, "Demo-Halle Nord", "Flensburg", "24937"), False),
+        (Halle(1, "Demo-Halle Nord", "Flensburg", None, "Weg 1"), False),
+        (Halle(1, "Demo-Halle Süd", "Flensburg"), False),
+        (Halle(5, "Demo-Halle Nord", "Flensburg"), False),
+        (Halle(3, "Demo-Halle West", "Husum"), False),
+        (Halle(1, "Testhalle Nord", "Flensburg"), False),
+    ],
+    ids=[
+        "nord",
+        "sued",
+        "west",
+        "mit-plz",
+        "mit-adresse",
+        "name-vertauscht",
+        "andere-id",
+        "andere-stadt",
+        "testhalle",
+    ],
+)
+def test_tc197_kennzeichnung_ehemaliger_demo_hallen(
+    halle: Halle, erwartet: bool
+) -> None:
+    """TC-197 (R75-09): Äquivalenzklassen der Kennzeichnung.
+
+    Erwartet: Nur die drei exakten Demo-Hallen ohne Anschrift gelten
+    als ehemalige Demo-Hallen; jede Abweichung in genau einem
+    Merkmal (Anschrift, Name, ID, Stadt) nicht.
+    """
+    assert halle.ist_ehemalige_demo_halle is erwartet

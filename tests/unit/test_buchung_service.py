@@ -28,6 +28,8 @@ Bezug: REQ-04.1, REQ-04.2; US-04; UC-04, UC-07; AK-04.1, AK-04.2,
 AK-04.4; NFR-04, NFR-05, NFR-06; QS-05; ADR-02, ADR-03; Issue #29
 Überarbeitet: 07.12.2026, Issue #29: festes Anwendungsdatum, TC-99
 bis TC-101 und TC-105 (REQ-04.4; UC-04 3a; AK-04.5 bis AK-04.7)
+Überarbeitet: 09.12.2026, Issue #75 (R75-09): TC-194 und TC-195 zur
+Fachregel, dass ehemalige Demo-Hallen nicht mehr buchbar sind.
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach den Arbeitsaufträgen zu #29. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -490,3 +492,72 @@ def test_tc105_fehlende_zeitzonendaten_verstaendlich(
         anwendungszeitzone()
 
     assert isinstance(info.value.__cause__, ZoneInfoNotFoundError)
+
+
+# --- Ehemalige Demo-Hallen (R75-09, Issue #75) ---
+
+# Eigenes Orakel aus der Entscheidung zu R75-09 (Entwurf §5.2), nicht
+# aus dem geprüften Code übernommen.
+EHEMALIGE_DEMO_HALLEN = [
+    Halle(1, "Demo-Halle Nord", "Flensburg"),
+    Halle(2, "Demo-Halle Süd", "Flensburg"),
+    Halle(3, "Demo-Halle West", "Heide"),
+]
+
+
+@pytest.mark.parametrize(
+    "halle", EHEMALIGE_DEMO_HALLEN, ids=["nord", "sued", "west"]
+)
+def test_tc194_ehemalige_demo_halle_nicht_buchbar(
+    buchungen: BuchungRepositoryAttrappe, halle: Halle
+) -> None:
+    """TC-194 (R75-09, REQ-04.1): Buchung einer ehemaligen Demo-Halle.
+
+    Vorbedingung: Die Halle existiert noch (Altbestand mit Buchung).
+    Erwartet: ``UngueltigeAuswahlError``; weder Belegungsprüfung noch
+    Speicherversuch, auch nicht bei direkter Anfrage an den Service.
+    """
+    service = _service([halle, HALLE_B], buchungen)
+
+    with pytest.raises(UngueltigeAuswahlError):
+        service.buche(NUTZER_A, halle.id, TAG, 2)
+
+    assert buchungen.pruefungen == []
+    assert buchungen.speicherversuche == []
+
+
+@pytest.mark.parametrize(
+    "halle",
+    [
+        Halle(1, "Demo-Halle Nord", "Flensburg", "24937", "Weg 1"),
+        Halle(1, "Demo-Halle Nord", "Flensburg", None, "Weg 1"),
+        Halle(1, "Testhalle Nord", "Flensburg"),
+        Halle(4, "Demo-Halle Nord", "Flensburg"),
+        Halle(1, "Demo-Halle Nord", "Heide"),
+    ],
+    ids=[
+        "mit-plz",
+        "mit-adresse",
+        "anderer-name",
+        "andere-id",
+        "andere-stadt",
+    ],
+)
+def test_tc195_aehnliche_halle_bleibt_buchbar(
+    buchungen: BuchungRepositoryAttrappe, halle: Halle
+) -> None:
+    """TC-195 (R75-09, Grenzfälle): nur die exakte Demo-Halle gesperrt.
+
+    Je Fall weicht genau ein Merkmal von einer ehemaligen
+    Demo-Halle ab.
+    Erwartet: Die Buchung gelingt wie in TC-01; reale und sonstige
+    Hallen sind von der Regel nicht betroffen.
+    """
+    service = _service([halle], buchungen)
+
+    ergebnis = service.buche(NUTZER_A, halle.id, TAG, 2)
+
+    assert ergebnis == Buchung(ERSTE_NEUE_ID, TAG, NUTZER_A, halle.id, 2)
+    assert buchungen.speicherversuche == [
+        Buchung(None, TAG, NUTZER_A, halle.id, 2)
+    ]

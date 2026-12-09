@@ -77,11 +77,11 @@ Danach im Browser `http://127.0.0.1:5000/` öffnen: Die Startseite zeigt die Hal
 
 Die Anwendung enthält 30 reale Sporthallen in Flensburg, Heide, Husum, Kiel, Rendsburg und Neumünster. Die drei fiktiven Demo-Hallen früherer Stände sind seit dem 09.12.2026 auf Entscheidung des Projektverantwortlichen entfernt (#75). Name, Postleitzahl und Adresse stammen aus öffentlich abrufbaren Quellen ([Quellenverzeichnis](docs/requirements/hallendaten-quellen.md), Stand 07.12.2026).
 
-**Diese Anwendung ist ein Studienprojekt. Die Hallenstandorte sind real, die Verfügbarkeiten und Buchungen werden ausschließlich simuliert.** Es besteht keine Kooperation mit den Hallenbetreibern; Buchungen in der Anwendung reservieren keine echte Halle. Die Anwendung zeigt diesen Hinweis auf jeder Seite oben als Hinweisleiste und unten in der Fußzeile.
+**Diese Anwendung ist ein Studienprojekt. Die in der Hallenübersicht angezeigten Sporthallen existieren tatsächlich. Verfügbarkeiten und Buchungen werden ausschließlich simuliert. Es besteht keine Kooperation mit den Hallenbetreibern.** Das ist der einheitliche Hinweis seit R75-11; Buchungen in der Anwendung reservieren keine echte Halle. Die Anwendung zeigt diesen Hinweis auf jeder Seite oben als Hinweisleiste und unten in der Fußzeile.
 
 Eine bereits vorhandene lokale Datenbank wird beim nächsten Start automatisch um Postleitzahl, Adresse und die realen Hallen ergänzt. Vorhandene Buchungen bleiben dabei erhalten. Ein laufender Server zeigt die Änderung erst nach einem Neustart.
 
-Seit #75 entfernt der nächste Start aus einer vorhandenen lokalen Datenbank die drei Demo-Hallen automatisch, sofern zu ihnen keine Buchung gespeichert ist. Eine Demo-Halle mit Buchungen bleibt mit diesen Buchungen erhalten, bis die Buchungen storniert sind; nichts wird ungefragt gelöscht.
+Seit #75 entfernt der nächste Start aus einer vorhandenen lokalen Datenbank die drei Demo-Hallen automatisch, sofern zu ihnen keine Buchung gespeichert ist. Eine Demo-Halle mit Buchungen bleibt mit diesen Buchungen erhalten, bis die Buchungen storniert sind; nichts wird ungefragt gelöscht. Eine solche Halle erscheint nicht in der Übersicht und ist nicht neu buchbar. Ihre Buchungen stehen unter „Meine Buchungen“ mit der Kennzeichnung „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“ und lassen sich stornieren (R75-09).
 
 Hinweis: Lokale SQLite-Datenbanken aus Versionen vor dem 04.12.2026 enthalten weder die Datumsprüfung noch die aktuellen Demo-Hashes. Sie sollten gelöscht und neu angelegt werden.
 
