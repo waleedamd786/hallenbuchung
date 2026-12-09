@@ -1,6 +1,6 @@
 # Testfälle – HallenBuchung
 
-**Stand:** Testfälle TC-20 bis TC-44 vom 05.12.2026 (Branch `datenbank-repositories`, Issues #25, #35); Testfälle TC-45 bis TC-57 vom 06.12.2026 (Branch `req-01-anmeldung`, Issue #26); Testfälle TC-58 bis TC-67 vom 06.12.2026 (Branch `req-02-hallenuebersicht`, Issue #27); Testfälle TC-68 bis TC-85 vom 07.12.2026 (Branch `req-03-zeitfenster`, Issue #28); Testfälle TC-01 bis TC-08, TC-22 und TC-86 bis TC-98 vom 07.12.2026 (Branch `req-04-buchung`, Issue #29); Testfälle TC-99 bis TC-105 vom 07.12.2026 zu REQ-04.4 (Branch `req-04-buchung`, Issue #29); Testfälle TC-09, TC-10 und TC-106 bis TC-124 vom 07.12.2026 zu REQ-05 (Branch `req-05-buchungsverwaltung`, Issue #30); Testfälle TC-125 bis TC-129 vom 07.12.2026 zu den Abschlusskorrekturen von #30 (R30-03, R30-09); Testfälle TC-130 bis TC-145 vom 07.12.2026 zu den realen Hallenstandorten (Branch `reale-hallendaten`, Issue #71); Testfälle TC-146 bis TC-171 vom 07.12.2026 zur Postleitzahlsuche (Branch `plz-suche`, Issue #73). Testfälle TC-172 bis TC-185 vom 09.12.2026 zum Webdesign (Branch `professionelles-webdesign`, Issue #75). Diese Datei beschreibt die automatisierten Testfälle mit ID, Anforderungsbezug, Vorbedingung/Eingabe, erwartetem Ergebnis (Testorakel), tatsächlichem Ergebnis und Urteil.
+**Stand:** Testfälle TC-20 bis TC-44 vom 05.12.2026 (Branch `datenbank-repositories`, Issues #25, #35); Testfälle TC-45 bis TC-57 vom 06.12.2026 (Branch `req-01-anmeldung`, Issue #26); Testfälle TC-58 bis TC-67 vom 06.12.2026 (Branch `req-02-hallenuebersicht`, Issue #27); Testfälle TC-68 bis TC-85 vom 07.12.2026 (Branch `req-03-zeitfenster`, Issue #28); Testfälle TC-01 bis TC-08, TC-22 und TC-86 bis TC-98 vom 07.12.2026 (Branch `req-04-buchung`, Issue #29); Testfälle TC-99 bis TC-105 vom 07.12.2026 zu REQ-04.4 (Branch `req-04-buchung`, Issue #29); Testfälle TC-09, TC-10 und TC-106 bis TC-124 vom 07.12.2026 zu REQ-05 (Branch `req-05-buchungsverwaltung`, Issue #30); Testfälle TC-125 bis TC-129 vom 07.12.2026 zu den Abschlusskorrekturen von #30 (R30-03, R30-09); Testfälle TC-130 bis TC-145 vom 07.12.2026 zu den realen Hallenstandorten (Branch `reale-hallendaten`, Issue #71); Testfälle TC-146 bis TC-171 vom 07.12.2026 zur Postleitzahlsuche (Branch `plz-suche`, Issue #73). Testfälle TC-172 bis TC-185 vom 09.12.2026 zum Webdesign (Branch `professionelles-webdesign`, Issue #75). Unit-Tests am 09.12.2026 abschließend geprüft und um TC-204 ergänzt (Branch `unit-tests-34`, Issue #34). Diese Datei beschreibt die automatisierten Testfälle mit ID, Anforderungsbezug, Vorbedingung/Eingabe, erwartetem Ergebnis (Testorakel), tatsächlichem Ergebnis und Urteil.
 
 ## 1. Vorgehen
 
@@ -36,6 +36,7 @@
 | Webdesign #75: Stylesheet, lokale Grafiken, Navigation, Hallenkarten, Trefferzahl, Kennzahlen, Hinweis, deutsche 404-Seite, Status als Text und Symbol, Du-Ansprache, Formularsicherheit, Grundlagen der Barrierearmut | TC-172 bis TC-185 | neu am 09.12.2026 (#75), ausgeführt |
 | Entfernen der Demo-Hallen #75 (Abschlusskorrektur): neue und bestehende Datenbanken, Buchungen von Demo-Hallen, Idempotenz, exakte Bereinigung, direkte Anfragen, Übersicht mit 30 Hallen, Gesamtablauf | TC-186 bis TC-193 | neu am 09.12.2026 (#75), ausgeführt |
 | Altbuchungen ehemaliger Demo-Hallen und einheitlicher Hinweis #75 (R75-09, R75-11): BuchungService, HallenService, Kennzeichnung, Übersicht, direkte Anfragen, Anzeige, Stornieren, Hinweis | TC-194 bis TC-203 | neu am 09.12.2026 (#75), ausgeführt |
+| Unit-Tests abschließend #34: Aufwand der Dummy-Hashprüfung | TC-204 | neu am 09.12.2026 (#34), ausgeführt |
 
 TC-11 bis TC-19 werden nicht verwendet, um Überschneidungen mit dem Gesamtplan auszuschließen. TC-09 und TC-10 sind mit #30 umgesetzt. Der Arbeitsauftrag zu #29 nannte für ergänzende Fälle den Beginn „ab TC-45“; TC-45 bis TC-85 sind jedoch bereits vergeben. Um keine ID doppelt zu vergeben, beginnen die ergänzenden Fälle zu #29 bei TC-86 (Reviewprotokoll #29, R29-01). Die Fälle zu REQ-04.4 schließen mit TC-99 an die höchste vergebene ID TC-98 an; TC-99 und höher waren vorher nirgends verwendet (Suche in `docs/`, `tests/`, `src/`, README und CHANGELOG). Die ergänzenden Fälle zu REQ-05 schließen mit TC-106 an die höchste vergebene ID TC-105 an; auch TC-106 und höher waren vorher nicht vergeben (Reviewprotokoll #30, R30-01). Die Fälle der Abschlusskorrekturen schließen mit TC-125 an TC-124 an; TC-125 und höher waren vorher nicht vergeben. Die Fälle zu #73 schließen mit TC-146 an die höchste vergebene ID TC-145 an; TC-146 und höher waren vorher nicht vergeben (Suche in `docs/`, `tests/` und `src/`).
 
@@ -599,6 +600,31 @@ Ergänzt wurde außerdem TC-188: Die Karte der Altbuchung muss jetzt das Abzeich
 | TC-192, TC-193 | Neuer Hinweistext | R75-11 |
 
 Kein Test wurde entfernt, übersprungen oder gelockert.
+### 3.13 Unit-Tests abschließend geprüft und vervollständigt (Issue #34)
+
+**Gegenstand:** Bestandsaufnahme und Vollständigkeitsprüfung aller Unit-Tests in `tests/unit/` am 09.12.2026 (Branch `unit-tests-34`). Unit-Tests prüfen Services, Prüffunktion und Modell isoliert mit Testattrappen der Repository-Schnittstellen, ohne Datenbank, Flask oder Browser. Einzelheiten, Verfahren und Befunde: [Reviewprotokoll #34](reviewprotokoll-34.md).
+
+**Bestand:** 5 Dateien, **46 Testfunktionen mit 110 Ausführungen** (bisher 45 mit 109):
+
+| Datei | Funktionen | Ausführungen | Testfälle |
+|---|---|---|---|
+| `test_anmeldung_service.py` | 7 | 13 | TC-45 bis TC-50, TC-204 |
+| `test_buchung_service.py` | 14 | 31 | TC-01 bis TC-08, TC-99 bis TC-101, TC-105, TC-194, TC-195 |
+| `test_buchungsverwaltung_service.py` | 6 | 10 | TC-09, TC-10, TC-106 bis TC-109 |
+| `test_hallen_service.py` | 11 | 26 | TC-58 bis TC-61, TC-68 bis TC-72, TC-196, TC-197 |
+| `test_plz_suche_service.py` | 8 | 30 | TC-146 bis TC-153 |
+
+**Ergebnis der Prüfung:**
+- Alle fachlichen Regeln der Anmeldung, Hallenübersicht, Postleitzahlsuche, Datumsprüfung, Zeitfenster, Buchung, Stornierung, Berechtigung auf Service-Ebene und der ehemaligen Demo-Hallen haben Unit-Tests mit Äquivalenzklassen, Grenzwerten, Positiv- und Negativfällen.
+- Eine Mutationsprobe mit 26 Eingriffen nur gegen die Unit-Tests ergab eine fachliche Lücke: Ein Dummy-Hash mit billigerem Verfahren blieb unbemerkt. Sie ist mit TC-204 geschlossen (R34-01).
+- Nicht getestet bleibt, dass bei leerer E-Mail das Repository nicht abgefragt wird. Das ist nach außen nicht beobachtbar und keine Anforderung (R34-02).
+- Alle übrigen Tests bleiben unverändert; kein Test wurde entfernt, übersprungen oder gelockert.
+
+| ID | Bezug | Vorbedingung / Eingabe | Erwartetes Ergebnis (Quelle) | Tatsächliches Ergebnis | Urteil |
+|---|---|---|---|---|---|
+| TC-204 | REQ-01.2, AK-01.2, Entscheidung 4 zu #26 | Kontenhashes der Startdaten in `schema.sql`; Dummy-Hash des `AnmeldungService` | Alle Konten nutzen dieselben Hashparameter (Verfahren, Hashfunktion, Iterationen), und der Dummy-Hash beginnt mit genau diesen, damit die Prüfung ohne Konto so aufwendig ist wie mit Konto (Orakel: Startdaten, nicht der Service) | `pbkdf2:sha256:1000000` bei beiden Konten und beim Dummy-Hash | bestanden |
+
+**Unit-Testlauf getrennt (Claude Code, 09.12.2026):** `pytest tests/unit --cov=hallenbuchung --cov-branch` → **110 passed**. `services/anmeldung_service.py` 25 / 25 Anweisungen und 6 / 6 Zweige, `services/buchung_service.py` 40 / 40 und 10 / 10, `services/hallen_service.py` 38 / 38 und 8 / 8, `models.py` 30 / 30, `fehler.py` 5 / 5, `repositories/schnittstellen.py` 27 / 27. Routen, App-Factory und SQLite-Repositorys sind Gegenstand der Integrationstests; über alle Module erreichen die Unit-Tests allein 293 / 485 Anweisungen. NFR-05 getrennt: 10 / 10 Zweige = 100 %. Jede Datei einzeln, umgekehrte Reihenfolge und drei Wiederholungen: jeweils grün.
 
 ## 4. Überdeckung
 
@@ -732,6 +758,8 @@ NFR-05 bleibt **erfüllt**.
 
 **Lauf nach R75-09/R75-11 (#75) am 09.12.2026** (354 Testfälle): `models.py` 30 / 30 Zeilen (neu: `ist_ehemalige_demo_halle`), `services/hallen_service.py` 38 / 38 und 8 / 8 Zweige (neu: Ausschluss, `halle_einer_buchung`), `services/buchung_service.py` 40 / 40 und 10 / 10; alle übrigen Module unverändert wie oben; **Gesamt 485 / 485 = 100 %** der Anweisungen und **66 / 66 = 100 %** der Zweige. NFR-05 getrennt gemessen (109 passed): 40 / 40 Anweisungen, **10 / 10 Zweige = 100 %**; NFR-05 bleibt **erfüllt**. Die neue Bedingung in `buche` ist ein zusammengesetzter Ausdruck im selben Zweig; beide Teilbedingungen prüfen TC-02 und TC-194 gezielt.
 
+**Lauf zu #34 am 09.12.2026** (355 Testfälle, Anwendungscode unverändert): **Gesamt 485 / 485 = 100 %** der Anweisungen und **66 / 66 = 100 %** der Zweige. Unit-Tests getrennt: 110 passed, Werte je Modul in Abschnitt 3.13. NFR-05 getrennt gemessen (110 passed): 40 / 40 Anweisungen, **10 / 10 Zweige = 100 %**; NFR-05 bleibt **erfüllt**.
+
 Die Überdeckung der Läufe vom 05.12. und 06.12. (vor #26) betrifft das damalige Paket `hallenbuchung` (Modelle, Fehler und Repositorys); der Lauf zu #26 zusätzlich App-Factory, Routen und AnmeldungService. Der BuchungService ist erst im Lauf zu #29 enthalten, `eigene_buchungen` und `storniere` erst im Lauf zu #30.
 
 ## 5. Wirksamkeitsprobe
@@ -742,8 +770,11 @@ S-30 (aus dem ChatGPT-Review): Am 05.12.2026 nachgestellt. Mit der Datumsregel o
 
 **Entscheidung S-25:** Für den MVP gibt es keinen Datenbank-Trigger gegen sich überschneidende Zeitfenster; TC-34 prüft die festen Startdaten. Direkt in die Datenbank geschriebene, abweichende Zeitfenster (z. B. für NFR-06) sind vorab eigens auf Überschneidungen zu prüfen.
 
+**Mutationsprobe der Unit-Tests (#34, 09.12.2026):** 26 Eingriffe in fachliche Regeln, jeweils nur gegen `tests/unit`. Ohne TC-204 blieben 2 unerkannt (U01, U06); mit TC-204 werden 25 von 26 erkannt. U01 ist begründet hingenommen ([Reviewprotokoll #34](reviewprotokoll-34.md), Abschnitt 4).
+
 ## 6. Offene Nachweise
 
+- Unit-Tests (#34): Bestand, Vollständigkeit und Qualität am 09.12.2026 durch ein KI-Review und Werkzeugläufe geprüft; TC-204 ergänzt. Offen sind die menschliche Prüfung der Unit-Tests, die persönliche Ausführung und der Abgleich mit dem Text von Issue #34.
 - Eigene Buchungen (REQ-05): automatisiert mit TC-09, TC-10 und TC-106 bis TC-129 und einem automatisierten Browserlauf von AT-05 einschließlich Rückfrage nachgewiesen (07.12.2026). Offen ist die menschliche Ausführung von AT-05.
 - Zu große Pfad-IDs (R30-03, vorbestehend aus #28/#29): mit TC-125 bis TC-128 nachgewiesen (07.12.2026).
 - Buchen (REQ-04): automatisiert mit TC-01 bis TC-08, TC-22 und TC-86 bis TC-98 und einem automatisierten Browserlauf von AT-04 nachgewiesen (07.12.2026); REQ-04.4 mit AK-04.5 bis AK-04.7 automatisiert mit TC-99 bis TC-105 und den AT-04-Schritten 4, 11, 12 und 13 nachgewiesen (07.12.2026). Offen ist die menschliche Ausführung von AT-04 einschließlich der eigenen Klickzählung.
