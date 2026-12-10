@@ -14,6 +14,8 @@
 
 **Ergänzung 09.12.2026 (#34, Unit-Tests):** Die Unit-Tests wurden abschließend geprüft ([Reviewprotokoll #34](testing/reviewprotokoll-34.md)): 46 Testfunktionen mit 110 Ausführungen in `tests/unit/`. Neu ist TC-204 zu REQ-01.2/AK-01.2 und NFR-03 in [test_anmeldung_service.py](../tests/unit/test_anmeldung_service.py): Der Dummy-Hash hat denselben Aufwand wie die Kontenhashes der Startdaten ([Testfälle](testing/testfaelle.md), Abschnitt 3.13). NFR-05 bleibt mit 10/10 Zweigen erfüllt. Die menschliche Prüfung steht aus.
 
+**Ergänzung 10.12.2026 (#35, Integrationstests):** Die Integrationstests wurden abschließend geprüft ([Reviewprotokoll #35](testing/reviewprotokoll-35.md)): 153 Testfunktionen mit 250 Ausführungen in `tests/integration/`. Neu sind TC-205 (atomare Schreibvorgänge, ADR-02) und TC-206 (UNIQUE `email`, CHECK `nummer > 0`) in [test_sqlite_repository.py](../tests/integration/test_sqlite_repository.py) sowie TC-207 (Session-Cookie `HttpOnly`, `SameSite=Lax`) und TC-208 (keine Gastdaten nach der Anmeldung) zu REQ-01 und NFR-03 in [test_anmeldung_routen.py](../tests/integration/test_anmeldung_routen.py) ([Testfälle](testing/testfaelle.md), Abschnitt 3.14). NFR-05 bleibt mit 10/10 Zweigen erfüllt. Die menschliche Prüfung steht aus.
+
 **Ergänzung 07.12.2026 (#30, Abschlusskorrekturen):** Rückfrage vor dem Stornieren (R30-09, TC-129, AT-05 Schritte 6a/6b) bei REQ-05 eingetragen; vorbestehender HTTP-500-Fehler bei zu großen Pfad-IDs der Routen aus #28/#29 behoben (R30-03, TC-125 bis TC-128); R30-04 unter Bedingungen akzeptiert. 216/216 bestanden, automatisierter Browserlauf AT-05 13/13. Die menschliche Prüfung steht aus.
 
 ## 1. Zweck

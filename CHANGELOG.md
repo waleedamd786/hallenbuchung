@@ -44,6 +44,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Altbuchungen ehemaliger Demo-Hallen: Die Hallen erscheinen nicht mehr in der Übersicht und sind nicht mehr neu buchbar, auch nicht über direkte HTTP-Anfragen. Bestehende Buchungen bleiben unter „Meine Buchungen“ sichtbar, tragen das Abzeichen „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“ und lassen sich stornieren. Neu: `Halle.ist_ehemalige_demo_halle`, `EHEMALIGE_DEMO_HALLEN`, `HallenService.halle_einer_buchung` (#75, R75-09).
 - Unit-Tests TC-194 bis TC-197 und Integrationstests TC-198 bis TC-203 (26 Ausführungen); Testhallen `fuege_testhallen_ein` für Tests, die buchbare Hallen ohne Anschrift brauchen; automatisierte Abschlussläufe AT-01 bis AT-08 erneut ohne Abweichung (#75).
 - Abschließende Prüfung der Unit-Tests: Bestandsaufnahme, Vollständigkeit je Fachbereich, Mutationsprobe; Unit-Test TC-204 (Dummy-Hash mit demselben Aufwand wie die Kontenhashes); Reviewprotokoll `docs/testing/reviewprotokoll-34.md` (#34).
+- Abschließende Prüfung der Integrationstests: Bestandsaufnahme, Vollständigkeit je Bereich, bewusst begrenzte Mutationsprobe; Integrationstests TC-205 (Zurückrollen bei Fehlern), TC-206 (UNIQUE `email`, CHECK `nummer > 0`), TC-207 (Session-Cookie) und TC-208 (Session nach der Anmeldung); Reviewprotokoll `docs/testing/reviewprotokoll-35.md` (#35).
 
 ### Geändert
 
