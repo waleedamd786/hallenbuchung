@@ -18,14 +18,14 @@ Gäste dürfen Hallen und Zeitfenster ansehen. Angemeldete Nutzer dürfen zusät
 - **Umgesetzte Datenzugriffsschicht** (Stand 05.12.2026): Python 3.12 und SQLite (Modul `sqlite3` der Standardbibliothek).
 - **Umgesetzte Anmeldung** (Stand 06.12.2026, #26): Flask mit Jinja-Templates, Flask-WTF für den CSRF-Schutz der Formulare, Werkzeug für den Passwortvergleich.
 - **Entwicklungs- und Testwerkzeuge:** pytest und pytest-cov (Tests, Zeilen- und Zweigüberdeckung) sowie Ruff (statische Codeanalyse). In den Tests wird `werkzeug.security.check_password_hash` verwendet, um die gespeicherten Passwort-Hashes der fiktiven Testkonten zu prüfen.
-- **Automatische Prüfungen:** Der GitHub-Actions-Workflow `.github/workflows/ci.yml` führt Ruff und pytest aus. Ein Lauf mit der aktuellen Konfiguration dieses Branches steht noch aus.
+- **Automatische Prüfungen:** Der GitHub-Actions-Workflow `.github/workflows/ci.yml` führt Ruff, pytest mit Zweigüberdeckung und eine eigene NFR-05-Prüfung der Zweigüberdeckung des BuchungService aus (#37). Den Status der Läufe bestätigt der Projektverantwortliche auf der Actions-Seite (R38-01).
 - **Umgesetzte Hallenübersicht** (Stand 06.12.2026, #27): Startseite mit allen Hallen und Stadtfilter, ohne Anmeldung nutzbar; keine zusätzliche Abhängigkeit.
 - **Umgesetzte Zeitfensteransicht** (Stand 07.12.2026, #28): je Halle und Datum alle hinterlegten Zeitfenster mit Status frei oder belegt, ohne Anmeldung nutzbar; Zeiten aus den Startdaten.
 - **Umgesetztes Buchen** (Stand 07.12.2026, #29): angemeldete Nutzer buchen ein freies Zeitfenster mit einem Klick auf „Buchen“; Doppelbuchungen schließt die Datenbankregel auch bei gleichzeitigen Anfragen aus; Buchen nur per POST mit CSRF-Schutz. Vergangene Kalendertage sind nicht buchbar, heute und zukünftige Tage schon; maßgeblich ist das Datum in der Zeitzone Europe/Berlin (REQ-04.4). Die Zeitzonendaten liefert das Paket `tzdata` aus `requirements.txt`, das unter Windows nötig ist.
 - **Umgesetzte Buchungsverwaltung** (Stand 07.12.2026, #30): Angemeldete Nutzer sehen unter „Meine Buchungen“ ausschließlich ihre eigenen Buchungen mit Halle, Datum und Zeitfenster und können eine eigene Buchung stornieren; das Zeitfenster ist danach wieder frei. Stornieren nur per POST mit CSRF-Schutz; fremde oder nicht vorhandene Buchungen werden mit demselben neutralen Hinweis abgelehnt. Es gibt keine Stornierungsfrist.
 
 ## Projektstand
-Repository, Labels, Milestones, Project und 45 Issues wurden am 30.11.2026 angelegt. Die Releases v0.1 (Anforderungen), v0.2 (Architektur) und v0.3 (Detailentwurf) sind veröffentlicht; Details im [CHANGELOG](CHANGELOG.md). Eine lauffähige Anwendung liegt noch nicht vor.
+Repository, Labels, Milestones, Project und 45 Issues wurden am 30.11.2026 angelegt. Die Releases v0.1 (Anforderungen), v0.2 (Architektur) und v0.3 (Detailentwurf) sind veröffentlicht; Details im [CHANGELOG](CHANGELOG.md). Release v0.9 (Implementierung und Tests) ist vorbereitet (#39, 11.12.2026) und wird nach dem Merge auf `main` veröffentlicht; Inhalt und bekannte Einschränkungen stehen in den [Release Notes v0.9](docs/release-notes-v0.9.md). Die lauffähige Anwendung umfasst REQ-01 bis REQ-05; die folgenden Absätze dokumentieren die Zwischenstände der Implementierung als Verlauf.
 
 Stand 05.12.2026 (Release v0.9 in Arbeit): Auf dem Branch `datenbank-repositories` ist die Datenzugriffsschicht (#25) mit 55 bestandenen Integrationstests umgesetzt. Services, Routen und Oberfläche sind noch nicht implementiert.
 
@@ -105,6 +105,8 @@ Die Anmeldung (REQ-01) ist seit #26 umgesetzt. Die E-Mail-Adresse wird ohne Leer
 - [KI-Nutzung](docs/ki-nutzung.md)
 - [Coding-Standard](docs/coding-standard.md)
 - [Testfälle](docs/testing/testfaelle.md), [Akzeptanztests](docs/testing/akzeptanztests.md) und Reviewprotokolle zu [#25/#31](docs/testing/reviewprotokoll-25-31.md), [#26](docs/testing/reviewprotokoll-26.md), [#27](docs/testing/reviewprotokoll-27.md), [#28](docs/testing/reviewprotokoll-28.md), [#29](docs/testing/reviewprotokoll-29.md) und [#30](docs/testing/reviewprotokoll-30.md)
+- [Testkonzept](docs/testing/testkonzept.md), [Testbericht](docs/testing/testbericht.md) und weitere Reviewprotokolle im [Testing-Verzeichnis](docs/testing/README.md)
+- [Release Notes v0.9](docs/release-notes-v0.9.md) und [Reviewprotokoll #39](docs/testing/reviewprotokoll-39.md)
 
 ## Projektphasen
 
@@ -124,7 +126,7 @@ Die Anmeldung (REQ-01) ist seit #26 umgesetzt. Die E-Mail-Adresse wird ohne Leer
 | v0.1 | Anforderungen | 03.12.2026 | veröffentlicht |
 | v0.2 | Architektur | 06.12.2026 | veröffentlicht |
 | v0.3 | Detailentwurf | 09.12.2026 | veröffentlicht |
-| v0.9 | Implementierung und Tests | 15.12.2026 | in Arbeit |
+| v0.9 | Implementierung und Tests | 15.12.2026 | vorbereitet (#39), Veröffentlichung nach dem Merge |
 | v1.0 | Abschluss | 17.12.2026 | geplant |
 
 Die Zieltermine sind die ursprünglichen Planwerte; die Veröffentlichungen sind im [CHANGELOG](CHANGELOG.md) und als GitHub-Releases dokumentiert.
@@ -140,4 +142,5 @@ Offizielle Abgabe: 18.12.2026, 23:59 Uhr. Bei privatem Repository muss der Lehre
 - Überarbeitung mit Claude Code (Opus) am 06.12.2026 für #27: Technik, Projektstand, Startanleitung und Dokumentationslinks.
 - Überarbeitung mit Claude Code (Opus) am 07.12.2026 für #28: Technik, Projektstand, Startanleitung und Dokumentationslinks.
 - Überarbeitung mit Claude Code (Opus) am 07.12.2026 für #29: Technik, Projektstand, Startanleitung und Dokumentationslinks; Ergänzung zu REQ-04.4 (vergangene Tage, `tzdata`) am selben Tag.
+- Überarbeitung mit Claude Code (Opus) am 11.12.2026 für #39: Projektstand, Beschreibung der automatischen Prüfungen, Releasetabelle und Dokumentationslinks.
 - Persönliche Prüfung der Überarbeitung durch den Projektverantwortlichen: **ausstehend**. Details: [KI-Protokoll](docs/ki-nutzung.md).

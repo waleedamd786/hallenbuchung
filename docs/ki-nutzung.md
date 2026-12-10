@@ -402,3 +402,14 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Vorlesungsunterlagen:** Den Bezug auf `06-2-blackbox-whitebox.pdf` (Folien 5–15, 29–33, 35–38, 40–51) hat ChatGPT anhand der Originalfolien hergestellt; Claude Code hat die Folien nicht gelesen und nur die Angaben des Projektverantwortlichen übernommen.
 - **Messwerte:** Keine Tests erneut ausgeführt; alle Zahlen stammen aus den Protokollen zu #34 bis #37.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
+
+**Release v0.9 vorbereiten (#39, 11.12.2026):**
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 11.12.2026 | `docs/release-notes-v0.9.md`, `reviewprotokoll-39.md`, CHANGELOG (Abschnitt v0.9), README (Projektstand, CI-Beschreibung, Releasetabelle, Links), Testing-README, diese Datei | Claude Code (Opus): Prüfung der Release-Bereitschaft aus vorhandenen Nachweisen, Release Notes, Einordnung offener Befunde, Veröffentlichungsschritte | Release v0.9 vorbereiten; Ergebnisse als historisch kennzeichnen; Blocker und Einschränkungen trennen; kein Tag und kein GitHub-Release | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise:**
+- **Issue-Text:** Der Text von Issue #39 war nicht abrufbar; Grundlage war der Arbeitsauftrag (R39-01). Den CI-Status konnte Claude Code nicht einsehen (R38-01).
+- **Messwerte:** Keine Tests, Mutationstests oder Browserläufe erneut ausgeführt; der Anwendungscode ist seit `46d2ec4` unverändert.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
