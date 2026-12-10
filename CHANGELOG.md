@@ -49,6 +49,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Abschluss der Reviewbefunde zu #36: Abgleich mit der Aufgabenstellung „Akzeptanzkriterien aller Must-Anforderungen überprüfen“ (R36-05); Bewertung der erweiterten Ruff-Befunde der Browser-Skripte mit Zuverlässigkeitskorrekturen (R36-02); Browserläufe danach erneut 93/93 (#36).
 - Abschließende Messung der Testabdeckung: 361/361 Tests bestanden, Anweisungen 485/485 und Zweige 66/66 = 100 % ohne Ausschlüsse; NFR-05 getrennt nur mit Unit-Tests 10/10 Zweige im BuchungService; Reviewprotokoll `docs/testing/reviewprotokoll-37.md` (#37).
 - Automatische Prüfung von NFR-05 in GitHub Actions: eigener Schritt mit Unit-Test-Messung des BuchungService und Prüfskript `tests/qualitaet/pruefe_nfr05.py` (Zweigüberdeckung mindestens 80 %, Fehlschlag bei Unterschreitung oder ungültigen Messdaten); Folienabgleich im Reviewprotokoll #37 (#37).
+- Testkonzept `docs/testing/testkonzept.md` (R34-07) und Testbericht `docs/testing/testbericht.md` mit Ergebnissen, Testabdeckung, Erfüllung von REQ-01 bis REQ-05, 21 AK und NFR-01 bis NFR-06, Grenzen der Qualitätssicherung (R37-04), Befunden und Qualitätsurteil; Reviewprotokoll `docs/testing/reviewprotokoll-38.md` (#38).
 
 ### Geändert
 
