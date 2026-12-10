@@ -354,6 +354,7 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
 | 10.12.2026 | `tests/integration/test_sqlite_repository.py` (TC-205, TC-206), `tests/integration/test_anmeldung_routen.py` (TC-207, TC-208) | Claude Code (Opus): Bestandsaufnahme der Integrationstests, Mutationsprobe I01 bis I21 und I37 bis I39, Ergänzung fachlich begründeter Tests | Integrationstests auf Vollständigkeit prüfen; nur begründete Lücken schließen; nach der Anweisung „Beschleunigung und Abschluss“ höchstens drei zusätzliche, gezielte Mutationen | Menschliche Prüfung ausstehend |
+| 10.12.2026 | `tests/integration/test_sqlite_repository.py` (TC-209), `reviewprotokoll-35.md`, Testfälle 3.14 | Claude Code (Opus): Abschlusskorrektur R35-05 und Eintrag der Reviewentscheidungen des Projektverantwortlichen | Integrationstest für die zugesicherte zeitliche Reihenfolge ergänzen; keine weiteren Mutationstests | Menschliche Prüfung ausstehend |
 | 10.12.2026 | `reviewprotokoll-35.md`, Testfälle 3.14, Traceability, READMEs, CHANGELOG, diese Datei | Claude Code (Opus): KI-Review der Integrationstests und Dokumentation | Begrenzte Mutationsprüfung nachvollziehbar dokumentieren; #36 bis #39 nicht vorwegnehmen | Menschliche Prüfung ausstehend |
 
 **Transparenzhinweise:**
