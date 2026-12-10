@@ -38,11 +38,13 @@ ergebnisse = []
 
 
 def protokoll(schritt, ok, beobachtet):
+    """Gib einen Prüfschritt mit Urteil aus und merke das Ergebnis."""
     ergebnisse.append((schritt, ok))
     print(f"Schritt {schritt}: {'OK' if ok else 'ABWEICHUNG'} | {beobachtet}")
 
 
 def seite(cdp):
+    """Lies Treffer, Suchfeld, Meldungen und Filter der Übersicht."""
     return cdp.js(
         "(() => { const f = document.querySelector('#plz');"
         " const nav = performance.getEntriesByType('navigation')[0];"
@@ -71,6 +73,7 @@ def seite(cdp):
 
 
 def ids_db(db, plz=None, stadt=None):
+    """Liefere die Hallen-IDs zu ``plz`` und ``stadt`` (SQL-Orakel)."""
     sql = "SELECT id FROM halle WHERE 1 = 1"
     werte = []
     if plz is not None:
@@ -92,6 +95,7 @@ def suche(cdp, plz, stadt=""):
 
 
 def main():
+    """Führe AT-07 mit eigener Datenbank aus und gib das Urteil aus."""
     ARBEIT.mkdir(parents=True, exist_ok=True)
     db = ARBEIT / "db" / "hallenbuchung.db"
     umgebung = dict(os.environ, PYTHONPATH=str(PROJEKT / "src"),

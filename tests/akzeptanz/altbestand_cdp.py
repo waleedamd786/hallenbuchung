@@ -42,11 +42,13 @@ ergebnisse = []
 
 
 def protokoll(name, ok, text):
+    """Gib einen Prüfschritt mit Urteil aus und merke das Ergebnis."""
     ergebnisse.append(ok)
     print(f"{name}: {'OK' if ok else 'ABWEICHUNG'} | {text}")
 
 
 def bereite_db_vor(db):
+    """Lege eine Datenbank mit Altbestand wie vor #75 an."""
     db.parent.mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(b.PROJEKT / "src"))
     from hallenbuchung.repositories.datenbank import initialisiere_datenbank
@@ -65,6 +67,7 @@ def bereite_db_vor(db):
 
 
 def sql(db, abfrage):
+    """Führe ``abfrage`` auf der Testdatenbank aus (Orakel)."""
     con = sqlite3.connect(db)
     try:
         return con.execute(abfrage).fetchall()
@@ -73,6 +76,7 @@ def sql(db, abfrage):
 
 
 def main():
+    """Führe den Lauf mit Altbestand aus und gib das Urteil aus."""
     b.ARBEIT.mkdir(parents=True, exist_ok=True)
     db = b.ARBEIT / f"db-{b.KENNUNG}" / "hallenbuchung.db"
     bereite_db_vor(db)

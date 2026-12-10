@@ -84,7 +84,7 @@ Originaltext laut GitHub-Screenshot, bestätigt vom Projektverantwortlichen am 1
 1. **Menschliche Ausführung:** Für keines der 21 Akzeptanzkriterien liegt eine menschliche Ausführung vor; alle AT-Ergebnisse stammen aus automatisierten Browserläufen von Claude Code.
 2. **AK-04.4:** Kein Akzeptanztest im Browser; nachgewiesen nur durch Integrationstests (TC-93, TC-94). Die Anleitung prüft eine Näherung (Nr. 21).
 3. **Szenariodatum:** AK-03.1, AK-03.2 und AK-04.5 bis AK-04.7 nennen den 10.12.2026. Die automatisierten Läufe setzen dieses Datum über `HEUTE`; die menschliche Ausführung verwendet das tatsächliche Datum („heute“, „gestern“, „morgen“). Das ist gleichwertig, aber nicht wörtlich dasselbe Szenario.
-4. **Priorisierung:** 04-1 vermerkt, dass die Prioritäten „zu validieren“ sind; das bleibt eine Aufgabe des Projektverantwortlichen und wird hier nicht geändert.
+4. **Priorisierung:** 04-1 vermerkt, dass die Prioritäten „zu validieren“ sind; das bleibt eine Aufgabe des Projektverantwortlichen und wird hier nicht geändert. Nach seiner Entscheidung vom 10.12.2026 wird die Priorisierung mit Issue #40 abschließend überprüft.
 
 Darüber hinaus gibt es keine Lücke: Jedes Akzeptanzkriterium aller Must-Anforderungen hat einen bestandenen automatisierten Nachweis, und alle bis auf AK-04.4 haben einen bestandenen automatisierten Akzeptanztest im Browser.
 
@@ -127,7 +127,7 @@ Die Skripte lagen bisher nur im temporären Arbeitsordner von Claude Code und w�
 |---|---|
 | Ruff, Projektkonfiguration (`ruff check .`, einschließlich `tests/akzeptanz/`) | 0 Meldungen (nach Behebung der 37 Meldungen in den übernommenen Skripten) |
 | Ruff, erweitert (`--select E,W,F,I,N,D,UP,B,SIM,ANN,RUF,PL`, Google-Konvention, 79/72 Zeichen) für `src` und `tests` ohne `tests/akzeptanz/` | 0 Meldungen |
-| Ruff, erweitert für `tests/akzeptanz/` | erster Lauf 487 Meldungen; nach den Korrekturen zu R36-02 noch 466 (Abschnitt 6a) |
+| Ruff, erweitert für `tests/akzeptanz/` | erster Lauf 487 Meldungen; nach den Korrekturen zu R36-02 466; nach dem Nachtrag der Docstrings 368 (Abschnitt 6a) |
 | Vollständiger pytest-Lauf (`pytest --cov=hallenbuchung --cov-branch`) | **361 passed**; 485/485 Anweisungen, 66/66 Zweige = 100 %; `buchung_service.py` 40/40 und 10/10 (NFR-05) |
 
 Keine Mutationstests und keine erneute Analyse der Unit- und Integrationstests (Auftrag).
@@ -148,7 +148,7 @@ Keine Mutationstests und keine erneute Analyse der Unit- und Integrationstests (
 | ID | Schwere | Ort | Befund | Bewertung / Korrektur | Status |
 |---|---|---|---|---|---|
 | R36-01 | Mittel | Browser-Skripte | Die automatisierten Akzeptanzläufe waren nur im temporären Arbeitsordner gespeichert und damit nicht dauerhaft wiederholbar | In `tests/akzeptanz/` übernommen (Abschnitt 3) | behoben |
-| R36-02 | Hinweis | `tests/akzeptanz/` | Die Skripte erfüllen den erweiterten Ruff-Regelsatz (487 Meldungen) und den Coding-Standard nur eingeschränkt (Hilfsfunktionen ohne Docstrings und Typangaben, kurze Variablennamen); die Projektkonfiguration meldet nichts | Gruppiert und bewertet (Abschnitt 6a): keine Programmierfehler, keine Sicherheitslücke; Zuverlässigkeitsrisiken (`assert`, Operatorvorrang) und einfache Stilbefunde behoben; 466 rein stilistische bzw. begründete Meldungen dokumentiert und akzeptiert | abgeschlossen (Entscheidung des Projektverantwortlichen vom 10.12.2026) |
+| R36-02 | Hinweis | `tests/akzeptanz/` | Die Skripte erfüllen den erweiterten Ruff-Regelsatz (487 Meldungen) und den Coding-Standard nur eingeschränkt (Hilfsfunktionen ohne Docstrings und Typangaben, kurze Variablennamen); die Projektkonfiguration meldet nichts | Gruppiert und bewertet (Abschnitt 6a): keine Programmierfehler, keine Sicherheitslücke; Zuverlässigkeitsrisiken (`assert`, Operatorvorrang) und einfache Stilbefunde behoben; Docstrings aller 98 öffentlichen Funktionen, Klassen und Methoden nachgetragen; 368 rein stilistische bzw. begründete Meldungen dokumentiert und akzeptiert | abgeschlossen (Entscheidung des Projektverantwortlichen vom 10.12.2026) |
 | R36-03 | Niedrig | AT-01 bis AT-07 | Die Vorgabetabellen enthalten historische Wortlaute (Sie-Ansprache, alter Hinweistext, „Tabelle“); die gültigen Wortlaute stehen in den Hinweisen zu #75 | Nicht geändert, um historische Prüfgrundlagen zu erhalten; die Anleitung verwendet die aktuellen Wortlaute | akzeptiert (Entscheidung des Projektverantwortlichen vom 10.12.2026) |
 | R36-04 | Hinweis | AK-04.4 | Gleichzeitigkeit ist von Hand nicht verlässlich herstellbar | Näherung in AT-04/7 und Anleitung Nr. 21; Nachweis TC-93, TC-94 | akzeptiert (Entscheidung des Projektverantwortlichen vom 10.12.2026) |
 | R36-05 | Hinweis | Dokumentation | Der Text von Issue #36 war zunächst nicht abrufbar | Originaltext am 10.12.2026 per Screenshot bestätigt; Abgleich mit allen Must-Anforderungen, AK, Testfall-IDs und NFR in Abschnitt 1a; Nachweislücken benannt | abgeschlossen |
@@ -169,21 +169,22 @@ Zusätzlich zum erweiterten Regelsatz wurde einmal gezielt mit den Sicherheits- 
 | Einfacher Stil | `E702` Semikolon (8), `RUF005` (1), `RUF002` Gedankenstrich in den neuen Modulköpfen (11) | trivial | **behoben** |
 | Fachlich gewollt | `RUF001`/`RUF003` Gedankenstrich in Zeichenketten (7) | Sollwerte aus der Oberfläche, z. B. „18:00–19:00“ und „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“ | akzeptiert |
 | Struktur der Skripte | `E402` (14), `PLC0415` (1) | Importe nach `sys.path.insert`, damit die Skripte ohne Paketinstallation laufen | akzeptiert |
-| Dokumentation | `D101`, `D102`, `D103`, `D107` (98) | Hilfsfunktionen und -klassen ohne eigenen Docstring. Jedes Modul hat den Modulkopf nach Kapitel 5 (Zweck, Autor, Datum, Bezug, KI); jede Prüfung meldet Schritt, Sollwert und Beobachtung im Ausgabeprotokoll | akzeptiert als begründete Ausnahme für ergänzende Prüfwerkzeuge (siehe unten) |
+| Dokumentation | `D101`, `D102`, `D103`, `D107` (98) | Öffentliche Funktionen, Klassen und Methoden ohne Docstring; CLAUDE.md und Kapitel 5 verlangen Docstrings für öffentliche Funktionen | **behoben (Nachtrag 10.12.2026):** 98 kurze Docstrings ergänzt (Zweck, bei `Cdp.rufe` auch die ausgelöste Ausnahme); private Hilfsfunktionen und bereits dokumentierte Funktionen unverändert |
 | Typangaben | `ANN001`, `ANN201`, `ANN202`, `ANN204`, `ANN003` (277) | Kapitel 5 fordert Typangaben an öffentlichen Schnittstellen der Anwendung; die Skripte haben keine Schnittstelle für anderen Code | akzeptiert |
 | Komplexität | `PLR2004` magische Werte (61), `PLR0915` lange Funktionen (8) | Sollwerte der Schritte (z. B. 30 Hallen, 3 Klicks, 1000 Buchungen) stehen bewusst sichtbar im Orakel; jede `main` folgt der Schrittfolge eines Akzeptanztests | akzeptiert |
 
-**Ergebnis:** 487 → 466 Meldungen; Projektkonfiguration 0 Meldungen. Die betroffenen Browserläufe AT-01 bis AT-08 und Altbestand wurden nach den Korrekturen erneut ausgeführt: 93/93 bestanden (Abschnitt 2).
+**Ergebnis:** 487 → 466 Meldungen, nach dem Nachtrag der Docstrings 368 (kein `D`-Befund mehr); Projektkonfiguration 0 Meldungen. Die betroffenen Browserläufe AT-01 bis AT-08 und Altbestand wurden nach den Korrekturen erneut ausgeführt: 93/93 bestanden (Abschnitt 2).
 
-**Begründete Ausnahme und Grenze:** CLAUDE.md und Kapitel 5 verlangen Docstrings für öffentliche Funktionen. Die Skripte sind ergänzende Prüfwerkzeuge außerhalb der Anwendung und der pytest-Suite; ihre fehlenden Funktions-Docstrings sind eine dokumentierte Abweichung. Der Projektverantwortliche hat am 10.12.2026 entschieden, rein stilistische Abweichungen für diese Werkzeuge zu akzeptieren, sofern sie den Professorenvorgaben nicht widersprechen. Ob die fehlenden Funktions-Docstrings dieser Bedingung genügen, beurteilt er abschließend selbst; Claude Code hat sie nicht ergänzt, weil das einer Überarbeitung von rund 100 Funktionen gleichkäme.
+**Nachtrag Docstrings (10.12.2026):** Auf Entscheidung des Projektverantwortlichen wurden die fehlenden Docstrings aller 98 öffentlichen Funktionen, Klassen und Methoden der Browser-Skripte ergänzt. Testlogik und Orakel sind unverändert: Ein Vergleich der Syntaxbäume ohne Docstrings mit dem vorherigen Commit `3a9c8f9` ergab für alle elf Dateien identischen ausführbaren Code; der Diff enthält nur 114 hinzugefügte Docstring-Zeilen. Deshalb wurden pytest und die Browserläufe nicht wiederholt. Ruff mit Projektkonfiguration meldet nichts; der erweiterte Regelsatz meldet noch 368 Befunde (Typangaben 277, magische Werte 61, Importstellung 15, lange Funktionen 8, gewollte Gedankenstriche 7), die mit den Begründungen der Tabelle oben akzeptiert sind und keiner verbindlichen Vorgabe widersprechen: Typangaben verlangt Kapitel 5 an öffentlichen Schnittstellen der Anwendung, nicht in eigenständigen Prüfskripten.
 
 ## 7. Offene Punkte
 
 1. Menschliche Ausführung aller Akzeptanztests nach der [Anleitung](anleitung-menschliche-akzeptanztests.md), einschließlich Smartphone, Tablet, Tastatur und persönlicher visueller Abnahme; nicht verfügbare Geräte kennzeichnen.
 2. Eintrag der Ergebnisse in [akzeptanztests.md](akzeptanztests.md) und in die Spalte „Menschliche Prüfung“ (Abschnitt 5).
-3. ~~Abgleich mit dem Text von Issue #36 (R36-05) und Entscheidung zu R36-02.~~ Erledigt am 10.12.2026 (Abschnitte 1a und 6a). Offen bleibt nur die Bestätigung, dass die fehlenden Funktions-Docstrings der Prüfwerkzeuge als Ausnahme genügen (Abschnitt 6a).
+3. ~~Abgleich mit dem Text von Issue #36 (R36-05) und Entscheidung zu R36-02.~~ Erledigt am 10.12.2026 (Abschnitte 1a und 6a, einschließlich Nachtrag der Docstrings).
 4. R34-07 (Vollständigkeit des Testkonzepts) bleibt bis #38 vorgemerkt.
-5. GitHub Actions nach dem Push prüfen.
+5. Die noch zu validierende MoSCoW-Priorisierung wird mit Issue #40 abschließend überprüft.
+6. GitHub Actions nach dem Push prüfen.
 
 ---
 

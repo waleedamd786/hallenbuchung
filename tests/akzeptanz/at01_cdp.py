@@ -41,12 +41,15 @@ ergebnisse = []
 
 
 def protokoll(schritt, erwartet, ok, beobachtet):
+    """Gib einen Prüfschritt mit Urteil aus und merke das Ergebnis."""
     ergebnisse.append((schritt, ok, beobachtet))
     print(f"Schritt {schritt}: {'OK' if ok else 'ABWEICHUNG'} | {beobachtet}")
 
 
 class WebSocket:
+    """Minimaler WebSocket-Client für das DevTools-Protokoll."""
     def __init__(self, url):
+        """Verbinde mit ``url`` und prüfe den Handshake (Status 101)."""
         host_port, pfad = url[len("ws://"):].split("/", 1)
         host, port = host_port.split(":")
         self.s = socket.create_connection((host, int(port)), timeout=20)
@@ -66,6 +69,7 @@ class WebSocket:
                 f"WebSocket-Handshake fehlgeschlagen: {antwort!r}")
 
     def senden(self, text):
+        """Sende ``text`` als maskierten WebSocket-Textrahmen."""
         daten = text.encode()
         kopf = bytearray([0x81])
         n = len(daten)
@@ -92,6 +96,7 @@ class WebSocket:
         return puffer
 
     def empfangen(self):
+        """Empfange die nächste vollständige Nachricht als Text."""
         nutzdaten = b""
         while True:
             b1, b2 = self._lesen(2)
@@ -106,10 +111,17 @@ class WebSocket:
 
 
 class Cdp:
+    """Aufrufe und Ereignisse des Chrome-DevTools-Protokolls (CDP)."""
     def __init__(self, ws):
+        """Merke Verbindung, Aufrufnummer und gepufferte Ereignisse."""
         self.ws, self.nr, self.ereignisse = ws, 0, []
 
     def rufe(self, methode, **params):
+        """Rufe die CDP-Methode ``methode`` auf; liefere das Ergebnis.
+
+        Zwischendurch eintreffende Ereignisse werden gepuffert; eine
+        Fehlerantwort löst ``RuntimeError`` aus.
+        """
         self.nr += 1
         self.ws.senden(json.dumps(
             {"id": self.nr, "method": methode, "params": params}))
@@ -122,6 +134,7 @@ class Cdp:
             self.ereignisse.append(m)
 
     def warte_auf(self, name, timeout=15):
+        """Warte bis zu ``timeout`` s auf das CDP-Ereignis ``name``."""
         ende = time.time() + timeout
         while time.time() < ende:
             for i, m in enumerate(self.ereignisse):
@@ -132,11 +145,13 @@ class Cdp:
         raise TimeoutError(name)
 
     def js(self, ausdruck):
+        """Werte ``ausdruck`` im Browser aus und liefere den Wert."""
         r = self.rufe("Runtime.evaluate", expression=ausdruck,
                       returnByValue=True)
         return r["result"].get("value")
 
     def lade(self, aktion):
+        """Führe ``aktion`` aus und warte, bis die Seite geladen ist."""
         self.ereignisse.clear()
         aktion()
         self.warte_auf("Page.loadEventFired")
@@ -144,6 +159,7 @@ class Cdp:
 
 
 def warte_auf_http(url, timeout=30):
+    """Warte, bis ``url`` per HTTP antwortet (Serverstart)."""
     ende = time.time() + timeout
     while time.time() < ende:
         try:
@@ -154,12 +170,14 @@ def warte_auf_http(url, timeout=30):
 
 
 def tippen(cdp, selektor, text):
+    """Leere das Feld ``selektor`` und gib ``text`` per Tastatur ein."""
     cdp.js(f"(e=>{{e.value='';e.focus();}})"
            f"(document.querySelector('{selektor}'))")
     cdp.rufe("Input.insertText", text=text)
 
 
 def anmelden(cdp, email, passwort):
+    """Melde ``email`` über das geöffnete Anmeldeformular an."""
     tippen(cdp, "#email", email)
     tippen(cdp, "#passwort", passwort)
     cdp.lade(lambda: cdp.js(
@@ -168,6 +186,7 @@ def anmelden(cdp, email, passwort):
 
 
 def zustand(cdp):
+    """Liefere URL, Text, Meldung und Anmeldestatus der Seite."""
     return cdp.js(
         "({url: location.href, text: document.body.innerText,"
         " alert: (document.querySelector('[role=alert]')||{}).innerText"
@@ -179,6 +198,7 @@ def zustand(cdp):
 
 
 def main():
+    """Führe AT-01 mit eigener Datenbank aus und gib das Urteil aus."""
     ARBEIT.mkdir(parents=True, exist_ok=True)
     db = ARBEIT / "db" / "hallenbuchung.db"
     umgebung = dict(os.environ, PYTHONPATH=str(PROJEKT / "src"),

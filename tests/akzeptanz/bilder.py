@@ -38,11 +38,13 @@ GERAETE = {"desktop": (1440, 900, False), "tablet": (768, 1024, True),
 
 
 def viewport(cdp, breite, hoehe, mobil):
+    """Emuliere eine Bildschirmgröße; ``mobil`` für Touch-Geräte."""
     cdp.rufe("Emulation.setDeviceMetricsOverride", width=breite,
              height=hoehe, deviceScaleFactor=1, mobile=mobil)
 
 
 def foto(cdp, name, ganz=True):
+    """Speichere ein Bildschirmfoto; bei ``ganz`` die ganze Seite."""
     BILDER.mkdir(parents=True, exist_ok=True)
     params = {"format": "png"}
     if ganz:
@@ -72,6 +74,7 @@ def abschnitte(cdp, name, anzahl=3, hoehe=844):
 
 
 def ueberlauf(cdp):
+    """Miss waagerechten Überlauf und nenne zu breite Elemente."""
     return cdp.js(
         "({scroll: document.documentElement.scrollWidth, inner: innerWidth,"
         " breit: [...document.querySelectorAll('body *')].filter(e => "
@@ -80,6 +83,7 @@ def ueberlauf(cdp):
 
 
 def main():
+    """Fotografiere die Seiten in allen Breiten und prüfe Überlauf."""
     ARBEIT.mkdir(parents=True, exist_ok=True)
     db = ARBEIT / f"db-{KENNUNG}" / "hallenbuchung.db"
     umgebung = dict(os.environ, PYTHONPATH=str(PROJEKT / "src"),

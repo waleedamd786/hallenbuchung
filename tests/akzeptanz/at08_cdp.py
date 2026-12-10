@@ -52,6 +52,7 @@ hinweise = {}
 
 
 def protokoll(schritt, ok, beobachtet):
+    """Gib einen Prüfschritt mit Urteil aus und merke das Ergebnis."""
     ergebnisse.append((schritt, ok))
     print(f"Schritt {schritt}: {'OK' if ok else 'ABWEICHUNG'} | {beobachtet}")
 
@@ -101,6 +102,7 @@ def zustand(cdp):
 
 
 def zeitfenster(cdp):
+    """Lies je Zeitfenster Status, Text, Symbol, Farbe und Buchen."""
     return cdp.js(
         "[...document.querySelectorAll('#zeitfenster li[data-status]')]"
         ".map(l => ({nr: l.dataset.nummer, status: l.dataset.status,"
@@ -111,11 +113,13 @@ def zeitfenster(cdp):
 
 
 def db_ids(db, sql, werte=()):
+    """Liefere die erste Spalte der SQL-Abfrage ``sql`` (Orakel)."""
     with sqlite3.connect(db) as conn:
         return [r[0] for r in conn.execute(sql, werte)]
 
 
 def buchungen(db, nutzer):
+    """Liefere die Buchungen von ``nutzer`` aus der Testdatenbank."""
     with sqlite3.connect(db) as conn:
         return conn.execute(
             "SELECT id, halle_id, datum, zeitfenster_nummer FROM buchung "
@@ -123,11 +127,13 @@ def buchungen(db, nutzer):
 
 
 def viewport(cdp, breite, hoehe, mobil):
+    """Emuliere eine Bildschirmgröße; ``mobil`` für Touch-Geräte."""
     cdp.rufe("Emulation.setDeviceMetricsOverride", width=breite,
              height=hoehe, deviceScaleFactor=1, mobile=mobil)
 
 
 def taste(cdp, key, code, vk, text=None):
+    """Drücke und löse die Taste ``key`` als Tastaturereignis."""
     params = {"type": "keyDown", "key": key, "code": code,
               "windowsVirtualKeyCode": vk}
     if text:
@@ -138,6 +144,7 @@ def taste(cdp, key, code, vk, text=None):
 
 
 def fokus(cdp):
+    """Liefere das fokussierte Element und seinen Fokusrahmen."""
     return cdp.js(
         "(() => { const e = document.activeElement;"
         " const s = getComputedStyle(e);"
@@ -148,6 +155,7 @@ def fokus(cdp):
 
 
 def main():
+    """Führe AT-08 mit eigener Datenbank aus und gib das Urteil aus."""
     ARBEIT.mkdir(parents=True, exist_ok=True)
     db = ARBEIT / "db" / "hallenbuchung.db"
     umgebung = dict(os.environ, PYTHONPATH=str(PROJEKT / "src"),

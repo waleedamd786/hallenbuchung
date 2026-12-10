@@ -40,11 +40,13 @@ ergebnisse = []
 
 
 def protokoll(schritt, ok, beobachtet):
+    """Gib einen Prüfschritt mit Urteil aus und merke das Ergebnis."""
     ergebnisse.append((schritt, ok))
     print(f"Schritt {schritt}: {'OK' if ok else 'ABWEICHUNG'} | {beobachtet}")
 
 
 def tabelle(cdp):
+    """Lies Hallenkarten, Links, Städte, Hinweis und Seitenbreite."""
     return cdp.js(
         "({url: location.pathname + location.search,"
         " zeilen: [...document.querySelectorAll('#hallen > li')]"
@@ -62,6 +64,7 @@ def tabelle(cdp):
 
 
 def hallen_db(db, stadt=None):
+    """Liefere die Hallen der Testdatenbank, optional aus ``stadt``."""
     with sqlite3.connect(db) as conn:
         sql = "SELECT id, name, stadt, plz, adresse FROM halle"
         if stadt:
@@ -77,6 +80,7 @@ def filtere(cdp, stadt):
 
 
 def main():
+    """Führe AT-06 mit eigener Datenbank aus und gib das Urteil aus."""
     ARBEIT.mkdir(parents=True, exist_ok=True)
     db = ARBEIT / "db" / "hallenbuchung.db"
     umgebung = dict(os.environ, PYTHONPATH=str(PROJEKT / "src"),

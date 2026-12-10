@@ -37,6 +37,7 @@ ergebnisse = []
 
 
 def protokoll(schritt, ok, beobachtet):
+    """Gib einen Prüfschritt mit Urteil aus und merke das Ergebnis."""
     ergebnisse.append((schritt, ok))
     print(f"Schritt {schritt}: {'OK' if ok else 'ABWEICHUNG'} | {beobachtet}")
 
@@ -99,10 +100,12 @@ def klicke_mit_dialog(cdp, selektor, annehmen):
 
 
 def gehe(cdp, pfad):
+    """Öffne ``pfad`` in der Anwendung und warte auf das Laden."""
     cdp.lade(lambda: cdp.rufe("Page.navigate", url=BASIS + pfad))
 
 
 def bild(cdp, name):
+    """Speichere ein Bildschirmfoto der ganzen Seite als PNG."""
     BILDER.mkdir(parents=True, exist_ok=True)
     daten = cdp.rufe("Page.captureScreenshot", format="png",
                      captureBeyondViewport=True)["data"]
@@ -110,6 +113,7 @@ def bild(cdp, name):
 
 
 def uebersicht(cdp):
+    """Lies Buchungskarten, Leerzustand und Meldungen der Übersicht."""
     return cdp.js(
         "({url: location.pathname + location.search,"
         " zeilen: [...document.querySelectorAll('#buchungen > li')]"
@@ -123,6 +127,7 @@ def uebersicht(cdp):
 
 
 def main():
+    """Führe AT-05 mit eigener Datenbank aus und gib das Urteil aus."""
     ARBEIT.mkdir(parents=True, exist_ok=True)
     db = ARBEIT / "db" / "hallenbuchung.db"
     umgebung = dict(os.environ, PYTHONPATH=str(PROJEKT / "src"),
