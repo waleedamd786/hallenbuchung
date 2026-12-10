@@ -7,7 +7,7 @@ Dieser Ordner dokumentiert die Qualitätssicherung der Web-Anwendung HallenBuchu
 
 | Datei | Inhalt | Status |
 |---|---|---|
-| [`testfaelle.md`](testfaelle.md) | Automatisierte Testfälle mit ID, Anforderungsbezug, Vorbedingung, Orakel, tatsächlichem Ergebnis und Urteil; Überdeckung | vorhanden (fortgeschrieben bis #73, 07.12.2026) |
+| [`testfaelle.md`](testfaelle.md) | Automatisierte Testfälle mit ID, Anforderungsbezug, Vorbedingung, Orakel, tatsächlichem Ergebnis und Urteil; Überdeckung | vorhanden (fortgeschrieben bis #38, 10.12.2026) |
 | [`review-checkliste.md`](review-checkliste.md) | Checkliste der statischen QS | vorhanden |
 | [`reviewprotokoll-25-31.md`](reviewprotokoll-25-31.md) | KI-unterstütztes Review zu #25/#31/#35 mit Befund-IDs, Korrekturen und offenen Punkten | vorhanden; menschliche Prüfung ausstehend |
 | [`reviewprotokoll-26.md`](reviewprotokoll-26.md) | KI-unterstütztes Review zu #26 (Anmeldung) mit Befunden R26-xx und Checkliste A–J | vorhanden; menschliche Prüfung ausstehend |
@@ -24,7 +24,9 @@ Dieser Ordner dokumentiert die Qualitätssicherung der Web-Anwendung HallenBuchu
 | [`reviewprotokoll-37.md`](reviewprotokoll-37.md) | Abschließende Messung der Testabdeckung zu #37: Messumgebung und Befehle, Anweisungs- und Zweigüberdeckung je Modul, getrennte NFR-05-Messung, Messumfang und Ausschlüsse, Bewertung, Befunde R37-xx | vorhanden; menschliche Prüfung ausstehend |
 | [`anleitung-menschliche-akzeptanztests.md`](anleitung-menschliche-akzeptanztests.md) | Zusammenhängende Schritt-für-Schritt-Anleitung für die menschliche Ausführung von AT-01 bis AT-08 und Altbestand (40 Schritte, Geräte, Tastatur, Barrierearmut, Dokumentation) | vorhanden; Ausführung durch den Projektverantwortlichen offen |
 | [`akzeptanztests.md`](akzeptanztests.md) | Akzeptanztestfälle mit Bezug zu Anforderungen und Akzeptanzkriterien sowie erwarteten und tatsächlichen Ergebnissen | AT-01 (REQ-01) und AT-02 (REQ-02): automatisierte Browserläufe je 8/8; AT-03 (REQ-03): 10/10; AT-04 (REQ-04 einschließlich REQ-04.4, NFR-02: 3 Klicks): 13/13; AT-05 (REQ-05): 12/12, nach den Abschlusskorrekturen 13/13 mit Rückfrage; AT-06 (reale Hallenstandorte, #71): 8/8; AT-07 (Postleitzahlsuche, #73): 10/10; AT-08 (Webdesign, #75): 18/18; Abschlussläufe nach dem Entfernen der Demo-Hallen (09.12.2026) AT-01 bis AT-08 ohne Abweichung, AT-02 und AT-03 mit angepassten Orakeln; Läufe nach den letzten Abschlusskorrekturen (R75-09, R75-11) AT-01 bis AT-08 ohne Abweichung, dazu ein Browserlauf mit Altbestand; Läufe zu #36 (10.12.2026) mit den Skripten aus `tests/akzeptanz/`: 88/88 und Altbestand 5/5; menschliche Ausführung jeweils offen |
-| `testbericht.md` | Testvorgehen, Ergebnisse der Teststufen, Testabdeckung, bekannte Fehler und abschließendes Urteil | geplant |
+| [`testkonzept.md`](testkonzept.md) | Testkonzept: Ziele, Umfang, Teststufen, Strategie, Umgebung, Testdaten, Testfallableitung, Orakel, Eintritts- und Austrittskriterien, Befundbehandlung, Verantwortlichkeiten, CI, menschliche Prüfungen, Grenzen; geplant und durchgeführt getrennt (#38, R34-07) | vorhanden; menschliche Prüfung ausstehend |
+| [`testbericht.md`](testbericht.md) | Testbericht: Prüfgegenstand, Verfahren, Umgebung, Ergebnisse, Testabdeckung, Erfüllung von REQ, AK und NFR, statische QS, menschliche Akzeptanzprüfung, Grenzen, Befunde, Qualitätsurteil (#38) | vorhanden; menschliche Prüfung ausstehend |
+| [`reviewprotokoll-38.md`](reviewprotokoll-38.md) | KI-unterstütztes Review zu #38: R34-07, R37-04, Konsistenz- und Verweisprüfung, Befunde R38-xx | vorhanden; menschliche Prüfung ausstehend |
 
 Die automatisierten Unit- und Integrationstests werden im Ordner `tests/` abgelegt. Für die automatisierten Tests sind pytest und für die Messung der Testabdeckung pytest-cov vorgesehen.
 

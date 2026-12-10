@@ -37,7 +37,7 @@ Ein grüner Linter ersetzt kein Review; die inhaltliche Prüfung steht in Abschn
 | R26-02 | Niedrig | Zwei Docstrings mit 73 bzw. 74 Zeichen (W505): `routes.py` (`start`), Testattrappe `finde_nach_email` | Gekürzt | behoben |
 | R26-03 | Niedrig | Testhilfen `_anmelden` und `_session` ohne vollständige Rückgabetypen (Checkliste C4) | `TestResponse` bzw. `dict[str, Any]` ergänzt | behoben |
 | R26-04 | Hinweis | Dummy-Hashprüfung gleicht die Antwortzeiten nur an, sie garantiert keine Gleichheit. Informative Messung (Median aus 5, `AnmeldungService` mit echter SQLite-Datenbank): falsches Passwort 0,399 s, unbekannte E-Mail 0,392 s, leere E-Mail 0,378 s, korrekt 0,378 s. Die einmalige Erzeugung des Dummy-Hashes beim ersten Bedarf dauerte 0,395 s und macht nur die erste Anfrage mit unbekannter E-Mail nach einem Neustart langsamer | Bewusst so umgesetzt (Plan §3); kein automatisierter Zeittest, da unzuverlässig. TC-47 weist die Ausführung der Dummy-Prüfung nach | dokumentiert |
-| R26-05 | Hinweis | Flask-WTF lässt CSRF-Token standardmäßig nach 3600 s ablaufen. Ein länger offenes Formular führt zur englischsprachigen Standardseite „400 Bad Request“ | Nicht im freigegebenen Umfang; Vorschlag für später: eigene, verständliche Fehlerseite für `CSRFError` | offen (Vorschlag) |
+| R26-05 | Hinweis | Flask-WTF lässt CSRF-Token standardmäßig nach 3600 s ablaufen. Ein länger offenes Formular führt zur englischsprachigen Standardseite „400 Bad Request“ | Nicht im freigegebenen Umfang; Vorschlag für später: eigene, verständliche Fehlerseite für `CSRFError` | offen (Vorschlag); **Nachtrag 10.12.2026 (#38): keine Sicherheitslücke, nur Darstellung; Entscheidung für #44 vorgemerkt**, siehe Nachtrag am Ende |
 | R26-06 | Hinweis | Die Flask-Session ist ein signiertes Cookie im Browser. Abmelden leert die Session dieses Browsers; eine zuvor kopierte Cookie-Kopie bliebe bis zu einem Schlüsselwechsel gültig | Für die lokale Demonstrationsumgebung des MVP angemessen; keine serverseitige Session eingeführt (keine neue Abhängigkeit) | dokumentiert |
 | R26-07 | Hinweis | Standardpfad der Datenbank ist `app.instance_path`, also `src/instance/hallenbuchung.db` (Flask legt den Instanzordner neben das Paket). Der Plan nannte vereinfacht `instance/hallenbuchung.db` | Ordner ist durch das Muster `instance/` in `.gitignore` ausgeschlossen; im README dokumentiert; über `HALLENBUCHUNG_DATENBANK` änderbar | dokumentiert |
 | R26-08 | Hinweis | Ohne SECRET_KEY bricht `flask run` mit Traceback ab; die letzte Zeile enthält die verständliche Meldung (Flask-CLI-Probe) | Entspricht Entscheidung 5 (kontrollierter Abbruch); AT-01 Schritt 8 prüft die Meldung | dokumentiert |
@@ -119,9 +119,27 @@ Ergebnis der KI-, werkzeug- und skriptgestützten Bewertung: Alle betroffenen Pu
 1. Menschliche Quellcodeprüfung durch den Projektverantwortlichen; Spalte „Menschliche Prüfung“ ausfüllen.
 2. Persönliche Ausführung von Ruff und pytest auf diesem Stand.
 3. Menschliche Ausführung von AT-01 im Browser ([akzeptanztests.md](akzeptanztests.md)); der automatisierte Browserlauf (8/8) ersetzt sie nicht.
-4. R26-05: verständliche Fehlerseite bei abgelaufenem CSRF-Token (Vorschlag, nicht beauftragt).
+4. R26-05: verständliche Fehlerseite bei abgelaufenem CSRF-Token (Vorschlag, nicht beauftragt). Bewertet am 10.12.2026 (#38): Darstellungsfrage, Entscheidung mit #44.
 5. GitHub-Actions-Lauf nach dem Push (Installation von Flask-WTF und WTForms aus `requirements.txt`).
 6. AK-01.1 „Buchungsfunktionen aufrufen“ mit #29.
+
+
+## Nachtrag 10.12.2026 (Issue #38): Bewertung von R26-05
+
+Die Bewertung stammt von Claude Code (Opus) im Auftrag des Projektverantwortlichen; eine menschliche Prüfung steht aus. Es wurden keine Tests ausgeführt und kein Code geändert.
+
+**Funktionale Sicherheit: kein Befund.**
+- `CSRFProtect` prüft zentral jede `POST`-Anfrage (`create_app`): Anmelden, Abmelden, Buchen, Stornieren.
+- Ein fehlendes oder ungültiges Token lehnt Flask-WTF mit Status 400 ab, bevor die Route läuft. Es ändert sich kein Zustand; TC-54 weist das für fehlende Token nach.
+- Ein abgelaufenes Token ist ein ungültiges Token und wird ebenso abgelehnt. Im Repository ist keine abweichende Gültigkeitsdauer konfiguriert (keine `WTF_CSRF_*`-Einstellung), es gilt also der Flask-WTF-Standard. Den Ablauf selbst prüft kein eigener Test; das Verhalten beruht auf Flask-WTF.
+- Eine Sicherheitslücke besteht nicht: Der Ablauf erschwert Angriffe zusätzlich, statt sie zu erleichtern.
+
+**Benutzerfreundliche Fehlerdarstellung: verbesserungsfähig.**
+- Die Anwendung hat eigene Fehlerseiten nur für 404 und 500 (`routes.py`). Bei einem abgelehnten Token erscheint deshalb die englischsprachige Standardseite „400 Bad Request“ ohne Navigation und ohne Hinweis, die Seite neu zu laden.
+- Das betrifft nur Nutzer, die ein Formular länger als die Gültigkeitsdauer offen lassen.
+- Abhilfe wäre eine eigene, deutsche Fehlerseite für `CSRFError`.
+
+**Status:** offen als Darstellungsfrage; die abschließende Entscheidung ist für #44 vorgemerkt.
 
 ---
 

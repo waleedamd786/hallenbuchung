@@ -64,7 +64,7 @@ Während der Überarbeitung meldete Ruff im neuen Testcode SIM117, RUF007, RUF00
 | S-18 | Hinweis | Namen und Typen konsistent | – | konform |
 | S-19 | Hinweis | Identische Konstruktoren | Bewusst keine Basisklasse (Entwurfstreue, Vorgabe des Projektverantwortlichen) | keine Änderung |
 | S-20 | Niedrig | `**dict(row)` koppelt implizit | Explizite Hilfsfunktionen `_nutzer`, `_halle` | behoben |
-| S-21 | Hinweis | Keine Basisausnahme | Erst bei #29/#30 bewerten | offen (#29/#30) |
+| S-21 | Hinweis | Keine Basisausnahme | Erst bei #29/#30 bewerten | offen (#29/#30); **Nachtrag 10.12.2026 (#38): akzeptierte Designentscheidung**, siehe Abschnitt 6 |
 | S-22 | **Hoch** | Demo-Hashes nicht verifizierbar | Bestätigt (keine dokumentierten Passwörter, 26 Kandidaten ohne Treffer). Neue Werkzeug-Hashes für fiktive Passwörter, README, TC-36/TC-37 | behoben |
 | S-23 | Niedrig | Keine Wiederholung bei Sperre | Bewusste Entscheidung, im Kommentar an `SPERR_WARTEZEIT_SEKUNDEN` begründet | dokumentiert |
 | S-24 | Niedrig | Ungültige Kalendertage speicherbar | `CHECK (… AND date(datum) IS datum)`; TC-27/TC-28 | behoben |
@@ -89,7 +89,7 @@ Auf eine Schemamigration wurde verzichtet: Bestehende lokale Datenbanken erhalte
 | D-05 | Mittel | Uhrzeiten nicht geprüft | TC-32 | behoben |
 | D-06 | Mittel | Fehlende Äquivalenzklassen/Grenzwerte | TC-24, TC-26, TC-27/28, TC-30, TC-35, TC-39, TC-42 | behoben; Groß-/Kleinschreibung beim Stadtfilter mangels Spezifikation nicht getestet |
 | D-07 | Niedrig | Sammeltest | Aufgeteilt in TC-29 bis TC-38 | behoben |
-| D-08 | Hinweis | AK-04.4 nur auf Repository-Ebene | TC-23 nennt die Ebene ausdrücklich | offen (#29) |
+| D-08 | Hinweis | AK-04.4 nur auf Repository-Ebene | TC-23 nennt die Ebene ausdrücklich | offen (#29); **Nachtrag 10.12.2026 (#38): erledigt durch TC-93 und TC-94 (#29)**, siehe Abschnitt 6 |
 | D-09 | Mittel | NFR-06 und Hash-Prüfung fehlten | TC-44, TC-36/TC-37 | behoben |
 | D-10 | Hinweis | Magische Zahlen in Tests | Benannte Orakel-Konstanten | behoben |
 | **D-11** | Niedrig | *(ChatGPT-Review)* TC-35 „stunde-24“ (`24:00`/`24:30`) enthielt zwei ungültige Uhrzeiten; auch „ohne-fuehrende-null“ (`7:00`/`8:00`) verletzte mehrere Regeln | TC-35 neu geschnitten. Jeder der 6 Fälle verletzt genau eine Eigenschaft: Reihenfolge (Dauer null, Ende vor Beginn), Format (Trennzeichen im Beginn, einstellige Minute im Ende), Wertebereich (Minute 60 im Beginn, Stunde 24 im Ende). Per Skript gegen die Teilregeln des Schemas nachgeprüft | behoben |
@@ -161,9 +161,32 @@ Ergebnis der KI-, werkzeug- und skriptgestützten Bewertung: 36 von 36 Punkten e
 
 1. Menschliche Quellcodeprüfung durch den Projektverantwortlichen und Ausfüllen der Spalte „Menschliche Prüfung“ (36 Punkte); formale Inspektion, falls vorgesehen. Die persönliche Ausführung des Endstands ist am 06.12.2026 erfolgt (55/55, siehe Abschnitt 3).
 2. ~~S-17 `__init__.py` / `create_app()` mit #26.~~ Mit #26 behoben, siehe [reviewprotokoll-26.md](reviewprotokoll-26.md).
-3. S-21 Basisausnahme bei #29/#30 bewerten.
-4. D-08 / AK-04.4, TC-01–10, TC-22, NFR-01/02/05 mit Services und Routen.
+3. ~~S-21 Basisausnahme bei #29/#30 bewerten.~~ Nachträglich am 10.12.2026 (#38) bewertet: akzeptierte Designentscheidung (Abschnitt 6).
+4. ~~D-08 / AK-04.4, TC-01–10, TC-22, NFR-01/02/05 mit Services und Routen.~~ Erledigt mit #29/#30 (TC-01 bis TC-10, TC-22, TC-93, TC-94; NFR-01, NFR-02 und NFR-05 im [Testbericht](testbericht.md), Abschnitt 6.3); Nachtrag in Abschnitt 6.
 5. GitHub-Actions-Lauf nach dem Push; lokal ist nur die Konfiguration geprüft.
+
+## 6. Nachtrag 10.12.2026 (Issue #38): Bewertung von D-08 und S-21
+
+Die Statusangaben oben bleiben als historischer Stand erhalten. Die Bewertung stammt von Claude Code (Opus) im Auftrag des Projektverantwortlichen zu #38; eine menschliche Prüfung steht aus.
+
+**D-08 – erledigt.**
+- Ursprünglich wies TC-23 die Gleichzeitigkeit (AK-04.4) nur auf Repository-Ebene nach, also zwei Threads mit eigenen Verbindungen direkt am Repository. Offen war der Nachweis über Service und Route.
+- Beide Ebenen sind seit #29 geprüft ([testfaelle.md](testfaelle.md), Abschnitt 3.4):
+  - **TC-94 (Service-Ebene):** zwei `BuchungService`-Instanzen mit echten SQLite-Repositorys. Eine Barrier nach der Vorprüfung sorgt dafür, dass beide „frei“ sehen. In 30 Wiederholungen gab es je genau einen Erfolg, genau einen `ZeitfensterBelegtError` und genau einen Datensatz.
+  - **TC-93 (Route und Gesamtsystem):** zwei Flask-Testclients (demo1, demo2) senden gleichzeitig `POST` an die Buchungsroute. In 30 Wiederholungen gab es je genau eine Bestätigung, genau einen Hinweis „belegt“, keinen Serverfehler und genau einen Datensatz.
+- Damit ist AK-04.4 auf allen drei Ebenen (Repository, Service, Route) automatisiert nachgewiesen. Im Browser ist die Gleichzeitigkeit nicht verlässlich nachstellbar (R36-04); das betrifft nicht den Gegenstand von D-08.
+
+**S-21 – akzeptierte Designentscheidung.**
+- Geprüft wurde, ob eine gemeinsame Basisausnahme verbindlich vorgeschrieben ist:
+  - **Coding-Standard:** keine Vorgabe zu Ausnahmehierarchien.
+  - **Architektur und ADR-01 bis ADR-03:** keine Vorgabe.
+  - **Detailentwurf §2.1:** nennt nur die einzelnen fachlichen Ausnahmen (`ZeitfensterBelegtError`, `UngueltigeAuswahlError`, `VergangenerTagError` als deren Unterklasse); `UngueltigePostleitzahlError` und `BuchungNichtVerfuegbarError` kamen mit #73 bzw. #30 hinzu.
+  - **Anforderungen:** keine Vorgabe.
+- **Kein fachlicher Nachteil:**
+  - Die Routen fangen jede Ausnahme gezielt und übersetzen sie in einen eigenen Hinweis oder Statuscode. Ein gemeinsames Abfangen ist nicht vorgesehen, weil jede Ausnahme eine andere Meldung braucht.
+  - Technische Fehler (`sqlite3.Error`) bleiben bewusst getrennt und führen zur allgemeinen Fehlerseite.
+  - Die einzige fachlich sinnvolle Hierarchie (`VergangenerTagError` als Unterklasse von `UngueltigeAuswahlError`) besteht bereits.
+- Eine Basisausnahme wäre ein Refactoring ohne fachlichen Grund. Ein Vorbild ist der vergleichbare Befund S-19 (bewusst keine Basisklasse). Der Befund ist **akzeptiert**.
 
 ---
 

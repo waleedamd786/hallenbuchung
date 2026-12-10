@@ -389,3 +389,16 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Vorlesungsunterlagen:** Die Folien zu Kapitel 6 lagen Claude Code nicht vor; die Erstbewertung stützt sich auf `CLAUDE.md`, QS-05 und allgemeine Definitionen. Den Abgleich mit `06-2-blackbox-whitebox.pdf` hat ChatGPT anhand der Originalfolien erstellt; Claude Code hat ihn nur nach der Übermittlung durch den Projektverantwortlichen nachgetragen (R37-02).
 - **Messwerte:** Alle Werte stammen aus den tatsächlich ausgeführten Läufen; keine Mutationstests, keine neuen Tests, keine Wiederholung der Browser-Akzeptanztests.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
+
+**Testbericht erstellen und Testkonzept überprüfen (#38, 10.12.2026):**
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 10.12.2026 | `testkonzept.md`, `testbericht.md`, `reviewprotokoll-38.md`, Hinweis in `testfaelle.md` Abschnitt 6, Testing-README, Traceability, CHANGELOG, diese Datei | Claude Code (Opus): Prüfung des Testvorgehens (R34-07), Testkonzept und Testbericht aus den vorhandenen Nachweisen, Konsistenz- und Verweisprüfung | Testkonzept vervollständigen, geplant und durchgeführt trennen; Testbericht nur mit nachgewiesenen Ergebnissen; keine Fehlerfreiheit versprechen; keine Prüfungen erfinden | Menschliche Prüfung ausstehend |
+| 10.12.2026 | Nachträge in `reviewprotokoll-25-31.md` (D-08, S-21) und `reviewprotokoll-26.md` (R26-05), `testbericht.md`, `reviewprotokoll-38.md`, Traceability, diese Datei | Claude Code (Opus): Bewertung offener Befunde und Konsistenzkorrekturen des Testberichts | D-08 und S-21 gegen Tests, Coding-Standard, Architektur und Entwurf bewerten; R26-05 nach Sicherheit und Darstellung trennen; historische Ergebnisse erhalten | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise:**
+- **Issue-Text:** Der Text von Issue #38 war nicht abrufbar; Grundlage war der Arbeitsauftrag (R38-02). Den CI-Status konnte Claude Code nicht einsehen (R38-01).
+- **Vorlesungsunterlagen:** Den Bezug auf `06-2-blackbox-whitebox.pdf` (Folien 5–15, 29–33, 35–38, 40–51) hat ChatGPT anhand der Originalfolien hergestellt; Claude Code hat die Folien nicht gelesen und nur die Angaben des Projektverantwortlichen übernommen.
+- **Messwerte:** Keine Tests erneut ausgeführt; alle Zahlen stammen aus den Protokollen zu #34 bis #37.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
