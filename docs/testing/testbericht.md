@@ -9,8 +9,9 @@
   - Funktionen: Anmeldung mit Testkonten, Hallenübersicht mit Stadt- und Postleitzahlfilter, fünf Zeitfenster je Tag aus den Startdaten, Buchen ohne Doppelbuchung, eigene Buchungen anzeigen und stornieren.
   - Daten: 30 reale Hallen; Verfügbarkeiten und Buchungen sind simuliert.
 - **Geprüfter Softwarestand:** `main` mit Commit `04af0cd` (Merge von #37).
-  - Anwendungscode und Unit- bzw. Integrationstests sind seit `46d2ec4` (Merge von #35) unverändert (`git diff` leer für `src/`, `tests/unit/` und `tests/integration/`).
-  - Die Messungen auf `46d2ec4` (Browserläufe, #36) und `1698681` (Überdeckung, #37) gelten daher für diesen Stand.
+  - Anwendungscode (`src/`) und Unit- bzw. Integrationstests (`tests/unit/`, `tests/integration/`) sind seit `46d2ec4` (Merge von #35) unverändert; `git diff` ist dafür leer.
+  - Seitdem **ergänzt** wurden nur Prüfwerkzeuge, die pytest nicht sammelt: die Browser-Testskripte unter `tests/akzeptanz/` (#36) sowie die NFR-05-Prüfmechanik `tests/qualitaet/pruefe_nfr05.py` mit dem zugehörigen CI-Schritt (#37).
+  - Die Ergebnisse stammen deshalb aus verschiedenen Ständen mit demselben Anwendungscode (Zuordnung in Abschnitt 4). Sie gelten für `04af0cd`.
 
 ## 2. Teststrategie und Testverfahren
 
@@ -38,18 +39,24 @@
 
 ## 4. Testergebnisse
 
-Die Zahlen gehören zu verschiedenen Prüfarten und werden bewusst **nicht** addiert.
+Die Zahlen gehören zu drei getrennten Prüfarten und werden bewusst **nicht** addiert:
+
+- **pytest-Tests:** automatisierte Unit- und Integrationstests, 361 Ausführungen.
+- **Browserprüfschritte:** Schritte der Akzeptanzläufe im Browser, 93 automatisiert, dazu die menschliche Prüfung.
+- **CI-Prüfmechanik:** 16 Prüffälle des Skripts `pruefe_nfr05.py`. Sie prüfen das Prüfwerkzeug selbst, nicht die Anwendung.
+
+Die Spalte „Datum, Stand“ nennt den Softwarestand der jeweiligen Messung.
 
 | Prüfart | Ergebnis | Datum, Stand | Nachweis |
 |---|---|---|---|
 | Unit-Tests (`tests/unit/`) | **110 / 110 bestanden** | 10.12.2026, `1698681` | [Reviewprotokoll #37](reviewprotokoll-37.md), Abschnitt 2; [#34](reviewprotokoll-34.md) |
 | Integrationstests (`tests/integration/`) | **251 / 251 bestanden** | 10.12.2026, `1698681` | Reviewprotokoll #37; [#35](reviewprotokoll-35.md) |
 | pytest gesamt | **361 / 361 bestanden**, 0 fehlgeschlagen | 10.12.2026, `1698681` | Reviewprotokoll #37 |
-| Automatisierte Browserprüfschritte AT-01 bis AT-08 | **88 / 88 bestanden** | 10.12.2026, `46d2ec4`; zweimal ausgeführt | [akzeptanztests.md](akzeptanztests.md), „Läufe zu Issue #36“; [Reviewprotokoll #36](reviewprotokoll-36.md) |
+| Automatisierte Browserprüfschritte AT-01 bis AT-08 | **88 / 88 bestanden** | 10.12.2026; Anwendungscode `46d2ec4`, Skripte aus Branch `akzeptanztests-36`; zweimal ausgeführt (vor und nach R36-02) | [akzeptanztests.md](akzeptanztests.md), „Läufe zu Issue #36“; [Reviewprotokoll #36](reviewprotokoll-36.md) |
 | Automatisierte Altbestandsprüfung (R75-09) | **5 / 5 bestanden** | wie oben | wie oben |
 | Automatisierte Browserprüfschritte insgesamt | **93 / 93 bestanden** | wie oben | wie oben |
 | Menschliche Akzeptanzprüfung | **19 von 21 AK** menschlich bestanden, davon AK-04.3 und AK-04.5 nur auf Oberflächenebene; keine Abweichung | 10.12.2026 | Abschnitt 8; Reviewprotokoll #36, Abschnitt 1a |
-| Prüfung der NFR-05-CI-Mechanik | **16 / 16 Prüffälle wie erwartet** (gültige, unzureichende, fehlende und ungültige Messdaten) | 10.12.2026 | Reviewprotokoll #37, Abschnitt 9.2 |
+| Prüfung der NFR-05-CI-Mechanik | **16 / 16 Prüffälle wie erwartet** (gültige, unzureichende, fehlende und ungültige Messdaten) | 10.12.2026; Branch `testabdeckung-37`, committet mit `4533ca9`; Anwendungscode wie `46d2ec4` | Reviewprotokoll #37, Abschnitt 9.2 |
 | Ruff, Projektkonfiguration | **0 Meldungen** | 10.12.2026 | Reviewprotokoll #37 |
 
 **CI-Status:** Claude Code kann GitHub Actions nicht einsehen (privates Repository, kein `gh`, die API liefert 404). Dass die Läufe zu #37 einschließlich des neuen NFR-05-Schritts erfolgreich waren, ist deshalb hier nicht selbst geprüft. Der Projektverantwortliche bestätigt es auf der Actions-Seite (R38-01).
@@ -126,12 +133,23 @@ Alle 21 AK haben einen bestandenen automatisierten Nachweis. 19 davon sind zusä
 
 | ID | Prüfverfahren | Testnachweis | Tatsächliches Ergebnis | Status | Dokumentation |
 |---|---|---|---|---|---|
-| NFR-01 Anzeige ≤ 1 s | Zeitmessung im Testclient und im Browser | TC-85 (1.000 Buchungen), TC-145, TC-171; AT-03 | Jede Messung ≤ 1 s, in jedem Lauf zugesichert. Dokumentierte Werte: TC-85 Median 2,78 ms, Maximum 2,99 ms (07.12.2026); Browser mit 1.000 Buchungen Median 12,4 ms, Maximum 14,9 ms (#36) | erfüllt unter den dokumentierten Bedingungen (lokal, ein Nutzer) | [testfaelle.md](testfaelle.md) 3.3; Reviewprotokoll #36 |
+| NFR-01 Anzeige ≤ 1 s | Zeitmessung im Testclient und im Browser | TC-85 (1.000 Buchungen), TC-145, TC-171; AT-03 | Jede Messung ≤ 1 s; Zeitfensteransicht mit 1.000 Buchungen: Testclient Median 2,78 ms, Browser Median 12,4 ms (Bedingungen unter der Tabelle) | erfüllt unter den dokumentierten Bedingungen (lokal, ein Nutzer, höchstens 1.000 Buchungen); keine Last mit mehreren Nutzern geprüft | [testfaelle.md](testfaelle.md) 3.3; Reviewprotokoll #36 |
 | NFR-02 ≤ 3 Klicks | Klickzählung im Browser; Zählweise ab der Übersicht nach der Anmeldung („Zeitfenster anzeigen“, Datumslink, „Buchen“) | AT-04/4, AT-08/10 | automatisiert 3 Klicks; menschlich höchstens 3 Klicks bestätigt, Klickzahl nicht berichtet | erfüllt | [akzeptanztests.md](akzeptanztests.md) |
 | NFR-03 nur Hashes | Integration, Unit | TC-36, TC-37, TC-53, TC-204 | Kein Klartext gespeichert; Prüfung nur über `check_password_hash`; Dummy-Hash mit gleichem Aufwand | erfüllt | 3.1, 3.13 |
 | NFR-04 genau eine Buchung bei Gleichzeitigkeit | Nebenläufige Integrationstests | TC-23, TC-93, TC-94 (je 30 Wiederholungen), TC-122 (Stornieren) | Je Wiederholung genau ein Erfolg, keine Doppelbuchung, kein Serverfehler | erfüllt (automatisiert; menschlich nicht nachstellbar) | 3.4, 3.6 |
 | NFR-05 ≥ 80 % Zweige im BuchungService | Unit-Tests allein, getrennte Messung; CI-Prüfung | 110 Unit-Tests; `pruefe_nfr05.py` | 10 / 10 = 100 % | erfüllt | Abschnitt 5; Reviewprotokoll #37 |
 | NFR-06 andere Zeitfenster ohne Codeänderung | Integration mit abweichenden Startdaten (vier Zeitfenster à 90 Minuten) | TC-44, TC-84, TC-95, TC-124; TC-03, TC-04 | Anzeige, Buchen und Stornieren mit den neuen Zeiten ohne Änderung an Klassen oder Methoden | erfüllt | 3.3, 3.4, 3.6 |
+
+**Messbedingungen zu NFR-01:** Gemessen wurde lokal unter Windows 10 mit einem Nutzer und isolierter SQLite-Datenbank.
+
+- **Zeitfensteransicht** (Gegenstand von NFR-01):
+  - **TC-85:** Testclient, Datenbank mit genau 1.000 Buchungen, 20 Messungen nach einem Aufwärmabruf. Median 2,78 ms, Maximum 2,99 ms (Lauf vom 07.12.2026, #28).
+  - **AT-03:** Headless Chrome, 1.000 Buchungen, Zeit bis `loadEventEnd`, 30 reale Hallen. Median 12,4 ms, Maximum 14,9 ms (Lauf zu #36, Anwendungscode `46d2ec4`).
+- **Ergänzend die Übersicht:**
+  - **TC-145:** ungefiltert, damals 33 Hallen einschließlich der Demo-Hallen. Median 0,96 ms, Maximum 1,19 ms.
+  - **TC-171:** gefiltert nach Heide und 25746. Median 1,12 ms, Maximum 1,44 ms.
+- Die Grenze von 1 s sichern die Tests in jedem Lauf zu, auch im Lauf zu #37 auf `1698681`; dort wurden keine Einzelwerte aufgezeichnet.
+- Eine Last mit mehreren gleichzeitigen Nutzern und ein entfernter Server wurden nicht geprüft.
 
 ## 7. Statische Qualitätssicherung
 
@@ -200,7 +218,7 @@ Alle 21 AK haben einen bestandenen automatisierten Nachweis. 19 davon sind zusä
 | R30-03 | HTTP 500 bei zu großen Pfad-IDs (vorbestehend aus #28/#29) | Serverfehler statt 404 | **behoben** (#30) | TC-125 bis TC-128 | – |
 | R35-05 | Zeitliche Reihenfolge der Zeitfenster nicht zugesichert | mögliche falsche Anzeige | **behoben** (#35) | TC-209 | – |
 | R37-03 | NFR-05 nicht automatisch in CI geprüft | unbemerkter Rückgang möglich | **behoben** (#37) | `pruefe_nfr05.py`, 16/16 Prüffälle | – |
-| R26-05 | CSRF-Token läuft nach 3600 s ab; dann englische Seite „400 Bad Request“ | Nutzerfreundlichkeit bei lange offenem Formular | **offen (Vorschlag)** | außerhalb des freigegebenen Umfangs | Entscheidung des Projektverantwortlichen |
+| R26-05 | Abgelaufenes oder fehlendes CSRF-Token führt zur englischen Standardseite „400 Bad Request“ | **keine Sicherheitslücke**: Die Anfrage wird abgelehnt, ohne Zustandsänderung (TC-54); nur die Fehlerdarstellung ist wenig benutzerfreundlich | **offen (Darstellung)** | eigene deutsche Fehlerseite wäre möglich; Bewertung im [Reviewprotokoll #26](reviewprotokoll-26.md), Nachtrag | #44 (Entscheidung) |
 | R30-14 / R75-07 | Rückfrage vor dem Stornieren nur mit JavaScript (Inline-Handler) | ohne JavaScript keine Rückfrage; Server prüft unabhängig | **akzeptierte Einschränkung** | Schutz nur vor Fehlklicks | – |
 | R73-05, R75-10, U01 | Einzelne Mutationen ohne beobachtbare Wirkung bzw. nur indirekt erkannt | keine fachliche Lücke festgestellt | **akzeptiert** | doppelte Absicherung bzw. Ergebnis für Nutzer gleich | – |
 | R36-03 | Historische Wortlaute in AT-01 bis AT-07 | Leser müssen die Hinweise zu #75 beachten | **akzeptiert** | historische Prüfgrundlagen erhalten | – |
@@ -209,7 +227,8 @@ Alle 21 AK haben einen bestandenen automatisierten Nachweis. 19 davon sind zusä
 | R34-07 | Kein eigenes Testkonzept-Dokument | Vorgehen verstreut | **erledigt** (#38) | [Testkonzept](testkonzept.md) | – |
 | R37-04 | Grenzen der Testabdeckung im Testbericht darstellen | Aussagekraft der 100 % | **erledigt** (#38) | Abschnitt 9 | – |
 | R37-01 | Originaltext von Issue #37 nicht abrufbar | Abgleich der AK von #37 offen | **offen** | Bestätigung durch den Projektverantwortlichen | – |
-| R38-04 (S-21) | Keine gemeinsame Basisausnahme in `fehler.py`; Status im Reviewprotokoll #25/#31 nie nachgeführt | keine bekannte fachliche Auswirkung | **offen** | Entscheidung, ob akzeptiert | – |
+| S-21 (R38-04) | Keine gemeinsame Basisausnahme in `fehler.py` | keine: Routen fangen jede Ausnahme gezielt; weder Coding-Standard noch Architektur, Entwurf oder Anforderungen verlangen eine Basisausnahme | **akzeptiert** (Designentscheidung) | Refactoring ohne fachlichen Grund; [Reviewprotokoll #25/#31](reviewprotokoll-25-31.md), Abschnitt 6 | – |
+| D-08 (R38-04) | AK-04.4 war ursprünglich nur auf Repository-Ebene nachgewiesen (TC-23) | – | **erledigt** | TC-94 (Service) und TC-93 (Route) mit je 30 gleichzeitigen Versuchen; Reviewprotokoll #25/#31, Abschnitt 6 | – |
 | R38-01 | CI-Status für Claude Code nicht einsehbar | erfolgreiche Läufe nicht selbst geprüft | **offen** | Bestätigung auf der Actions-Seite | – |
 | – | Menschliches Quellcode-Review und Sonderprüfungen (Abschnitt 8) | keine unabhängige menschliche Codeprüfung | **offen** | nicht durchgeführt | Entscheidung des Projektverantwortlichen |
 | – | MoSCoW-Priorisierung „zu validieren“ | Einordnung des Umfangs | **offen** | – | #40 |
@@ -229,7 +248,7 @@ Das ist ein begründetes Urteil auf Grundlage der vorhandenen Nachweise, **keine
 
 **Endgültige Projektabgabe:** Sie setzt mehr voraus als die technische Freigabe:
 - die Bestätigung erfolgreicher GitHub-Actions-Läufe (R38-01);
-- die Entscheidung zu den offenen Punkten R26-05 und R37-01 sowie zum fehlenden menschlichen Quellcode-Review;
+- die Entscheidung zur Darstellung bei R26-05 (#44), die Bestätigung von R37-01 und R38-02 sowie eine Entscheidung zum fehlenden menschlichen Quellcode-Review;
 - die MoSCoW-Validierung (#40) und das Release (#39);
 - die menschliche Prüfung dieses Berichts.
 

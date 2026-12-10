@@ -110,15 +110,37 @@ Ursprünglich: Templates, `schema.sql` und SQL-Texte erfasst Coverage.py nicht; 
 | R38-01 | Hinweis | GitHub Actions | Den Status der CI-Läufe (#37 und NFR-05-Schritt) kann Claude Code nicht einsehen | Bestätigung durch den Projektverantwortlichen; im Testbericht 4 und 11 benannt | offen |
 | R38-02 | Hinweis | Issue #38 | Der Originaltext von Issue #38 war nicht abrufbar | Kriterien aus dem Auftrag abgeleitet (Abschnitt 4); bitte bestätigen | offen |
 | R38-03 | Niedrig | [testfaelle.md](testfaelle.md), Abschnitt 6 | Mehrere Punkte unter „Offene Nachweise“ geben einen älteren Stand wieder (z. B. „Offen ist die menschliche Ausführung von AT-05“) | Historische Punkte nicht umgeschrieben; am Anfang von Abschnitt 6 ein Hinweis auf den Testbericht als aktuellen Stand ergänzt | behoben |
-| R38-04 | Hinweis | [reviewprotokoll-25-31.md](reviewprotokoll-25-31.md) | S-21 („Keine Basisausnahme“, „offen (#29/#30)“) und D-08 („AK-04.4 nur auf Repository-Ebene“, „offen (#29)“) tragen noch den alten Status. D-08 ist sachlich durch TC-93 und TC-94 (#29) überholt. S-21 wurde nicht erneut bewertet; `fehler.py` hat weiterhin keine gemeinsame Basisausnahme, ohne bekannte fachliche Auswirkung | Historisches Protokoll nicht geändert; Entscheidung des Projektverantwortlichen, ob S-21 akzeptiert wird | offen (Entscheidung) |
+| R38-04 | Hinweis | [reviewprotokoll-25-31.md](reviewprotokoll-25-31.md) | S-21 („Keine Basisausnahme“, „offen (#29/#30)“) und D-08 („AK-04.4 nur auf Repository-Ebene“, „offen (#29)“) tragen noch den alten Status. D-08 ist sachlich durch TC-93 und TC-94 (#29) überholt. S-21 wurde nicht erneut bewertet; `fehler.py` hat weiterhin keine gemeinsame Basisausnahme, ohne bekannte fachliche Auswirkung | Abschlusskorrektur (Abschnitt 8): D-08 erledigt (TC-93, TC-94); S-21 als Designentscheidung akzeptiert. Nachtrag im ursprünglichen Protokoll, Abschnitt 6; historische Status erhalten | erledigt |
 | R38-05 | Hinweis | Testkonzept | Nachträglich erstellt; die Eintritts- und Austrittskriterien sind rückblickend festgehalten | Transparent gekennzeichnet (Testkonzept, Abschnitt 9) | dokumentiert |
 
 ## 7. Offene Punkte
 
 1. CI-Status bestätigen (R38-01) und Originaltext von #38 bestätigen (R38-02); weiterhin R37-01.
-2. Entscheidung zu S-21 (R38-04) und zu R26-05.
+2. ~~Entscheidung zu S-21 (R38-04) und zu R26-05.~~ S-21 akzeptiert, D-08 erledigt; R26-05: keine Sicherheitslücke, Darstellung für #44 vorgemerkt (Abschnitt 8).
 3. Menschliche Prüfung von Testkonzept, Testbericht und diesem Protokoll; ein menschliches Quellcode-Review fand bisher nicht statt.
 4. MoSCoW-Validierung mit #40, Release mit #39.
+
+
+## 8. Abschlusskorrekturen (10.12.2026)
+
+| ID | Schwere | Ort | Befund | Bewertung / Maßnahme | Status |
+|---|---|---|---|---|---|
+| R38-06 | Hinweis | [reviewprotokoll-26.md](reviewprotokoll-26.md), R26-05 | Abgelaufenes CSRF-Token: englische Standardseite „400 Bad Request“ | **Sicherheit:** kein Befund; die Anfrage wird ohne Zustandsänderung abgelehnt (TC-54, zentrales `CSRFProtect`). **Darstellung:** verbesserungsfähig, keine eigene 400-Seite. Nachtrag im Reviewprotokoll #26 | Darstellung für #44 vorgemerkt |
+| R38-07 | Niedrig | [testbericht.md](testbericht.md) | Präzisierungen nötig: Seit `46d2ec4` sind Browser-Skripte und NFR-05-Prüfmechanik ergänzt worden; die Messbedingungen von NFR-01 (Datenbestand, Messart, Stand) fehlten teilweise; die Zuordnung der Ergebnisse zu Softwareständen war ungenau | Abschnitt 1 präzisiert; Abschnitt 4 trennt die drei Prüfarten ausdrücklich und nennt den Stand je Messung; NFR-01 in 6.3 mit Datenbestand, Messart und Stand je Messung; Befundtabelle in 10 um D-08, S-21 und R26-05 aktualisiert | behoben |
+
+**Konsistenzprüfung des Testberichts (Claude Code):**
+- **pytest-Tests, Browserprüfschritte und CI-Prüffälle:** getrennt ausgewiesen, keine Summe.
+- **Stände:**
+  - pytest und Überdeckung: `1698681`;
+  - Browserläufe: Anwendungscode `46d2ec4`;
+  - CI-Prüffälle: `testabdeckung-37` (`4533ca9`);
+  - menschliche Prüfung: `4ac7169`.
+
+  Der Anwendungscode ist in allen Ständen identisch.
+- **Menschliche Prüfung:** Kein nicht durchgeführter menschlicher Schritt ist als bestanden markiert (6.1 bis 6.3 und 8 gegen [akzeptanztests.md](akzeptanztests.md) und Reviewprotokoll #36, Abschnitt 1a, geprüft).
+- **Erledigte Befunde:** R34-07 und R37-04 bleiben erledigt.
+- **Offene Befunde:** R38-01 und R38-02 bleiben bis zur persönlichen Bestätigung offen.
+- **Verweise:** Die betroffenen Verweise in den sechs geänderten Dateien sind erneut automatisch geprüft: 311 Verweise einschließlich Überschriftenanker, 0 Fehler. Die Spaltenzahl aller Tabellen ist einheitlich.
 
 ---
 

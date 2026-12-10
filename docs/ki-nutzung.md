@@ -395,6 +395,7 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
 | 10.12.2026 | `testkonzept.md`, `testbericht.md`, `reviewprotokoll-38.md`, Hinweis in `testfaelle.md` Abschnitt 6, Testing-README, Traceability, CHANGELOG, diese Datei | Claude Code (Opus): Prüfung des Testvorgehens (R34-07), Testkonzept und Testbericht aus den vorhandenen Nachweisen, Konsistenz- und Verweisprüfung | Testkonzept vervollständigen, geplant und durchgeführt trennen; Testbericht nur mit nachgewiesenen Ergebnissen; keine Fehlerfreiheit versprechen; keine Prüfungen erfinden | Menschliche Prüfung ausstehend |
+| 10.12.2026 | Nachträge in `reviewprotokoll-25-31.md` (D-08, S-21) und `reviewprotokoll-26.md` (R26-05), `testbericht.md`, `reviewprotokoll-38.md`, Traceability, diese Datei | Claude Code (Opus): Bewertung offener Befunde und Konsistenzkorrekturen des Testberichts | D-08 und S-21 gegen Tests, Coding-Standard, Architektur und Entwurf bewerten; R26-05 nach Sicherheit und Darstellung trennen; historische Ergebnisse erhalten | Menschliche Prüfung ausstehend |
 
 **Transparenzhinweise:**
 - **Issue-Text:** Der Text von Issue #38 war nicht abrufbar; Grundlage war der Arbeitsauftrag (R38-02). Den CI-Status konnte Claude Code nicht einsehen (R38-01).
