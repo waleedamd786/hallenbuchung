@@ -4,7 +4,8 @@
 > - **Automatisierte Akzeptanzläufe (KI):** Claude Code (Opus) hat am 10.12.2026 AT-01 bis AT-08 und den Lauf mit Altbestand in Headless Chrome ausgeführt, jeweils mit eigener, neuer Datenbank. Das sind keine menschlichen Akzeptanztests.
 > - **KI-unterstütztes Review:** Abgleich der Akzeptanztestdokumentation mit Anforderungen, Akzeptanzkriterien und Use Cases; Review der übernommenen Browser-Skripte und der neuen Anleitung.
 > - **Werkzeugläufe:** Ruff (Projektkonfiguration und erweitert), ein vollständiger pytest-Lauf mit Anweisungs- und Zweigüberdeckung.
-> - **Noch ausstehend:** die menschliche Ausführung aller Akzeptanztests nach der [Anleitung](anleitung-menschliche-akzeptanztests.md) und die menschliche Prüfung dieses Protokolls. Die Spalte „Menschliche Prüfung“ in Abschnitt 5 füllt der Projektverantwortliche selbst aus.
+> - **Menschliche Akzeptanzprüfung (Projektverantwortlicher, 10.12.2026):** Teile von AT-01 bis AT-08 und der Altbestand wurden persönlich im Browser (Chrome) nach der [Anleitung](anleitung-menschliche-akzeptanztests.md) ausgeführt und teilweise mit Bildschirmfotos belegt; alle ausgeführten Schritte bestanden, keine Abweichung. Claude Code hat die Angaben nur übertragen. Einzelheiten: [akzeptanztests.md](akzeptanztests.md), Abschnitt „Menschliche Akzeptanzprüfung“.
+> - **Noch ausstehend:** die übrigen, nicht ausgeführten Einzelprüfungen (Abschnitt 1a, Spalte „Menschlich“), ein menschliches Quellcode-Review und die menschliche Prüfung dieses Protokolls. Die Spalte „Menschliche Prüfung“ in Abschnitt 5 füllt der Projektverantwortliche selbst aus.
 
 | Angabe | Inhalt |
 |---|---|
@@ -43,52 +44,65 @@ Originaltext laut GitHub-Screenshot, bestätigt vom Projektverantwortlichen am 1
 
 **Priorisierung:** Laut [04-1](../requirements/04-1-epics-user-stories.md), Abschnitt 4, sind REQ-01 bis REQ-05 **Must**; ihre Unteranforderungen (REQ-01.1 bis REQ-05.3, einschließlich REQ-02.3 bis REQ-02.5 aus #73 und REQ-04.4) übernehmen die Priorität. Should- und Could-Anforderungen gibt es nicht; REQ-06 bis REQ-08 sind Won't und werden nicht geprüft. Für NFR-01 bis NFR-06 legt [05](../requirements/05-nfr.md), Abschnitt 5, **keine** MoSCoW-Priorität fest; sie werden als Qualitätsanforderungen des MVP mit ihrem Nachweis aufgeführt, ohne sie einer Priorität zuzuordnen.
 
-**Legende:** „autom. AT“ = automatisierter Browserlauf von Claude Code am 10.12.2026 (bestanden); „TC“ = Unit- bzw. Integrationstests (alle bestanden im Lauf mit 361 Tests); „menschlich“ = Ausführung durch den Projektverantwortlichen nach der [Anleitung](anleitung-menschliche-akzeptanztests.md).
+**Legende:** „autom. AT“ = automatisierter Browserlauf von Claude Code am 10.12.2026 (bestanden); „TC“ = Unit- bzw. Integrationstests (alle bestanden im Lauf mit 361 Tests); „Menschlich“ = eigene Ausführung durch den Projektverantwortlichen am 10.12.2026 nach der [Anleitung](anleitung-menschliche-akzeptanztests.md); „bestanden“ nur für tatsächlich ausgeführte und berichtete Prüfungen, „teilweise“ bei nur teilweise geprüftem Erwartungsergebnis, „offen“ bei nicht ausgeführten Prüfungen. Abweichende Prüfdaten: Buchung 17:00–18:00 am 11.12.2026 statt 18:00–19:00.
 
 | Must-Anforderung | AK | Akzeptanztest (Schritte, autom. AT bestanden) | Unit- und Integrationstests | Anleitung Nr. | Menschlich |
 |---|---|---|---|---|---|
-| REQ-01 Anmeldung | AK-01.1 | AT-01/4–5; Zugriff auf Buchungsfunktionen AT-04/1–4 | TC-36, TC-45, TC-52; TC-22, TC-87 | 14–16 | offen |
-| | AK-01.2 | AT-01/2–3 | TC-37, TC-46, TC-53, TC-204 | 12–13 | offen |
-| REQ-02 Hallenübersicht, Stadtfilter | AK-02.1 | AT-02/2, AT-06/2, AT-08/2 | TC-29, TC-58, TC-62, TC-140 | 2 | offen |
-| | AK-02.2 | AT-02/3–6 | TC-30, TC-59, TC-64, TC-139, TC-168 | 3 | offen |
-| REQ-02.3 bis REQ-02.5 Postleitzahlsuche | AK-02.3 | AT-07/2 | TC-146, TC-149, TC-154, TC-158, TC-164, TC-165 | 4 | offen |
-| | AK-02.4 | AT-07/4 | TC-148, TC-151, TC-161 | 6 | offen |
-| | AK-02.5 | AT-07/3 | TC-150, TC-160 | 5 | offen |
+| REQ-01 Anmeldung | AK-01.1 | AT-01/4–5; Zugriff auf Buchungsfunktionen AT-04/1–4 | TC-36, TC-45, TC-52; TC-22, TC-87 | 14–16 | bestanden (Anmeldung, danach Buchen möglich; Schreibweise mit Großbuchstaben offen) |
+| | AK-01.2 | AT-01/2–3 | TC-37, TC-46, TC-53, TC-204 | 12–13 | teilweise (falsches Passwort abgelehnt; unbekannte E-Mail offen) |
+| REQ-02 Hallenübersicht, Stadtfilter | AK-02.1 | AT-02/2, AT-06/2, AT-08/2 | TC-29, TC-58, TC-62, TC-140 | 2 | bestanden (30 Hallen, sechs Städte) |
+| | AK-02.2 | AT-02/3–6 | TC-30, TC-59, TC-64, TC-139, TC-168 | 3 | bestanden (abgewandelt: Heide mit genau fünf Hallen; Flensburg und Kiel offen) |
+| REQ-02.3 bis REQ-02.5 Postleitzahlsuche | AK-02.3 | AT-07/2 | TC-146, TC-149, TC-154, TC-158, TC-164, TC-165 | 4 | bestanden (25746: genau fünf Hallen) |
+| | AK-02.4 | AT-07/4 | TC-148, TC-151, TC-161 | 6 | teilweise (nur „123“: verständliche Fehlermeldung) |
+| | AK-02.5 | AT-07/3 | TC-150, TC-160 | 5 | bestanden (99999: keine Treffer, verständlicher Hinweis) |
 | | AK-02.6 | AT-07/5–6 | TC-152, TC-155, TC-166, TC-167 | 7 | offen |
-| | AK-02.7 | AT-07/7, AT-02/7 | TC-169 | 8 | offen |
-| REQ-03 Zeitfenster | AK-03.1 | AT-03/4 | TC-32, TC-73 | 9 | offen |
-| | AK-03.2 | AT-03/6–7 | TC-70, TC-74 | 20 | offen |
-| REQ-04 Buchen | AK-04.1 | AT-04/4 | TC-01, TC-22, TC-142 | 16 | offen |
-| | AK-04.2 | AT-04/7 | TC-05, TC-86 | 21 | offen |
-| | AK-04.3 | AT-04/8–9 | TC-87, TC-89 | 9–10 | offen |
-| | AK-04.4 | **kein Browser-Akzeptanztest** (nicht verlässlich nachstellbar); Näherung AT-04/7 | **TC-93, TC-94** (je 30 parallele Versuche), TC-23 | 21 (Näherung) | offen (nur Näherung möglich) |
+| | AK-02.7 | AT-07/7, AT-02/7 | TC-169 | 8 | teilweise (Zurücksetzen nach Stadtfilter: alle 30 Hallen; nach PLZ-Suche offen) |
+| REQ-03 Zeitfenster | AK-03.1 | AT-03/4 | TC-32, TC-73 | 9 | bestanden (abgewandelt: 11.12.2026, fünf freie Zeitfenster in zeitlicher Reihenfolge) |
+| | AK-03.2 | AT-03/6–7 | TC-70, TC-74 | 20 | bestanden (gebuchtes Zeitfenster belegt, auch für das zweite Konto) |
+| REQ-04 Buchen | AK-04.1 | AT-04/4 | TC-01, TC-22, TC-142 | 16 | bestanden (abgewandelt: 17:00–18:00; Bestätigung, belegt) |
+| | AK-04.2 | AT-04/7 | TC-05, TC-86 | 21 | offen (nur beobachtet: belegtes Zeitfenster ohne Buchen-Button; Buchungsversuch des zweiten Kontos nicht geprüft) |
+| | AK-04.3 | AT-04/8–9 | TC-87, TC-89 | 9–10 | offen (Gastansicht nicht berichtet; manipulierte Anfrage nicht menschlich geprüft) |
+| | AK-04.4 | **kein Browser-Akzeptanztest** (nicht verlässlich nachstellbar); Näherung AT-04/7 | **TC-93, TC-94** (je 30 parallele Versuche), TC-23 | 21 (Näherung) | offen (echte gleichzeitige HTTP-Anfragen ausdrücklich nicht menschlich geprüft) |
 | REQ-04.4 vergangene Tage | AK-04.5 | AT-04/11 (Oberfläche) | TC-99 (Service), TC-103 (direkte Anfrage) | 19 | offen |
 | | AK-04.6 | AT-04/12 | TC-100, TC-104 | 18 | offen |
-| | AK-04.7 | AT-04/13 | TC-100, TC-104 | 16 | offen |
-| REQ-05 eigene Buchungen | AK-05.1 | AT-05/4–5 | TC-39, TC-106, TC-110, TC-111 | 22–23 | offen |
-| | AK-05.2 | AT-05/6b–8 | TC-09, TC-40, TC-114, TC-115, TC-143 | 26 | offen |
-| | AK-05.3 | AT-05/9–10 | TC-10, TC-41, TC-116 | 24 | offen |
+| | AK-04.7 | AT-04/13 | TC-100, TC-104 | 16 | bestanden (abgewandelt: am 10.12.2026 für den 11.12.2026, 17:00–18:00 gebucht) |
+| REQ-05 eigene Buchungen | AK-05.1 | AT-05/4–5 | TC-39, TC-106, TC-110, TC-111 | 22–23 | bestanden (eigene Buchung mit Halle, Datum, Uhrzeit; das zweite Konto sieht sie nicht) |
+| | AK-05.2 | AT-05/6b–8 | TC-09, TC-40, TC-114, TC-115, TC-143 | 26 | bestanden (Rückfrage, „Abbrechen“, Stornierung mit Bestätigung; Zeitfenster wieder frei und buchbar) |
+| | AK-05.3 | AT-05/9–10 | TC-10, TC-41, TC-116 | 24 | offen (manipulierte Anfrage ausdrücklich nicht menschlich geprüft) |
 
 **Nichtfunktionale Anforderungen (ohne MoSCoW-Priorität):**
 
 | NFR | Automatisierter Nachweis | Akzeptanztest | Menschlich |
 |---|---|---|---|
-| NFR-01 Anzeige ≤ 1 s | TC-85, TC-145, TC-171 | AT-03 (Browsermessung: Median 12,4 ms) | subjektive Beobachtung offen |
-| NFR-02 ≤ 3 Klicks | – (Klickzählung nur im Browser) | AT-04/4 und AT-08/10: 3 Klicks | eigene Klickzählung offen (Anleitung Nr. 16) |
+| NFR-01 Anzeige ≤ 1 s | TC-85, TC-145, TC-171 | AT-03 (Browsermessung: Median 12,4 ms) | subjektive Beobachtung nicht berichtet (offen) |
+| NFR-02 ≤ 3 Klicks | – (Klickzählung nur im Browser) | AT-04/4 und AT-08/10: 3 Klicks | eigene Klickzählung nicht durchgeführt (offen, Anleitung Nr. 16) |
 | NFR-03 nur Passwort-Hashes | TC-36, TC-37, TC-53, TC-204 | AT-01 (indirekt) | – |
 | NFR-04 Gleichzeitigkeit | TC-23, TC-93, TC-94, TC-122 | nicht nachstellbar (R36-04) | – |
 | NFR-05 ≥ 80 % Zweige BuchungService | 10/10 Zweige = 100 % | – | – |
 | NFR-06 andere Startdaten | TC-44, TC-84, TC-95, TC-124 | – | – |
 
 **Nachweislücken, ausdrücklich benannt:**
-1. **Menschliche Ausführung:** Für keines der 21 Akzeptanzkriterien liegt eine menschliche Ausführung vor; alle AT-Ergebnisse stammen aus automatisierten Browserläufen von Claude Code.
+1. **Menschliche Ausführung:** Seit dem 10.12.2026 liegt sie für einen Teil der Akzeptanzkriterien vor:
+   - **bestanden:** AK-01.1, AK-02.1, AK-02.2, AK-02.3, AK-02.5, AK-03.1, AK-03.2, AK-04.1, AK-04.7, AK-05.1 und AK-05.2;
+   - **teilweise:** AK-01.2, AK-02.4 und AK-02.7;
+   - **offen:** AK-02.6, AK-04.2 bis AK-04.6 und AK-05.3.
+
+   Ausdrücklich nicht menschlich geprüft sind:
+   - echte gleichzeitige HTTP-Anfragen;
+   - manipulierte HTTP-Anfragen;
+   - echtes Smartphone oder Tablet;
+   - Screenreader sowie die gesonderte Tastatur- und Zoomprüfung;
+   - Start ohne SECRET_KEY;
+   - menschliches Quellcode-Review.
+
+   Für diese Teile gibt es nur die automatisierten Nachweise.
 2. **AK-04.4:** Kein Akzeptanztest im Browser; nachgewiesen nur durch Integrationstests (TC-93, TC-94). Die Anleitung prüft eine Näherung (Nr. 21).
 3. **Szenariodatum:** AK-03.1, AK-03.2 und AK-04.5 bis AK-04.7 nennen den 10.12.2026. Die automatisierten Läufe setzen dieses Datum über `HEUTE`; die menschliche Ausführung verwendet das tatsächliche Datum („heute“, „gestern“, „morgen“). Das ist gleichwertig, aber nicht wörtlich dasselbe Szenario.
 4. **Priorisierung:** 04-1 vermerkt, dass die Prioritäten „zu validieren“ sind; das bleibt eine Aufgabe des Projektverantwortlichen und wird hier nicht geändert. Nach seiner Entscheidung vom 10.12.2026 wird die Priorisierung mit Issue #40 abschließend überprüft.
 
 Darüber hinaus gibt es keine Lücke: Jedes Akzeptanzkriterium aller Must-Anforderungen hat einen bestandenen automatisierten Nachweis, und alle bis auf AK-04.4 haben einen bestandenen automatisierten Akzeptanztest im Browser.
 
-**Ergebnis:** Die Aufgabenstellung von #36 ist für die automatisierten Nachweise erfüllt (KI-Bewertung); R36-05 ist abgeschlossen. Die menschliche Überprüfung der Akzeptanzkriterien steht aus.
+**Ergebnis:** Die Aufgabenstellung von #36 ist für die automatisierten Nachweise erfüllt (KI-Bewertung); R36-05 ist abgeschlossen. Am 10.12.2026 hat der Projektverantwortliche die Akzeptanzkriterien teilweise selbst überprüft; alle ausgeführten Prüfungen bestanden, ohne Abweichung. Die in der Spalte „Menschlich“ als offen markierten Prüfungen stehen weiter aus.
 
 ## 2. Automatisierte Läufe (Claude Code, 10.12.2026)
 
@@ -141,7 +155,7 @@ Keine Mutationstests und keine erneute Analyse der Unit- und Integrationstests (
 | Isolation | Eigene Datenbank und eigenes Chrome-Profil je Lauf; Port 5000 unberührt | Skripte, Lauf | ausstehend |
 | Nachvollziehbarkeit | Commit, Browser, Datum, Ergebnisse je Schritt dokumentiert; Skripte im Repository | akzeptanztests.md | ausstehend |
 | Anleitung | Zusammenhängender Ablauf mit 40 Schritten, Bezügen, Erwartungen, Spalten für Beobachtung und Urteil; nicht verfügbare Geräte kennzeichenbar | Anleitung | ausstehend |
-| Keine vorgetäuschten Prüfungen | Alle menschlichen Spalten „offen“ | akzeptanztests.md, Anleitung | ausstehend |
+| Keine vorgetäuschten Prüfungen | Menschliche Spalten enthalten nur die vom Projektverantwortlichen berichteten Ergebnisse vom 10.12.2026; nicht ausgeführte Schritte bleiben „offen“, ausdrücklich nicht geprüfte Teile sind als solche gekennzeichnet | akzeptanztests.md, Anleitung, Abschnitt 1a | ausstehend |
 
 ## 6. Befunde
 
@@ -179,8 +193,10 @@ Zusätzlich zum erweiterten Regelsatz wurde einmal gezielt mit den Sicherheits- 
 
 ## 7. Offene Punkte
 
-1. Menschliche Ausführung aller Akzeptanztests nach der [Anleitung](anleitung-menschliche-akzeptanztests.md), einschließlich Smartphone, Tablet, Tastatur und persönlicher visueller Abnahme; nicht verfügbare Geräte kennzeichnen.
-2. Eintrag der Ergebnisse in [akzeptanztests.md](akzeptanztests.md) und in die Spalte „Menschliche Prüfung“ (Abschnitt 5).
+1. ~~Menschliche Ausführung der Akzeptanztests~~ Teilweise erledigt am 10.12.2026; Ergebnisse in [akzeptanztests.md](akzeptanztests.md) und der [Anleitung](anleitung-menschliche-akzeptanztests.md) eingetragen. Weiterhin offen:
+   - die dort als „offen“ markierten Einzelprüfungen;
+   - ausdrücklich nicht menschlich geprüft: echte gleichzeitige HTTP-Anfragen, manipulierte HTTP-Anfragen, echtes Smartphone oder Tablet, Screenreader, gesonderte Tastatur- und Zoomprüfung, Start ohne SECRET_KEY.
+2. Spalte „Menschliche Prüfung“ (Abschnitt 5) und menschliches Quellcode-Review: ausstehend.
 3. ~~Abgleich mit dem Text von Issue #36 (R36-05) und Entscheidung zu R36-02.~~ Erledigt am 10.12.2026 (Abschnitte 1a und 6a, einschließlich Nachtrag der Docstrings).
 4. R34-07 (Vollständigkeit des Testkonzepts) bleibt bis #38 vorgemerkt.
 5. Die noch zu validierende MoSCoW-Priorisierung wird mit Issue #40 abschließend überprüft.
@@ -188,4 +204,4 @@ Zusätzlich zum erweiterten Regelsatz wurde einmal gezielt mit den Sicherheits- 
 
 ---
 
-**KI-Nutzung:** Automatisierte Läufe, Übernahme der Skripte, Anleitung und dieses Protokoll erstellt mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #36. Die Ergebnisse stammen aus tatsächlichen Läufen. Eine menschliche Prüfung hat nicht stattgefunden.
+**KI-Nutzung:** Automatisierte Läufe, Übernahme der Skripte, Anleitung und dieses Protokoll erstellt mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #36. Die Ergebnisse stammen aus tatsächlichen Läufen. Die menschlichen Ergebnisse vom 10.12.2026 stammen vom Projektverantwortlichen selbst (eigene Ausführung im Browser, teilweise mit Bildschirmfotos ChatGPT zur Bestätigung vorgelegt); Claude Code hat sie nur übertragen. Ein menschliches Quellcode-Review und eine menschliche Prüfung dieses Protokolls haben nicht stattgefunden.
