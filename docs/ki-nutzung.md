@@ -358,6 +358,6 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 | 10.12.2026 | `reviewprotokoll-35.md`, Testfälle 3.14, Traceability, READMEs, CHANGELOG, diese Datei | Claude Code (Opus): KI-Review der Integrationstests und Dokumentation | Begrenzte Mutationsprüfung nachvollziehbar dokumentieren; #36 bis #39 nicht vorwegnehmen | Menschliche Prüfung ausstehend |
 
 **Transparenzhinweise:**
-- **Issue-Text:** Der Text von Issue #35 war nicht abrufbar (privates Repository, kein `gh`). Grundlage war der Arbeitsauftrag; der Abgleich steht aus (R35-08).
+- **Issue-Text:** Der Text von Issue #35 war zunächst nicht abrufbar (privates Repository, kein `gh`). Grundlage war der Arbeitsauftrag. Danach hat der Projektverantwortliche den Originaltext per Screenshot bestätigt; Claude Code hat den Abgleich im Reviewprotokoll #35, Abschnitt 6a, dokumentiert (R35-08).
 - **Mutationsprobe:** Bewusst begrenzt; I22 bis I36 wurden auf Anweisung abgebrochen bzw. nicht ausgeführt, I12 und I17 nach den neuen Tests nicht erneut ausgeführt.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.

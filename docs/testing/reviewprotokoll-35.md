@@ -9,7 +9,7 @@
 |---|---|
 | Prüfgegenstand | Integrationstests in `tests/integration/` auf Branch `integrationstests-35` (Basis `a3a7cf1`, Merge von PR #77) |
 | Auftrag | Arbeitsauftrag des Projektverantwortlichen zu #35 vom 10.12.2026 sowie die Anweisung „Beschleunigung und Abschluss von Issue #35“ (Mutationsprobe begrenzen, jede QS-Prüfung einmal) |
-| Issue-Text | Nicht abrufbar (privates Repository, kein `gh`). Grundlage ist der Arbeitsauftrag. Entscheidung des Projektverantwortlichen vom 10.12.2026: Abgleich anhand der von ihm bereitgestellten Beschreibung (R35-08) |
+| Issue-Text | Nicht abrufbar (privates Repository, kein `gh`). Grundlage ist der Arbeitsauftrag. Am 10.12.2026 hat der Projektverantwortliche den Originaltext per GitHub-Screenshot bestätigt: „Zusammenspiel von Datenbank, Repositories und Web-Anwendung testen. Gleichzeitige Buchungen prüfen.“ Abgleich in Abschnitt 6a (R35-08) |
 | Grundlage | REQ-01 bis REQ-05, AK aus [04-1](../requirements/04-1-epics-user-stories.md), NFR-01 bis NFR-06 ([05](../requirements/05-nfr.md)), [Entwurf](../design/entwurf.md) §2 bis §5, ADR-01 bis ADR-03, Checkliste J (Web, Session, Formulare), Vorgehen in [testfaelle.md](testfaelle.md) Abschnitt 1, CLAUDE.md |
 | Geändert | `tests/integration/test_sqlite_repository.py` (TC-205, TC-206; Abschlusskorrektur: TC-209), `tests/integration/test_anmeldung_routen.py` (TC-207, TC-208) |
 | Unverändert | gesamter Anwendungscode, alle übrigen Tests, Linter- und pytest-Konfiguration, Abhängigkeiten |
@@ -143,15 +143,31 @@ Ergebnis: Von I01 bis I21 wurden 18 erkannt, 3 nicht (I08, I12, I17). I37 bis I3
 | R35-05 | Hinweis | `SqliteZeitfensterRepository.liste` | Die zugesicherte zeitliche Reihenfolge ist nur mit Startdaten geprüft, deren Nummern chronologisch sind; eine Sortierung nur nach Nummer bleibt unbemerkt (I08) | Auf Anweisung des Projektverantwortlichen (Abschlusskorrekturen, 10.12.2026) **TC-209 ergänzt:** isolierte Testdatenbank mit Nummern 1, 3, 2 für 20:00, 18:00, 17:00 Uhr; erwartet Reihenfolge 2, 3, 1. Der Test besteht auf dem unveränderten Code (`ORDER BY beginn, nummer`); kein Fehler im Anwendungscode. Eine Sortierung nur nach Nummer ergäbe 1, 2, 3; I08 wurde nicht erneut als Mutation ausgeführt (Anweisung: keine weiteren Mutationstests) | TC-209 | behoben |
 | R35-06 | Hinweis | Mutationsprobe | I22 bis I36 (Fehlerbehandlung, Weiterleitungen, Escaping, CSRF-Token in Formularen u. a.) wurden auf Anweisung abgebrochen bzw. nicht ausgeführt | Keine Aussage zur Wirksamkeit dieser Tests; die Tests selbst bestehen | Abschnitt 4 | akzeptiert (Entscheidung des Projektverantwortlichen vom 10.12.2026) |
 | R35-07 | Hinweis | Überdeckung | Integrationstests allein: 65/66 Zweige; fehlt die leere E-Mail in `anmeldung_service.py` | Keine Lücke: fachliche Regel des Service, durch Unit-Test TC-47 abgedeckt; Gesamtlauf 66/66 | Abschnitt 4 | akzeptiert (Entscheidung des Projektverantwortlichen vom 10.12.2026) |
-| R35-08 | Hinweis | Dokumentation | Der Text von Issue #35 war nicht abrufbar | Entscheidung des Projektverantwortlichen vom 10.12.2026: Der Abgleich erfolgt anhand der von ihm bereitgestellten Beschreibung. Mit dem Auftrag der Abschlusskorrekturen lag noch keine Beschreibung vor; Claude Code hat daher keinen Abgleich vorgenommen | – | entschieden; Abgleich offen bis zur Bereitstellung der Beschreibung |
+| R35-08 | Hinweis | Dokumentation | Der Text von Issue #35 war nicht abrufbar | Entscheidung des Projektverantwortlichen vom 10.12.2026: Der Abgleich erfolgt anhand der von ihm bereitgestellten Beschreibung. Originaltext am 10.12.2026 per Screenshot bestätigt; Abgleich in Abschnitt 6a: alle Bestandteile durch vorhandene Integrationstests nachgewiesen | Abschnitt 6a | erledigt (KI-Abgleich; menschliche Prüfung ausstehend) |
 
 Es gibt keine Befunde im Anwendungscode; dieser wurde nicht geändert. Alle vier Lücken lagen in den Tests.
+
+## 6a. Abgleich mit der ursprünglichen Aufgabenstellung von Issue #35
+
+Originaltext laut GitHub-Screenshot, bestätigt vom Projektverantwortlichen am 10.12.2026: „Zusammenspiel von Datenbank, Repositories und Web-Anwendung testen. Gleichzeitige Buchungen prüfen.“
+
+| Bestandteil der Aufgabe | Nachweis in den Integrationstests | Ergebnis |
+|---|---|---|
+| Datenbank | Echte SQLite-Datei je Test unter `tmp_path`, erzeugt mit `initialisiere_datenbank` und `schema.sql`: Initialisierung und Aktualisierung (TC-20, TC-21, TC-43, TC-136, TC-186 bis TC-193), Datenbankregeln wie UNIQUE, Fremdschlüssel, CHECK (TC-23 bis TC-35, TC-131 bis TC-135, TC-206), atomare Schreibvorgänge (TC-205) | erfüllt |
+| Repositories | Alle vier SQLite-Repositorys gegen die echte Datenbank: Nutzer (TC-36 bis TC-38), Hallen mit Stadt und PLZ (TC-29, TC-30, TC-154 bis TC-157), Zeitfenster einschließlich zeitlicher Reihenfolge und NFR-06 (TC-34, TC-44, TC-209), Buchungen mit Belegung, eigener Liste und Löschen nur mit Eigentümer (TC-39 bis TC-42) | erfüllt |
+| Web-Anwendung | `create_app` mit Flask-Testclient und aktivem CSRF-Schutz über Routen, Services, Repositorys und Datenbank: Anmeldung und Session (TC-51 bis TC-57, TC-207, TC-208), Übersicht und Filter (TC-62 bis TC-67, TC-158 bis TC-171), Zeitfenster (TC-73 bis TC-85), Buchen (TC-22, TC-86 bis TC-98, TC-102 bis TC-104), Stornieren (TC-110 bis TC-124, TC-129), Pfad-IDs (TC-125 bis TC-128), reale Hallen (TC-130 bis TC-145), Webdesign und 404 (TC-172 bis TC-185), ehemalige Demo-Hallen (TC-198 bis TC-203) | erfüllt |
+| Zusammenspiel | Prüfung des gespeicherten Zustands nach Webanfragen, z. B. Buchung über HTTP und Datensatz in der Datenbank (TC-22), zweite Buchung desselben Zeitfensters abgelehnt (TC-86), manipulierte Nutzer-ID ohne Wirkung (TC-90), fremde Buchung bleibt erhalten (TC-116), Anzeige verändert keine Buchung (TC-82) | erfüllt |
+| Gleichzeitige Buchungen | **TC-93:** zwei angemeldete Testclients senden per `threading.Barrier` gleichzeitig `POST` für dasselbe freie Zeitfenster, 30 Wiederholungen: je genau eine Bestätigung, genau ein Hinweis „belegt“, kein Serverfehler, genau ein Datensatz. **TC-94:** zwei BuchungService-Instanzen mit eigenen SQLite-Repositorys, beide Vorprüfungen melden „frei“, danach gleichzeitiges Speichern, 30 Wiederholungen: genau ein Erfolg, genau ein `ZeitfensterBelegtError`, genau ein Datensatz (UNIQUE entscheidet, ADR-02). Ergänzend TC-23 (Repository-Ebene) und TC-122 (gleichzeitiges Stornieren). Damit ist **NFR-04** („bei zwei gleichzeitigen gültigen Anfragen genau eine Buchung“) nachgewiesen | erfüllt |
+
+Nachweisläufe (Claude Code, 10.12.2026, Abschnitt 4): NFR-bezogener Teillauf mit TC-93, TC-94 und TC-122: 14 passed; vollständiger Lauf nach den Abschlusskorrekturen: 361 passed, 485/485 Anweisungen, 66/66 Zweige. Für diesen Abgleich wurden keine neuen Läufe ausgeführt; Tests und Anwendungscode sind unverändert.
+
+Ergebnis: Die ursprüngliche Aufgabenstellung von #35 ist durch die vorhandenen Integrationstests erfüllt (KI-Bewertung); R35-08 ist abgeschlossen. Die menschliche Prüfung steht aus. Die Vollständigkeit des Testkonzepts bleibt Issue #38 vorbehalten (R34-07).
 
 ## 7. Offene Punkte
 
 1. Menschliche Prüfung der Integrationstests und Eintrag in die Spalte „Menschliche Prüfung“ (Abschnitt 5).
 2. Persönliche Ausführung des Integrationstestlaufs und des Regressionslaufs.
-3. Abgleich mit der vom Projektverantwortlichen bereitgestellten Beschreibung von Issue #35 (R35-08).
+3. ~~Abgleich mit der Beschreibung von Issue #35 (R35-08).~~ Erledigt am 10.12.2026 (Abschnitt 6a).
 4. ~~Entscheidung zu R35-05 und R35-06.~~ Erledigt am 10.12.2026: R35-05 mit TC-209 behoben; R35-06 und R35-07 akzeptiert.
 5. R34-07 (Testkonzept) bleibt offen bis #38.
 6. GitHub Actions nach dem Push prüfen.
