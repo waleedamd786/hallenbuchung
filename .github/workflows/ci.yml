@@ -37,6 +37,20 @@ jobs:
         if: ${{ hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != '' }}
         run: pytest --cov=hallenbuchung --cov-branch
 
+      # NFR-05/QS-05 (#37, R37-03): Die Gesamtüberdeckung genügt nicht.
+      # Gemessen wird nur mit Unit-Tests; bewertet wird nur die
+      # Zweigüberdeckung des BuchungService (mindestens 80 %).
+      # --cov-fail-under prüft den kombinierten Wert aus Anweisungen
+      # und Zweigen, deshalb wertet ein Skript den JSON-Bericht aus.
+      # Eigene Datendatei, damit die Messung oben unberührt bleibt.
+      - name: NFR-05 – Zweigüberdeckung BuchungService (Unit-Tests)
+        if: ${{ hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != '' }}
+        env:
+          COVERAGE_FILE: .coverage.nfr05
+        run: |
+          pytest tests/unit --cov=hallenbuchung.services.buchung_service --cov-branch --cov-report=term --cov-report=json:nfr05-coverage.json
+          python tests/qualitaet/pruefe_nfr05.py nfr05-coverage.json
+
       - name: Hinweis bei fehlenden Tests
         if: ${{ hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') == '' }}
         run: echo "::warning::Noch keine automatisierten Tests vorhanden."
