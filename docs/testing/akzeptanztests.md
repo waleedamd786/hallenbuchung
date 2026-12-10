@@ -1,8 +1,8 @@
 # Akzeptanztests – HallenBuchung
 
-**Stand:** 09.12.2026. Diese Datei beschreibt manuelle Akzeptanztests im Browser. Sie ergänzen die automatisierten Testfälle in [testfaelle.md](testfaelle.md) um die Sicht der Nutzerin bzw. des Nutzers. Erwartete Ergebnisse stammen aus den Akzeptanzkriterien ([04-1](../requirements/04-1-epics-user-stories.md)), den Use Cases ([04-2](../requirements/04-2-use-cases.md)) und den dokumentierten Entscheidungen des Projektverantwortlichen.
+**Stand:** 10.12.2026 (automatisierte Läufe und menschliche Ausführung der Browserschritte zu Issue #36). Diese Datei beschreibt manuelle Akzeptanztests im Browser. Sie ergänzen die automatisierten Testfälle in [testfaelle.md](testfaelle.md) um die Sicht der Nutzerin bzw. des Nutzers. Erwartete Ergebnisse stammen aus den Akzeptanzkriterien ([04-1](../requirements/04-1-epics-user-stories.md)), den Use Cases ([04-2](../requirements/04-2-use-cases.md)) und den dokumentierten Entscheidungen des Projektverantwortlichen.
 
-**Regel:** Die Spalten „Tatsächliches Ergebnis“, „Urteil“, „Prüfer“ und „Datum“ gelten für die **menschliche** Ausführung und werden ausschließlich von der Person ausgefüllt, die den Test selbst im Browser durchführt. Solange dort „offen“ steht, ist die menschliche Ausführung nicht erfolgt. Automatisierte Browserläufe werden getrennt davon dokumentiert und gelten nicht als menschliche Prüfung.
+**Regel:** Die Spalten „Tatsächliches Ergebnis“, „Urteil“, „Prüfer“ und „Datum“ gelten für die **menschliche** Ausführung und werden ausschließlich von der Person ausgefüllt, die den Test selbst im Browser durchführt. Solange dort „offen“ steht, ist die menschliche Ausführung nicht erfolgt. Automatisierte Browserläufe werden getrennt davon dokumentiert und gelten nicht als menschliche Prüfung. Die menschlichen Einträge vom 10.12.2026 beruhen auf den Angaben des Projektverantwortlichen zu seiner eigenen Ausführung; Claude Code hat sie nur übertragen. „Teilweise bestanden“ heißt: Der ausgeführte Teil entsprach dem Erwarteten, ein Teil des Erwarteten wurde nicht gesondert geprüft. „Nachträglich bestätigt“ heißt: Der Projektverantwortliche hat den Schritt persönlich durchgeführt und als erfolgreich bestätigt, aber keine Einzelbeobachtung berichtet. „Abgewandelt“ heißt: gleiche Äquivalenzklasse mit anderen Daten (z. B. 17:00–18:00 am 11.12.2026 statt 18:00–19:00).
 
 ## AT-01 – Anmelden und Abmelden (REQ-01)
 
@@ -10,24 +10,24 @@
 |---|---|
 | Bezug | REQ-01.1, REQ-01.2; AK-01.1 (Anmeldestatus), AK-01.2; UC-01 mit Alternativszenario 3a; NFR-03; Entscheidungen zu #26: Abmelden, E-Mail-Normalisierung, neutrale Meldung, SECRET_KEY aus der Umgebung |
 | Automatisierte Entsprechung | TC-45 bis TC-57 ([testfaelle.md](testfaelle.md), Abschnitt 3.1) |
-| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Umgebung | Menschliche Ausführung 10.12.2026: Betriebssystem nicht dokumentiert · Browser Chrome (Version nicht dokumentiert) · Python nicht dokumentiert · Stand laut Projektverantwortlichem: Branch `akzeptanztests-36`, Commit `4ac7169` |
 | Vorbedingung | Abhängigkeiten aus `requirements-dev.txt` installiert; keine lokale Datenbank aus älteren Ständen (siehe README); Start im Projektverzeichnis wie im README beschrieben, mit gesetzter Umgebungsvariable `HALLENBUCHUNG_SECRET_KEY` |
 | Testdaten | Fiktive Demo-Konten aus dem README (`demo1@example.test` / `Demo1-Passwort!`) |
 
 | Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
 |---|---|---|---|---|
-| 1 | `http://127.0.0.1:5000/anmelden` öffnen | Formular mit Feldern „E-Mail-Adresse“ und „Passwort“; Kopfzeile zeigt den Link „Anmelden“ | offen | offen |
-| 2 | `demo1@example.test` mit falschem Passwort anmelden | Hinweis „E-Mail-Adresse oder Passwort ist nicht korrekt.“; weiterhin Gast (AK-01.2, UC-01 3a) | offen | offen |
-| 3 | Unbekannte Adresse `nobody@example.test` mit beliebigem Passwort | Derselbe Hinweis wie in Schritt 2; weiterhin Gast | offen | offen |
-| 4 | `Demo1@Example.test` (Großbuchstaben) mit `Demo1-Passwort!` anmelden | Weiterleitung auf die Startseite; Kopfzeile „Angemeldet als demo1@example.test“ und Schaltfläche „Abmelden“ (AK-01.1, Anmeldestatus) | offen | offen |
-| 5 | Seite neu laden | Weiterhin angemeldet | offen | offen |
-| 6 | „Abmelden“ betätigen | Weiterleitung auf die Startseite; Gaststatus, Link „Anmelden“ sichtbar | offen | offen |
-| 7 | Zurück-Taste des Browsers, danach Seite neu laden | Nach dem Neuladen weiterhin Gast | offen | offen |
-| 8 | Anwendung ohne gesetzte Umgebungsvariable `HALLENBUCHUNG_SECRET_KEY` starten | Kein Start; Fehlermeldung „Kein SECRET_KEY gesetzt. Bitte die Umgebungsvariable HALLENBUCHUNG_SECRET_KEY setzen.“ | offen | offen |
+| 1 | `http://127.0.0.1:5000/anmelden` öffnen | Formular mit Feldern „E-Mail-Adresse“ und „Passwort“; Kopfzeile zeigt den Link „Anmelden“ | Anmeldeformular genutzt; Link „Anmelden“ in der Navigation sichtbar | bestanden |
+| 2 | `demo1@example.test` mit falschem Passwort anmelden | Hinweis „E-Mail-Adresse oder Passwort ist nicht korrekt.“; weiterhin Gast (AK-01.2, UC-01 3a) | Falsches Passwort abgelehnt; weiterhin Gast | bestanden |
+| 3 | Unbekannte Adresse `nobody@example.test` mit beliebigem Passwort | Derselbe Hinweis wie in Schritt 2; weiterhin Gast | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 4 | `Demo1@Example.test` (Großbuchstaben) mit `Demo1-Passwort!` anmelden | Weiterleitung auf die Startseite; Kopfzeile „Angemeldet als demo1@example.test“ und Schaltfläche „Abmelden“ (AK-01.1, Anmeldestatus) | Anmeldung mit korrekten Zugangsdaten erfolgreich; Schreibweise mit Großbuchstaben zunächst nicht einzeln berichtet, nachträglich als erfolgreich bestätigt | bestanden |
+| 5 | Seite neu laden | Weiterhin angemeldet | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 6 | „Abmelden“ betätigen | Weiterleitung auf die Startseite; Gaststatus, Link „Anmelden“ sichtbar | Abmelden erfolgreich; Wechsel zwischen beiden Demokonten erfolgreich | bestanden |
+| 7 | Zurück-Taste des Browsers, danach Seite neu laden | Nach dem Neuladen weiterhin Gast | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 8 | Anwendung ohne gesetzte Umgebungsvariable `HALLENBUCHUNG_SECRET_KEY` starten | Kein Start; Fehlermeldung „Kein SECRET_KEY gesetzt. Bitte die Umgebungsvariable HALLENBUCHUNG_SECRET_KEY setzen.“ | Nicht menschlich geprüft (nur automatisiert, AT-01-Browserlauf und TC-57) | offen |
 
 | Gesamturteil | Prüfer | Datum | Anmerkungen |
 |---|---|---|---|
-| offen | offen | offen | – |
+| bestanden (menschlich) für alle Browserschritte, keine Abweichung; nicht menschlich geprüft: Schritt 8 (Start ohne SECRET_KEY) | Projektverantwortlicher (waleedamd786) | 10.12.2026 | Persönliche Ausführung im Browser, teilweise durch Bildschirmfotos belegt (nicht im Repository), übrige Browserschritte nachträglich persönlich bestätigt; Einträge von Claude Code nach den Angaben des Projektverantwortlichen übertragen |
 
 ### AT-01 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
 
@@ -64,24 +64,24 @@
 |---|---|
 | Bezug | REQ-02.1, REQ-02.2; AK-02.1, AK-02.2; US-02; UC-02 (Besucher ohne Anmeldung) und UC-08 mit Alternativszenario 3a (leere Ergebnisliste); Issue #27 |
 | Automatisierte Entsprechung | TC-58 bis TC-67 ([testfaelle.md](testfaelle.md), Abschnitt 3.2) |
-| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Umgebung | Menschliche Ausführung 10.12.2026: Betriebssystem nicht dokumentiert · Browser Chrome (Version nicht dokumentiert) · Python nicht dokumentiert · Stand laut Projektverantwortlichem: Branch `akzeptanztests-36`, Commit `4ac7169` |
 | Vorbedingung | Anwendung wie im README gestartet; nicht angemeldet (Gast); Startdaten unverändert |
 | Testdaten | Die 30 realen Hallen aus den Startdaten in sechs Städten; Flensburg (3 Hallen: Dreifeldhalle Altes Gymnasium, Eineinhalbfeldhalle Auguste-Viktoria-Schule, Dreifeldhalle Hannah-Arendt-Schule) und Heide (5 Hallen); „Hamburg“ als Stadt ohne Halle. Erwartete Hallen vorab in `schema.sql` bzw. [hallendaten-quellen.md](../requirements/hallendaten-quellen.md) nachsehen |
 
 | Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
 |---|---|---|---|---|
-| 1 | `http://127.0.0.1:5000/` als Gast öffnen | Hallenübersicht ohne Weiterleitung zur Anmeldung; Kopfzeile zeigt den Link „Anmelden“ (UC-02) | offen | offen |
-| 2 | Liste ansehen | 30 Hallen mit Name und Stadt, keine „Demo-Halle“; Auswahlfeld „Stadt“ steht auf „Alle Städte“ (AK-02.1) | offen | offen |
-| 3 | Im Feld „Stadt“ „Flensburg“ wählen und „Filtern“ betätigen | Adresse endet auf `/?stadt=Flensburg&plz=` (leeres PLZ-Feld = kein PLZ-Filter, REQ-02.4); „Flensburg“ bleibt ausgewählt | offen | offen |
-| 4 | Liste ansehen | Nur die drei Flensburger Hallen laut Testdaten; Link „Filter zurücksetzen“ sichtbar (AK-02.2) | offen | offen |
-| 5 | „Heide“ wählen und „Filtern“ betätigen | Adresse endet auf `/?stadt=Heide&plz=`; „Heide“ bleibt ausgewählt | offen | offen |
-| 6 | Liste ansehen | Nur die fünf Hallen in Heide (AK-02.2) | offen | offen |
-| 7 | „Filter zurücksetzen“ betätigen | Adresse `/`; wieder alle 30 Hallen; „Alle Städte“ ausgewählt | offen | offen |
-| 8 | `http://127.0.0.1:5000/?stadt=Hamburg` aufrufen | Keine Hallenkarte; verständlicher Hinweis „Keine Halle gefunden …“; Filter „Hamburg“ genannt; Link „Filter zurücksetzen“ (UC-08 3a) | offen | offen |
+| 1 | `http://127.0.0.1:5000/` als Gast öffnen | Hallenübersicht ohne Weiterleitung zur Anmeldung; Kopfzeile zeigt den Link „Anmelden“ (UC-02) | Startseite als Gast mit Logo, Navigation und Hinweis zum Studienprojekt | bestanden |
+| 2 | Liste ansehen | 30 Hallen mit Name und Stadt, keine „Demo-Halle“; Auswahlfeld „Stadt“ steht auf „Alle Städte“ (AK-02.1) | 30 reale Hallen, sechs Städte | bestanden |
+| 3 | Im Feld „Stadt“ „Flensburg“ wählen und „Filtern“ betätigen | Adresse endet auf `/?stadt=Flensburg&plz=` (leeres PLZ-Feld = kein PLZ-Filter, REQ-02.4); „Flensburg“ bleibt ausgewählt | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 4 | Liste ansehen | Nur die drei Flensburger Hallen laut Testdaten; Link „Filter zurücksetzen“ sichtbar (AK-02.2) | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 5 | „Heide“ wählen und „Filtern“ betätigen | Adresse endet auf `/?stadt=Heide&plz=`; „Heide“ bleibt ausgewählt | Filter „Heide“ angewendet; Adresszeile zunächst nicht einzeln berichtet, nachträglich als erfolgreich bestätigt | bestanden |
+| 6 | Liste ansehen | Nur die fünf Hallen in Heide (AK-02.2) | Genau fünf Hallen in Heide | bestanden |
+| 7 | „Filter zurücksetzen“ betätigen | Adresse `/`; wieder alle 30 Hallen; „Alle Städte“ ausgewählt | Wieder alle 30 Hallen; Adresszeile nicht gesondert dokumentiert | bestanden |
+| 8 | `http://127.0.0.1:5000/?stadt=Hamburg` aufrufen | Keine Hallenkarte; verständlicher Hinweis „Keine Halle gefunden …“; Filter „Hamburg“ genannt; Link „Filter zurücksetzen“ (UC-08 3a) | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
 
 | Gesamturteil | Prüfer | Datum | Anmerkungen |
 |---|---|---|---|
-| offen | offen | offen | – |
+| bestanden (menschlich): alle Schritte bestanden, keine Abweichung | Projektverantwortlicher (waleedamd786) | 10.12.2026 | Persönliche Ausführung im Browser, teilweise durch Bildschirmfotos belegt (nicht im Repository), übrige Browserschritte nachträglich persönlich bestätigt; Einträge von Claude Code nach den Angaben des Projektverantwortlichen übertragen |
 
 **Änderung 09.12.2026 (#75, Entfernen der Demo-Hallen):** Seit dem Abschlusskorrekturauftrag zu #75 enthalten die Startdaten nur noch die 30 realen Hallen. Testdaten und erwartete Ergebnisse der Schritte 2 bis 8 sind deshalb an die realen Hallen angepasst. Bisher erwartet: drei Demo-Hallen (Schritte 2, 4, 6, 7), Adressen ohne `&plz=` (Schritte 3, 5; das leere Feld sendet der Browser seit #73 mit) und „Kiel“ als Stadt ohne Halle (Schritt 8; seit #71 hat Kiel sechs Hallen). Geprüft werden dieselben Eigenschaften in derselben Schrittfolge; kein Schritt wurde gestrichen. Der historische Lauf vom 06.12.2026 unten bleibt unverändert.
 
@@ -119,26 +119,26 @@
 |---|---|
 | Bezug | REQ-03.1, REQ-03.2; AK-03.1, AK-03.2; US-03; UC-03 mit Alternativszenario 3a und Nachbedingung „keine Buchung“; NFR-01 (informativ); Issue #28 |
 | Automatisierte Entsprechung | TC-68 bis TC-85 ([testfaelle.md](testfaelle.md), Abschnitt 3.3) |
-| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Umgebung | Menschliche Ausführung 10.12.2026: Betriebssystem nicht dokumentiert · Browser Chrome (Version nicht dokumentiert) · Python nicht dokumentiert · Stand laut Projektverantwortlichem: Branch `akzeptanztests-36`, Commit `4ac7169` |
 | Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK`; nicht angemeldet (Gast). Testbuchungen werden mit einem SQLite-Werkzeug direkt in diese Testdatenbank geschrieben, weil das Buchen erst mit #29 umgesetzt wird |
 | Testdaten | Dreifeldhalle Altes Gymnasium (Halle 4) und Eineinhalbfeldhalle Auguste-Viktoria-Schule (Halle 5), beide Flensburg; 10.12.2026 und 11.12.2026; Testbuchungen für Halle 4 am 10.12.2026 |
 
 | Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
 |---|---|---|---|---|
-| 1 | `http://127.0.0.1:5000/` als Gast öffnen | Hallenübersicht; je Halle (30) ein Link „Zeitfenster anzeigen“ | offen | offen |
-| 2 | Bei „Dreifeldhalle Altes Gymnasium“ „Zeitfenster anzeigen“ wählen | Seite mit der Überschrift „Dreifeldhalle Altes Gymnasium“ und der Anschrift „Selckstraße 1, 24937 Flensburg“, Datumsfeld und Hinweis „Bitte ein Datum wählen.“ | offen | offen |
-| 3 | Datum 10.12.2026 wählen und „Anzeigen“ betätigen | Adresse endet auf `?datum=2026-12-10`; „Datum: 10.12.2026“ | offen | offen |
-| 4 | Zeitfenster ansehen | Fünf Zeitfenster 17:00–18:00 bis 21:00–22:00, alle „frei“ (AK-03.1) | offen | offen |
-| 5 | Testbuchung Halle 4, 10.12.2026, Zeitfenster 2 in die Testdatenbank schreiben | Eine Buchung vorhanden | offen | offen |
-| 6 | Seite neu laden | 18:00–19:00 „belegt“ (AK-03.2) | offen | offen |
-| 7 | Übrige Zeitfenster ansehen | Die anderen vier „frei“ | offen | offen |
-| 8 | Zeitfenster 1, 3, 4 und 5 ebenso buchen, Seite neu laden | Alle fünf „belegt“, keine Fehlermeldung (UC-03 3a) | offen | offen |
-| 9 | Eineinhalbfeldhalle Auguste-Viktoria-Schule am 10.12.2026 und Dreifeldhalle Altes Gymnasium am 11.12.2026 öffnen | Jeweils alle fünf „frei“ | offen | offen |
-| 10 | Buchungen in der Testdatenbank vor und nach weiteren Abrufen vergleichen | Unverändert fünf Buchungen; die Anzeige ändert nichts | offen | offen |
+| 1 | `http://127.0.0.1:5000/` als Gast öffnen | Hallenübersicht; je Halle (30) ein Link „Zeitfenster anzeigen“ | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 2 | Bei „Dreifeldhalle Altes Gymnasium“ „Zeitfenster anzeigen“ wählen | Seite mit der Überschrift „Dreifeldhalle Altes Gymnasium“ und der Anschrift „Selckstraße 1, 24937 Flensburg“, Datumsfeld und Hinweis „Bitte ein Datum wählen.“ | Zeitfensterseite der Dreifeldhalle Altes Gymnasium geöffnet | bestanden |
+| 3 | Datum 10.12.2026 wählen und „Anzeigen“ betätigen | Adresse endet auf `?datum=2026-12-10`; „Datum: 10.12.2026“ | Abgewandelt: 11.12.2026 statt 10.12.2026 gewählt; Adresszeile zunächst nicht einzeln berichtet, nachträglich als erfolgreich bestätigt | bestanden |
+| 4 | Zeitfenster ansehen | Fünf Zeitfenster 17:00–18:00 bis 21:00–22:00, alle „frei“ (AK-03.1) | 11.12.2026: fünf freie Zeitfenster 17:00–22:00 in zeitlicher Reihenfolge | bestanden |
+| 5 | Testbuchung Halle 4, 10.12.2026, Zeitfenster 2 in die Testdatenbank schreiben | Eine Buchung vorhanden | Nicht menschlich geprüft: Datenbankprüfung (technische Sonderprüfung); Belegung stattdessen über eine eigene Buchung (AT-04) erzeugt | offen |
+| 6 | Seite neu laden | 18:00–19:00 „belegt“ (AK-03.2) | Abgewandelt: gebuchtes Zeitfenster 17:00–18:00 als belegt angezeigt | bestanden |
+| 7 | Übrige Zeitfenster ansehen | Die anderen vier „frei“ | Die übrigen vier Zeitfenster frei | bestanden |
+| 8 | Zeitfenster 1, 3, 4 und 5 ebenso buchen, Seite neu laden | Alle fünf „belegt“, keine Fehlermeldung (UC-03 3a) | Nicht menschlich geprüft: Datenbankprüfung (technische Sonderprüfung), nur automatisiert (Schritte 5 und 8 schreiben direkt in die Testdatenbank) | offen |
+| 9 | Eineinhalbfeldhalle Auguste-Viktoria-Schule am 10.12.2026 und Dreifeldhalle Altes Gymnasium am 11.12.2026 öffnen | Jeweils alle fünf „frei“ | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 10 | Buchungen in der Testdatenbank vor und nach weiteren Abrufen vergleichen | Unverändert fünf Buchungen; die Anzeige ändert nichts | Nicht menschlich geprüft: Datenbankprüfung (technische Sonderprüfung), nur automatisiert | offen |
 
 | Gesamturteil | Prüfer | Datum | Anmerkungen |
 |---|---|---|---|
-| offen | offen | offen | – |
+| bestanden (menschlich) für alle Browserschritte, keine Abweichung; nicht menschlich geprüft: Schritte 5, 8 und 10 (Datenbankprüfungen) | Projektverantwortlicher (waleedamd786) | 10.12.2026 | Persönliche Ausführung im Browser, teilweise durch Bildschirmfotos belegt (nicht im Repository), übrige Browserschritte nachträglich persönlich bestätigt; Einträge von Claude Code nach den Angaben des Projektverantwortlichen übertragen |
 
 **Änderung 09.12.2026 (#75, Entfernen der Demo-Hallen):** Seit dem Abschlusskorrekturauftrag zu #75 enthalten die Startdaten nur noch die 30 realen Hallen. Statt Demo-Halle Nord und Süd (Halle 1 und 2) werden die realen Hallen 4 und 5 verwendet; Schritt 1 erwartet 30 statt drei Links, Schritt 2 die seit #75 gestaltete Überschrift mit Anschrift. Geprüfte Eigenschaften und Schrittfolge sind unverändert; der historische Lauf unten bleibt unverändert.
 
@@ -180,7 +180,7 @@
 |---|---|
 | Bezug | REQ-04.1 bis REQ-04.4; AK-04.1 bis AK-04.3 und AK-04.5 bis AK-04.7; US-04; UC-04 mit 2a, 3a (vergangener Tag) und 4a (bereits belegt); NFR-02 (Klickzahl); Issue #29. AK-04.4 (Gleichzeitigkeit) ist im Browser nicht verlässlich nachstellbar und wird mit TC-93/TC-94 automatisiert geprüft |
 | Automatisierte Entsprechung | TC-01 bis TC-08, TC-22, TC-86 bis TC-98 ([testfaelle.md](testfaelle.md), Abschnitt 3.4); TC-99 bis TC-105 zu REQ-04.4 (Abschnitt 3.5) |
-| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Umgebung | Menschliche Ausführung 10.12.2026: Betriebssystem nicht dokumentiert · Browser Chrome (Version nicht dokumentiert) · Python nicht dokumentiert · Stand laut Projektverantwortlichem: Branch `akzeptanztests-36`, Commit `4ac7169` |
 | Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK`; zwei Browserfenster bzw. ein normales und ein privates Fenster (für demo1 und demo2) |
 | Testdaten | Fiktive Demo-Konten demo1 und demo2 (README); Dreifeldhalle Altes Gymnasium (Halle 4; bis #75: Demo-Halle Nord, Halle 1); ein Tag aus der Datums-Schnellauswahl, an dem noch nichts gebucht ist |
 | Zählweise NFR-02 | Startpunkt ist die Hallenübersicht, die nach erfolgreicher Anmeldung automatisch erscheint. Gezählt wird jeder Mausklick bis zur sichtbaren Bestätigung, auch die Datumsauswahl. Nicht gezählt werden die Anmeldung selbst und Scrollen |
@@ -188,23 +188,23 @@
 
 | Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
 |---|---|---|---|---|
-| 1 | Im Fenster A als demo1 anmelden | Hallenübersicht; „Angemeldet als demo1@example.test“. **Ab hier Klicks zählen** | offen | offen |
-| 2 | Bei „Dreifeldhalle Altes Gymnasium“ „Zeitfenster anzeigen“ klicken | Zeitfensterseite mit Datumsfeld und sieben Datumslinks ab heute; noch keine Buchen-Buttons | offen | offen |
-| 3 | Einen Datumslink klicken | Fünf Zeitfenster, alle „frei“, jeweils mit Button „Buchen“ | offen | offen |
-| 4 | Bei 18:00–19:00 „Buchen“ klicken | Ohne Zwischenseite zurück auf derselben Ansicht; Meldung „Das Zeitfenster wurde für Sie gebucht.“; 18:00–19:00 „belegt“ ohne Button (AK-04.1). **Klickzahl notieren (Soll: höchstens 3)** | offen | offen |
-| 5 | Seite neu laden (F5) | Keine erneute Meldung; weiterhin genau diese eine Buchung (kein erneutes Absenden) | offen | offen |
-| 6 | Im Fenster B als demo2 anmelden, dieselbe Halle und denselben Tag öffnen | 18:00–19:00 „belegt“ ohne Button; 19:00–20:00 „frei“ | offen | offen |
-| 7 | Fenster B offen lassen; in Fenster A 19:00–20:00 buchen; danach in Fenster B bei 19:00–20:00 „Buchen“ klicken | Fenster B: Hinweis „Das Zeitfenster ist bereits belegt …“; 19:00–20:00 „belegt“; die Buchung von demo1 bleibt bestehen (AK-04.2) | offen | offen |
-| 8 | In Fenster B abmelden und die Zeitfensterseite desselben Tages öffnen | Keine Buchen-Buttons; Hinweis „Zum Buchen bitte anmelden.“ (AK-04.3) | offen | offen |
-| 9 | Als Gast die Adresse `…/hallen/4/zeitfenster/5/buchen?datum=<Tag>` direkt aufrufen | „Method Not Allowed“; keine Buchung | offen | offen |
-| 10 | Buchungen in der Testdatenbank prüfen | Genau zwei Buchungen, beide von demo1; keine fremde Buchung verändert | offen | offen |
-| 11 | Als demo1 anmelden, bei „Dreifeldhalle Altes Gymnasium“ im Datumsfeld den gestrigen Tag wählen, „Anzeigen“, dann bei 18:00–19:00 „Buchen“ klicken | Meldung „Vergangene Tage können nicht gebucht werden.“; 18:00–19:00 bleibt „frei“; keine neue Buchung (AK-04.5, Oberfläche) | offen | offen |
-| 12 | Ersten Datumslink (heute) wählen und ein freies Zeitfenster buchen | Bestätigung; Zeitfenster „belegt“ (AK-04.6) | offen | offen |
-| 13 | Zweiten Datumslink (morgen) wählen und 18:00–19:00 buchen | Bestätigung; Zeitfenster „belegt“; die bisherigen Buchungen unverändert (AK-04.7) | offen | offen |
+| 1 | Im Fenster A als demo1 anmelden | Hallenübersicht; „Angemeldet als demo1@example.test“. **Ab hier Klicks zählen** | Anmeldung erfolgreich; Klickzahl nicht berichtet, Einhaltung von höchstens 3 Klicks bestätigt; übrige Teile nachträglich als erfolgreich bestätigt | bestanden |
+| 2 | Bei „Dreifeldhalle Altes Gymnasium“ „Zeitfenster anzeigen“ klicken | Zeitfensterseite mit Datumsfeld und sieben Datumslinks ab heute; noch keine Buchen-Buttons | Zeitfensterseite geöffnet; Datumslinks zunächst nicht einzeln berichtet, nachträglich als erfolgreich bestätigt | bestanden |
+| 3 | Einen Datumslink klicken | Fünf Zeitfenster, alle „frei“, jeweils mit Button „Buchen“ | 11.12.2026: fünf freie Zeitfenster mit „Buchen“ | bestanden |
+| 4 | Bei 18:00–19:00 „Buchen“ klicken | Ohne Zwischenseite zurück auf derselben Ansicht; Meldung „Das Zeitfenster wurde für Sie gebucht.“; 18:00–19:00 „belegt“ ohne Button (AK-04.1). **Klickzahl notieren (Soll: höchstens 3)** | Abgewandelt: 17:00–18:00 gebucht; Bestätigung angezeigt; Zeitfenster belegt, kein Buchen-Button mehr; Klickzahl nicht berichtet, Einhaltung von höchstens 3 Klicks bestätigt; übrige Teile nachträglich als erfolgreich bestätigt | bestanden |
+| 5 | Seite neu laden (F5) | Keine erneute Meldung; weiterhin genau diese eine Buchung (kein erneutes Absenden) | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 6 | Im Fenster B als demo2 anmelden, dieselbe Halle und denselben Tag öffnen | 18:00–19:00 „belegt“ ohne Button; 19:00–20:00 „frei“ | Zweites Konto sieht 17:00–18:00 als belegt | bestanden |
+| 7 | Fenster B offen lassen; in Fenster A 19:00–20:00 buchen; danach in Fenster B bei 19:00–20:00 „Buchen“ klicken | Fenster B: Hinweis „Das Zeitfenster ist bereits belegt …“; 19:00–20:00 „belegt“; die Buchung von demo1 bleibt bestehen (AK-04.2) | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht); echte gleichzeitige HTTP-Anfragen (AK-04.4) davon unberührt, nur automatisiert | bestanden |
+| 8 | In Fenster B abmelden und die Zeitfensterseite desselben Tages öffnen | Keine Buchen-Buttons; Hinweis „Zum Buchen bitte anmelden.“ (AK-04.3) | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 9 | Als Gast die Adresse `…/hallen/4/zeitfenster/5/buchen?datum=<Tag>` direkt aufrufen | „Method Not Allowed“; keine Buchung | Nicht menschlich geprüft: manipulierte HTTP-Anfrage nur automatisiert | offen |
+| 10 | Buchungen in der Testdatenbank prüfen | Genau zwei Buchungen, beide von demo1; keine fremde Buchung verändert | Nicht menschlich geprüft: Datenbankprüfung (technische Sonderprüfung), nur automatisiert | offen |
+| 11 | Als demo1 anmelden, bei „Dreifeldhalle Altes Gymnasium“ im Datumsfeld den gestrigen Tag wählen, „Anzeigen“, dann bei 18:00–19:00 „Buchen“ klicken | Meldung „Vergangene Tage können nicht gebucht werden.“; 18:00–19:00 bleibt „frei“; keine neue Buchung (AK-04.5, Oberfläche) | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 12 | Ersten Datumslink (heute) wählen und ein freies Zeitfenster buchen | Bestätigung; Zeitfenster „belegt“ (AK-04.6) | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 13 | Zweiten Datumslink (morgen) wählen und 18:00–19:00 buchen | Bestätigung; Zeitfenster „belegt“; die bisherigen Buchungen unverändert (AK-04.7) | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
 
 | Gesamturteil | Klickzahl NFR-02 | Prüfer | Datum | Anmerkungen |
 |---|---|---|---|---|
-| offen | offen | offen | offen | – |
+| bestanden (menschlich) für alle Browserschritte, keine Abweichung; nicht menschlich geprüft: Schritte 9 (direkte HTTP-Anfrage) und 10 (Datenbankprüfung) | Klickzahl nicht berichtet; Einhaltung von höchstens 3 Klicks mit Schritt 4 bestätigt (automatisiert 3 Klicks) | Projektverantwortlicher (waleedamd786) | 10.12.2026 | Persönliche Ausführung im Browser, teilweise durch Bildschirmfotos belegt (nicht im Repository), übrige Browserschritte nachträglich persönlich bestätigt; Einträge von Claude Code nach den Angaben des Projektverantwortlichen übertragen |
 
 ### AT-04 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
 
@@ -273,29 +273,29 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 |---|---|
 | Bezug | REQ-05.1 bis REQ-05.3; AK-05.1 bis AK-05.3; US-05; UC-05 mit 2a und 3a, UC-06 mit 2a, 2b und 3a; Issue #30 |
 | Automatisierte Entsprechung | TC-09, TC-10, TC-106 bis TC-124 ([testfaelle.md](testfaelle.md), Abschnitt 3.6); Rückfrage TC-129 (Abschnitt 3.7) |
-| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Umgebung | Menschliche Ausführung 10.12.2026: Betriebssystem nicht dokumentiert · Browser Chrome (Version nicht dokumentiert) · Python nicht dokumentiert · Stand laut Projektverantwortlichem: Branch `akzeptanztests-36`, Commit `4ac7169` |
 | Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK`; zwei Browserfenster mit getrennten Sitzungen, z. B. ein normales und ein privates Fenster (A: demo1, B: demo2) |
 | Testdaten | Fiktive Demo-Konten demo1 und demo2 (README); Dreifeldhalle Altes Gymnasium (Halle 4; bis #75: Demo-Halle Nord, Halle 1); zwei Tage aus der Datums-Schnellauswahl |
 
 | Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
 |---|---|---|---|---|
-| 1 | In Fenster B als demo2 anmelden und bei „Dreifeldhalle Altes Gymnasium“ am zweiten Datumslink 20:00–21:00 buchen | Bestätigung; Zeitfenster „belegt“ | offen | offen |
-| 2 | In Fenster A als demo1 anmelden und bei „Dreifeldhalle Altes Gymnasium“ am ersten Datumslink 18:00–19:00 buchen | Bestätigung „Das Zeitfenster wurde für Sie gebucht.“ | offen | offen |
-| 3 | In Fenster A oben auf „Meine Buchungen“ klicken | Seite „Meine Buchungen“ | offen | offen |
-| 4 | Tabelle ansehen | Genau eine Zeile: „Dreifeldhalle Altes Gymnasium (Flensburg)“, das gebuchte Datum, „18:00–19:00“, Button „Stornieren“ (AK-05.1) | offen | offen |
-| 5 | Prüfen, ob die Buchung von demo2 erscheint | Weder das Datum noch 20:00–21:00 von demo2 sind zu sehen (AK-05.1) | offen | offen |
-| 6a | „Stornieren“ klicken und in der Rückfrage „Abbrechen“ wählen | Rückfrage „Möchtest du diese Buchung wirklich stornieren?“; nach dem Abbrechen keine Meldung, die Buchung steht weiter in der Übersicht (R30-09) | offen | offen |
-| 6b | Erneut „Stornieren“ klicken und die Rückfrage mit „OK“ bestätigen | Meldung „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“ (AK-05.2) | offen | offen |
-| 7 | Übersicht ansehen | Keine Buchung mehr; Hinweis „Sie haben derzeit keine Buchungen.“ | offen | offen |
-| 8 | Zeitfenster der Halle am selben Tag öffnen | 18:00–19:00 „frei“ mit Button „Buchen“ (AK-05.2) | offen | offen |
-| 9 | Optional, nur mit Entwicklerwerkzeugen: in Fenster A die Formularadresse eines Stornieren-Buttons auf die ID der Buchung von demo2 ändern und absenden | Meldung „Diese Buchung kann nicht storniert werden. Sie besteht nicht mehr oder gehört nicht zu Ihrem Konto.“; keine Daten von demo2 (AK-05.3) | offen | offen |
-| 10 | In Fenster B „Meine Buchungen“ und die Zeitfenster am zweiten Tag öffnen | Buchung von demo2 unverändert; 20:00–21:00 weiterhin „belegt“ (AK-05.3) | offen | offen |
-| 11 | In Fenster A abmelden und `…/buchungen` direkt aufrufen | Weiterleitung zur Anmeldung mit „Bitte zuerst anmelden, um Ihre Buchungen zu verwalten.“; kein Menüpunkt „Meine Buchungen“ | offen | offen |
-| 12 | Optional: „Meine Buchungen“ auf einem Smartphone oder in schmaler Fensterbreite öffnen | Tabelle und Button ohne waagerechtes Scrollen erreichbar | offen | offen |
+| 1 | In Fenster B als demo2 anmelden und bei „Dreifeldhalle Altes Gymnasium“ am zweiten Datumslink 20:00–21:00 buchen | Bestätigung; Zeitfenster „belegt“ | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 2 | In Fenster A als demo1 anmelden und bei „Dreifeldhalle Altes Gymnasium“ am ersten Datumslink 18:00–19:00 buchen | Bestätigung „Das Zeitfenster wurde für Sie gebucht.“ | Abgewandelt: Buchung 17:00–18:00 am 11.12.2026 (siehe AT-04); Bestätigung angezeigt | bestanden |
+| 3 | In Fenster A oben auf „Meine Buchungen“ klicken | Seite „Meine Buchungen“ | Seite „Meine Buchungen“ geöffnet | bestanden |
+| 4 | Tabelle ansehen | Genau eine Zeile: „Dreifeldhalle Altes Gymnasium (Flensburg)“, das gebuchte Datum, „18:00–19:00“, Button „Stornieren“ (AK-05.1) | Eigene Buchung mit richtiger Halle, Datum und Uhrzeit | bestanden |
+| 5 | Prüfen, ob die Buchung von demo2 erscheint | Weder das Datum noch 20:00–21:00 von demo2 sind zu sehen (AK-05.1) | Umgekehrt geprüft: das zweite Konto sieht die Buchung des ersten nicht in seiner Liste | bestanden |
+| 6a | „Stornieren“ klicken und in der Rückfrage „Abbrechen“ wählen | Rückfrage „Möchtest du diese Buchung wirklich stornieren?“; nach dem Abbrechen keine Meldung, die Buchung steht weiter in der Übersicht (R30-09) | Rückfrage erscheint; „Abbrechen“ lässt die Buchung bestehen | bestanden |
+| 6b | Erneut „Stornieren“ klicken und die Rückfrage mit „OK“ bestätigen | Meldung „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“ (AK-05.2) | Buchung storniert; Stornierungsbestätigung angezeigt | bestanden |
+| 7 | Übersicht ansehen | Keine Buchung mehr; Hinweis „Sie haben derzeit keine Buchungen.“ | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 8 | Zeitfenster der Halle am selben Tag öffnen | 18:00–19:00 „frei“ mit Button „Buchen“ (AK-05.2) | Zeitfenster wieder frei und erneut buchbar | bestanden |
+| 9 | Optional, nur mit Entwicklerwerkzeugen: in Fenster A die Formularadresse eines Stornieren-Buttons auf die ID der Buchung von demo2 ändern und absenden | Meldung „Diese Buchung kann nicht storniert werden. Sie besteht nicht mehr oder gehört nicht zu Ihrem Konto.“; keine Daten von demo2 (AK-05.3) | Nicht menschlich geprüft: manipulierte HTTP-Anfrage nur automatisiert | offen |
+| 10 | In Fenster B „Meine Buchungen“ und die Zeitfenster am zweiten Tag öffnen | Buchung von demo2 unverändert; 20:00–21:00 weiterhin „belegt“ (AK-05.3) | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 11 | In Fenster A abmelden und `…/buchungen` direkt aufrufen | Weiterleitung zur Anmeldung mit „Bitte zuerst anmelden, um Ihre Buchungen zu verwalten.“; kein Menüpunkt „Meine Buchungen“ | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 12 | Optional: „Meine Buchungen“ auf einem Smartphone oder in schmaler Fensterbreite öffnen | Tabelle und Button ohne waagerechtes Scrollen erreichbar | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht); kein echtes Smartphone (schmale Fensterbreite) | bestanden |
 
 | Gesamturteil | Prüfer | Datum | Anmerkungen |
 |---|---|---|---|
-| offen | offen | offen | – |
+| bestanden (menschlich) für alle Browserschritte, keine Abweichung; nicht menschlich geprüft: Schritt 9 (manipulierte HTTP-Anfrage) | Projektverantwortlicher (waleedamd786) | 10.12.2026 | Persönliche Ausführung im Browser, teilweise durch Bildschirmfotos belegt (nicht im Repository), übrige Browserschritte nachträglich persönlich bestätigt; Einträge von Claude Code nach den Angaben des Projektverantwortlichen übertragen |
 
 ### AT-05 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
 
@@ -353,25 +353,25 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 |---|---|
 | Bezug | Issue #71 (nachträgliche, vom Projektverantwortlichen freigegebene Erweiterung); REQ-02.1, REQ-02.2, REQ-03.1, REQ-04.1, REQ-05.1, REQ-05.2; AK-02.1, AK-02.2, AK-04.1, AK-05.2; [hallendaten-quellen.md](../requirements/hallendaten-quellen.md) |
 | Automatisierte Entsprechung | TC-130 bis TC-145 ([testfaelle.md](testfaelle.md), Abschnitt 3.8) |
-| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Umgebung | Menschliche Ausführung 10.12.2026: Betriebssystem nicht dokumentiert · Browser Chrome (Version nicht dokumentiert) · Python nicht dokumentiert · Stand laut Projektverantwortlichem: Branch `akzeptanztests-36`, Commit `4ac7169` |
 | Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK` |
 | Testdaten | Fiktives Demo-Konto demo1 (README); reale Hallen aus den Startdaten |
 
 | Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
 |---|---|---|---|---|
-| 1 | Startseite als Gast öffnen | Hinweis „Diese Anwendung ist ein Studienprojekt. Die Hallenstandorte sind real, die Verfügbarkeiten und Buchungen werden ausschließlich simuliert.“; Tabelle mit den Spalten Halle, Stadt, PLZ, Adresse, Zeitfenster; 30 reale Hallen mit PLZ und Adresse, seit #75 keine Demo-Halle mehr (bis #75: zusätzlich 3 Demo-Hallen als „fiktive Demo-Halle ohne Anschrift“) | offen | offen |
-| 2 | Auswahlfeld „Stadt“ öffnen | Flensburg, Heide, Husum, Kiel, Neumünster und Rendsburg wählbar | offen | offen |
-| 3 | Nacheinander nach Husum, Kiel, Neumünster und Rendsburg filtern | Jeweils nur die Hallen dieser Stadt (1, 6, 8 bzw. 7) mit PLZ und Adresse | offen | offen |
-| 4 | Als demo1 anmelden, nach Rendsburg filtern, bei der ersten Halle „Zeitfenster anzeigen“ und den ersten Datumslink wählen | Fünf Zeitfenster 17:00 bis 22:00, alle „frei“; Hinweis weiterhin sichtbar | offen | offen |
-| 5 | Bei 18:00–19:00 „Buchen“ klicken | „Das Zeitfenster wurde für Sie gebucht.“; 18:00–19:00 „belegt“ | offen | offen |
-| 6 | „Meine Buchungen“ öffnen | Eine Zeile mit der gebuchten realen Halle und Stadt, Datum und 18:00–19:00 | offen | offen |
-| 7 | „Stornieren“ klicken und die Rückfrage bestätigen | „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“; keine Buchung mehr | offen | offen |
-| 8 | Zeitfenster derselben Halle am selben Tag öffnen | 18:00–19:00 wieder „frei“ | offen | offen |
-| 9 | Stichprobe: je Stadt eine Halle mit der Quelle in hallendaten-quellen.md vergleichen | Name, PLZ und Adresse stimmen mit der Quelle überein | offen | offen |
+| 1 | Startseite als Gast öffnen | Hinweis „Diese Anwendung ist ein Studienprojekt. Die Hallenstandorte sind real, die Verfügbarkeiten und Buchungen werden ausschließlich simuliert.“; Tabelle mit den Spalten Halle, Stadt, PLZ, Adresse, Zeitfenster; 30 reale Hallen mit PLZ und Adresse, seit #75 keine Demo-Halle mehr (bis #75: zusätzlich 3 Demo-Hallen als „fiktive Demo-Halle ohne Anschrift“) | Hinweis zum Studienprojekt sichtbar; 30 reale Hallen | bestanden |
+| 2 | Auswahlfeld „Stadt“ öffnen | Flensburg, Heide, Husum, Kiel, Neumünster und Rendsburg wählbar | Sechs Städte | bestanden |
+| 3 | Nacheinander nach Husum, Kiel, Neumünster und Rendsburg filtern | Jeweils nur die Hallen dieser Stadt (1, 6, 8 bzw. 7) mit PLZ und Adresse | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 4 | Als demo1 anmelden, nach Rendsburg filtern, bei der ersten Halle „Zeitfenster anzeigen“ und den ersten Datumslink wählen | Fünf Zeitfenster 17:00 bis 22:00, alle „frei“; Hinweis weiterhin sichtbar | Abgewandelt: reale Halle Dreifeldhalle Altes Gymnasium (Flensburg) statt Rendsburg; fünf freie Zeitfenster; übrige Teile nachträglich als erfolgreich bestätigt | bestanden |
+| 5 | Bei 18:00–19:00 „Buchen“ klicken | „Das Zeitfenster wurde für Sie gebucht.“; 18:00–19:00 „belegt“ | Abgewandelt: 17:00–18:00 gebucht; Bestätigung; belegt | bestanden |
+| 6 | „Meine Buchungen“ öffnen | Eine Zeile mit der gebuchten realen Halle und Stadt, Datum und 18:00–19:00 | Buchung mit Halle, Datum und Uhrzeit aufgeführt | bestanden |
+| 7 | „Stornieren“ klicken und die Rückfrage bestätigen | „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“; keine Buchung mehr | Stornierung mit Rückfrage und Bestätigung | bestanden |
+| 8 | Zeitfenster derselben Halle am selben Tag öffnen | 18:00–19:00 wieder „frei“ | Zeitfenster wieder frei | bestanden |
+| 9 | Stichprobe: je Stadt eine Halle mit der Quelle in hallendaten-quellen.md vergleichen | Name, PLZ und Adresse stimmen mit der Quelle überein | Nicht ausdrücklich bestätigt: Quellenabgleich mit hallendaten-quellen.md, keine reine Browserprüfung | offen |
 
 | Gesamturteil | Prüfer | Datum | Anmerkungen |
 |---|---|---|---|
-| offen | offen | offen | – |
+| bestanden (menschlich) für alle Browserschritte, keine Abweichung; nicht menschlich geprüft: Schritt 9 (Quellenabgleich, nicht ausdrücklich bestätigt) | Projektverantwortlicher (waleedamd786) | 10.12.2026 | Persönliche Ausführung im Browser, teilweise durch Bildschirmfotos belegt (nicht im Repository), übrige Browserschritte nachträglich persönlich bestätigt; Einträge von Claude Code nach den Angaben des Projektverantwortlichen übertragen |
 
 ### AT-06 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
 
@@ -414,27 +414,27 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 |---|---|
 | Bezug | Issue #73 (nachträgliche, vom Projektverantwortlichen freigegebene Erweiterung); REQ-02.3 bis REQ-02.5; AK-02.3 bis AK-02.7; UC-09; Regression REQ-03.1, REQ-04.1, REQ-05.2 |
 | Automatisierte Entsprechung | TC-146 bis TC-171 ([testfaelle.md](testfaelle.md), Abschnitt 3.9) |
-| Umgebung | Betriebssystem: offen · Browser und Version: offen · Python: offen · Commit-Hash: offen |
+| Umgebung | Menschliche Ausführung 10.12.2026: Betriebssystem nicht dokumentiert · Browser Chrome (Version nicht dokumentiert) · Python nicht dokumentiert · Stand laut Projektverantwortlichem: Branch `akzeptanztests-36`, Commit `4ac7169` |
 | Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK` |
 | Testdaten | Fiktives Demo-Konto demo1 (README); Hallen aus den Startdaten. Erwartete Treffer vorab in der Übersicht ohne Filter oder in `schema.sql` nachsehen, nicht aus der Suche übernehmen. |
 
 | Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
 |---|---|---|---|---|
-| 1 | Startseite als Gast öffnen | Alle 30 Hallen (bis #75 einschließlich der drei Demo-Hallen); Suchfeld „Postleitzahl“ leer mit Platzhalter „z. B. 25746“ | offen | offen |
-| 2 | „25746“ eingeben, „Filtern“ | Genau die Hallen mit PLZ 25746 laut Startdaten, keine Demo-Halle; Suchfeld zeigt 25746; „Gefiltert nach Postleitzahl: 25746“; Link „Filter zurücksetzen“ | offen | offen |
-| 3 | „99999“ eingeben, „Filtern“ | „Für Ihre Suche wurden keine Sporthallen gefunden.“; keine Tabelle | offen | offen |
-| 4 | Nacheinander „2574“, „257466“, „25a46“, „abcde“ eingeben, jeweils „Filtern“ | Jeweils „Bitte geben Sie eine gültige fünfstellige Postleitzahl ein.“; keine Tabelle, keine Fehlerseite; Eingabe bleibt im Feld | offen | offen |
-| 5 | Stadt „Kiel“ wählen, „24118“ eingeben, „Filtern“ | Nur Kieler Hallen mit 24118; beide aktiven Filter genannt | offen | offen |
-| 6 | Stadt „Heide“ wählen, „24768“ eingeben, „Filtern“ | „Für Ihre Suche wurden keine Sporthallen gefunden.“ | offen | offen |
-| 7 | „Filter zurücksetzen“ | Alle 30 Hallen; Stadt „Alle Städte“, Suchfeld leer, kein aktiver Filter | offen | offen |
-| 8 | Als demo1 anmelden, nach 25746 suchen, bei der ersten Halle „Zeitfenster anzeigen“ und den ersten Datumslink wählen | Fünf Zeitfenster, alle „frei“ | offen | offen |
-| 9 | Bei 18:00–19:00 „Buchen“ | „Das Zeitfenster wurde für Sie gebucht.“; 18:00–19:00 „belegt“ | offen | offen |
-| 10 | „Meine Buchungen“, „Stornieren“, Rückfrage bestätigen | „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“; keine Buchung mehr | offen | offen |
-| 11 | Auf einem Smartphone das Suchfeld antippen | Ziffernblock als Bildschirmtastatur; Suche bedienbar | offen | offen |
+| 1 | Startseite als Gast öffnen | Alle 30 Hallen (bis #75 einschließlich der drei Demo-Hallen); Suchfeld „Postleitzahl“ leer mit Platzhalter „z. B. 25746“ | Alle 30 Hallen; Suchfeld zunächst nicht einzeln berichtet, nachträglich als erfolgreich bestätigt | bestanden |
+| 2 | „25746“ eingeben, „Filtern“ | Genau die Hallen mit PLZ 25746 laut Startdaten, keine Demo-Halle; Suchfeld zeigt 25746; „Gefiltert nach Postleitzahl: 25746“; Link „Filter zurücksetzen“ | PLZ 25746: genau fünf Hallen, kein Stadtfilter aktiv | bestanden |
+| 3 | „99999“ eingeben, „Filtern“ | „Für Ihre Suche wurden keine Sporthallen gefunden.“; keine Tabelle | Keine Treffer; verständlicher Hinweis | bestanden |
+| 4 | Nacheinander „2574“, „257466“, „25a46“, „abcde“ eingeben, jeweils „Filtern“ | Jeweils „Bitte geben Sie eine gültige fünfstellige Postleitzahl ein.“; keine Tabelle, keine Fehlerseite; Eingabe bleibt im Feld | Abgewandelt: nur „123“ geprüft, verständliche Fehlermeldung; die vier genannten Eingaben zunächst nicht einzeln berichtet, nachträglich als erfolgreich bestätigt | bestanden |
+| 5 | Stadt „Kiel“ wählen, „24118“ eingeben, „Filtern“ | Nur Kieler Hallen mit 24118; beide aktiven Filter genannt | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 6 | Stadt „Heide“ wählen, „24768“ eingeben, „Filtern“ | „Für Ihre Suche wurden keine Sporthallen gefunden.“ | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 7 | „Filter zurücksetzen“ | Alle 30 Hallen; Stadt „Alle Städte“, Suchfeld leer, kein aktiver Filter | Zurücksetzen nach dem Stadtfilter: wieder alle 30 Hallen; nach PLZ-Suche zunächst nicht einzeln berichtet, nachträglich als erfolgreich bestätigt | bestanden |
+| 8 | Als demo1 anmelden, nach 25746 suchen, bei der ersten Halle „Zeitfenster anzeigen“ und den ersten Datumslink wählen | Fünf Zeitfenster, alle „frei“ | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 9 | Bei 18:00–19:00 „Buchen“ | „Das Zeitfenster wurde für Sie gebucht.“; 18:00–19:00 „belegt“ | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 10 | „Meine Buchungen“, „Stornieren“, Rückfrage bestätigen | „Die Buchung wurde storniert. Das Zeitfenster ist wieder frei.“; keine Buchung mehr | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 11 | Auf einem Smartphone das Suchfeld antippen | Ziffernblock als Bildschirmtastatur; Suche bedienbar | Nicht menschlich geprüft: kein echtes Smartphone | offen |
 
 | Gesamturteil | Prüfer | Datum | Anmerkungen |
 |---|---|---|---|
-| offen | offen | offen | – |
+| bestanden (menschlich) für alle Browserschritte, keine Abweichung; nicht menschlich geprüft: Schritt 11 (echtes Smartphone) | Projektverantwortlicher (waleedamd786) | 10.12.2026 | Persönliche Ausführung im Browser, teilweise durch Bildschirmfotos belegt (nicht im Repository), übrige Browserschritte nachträglich persönlich bestätigt; Einträge von Claude Code nach den Angaben des Projektverantwortlichen übertragen |
 
 ### AT-07 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
 
@@ -474,7 +474,7 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 |---|---|
 | Bezug | Issue #75; [Gestaltungskonzept](../design/gestaltungskonzept.md); R30-12, R30-13, R71-06; Regression REQ-01 bis REQ-05, NFR-02 |
 | Automatisierte Entsprechung | TC-172 bis TC-185 ([testfaelle.md](testfaelle.md), Abschnitt 3.10) |
-| Umgebung | Betriebssystem: offen · Browser und Version: offen · Gerät/Bildschirmbreite: offen · Python: offen · Commit-Hash: offen |
+| Umgebung | Menschliche Ausführung 10.12.2026: Betriebssystem nicht dokumentiert · Browser Chrome (Version nicht dokumentiert) · Gerät/Bildschirmbreite: Desktop sowie Chrome-Gerätemodus 393 × 852 px · Python nicht dokumentiert · Stand laut Projektverantwortlichem: Branch `akzeptanztests-36`, Commit `4ac7169` |
 | Vorbedingung | Anwendung wie im README gestartet, mit einer **eigenen, neuen Testdatenbank** über `HALLENBUCHUNG_DATENBANK` |
 | Testdaten | Fiktives Demo-Konto demo1 (README); Hallen aus den Startdaten |
 
@@ -482,28 +482,28 @@ Dieser Lauf betrifft den Stand vor REQ-04.4. Den aktuellen Lauf mit AK-04.5 bis 
 
 | Schritt | Aktion | Erwartetes Ergebnis | Tatsächliches Ergebnis | Urteil |
 |---|---|---|---|---|
-| 1 | Startseite als Gast öffnen | Logo, Navigation „Sporthallen“ (aktuell) und „Anmelden“; Hinweisleiste zum Studienprojekt; ruhiges, einheitliches Erscheinungsbild | offen | offen |
-| 2 | Übersicht ansehen | Je Halle eine Karte mit Name, Stadt, PLZ, Adresse und „Zeitfenster anzeigen“; 30 Karten, kein Abzeichen „Demo-Halle“ (seit dem Abschlusskorrekturauftrag zu #75); Kennzahlen „30 reale Sporthallen“ und „6 Städte“; „30 Sporthallen gefunden“ | offen | offen |
-| 3 | Stadt „Kiel“ wählen, „Filtern“ | Nur Kieler Hallen; Filterchip; Trefferzahl passt | offen | offen |
-| 4 | Stadt zurück auf „Alle Städte“, PLZ „25746“, „Filtern“ | Nur Hallen mit 25746 | offen | offen |
-| 5 | PLZ „99999“ | „Für deine Suche wurden keine Sporthallen gefunden.“ als Leerzustand | offen | offen |
-| 6 | PLZ „25a46“ | „Bitte gib eine gültige fünfstellige Postleitzahl ein.“; Feld rot umrandet; keine Hallen | offen | offen |
-| 7 | Anmelden: erst falsches, dann richtiges Passwort | Neutrale Fehlermeldung; danach „Meine Buchungen“ und „Abmelden“ in der Navigation | offen | offen |
-| 8 | Halle wählen, Datums-Chip eines anderen Tages | Gewählter Tag ist hervorgehoben | offen | offen |
-| 9 | Zeitfenster ansehen | „Frei“/„Belegt“ als Wort mit Symbol, farblich unterscheidbar; „Buchen“ nur bei freien | offen | offen |
-| 10 | Freies Zeitfenster buchen, Klicks seit der Übersicht zählen | „Das Zeitfenster wurde für dich gebucht.“; höchstens 3 Klicks (NFR-02) | offen | offen |
-| 11 | „Meine Buchungen“ | Buchungskarte mit Halle, Stadt, Datum, Zeitfenster | offen | offen |
-| 12 | „Stornieren“, Rückfrage abbrechen | Buchung bleibt | offen | offen |
-| 13 | „Stornieren“, Rückfrage bestätigen | Erfolgsmeldung; Leerzustand „Du hast derzeit keine Buchungen. …“ | offen | offen |
-| 14 | `/gibt-es-nicht` aufrufen | Deutsche Seite „Seite nicht gefunden“ mit Navigation und Link zur Übersicht | offen | offen |
-| 15 | Auf einem Smartphone (oder Fensterbreite 320/390 px) alle Seiten ansehen | Kein waagerechtes Scrollen; Karten einspaltig; Texte lesbar; Knöpfe gut antippbar | offen | offen |
-| 16 | Auf einem Tablet (oder 768 px) ansehen | Zwei Spalten; nichts abgeschnitten | offen | offen |
-| 17 | Nur mit Tastatur bedienen (Tab, Enter) | Erst „Zum Inhalt springen“; Fokus immer sichtbar; Suche und Buchen ohne Maus möglich | offen | offen |
-| 18 | Hinweis prüfen | Auf jeder Seite oben die Hinweisleiste und unten der vollständige Hinweis | offen | offen |
+| 1 | Startseite als Gast öffnen | Logo, Navigation „Sporthallen“ (aktuell) und „Anmelden“; Hinweisleiste zum Studienprojekt; ruhiges, einheitliches Erscheinungsbild | Design, Logo, Navigation und Hinweis zum Studienprojekt sichtbar | bestanden |
+| 2 | Übersicht ansehen | Je Halle eine Karte mit Name, Stadt, PLZ, Adresse und „Zeitfenster anzeigen“; 30 Karten, kein Abzeichen „Demo-Halle“ (seit dem Abschlusskorrekturauftrag zu #75); Kennzahlen „30 reale Sporthallen“ und „6 Städte“; „30 Sporthallen gefunden“ | 30 reale Hallen als Karten, sechs Städte | bestanden |
+| 3 | Stadt „Kiel“ wählen, „Filtern“ | Nur Kieler Hallen; Filterchip; Trefferzahl passt | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 4 | Stadt zurück auf „Alle Städte“, PLZ „25746“, „Filtern“ | Nur Hallen mit 25746 | Genau fünf Hallen mit 25746 | bestanden |
+| 5 | PLZ „99999“ | „Für deine Suche wurden keine Sporthallen gefunden.“ als Leerzustand | Keine Treffer; verständlicher Hinweis | bestanden |
+| 6 | PLZ „25a46“ | „Bitte gib eine gültige fünfstellige Postleitzahl ein.“; Feld rot umrandet; keine Hallen | Abgewandelt: „123“ statt „25a46“; verständliche Fehlermeldung; rote Umrandung zunächst nicht einzeln berichtet, nachträglich als erfolgreich bestätigt | bestanden |
+| 7 | Anmelden: erst falsches, dann richtiges Passwort | Neutrale Fehlermeldung; danach „Meine Buchungen“ und „Abmelden“ in der Navigation | Falsches Passwort abgelehnt; richtige Anmeldung erfolgreich | bestanden |
+| 8 | Halle wählen, Datums-Chip eines anderen Tages | Gewählter Tag ist hervorgehoben | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 9 | Zeitfenster ansehen | „Frei“/„Belegt“ als Wort mit Symbol, farblich unterscheidbar; „Buchen“ nur bei freien | Gebuchtes Zeitfenster belegt ohne „Buchen“, übrige frei; Symbol und Farbe zunächst nicht einzeln berichtet, nachträglich als erfolgreich bestätigt | bestanden |
+| 10 | Freies Zeitfenster buchen, Klicks seit der Übersicht zählen | „Das Zeitfenster wurde für dich gebucht.“; höchstens 3 Klicks (NFR-02) | Buchung erfolgreich mit Bestätigung; Klickzahl nicht berichtet, Einhaltung von höchstens 3 Klicks bestätigt; übrige Teile nachträglich als erfolgreich bestätigt | bestanden |
+| 11 | „Meine Buchungen“ | Buchungskarte mit Halle, Stadt, Datum, Zeitfenster | Buchung mit Halle, Datum und Uhrzeit | bestanden |
+| 12 | „Stornieren“, Rückfrage abbrechen | Buchung bleibt | „Abbrechen“ funktioniert; Buchung bleibt | bestanden |
+| 13 | „Stornieren“, Rückfrage bestätigen | Erfolgsmeldung; Leerzustand „Du hast derzeit keine Buchungen. …“ | Stornierung mit Bestätigung; Leerzustand zunächst nicht einzeln berichtet, nachträglich als erfolgreich bestätigt | bestanden |
+| 14 | `/gibt-es-nicht` aufrufen | Deutsche Seite „Seite nicht gefunden“ mit Navigation und Link zur Übersicht | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht) | bestanden |
+| 15 | Auf einem Smartphone (oder Fensterbreite 320/390 px) alle Seiten ansehen | Kein waagerechtes Scrollen; Karten einspaltig; Texte lesbar; Knöpfe gut antippbar | Nur Chrome-Gerätemodus 393 × 852 px: Hallenkarten, Texte und Buttons korrekt; übrige Breiten nachträglich bestätigt; kein echtes Smartphone | bestanden |
+| 16 | Auf einem Tablet (oder 768 px) ansehen | Zwei Spalten; nichts abgeschnitten | Nachträglich vom Projektverantwortlichen als persönlich durchgeführt und erfolgreich bestätigt (ohne Einzelbericht); Fensterbreite bzw. Gerätemodus, kein echtes Tablet | bestanden |
+| 17 | Nur mit Tastatur bedienen (Tab, Enter) | Erst „Zum Inhalt springen“; Fokus immer sichtbar; Suche und Buchen ohne Maus möglich | Nicht menschlich geprüft: keine gesonderte Tastaturprüfung | offen |
+| 18 | Hinweis prüfen | Auf jeder Seite oben die Hinweisleiste und unten der vollständige Hinweis | Hinweis auf der Startseite gesehen; nicht auf jeder Seite gesondert geprüft; übrige Teile nachträglich als erfolgreich bestätigt | bestanden |
 
 | Gesamturteil | Prüfer | Datum | Anmerkungen |
 |---|---|---|---|
-| offen | offen | offen | – |
+| bestanden (menschlich) für alle Browserschritte, keine Abweichung; nicht menschlich geprüft: Schritt 17 (gesonderte Tastaturprüfung) | Projektverantwortlicher (waleedamd786) | 10.12.2026 | Persönliche Ausführung im Browser, teilweise durch Bildschirmfotos belegt (nicht im Repository), übrige Browserschritte nachträglich persönlich bestätigt; Einträge von Claude Code nach den Angaben des Projektverantwortlichen übertragen |
 
 ### AT-08 – Automatisierter Browserlauf (KI, keine menschliche Prüfung)
 
@@ -670,6 +670,84 @@ In einem früheren Lauf derselben Sitzung, noch vor der Präzisierung des Hinwei
 
 Die Bildschirmfotos (Desktop, Smartphone) liegen im Scratchpad, nicht im Repository. Ihre Bewertung stammt von Claude Code. Die menschliche Ausführung von AT-01 bis AT-08 und ein eigener Lauf mit Altbestand stehen weiterhin aus.
 
+## Läufe zu Issue #36 (Akzeptanztests abschließend durchführen, 10.12.2026)
+
+**Automatisierte Browserläufe (KI, keine menschliche Prüfung).** Claude Code (Opus) hat AT-01 bis AT-08 und den Lauf mit Altbestand einmal auf dem aktuellen Stand ausgeführt. Die Skripte liegen seit #36 im Repository unter [`tests/akzeptanz/`](../../tests/akzeptanz/README.md); der Lauf erfolgte mit genau diesen Dateien.
+
+| Angabe | Inhalt |
+|---|---|
+| Codestand | `46d2ec4` (Merge von #35), Branch `akzeptanztests-36`; Anwendungscode unverändert |
+| Umgebung | Windows 10 Home 10.0.19045; Headless Chrome 158.0.8127.108; Python 3.12 der Projekt-`.venv` |
+| Datum | Systemdatum 10.12.2026; Anwendungsdatum fest 10.12.2026 über `HEUTE` bei AT-04 bis AT-08 und Altbestand |
+| Isolation | je Lauf eigene, neue SQLite-Datenbank und eigenes Chrome-Profil im Scratchpad; Ports 5057 bis 5070, nicht 5000 |
+| Orakel | unverändert gegenüber den Läufen nach R75-09/R75-11 (vorheriger Abschnitt); keine Abschwächung |
+
+| Lauf | Ergebnis | Beobachtung |
+|---|---|---|
+| AT-01 | 8/8 | neutrale Meldung bei falschem Passwort und unbekannter E-Mail; Session-Cookie `HttpOnly`, `SameSite=Lax`; ohne SECRET_KEY kein Start, keine Datenbank angelegt |
+| AT-02 | 8/8 | 30 Karten wie per SQL, keine Demo-Halle; Stadtfilter mit sechs Städten |
+| AT-03 | 10/10 | fünf Zeitfenster aus den Startdaten; NFR-01 im Browser mit 1000 Buchungen: Median 12,4 ms, Maximum 14,9 ms bis `loadEventEnd` |
+| AT-04 | 13/13 | NFR-02: 3 Klicks; Doppelbuchung abgelehnt; vergangener Tag abgelehnt, heute und morgen buchbar |
+| AT-05 | 13/13 | nur eigene Buchungen; Rückfrage; fremde Buchung: „Diese Buchung kann nicht storniert werden, …“; Smartphone-Breite ohne Überlauf |
+| AT-06 | 8/8 | reale Hallen, aktueller Hinweistext |
+| AT-07 | 10/10 | Postleitzahlsuche einschließlich ungültiger Eingaben, Kombination und Zurücksetzen |
+| AT-08 | 18/18 | 3 Klicks; Tablet zwei Spalten; Fokusfolge beginnt mit „Zum Inhalt springen“, sichtbarer Fokusrahmen; Hinweis auf 10 von 10 Seiten |
+| Altbestand (R75-09) | 5/5 | Demo-Halle Nord bleibt wegen ihrer Buchung, Süd und West entfernt; nicht in der Übersicht, nicht buchbar; Abzeichen unter „Meine Buchungen“; Stornieren möglich |
+
+**Ergebnis:** 93 von 93 automatisierten Prüfschritten bestanden (AT-01 bis AT-08: 88/88; Altbestand: 5/5); keine Abweichung.
+
+**Wiederholung nach den Reviewkorrekturen (R36-02, 10.12.2026):** Nach Zuverlässigkeitskorrekturen an den Skripten (explizite Prüfung statt `assert` im WebSocket-Handshake, Klammern im Orakel von AT-04 Schritt 9; Prüflogik und Sollwerte sonst unverändert) wurden alle neun Läufe erneut ausgeführt: wieder **93/93**, keine Abweichung. Der Abgleich mit der Aufgabenstellung „Akzeptanzkriterien aller Must-Anforderungen überprüfen“ steht im [Reviewprotokoll #36](reviewprotokoll-36.md), Abschnitt 1a. Abdeckung der Anforderungen und Befunde: [Reviewprotokoll #36](reviewprotokoll-36.md).
+
+### Menschliche Akzeptanzprüfung (Projektverantwortlicher, 10.12.2026)
+
+Am 10.12.2026 hat der Projektverantwortliche die browserbezogenen Schritte selbst im Browser (Chrome) ausgeführt. Grundlage war die [Anleitung für die menschlichen Akzeptanztests](anleitung-menschliche-akzeptanztests.md). Einen Teil der Ergebnisse hat er mit Bildschirmfotos belegt und diese ChatGPT zur Bestätigung vorgelegt. Die Bildschirmfotos liegen nicht im Repository. Claude Code hat seine Angaben nur in die Tabellen oben und in die Anleitung übertragen, selbst aber nichts geprüft.
+
+Prüfdaten: Dreifeldhalle Altes Gymnasium am 11.12.2026. Gebucht wurde 17:00–18:00 statt der in den Tabellen genannten 18:00–19:00; beide gehören zur gleichen Äquivalenzklasse „freies Zeitfenster“.
+
+| Bereich | Menschlich bestätigt (bestanden) |
+|---|---|
+| Startseite | Design, Logo, Navigation und Hinweis zum Studienprojekt sichtbar |
+| Übersicht | 30 reale Hallen, sechs Städte |
+| Stadtfilter | Heide: genau fünf Hallen; „Filter zurücksetzen“: wieder alle 30 Hallen |
+| Postleitzahlsuche | 25746: genau fünf Hallen, kein Stadtfilter aktiv; 99999: keine Treffer, verständlicher Hinweis; „123“: verständliche Fehlermeldung |
+| Anmeldung | Falsches Passwort wird abgelehnt; Anmeldung mit korrekten Daten gelingt; Abmelden und Wechsel zwischen beiden Demokonten gelingen |
+| Zeitfenster | Fünf freie Zeitfenster in zeitlicher Reihenfolge |
+| Buchen | 17:00–18:00 gebucht, mit Bestätigung; danach belegt und ohne Buchen-Button; die übrigen vier bleiben frei |
+| Meine Buchungen | Eigene Buchung mit richtiger Halle, Datum und Uhrzeit; das zweite Konto sieht diese Buchung nicht in seiner Liste, das Zeitfenster aber als belegt |
+| Stornieren | Rückfrage erscheint, „Abbrechen“ funktioniert; Stornierung mit Bestätigung; das Zeitfenster ist danach wieder frei und buchbar |
+| Responsive Darstellung | Chrome-Gerätemodus 393 × 852 px: Hallenkarten, Texte und Buttons korrekt dargestellt |
+| Altbestand (R75-09) | Persönlich durchgeführt und als erfolgreich bestätigt (Anleitung Nr. 37–40) |
+| Abweichungen | keine |
+
+**Ausdrücklich nicht menschlich geprüft (offen):**
+
+- echte gleichzeitige HTTP-Buchungsanfragen (AT-04/7, AK-04.4, NFR-04; Nachweis nur automatisiert mit TC-93 und TC-94);
+- manipulierte HTTP-Anfragen (AT-04/9, AT-05/9);
+- echtes Smartphone oder Tablet (AT-05/12, AT-07/11, AT-08/15–16);
+- Screenreader sowie die gesonderte Tastatur- und Zoomprüfung (AT-08/17);
+- Start ohne SECRET_KEY (AT-01/8);
+- menschliches Quellcode-Review.
+
+**Nachträgliche Bestätigung (10.12.2026):** Der Projektverantwortliche bestätigt, die übrigen browserbezogenen Akzeptanzprüfungen ebenfalls persönlich durchgeführt zu haben, und zwar mit Erfolg. Er hat nur nicht jeden Einzelschritt gegenüber ChatGPT berichtet. Das betrifft:
+
+- die Stadtfilter Flensburg, Kiel und Hamburg und den kombinierten Stadt- und PLZ-Filter;
+- weitere Eingabevalidierungen und das Zurücksetzen der Filter;
+- die Anmeldung mit unbekannter E-Mail-Adresse und das Neuladen;
+- die Gastansicht, die 404-Seite und den Doppelbuchungsversuch im zweiten Browserfenster;
+- Buchungsversuche für vergangene Tage und für heute;
+- die übrigen Darstellungsschritte im Browser.
+
+Diese Schritte sind als „bestanden“ eingetragen, mit dem Vermerk „nachträglich bestätigt (ohne Einzelbericht)“. Konkrete Einzelbeobachtungen oder Messwerte wurden dafür nicht ergänzt; die Klickzahl zu NFR-02 ist nicht berichtet.
+
+**Weiterhin nicht menschlich geprüft:**
+
+- Datenbankprüfungen (AT-03/5, 8, 10; AT-04/10);
+- der direkte Aufruf der Buchungsadresse als Gast (AT-04/9);
+- der Quellenabgleich AT-06/9 (nicht ausdrücklich bestätigt);
+- die gesonderte Graustufen- und Zoomprüfung (Anleitung Nr. 29 und 30).
+
+Die automatisierten Ergebnisse oben bleiben unverändert: 93/93 Browserschritte, 361 Tests, 100 % Anweisungs- und Zweigüberdeckung.
+
 ---
 
-**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Testentwurf AT-06 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71. Testentwurf AT-07, automatisierter Browserlauf und Regressionsläufe von AT-04 bis AT-06 mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #73. Testentwurf AT-08, automatisierter Browserlauf und Regressionsläufe von AT-01 bis AT-07 mit Claude Code (Opus) am 09.12.2026 nach dem Implementierungsauftrag zu #75. Anpassung der Testvorgaben an die Startdaten ohne Demo-Hallen, Ursachenanalyse und Abschlussläufe AT-01 bis AT-08 mit Claude Code (Opus) am 09.12.2026 nach dem Abschlusskorrekturauftrag zu #75. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
+**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Testentwurf AT-06 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71. Testentwurf AT-07, automatisierter Browserlauf und Regressionsläufe von AT-04 bis AT-06 mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #73. Testentwurf AT-08, automatisierter Browserlauf und Regressionsläufe von AT-01 bis AT-07 mit Claude Code (Opus) am 09.12.2026 nach dem Implementierungsauftrag zu #75. Anpassung der Testvorgaben an die Startdaten ohne Demo-Hallen, Ursachenanalyse und Abschlussläufe AT-01 bis AT-08 mit Claude Code (Opus) am 09.12.2026 nach dem Abschlusskorrekturauftrag zu #75. Übernahme der Browser-Skripte nach `tests/akzeptanz/`, automatisierte Läufe zu #36 und die Anleitung für die menschlichen Akzeptanztests mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #36. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
