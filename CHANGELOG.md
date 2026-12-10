@@ -47,6 +47,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Abschließende Prüfung der Integrationstests: Bestandsaufnahme, Vollständigkeit je Bereich, bewusst begrenzte Mutationsprobe; Integrationstests TC-205 (Zurückrollen bei Fehlern), TC-206 (UNIQUE `email`, CHECK `nummer > 0`), TC-207 (Session-Cookie) und TC-208 (Session nach der Anmeldung), TC-209 (zeitliche Reihenfolge der Zeitfenster bei nicht chronologischen Nummern, Abschlusskorrektur); Reviewprotokoll `docs/testing/reviewprotokoll-35.md` (#35).
 - Akzeptanztests abschließend: automatisierte Browserläufe AT-01 bis AT-08 (88/88) und Altbestand (5/5) ohne Abweichung; Browser-Skripte aus dem temporären Arbeitsordner nach `tests/akzeptanz/` übernommen (nur Standardbibliothek, keine pytest-Tests); Anleitung `docs/testing/anleitung-menschliche-akzeptanztests.md`; Reviewprotokoll `docs/testing/reviewprotokoll-36.md` (#36).
 - Abschluss der Reviewbefunde zu #36: Abgleich mit der Aufgabenstellung „Akzeptanzkriterien aller Must-Anforderungen überprüfen“ (R36-05); Bewertung der erweiterten Ruff-Befunde der Browser-Skripte mit Zuverlässigkeitskorrekturen (R36-02); Browserläufe danach erneut 93/93 (#36).
+- Abschließende Messung der Testabdeckung: 361/361 Tests bestanden, Anweisungen 485/485 und Zweige 66/66 = 100 % ohne Ausschlüsse; NFR-05 getrennt nur mit Unit-Tests 10/10 Zweige im BuchungService; Reviewprotokoll `docs/testing/reviewprotokoll-37.md` (#37).
 
 ### Geändert
 

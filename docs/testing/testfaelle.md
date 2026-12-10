@@ -788,6 +788,25 @@ NFR-05 bleibt **erfüllt**.
 
 **Lauf nach den Abschlusskorrekturen zu #35 am 10.12.2026** (361 Testfälle, neu TC-209, Anwendungscode unverändert): **Gesamt 485 / 485 = 100 %** der Anweisungen und **66 / 66 = 100 %** der Zweige; `services/buchung_service.py` 40 / 40 und 10 / 10 Zweige; NFR-05 bleibt **erfüllt**.
 
+**Abschließende Messung zu #37 am 10.12.2026** (Commit `1698681`, Anwendungscode unverändert; Einzelheiten, Befehle, Werkzeugversionen und Bewertung im [Reviewprotokoll #37](reviewprotokoll-37.md)):
+
+| Modul | Anweisungen | Zweige |
+|---|---|---|
+| `__init__.py` (create_app) | 34 / 34 | 4 / 4 |
+| `routes.py` | 168 / 168 | 24 / 24 |
+| `services/buchung_service.py` | 40 / 40 | 10 / 10 |
+| `services/hallen_service.py` | 38 / 38 | 8 / 8 |
+| `services/anmeldung_service.py` | 25 / 25 | 6 / 6 |
+| `repositories/sqlite_repository.py` | 86 / 86 | 8 / 8 |
+| `repositories/datenbank.py` | 32 / 32 | 6 / 6 |
+| übrige Module (`fehler.py`, `models.py`, `schnittstellen.py`) | 62 / 62 | 0 / 0 |
+| **Gesamt** | **485 / 485 = 100 %** | **66 / 66 = 100 %** |
+
+- 361 Tests ausgeführt und bestanden (110 Unit, 251 Integration), 0 fehlgeschlagen.
+- Keine Coverage-Ausschlüsse und keine eigene Messkonfiguration.
+- NFR-05 getrennt gemessen, nur mit den Unit-Tests (`pytest tests/unit --cov=hallenbuchung.services.buchung_service --cov-branch`): 110 passed, 40 / 40 Anweisungen, **10 / 10 Zweige = 100 %** (Soll mindestens 80 %). NFR-05 ist **erfüllt**.
+- Alle Werte entsprechen den Referenzwerten aus #35.
+
 Die Überdeckung der Läufe vom 05.12. und 06.12. (vor #26) betrifft das damalige Paket `hallenbuchung` (Modelle, Fehler und Repositorys); der Lauf zu #26 zusätzlich App-Factory, Routen und AnmeldungService. Der BuchungService ist erst im Lauf zu #29 enthalten, `eigene_buchungen` und `storniere` erst im Lauf zu #30.
 
 ## 5. Wirksamkeitsprobe
