@@ -20,6 +20,11 @@ aktualisiert (nur Kommentar)
 Überarbeitet: 07.12.2026, Issue #71: TC-29/TC-30 auf einer
 Testdatenbank nur mit den Demo-Hallen; TC-43 vergleicht mit dem
 Bestand vor der erneuten Initialisierung (Orakel nicht abgeschwächt)
+Überarbeitet: 10.12.2026, Issue #35: TC-205 (Zurückrollen einer
+Transaktion bei Fehlern) und TC-206 (bisher ungeprüfte
+Datenbankregeln), Lücken aus der Mutationsprobe I37 bis I39
+Überarbeitet: 10.12.2026, Issue #35: TC-209 (zeitliche Reihenfolge
+bei nicht chronologischen Zeitfensternummern, R35-05)
 Bezug: REQ-01 bis REQ-05; NFR-03, NFR-04, NFR-06; ADR-02, ADR-03;
 Issues #25, #35
 KI-Unterstützung: ChatGPT bei Ableitung und Implementierung der
@@ -653,3 +658,108 @@ def test_tc44_alternative_startdaten_ohne_codeaenderung(
     assert buchungen.liste_fuer_nutzer(NUTZER_A) == [gespeichert]
     with pytest.raises(sqlite3.IntegrityError):
         buchungen.speichere(_neu(nummer=5))
+
+
+# --- Atomare Schreibvorgänge und Datenbankregeln (Issue #35) ---
+
+
+def test_tc205_fehler_rollt_transaktion_zurueck(db_pfad: str) -> None:
+    """TC-205 (Entwurf §3, ADR-02): atomare Schreibvorgänge.
+
+    ``verbindung`` bildet eine Transaktion: Bricht der Block nach
+    einem Schreibzugriff mit einer Ausnahme ab, darf davon nichts
+    gespeichert sein, und die Ausnahme erreicht den Aufrufer.
+    Erwartet: Die Ausnahme wird weitergegeben; die Buchung fehlt
+    danach, das Zeitfenster ist frei.
+    """
+    repository = SqliteBuchungRepository(db_pfad)
+
+    with (
+        pytest.raises(sqlite3.OperationalError, match="Abbruch"),
+        verbindung(db_pfad) as conn,
+    ):
+        conn.execute(
+            "INSERT INTO buchung (nutzer_id, halle_id, datum, "
+            "zeitfenster_nummer) VALUES (?, ?, ?, ?)",
+            (NUTZER_A, HALLE_A, TAG.isoformat(), SLOT),
+        )
+        raise sqlite3.OperationalError("Abbruch nach dem Schreiben")
+
+    assert repository.liste_fuer_nutzer(NUTZER_A) == []
+    assert not repository.ist_belegt(HALLE_A, TAG, SLOT)
+
+
+@pytest.mark.parametrize(
+    ("anweisung", "werte"),
+    [
+        (
+            "INSERT INTO nutzer (email, passwort_hash) VALUES (?, ?)",
+            ("demo1@example.test", "pbkdf2:sha256:1$x$y"),
+        ),
+        (
+            "INSERT INTO zeitfenster (nummer, beginn, ende) VALUES (?, ?, ?)",
+            (0, "08:00", "09:00"),
+        ),
+    ],
+    ids=["e-mail-doppelt", "zeitfensternummer-null"],
+)
+def test_tc206_weitere_datenbankregeln(
+    db_pfad: str, anweisung: str, werte: tuple[object, ...]
+) -> None:
+    """TC-206 (Entwurf §5.1): bisher ungeprüfte Datenbankregeln.
+
+    Je Fall genau eine Verletzung: eine zweite Anmeldung mit
+    vorhandener E-Mail-Adresse (``UNIQUE``; die Anmeldung sucht das
+    Konto über die Adresse) und die Zeitfensternummer 0 als
+    Grenzwert unter der kleinsten zulässigen Nummer 1
+    (``CHECK (nummer > 0)``).
+    Erwartet: ``IntegrityError``; Konten und Zeitfenster bleiben
+    unverändert.
+    """
+    nutzer_vorher = SqliteNutzerRepository(db_pfad).finde(NUTZER_A)
+    zeitfenster_vorher = SqliteZeitfensterRepository(db_pfad).liste()
+
+    with pytest.raises(sqlite3.IntegrityError), verbindung(db_pfad) as c:
+        c.execute(anweisung, werte)
+
+    assert SqliteNutzerRepository(db_pfad).finde(NUTZER_A) == nutzer_vorher
+    assert SqliteZeitfensterRepository(db_pfad).liste() == (
+        zeitfenster_vorher
+    )
+
+# Absichtlich nicht chronologisch nummeriert und in einer dritten
+# Reihenfolge eingefügt, damit weder die Nummer noch die
+# Einfügereihenfolge zufällig die zeitliche Reihenfolge ergibt.
+UNSORTIERTE_ZEITFENSTER = [
+    Zeitfenster(1, time(20, 0), time(21, 0)),
+    Zeitfenster(3, time(18, 0), time(19, 0)),
+    Zeitfenster(2, time(17, 0), time(18, 0)),
+]
+
+
+def test_tc209_zeitfenster_in_zeitlicher_reihenfolge(
+    db_pfad: str,
+) -> None:
+    """TC-209 (Schnittstelle ``ZeitfensterRepository.liste``, NFR-06).
+
+    Vorbedingung: isolierte Testdatenbank, deren Zeitfensternummern
+    nicht der zeitlichen Reihenfolge entsprechen (R35-05).
+    Erwartet: ``liste`` liefert die Zeitfenster nach Beginn
+    sortiert (Nummern 2, 3, 1), nicht nach Nummer.
+    """
+    with verbindung(db_pfad) as conn:
+        conn.execute("DELETE FROM zeitfenster")
+        conn.executemany(
+            "INSERT INTO zeitfenster (nummer, beginn, ende) "
+            "VALUES (?, ?, ?)",
+            [
+                (z.nummer, z.beginn.strftime("%H:%M"),
+                 z.ende.strftime("%H:%M"))
+                for z in UNSORTIERTE_ZEITFENSTER
+            ],
+        )
+
+    liste = SqliteZeitfensterRepository(db_pfad).liste()
+
+    assert liste == sorted(UNSORTIERTE_ZEITFENSTER, key=lambda z: z.beginn)
+    assert [z.nummer for z in liste] == [2, 3, 1]

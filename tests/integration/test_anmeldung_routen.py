@@ -12,6 +12,9 @@ Autor: waleedamd786 (Projektverantwortlicher)
 Erstellt: 06.12.2026
 Bezug: REQ-01.1, REQ-01.2; UC-01; AK-01.1, AK-01.2; NFR-03;
 Issue #26
+Überarbeitet: 10.12.2026, Issue #35: TC-207 (Attribute des
+Session-Cookies) und TC-208 (keine Gastdaten nach der Anmeldung),
+Lücken aus der Mutationsprobe I12 und I17
 KI-Unterstützung: Claude Code (Opus) bei Testentwurf und
 Implementierung nach dem freigegebenen Plan. Prüfung durch den
 Projektverantwortlichen steht aus.
@@ -243,3 +246,43 @@ def test_tc57_ohne_secret_key_kein_start(
 
     assert not db_datei.exists()
     assert not db_datei.parent.exists()
+
+
+def test_tc207_session_cookie_attribute(client: FlaskClient) -> None:
+    """TC-207 (Entscheidung zu #26, AT-01 Schritt 4): Session-Cookie.
+
+    Das Cookie ist für Skripte der Seite unlesbar und wird bei
+    Anfragen von fremden Seiten nicht mitgesendet; das ergänzt den
+    CSRF-Schutz. Bisher nur im Browserlauf AT-01 geprüft.
+    Erwartet: Die Anmeldung setzt das Cookie ``session`` mit
+    ``HttpOnly`` und ``SameSite=Lax``.
+    """
+    antwort = _anmelden(client)
+
+    cookies = [
+        eintrag
+        for eintrag in antwort.headers.getlist("Set-Cookie")
+        if eintrag.startswith("session=")
+    ]
+    assert len(cookies) == 1, cookies
+    assert "HttpOnly" in cookies[0]
+    assert "SameSite=Lax" in cookies[0]
+
+
+def test_tc208_keine_gastdaten_nach_anmeldung(client: FlaskClient) -> None:
+    """TC-208 (Entwurf §2.1, Checkliste J2): Session nach Anmeldung.
+
+    Vorbedingung: Die Gast-Session enthält bereits einen Eintrag,
+    etwa von einem anderen Gerätebenutzer oder einer untergeschobenen
+    Session. Die Anmeldung leert die Session vor dem Setzen der
+    Nutzer-ID.
+    Erwartet: Der Gasteintrag fehlt; die Nutzer-ID ist gesetzt.
+    """
+    with client.session_transaction() as sitzung:
+        sitzung["gasteintrag"] = "vor der Anmeldung"
+
+    _anmelden(client)
+
+    sitzung = _session(client)
+    assert "gasteintrag" not in sitzung
+    assert sitzung["nutzer_id"] == 1
