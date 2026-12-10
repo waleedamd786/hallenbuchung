@@ -1,6 +1,6 @@
 # Akzeptanztests – HallenBuchung
 
-**Stand:** 09.12.2026. Diese Datei beschreibt manuelle Akzeptanztests im Browser. Sie ergänzen die automatisierten Testfälle in [testfaelle.md](testfaelle.md) um die Sicht der Nutzerin bzw. des Nutzers. Erwartete Ergebnisse stammen aus den Akzeptanzkriterien ([04-1](../requirements/04-1-epics-user-stories.md)), den Use Cases ([04-2](../requirements/04-2-use-cases.md)) und den dokumentierten Entscheidungen des Projektverantwortlichen.
+**Stand:** 10.12.2026 (automatisierte Läufe zu Issue #36; menschliche Ausführung weiterhin offen). Diese Datei beschreibt manuelle Akzeptanztests im Browser. Sie ergänzen die automatisierten Testfälle in [testfaelle.md](testfaelle.md) um die Sicht der Nutzerin bzw. des Nutzers. Erwartete Ergebnisse stammen aus den Akzeptanzkriterien ([04-1](../requirements/04-1-epics-user-stories.md)), den Use Cases ([04-2](../requirements/04-2-use-cases.md)) und den dokumentierten Entscheidungen des Projektverantwortlichen.
 
 **Regel:** Die Spalten „Tatsächliches Ergebnis“, „Urteil“, „Prüfer“ und „Datum“ gelten für die **menschliche** Ausführung und werden ausschließlich von der Person ausgefüllt, die den Test selbst im Browser durchführt. Solange dort „offen“ steht, ist die menschliche Ausführung nicht erfolgt. Automatisierte Browserläufe werden getrennt davon dokumentiert und gelten nicht als menschliche Prüfung.
 
@@ -670,6 +670,34 @@ In einem früheren Lauf derselben Sitzung, noch vor der Präzisierung des Hinwei
 
 Die Bildschirmfotos (Desktop, Smartphone) liegen im Scratchpad, nicht im Repository. Ihre Bewertung stammt von Claude Code. Die menschliche Ausführung von AT-01 bis AT-08 und ein eigener Lauf mit Altbestand stehen weiterhin aus.
 
+## Läufe zu Issue #36 (Akzeptanztests abschließend durchführen, 10.12.2026)
+
+**Automatisierte Browserläufe (KI, keine menschliche Prüfung).** Claude Code (Opus) hat AT-01 bis AT-08 und den Lauf mit Altbestand einmal auf dem aktuellen Stand ausgeführt. Die Skripte liegen seit #36 im Repository unter [`tests/akzeptanz/`](../../tests/akzeptanz/README.md); der Lauf erfolgte mit genau diesen Dateien.
+
+| Angabe | Inhalt |
+|---|---|
+| Codestand | `46d2ec4` (Merge von #35), Branch `akzeptanztests-36`; Anwendungscode unverändert |
+| Umgebung | Windows 10 Home 10.0.19045; Headless Chrome 158.0.8127.108; Python 3.12 der Projekt-`.venv` |
+| Datum | Systemdatum 10.12.2026; Anwendungsdatum fest 10.12.2026 über `HEUTE` bei AT-04 bis AT-08 und Altbestand |
+| Isolation | je Lauf eigene, neue SQLite-Datenbank und eigenes Chrome-Profil im Scratchpad; Ports 5057 bis 5070, nicht 5000 |
+| Orakel | unverändert gegenüber den Läufen nach R75-09/R75-11 (vorheriger Abschnitt); keine Abschwächung |
+
+| Lauf | Ergebnis | Beobachtung |
+|---|---|---|
+| AT-01 | 8/8 | neutrale Meldung bei falschem Passwort und unbekannter E-Mail; Session-Cookie `HttpOnly`, `SameSite=Lax`; ohne SECRET_KEY kein Start, keine Datenbank angelegt |
+| AT-02 | 8/8 | 30 Karten wie per SQL, keine Demo-Halle; Stadtfilter mit sechs Städten |
+| AT-03 | 10/10 | fünf Zeitfenster aus den Startdaten; NFR-01 im Browser mit 1000 Buchungen: Median 12,4 ms, Maximum 14,9 ms bis `loadEventEnd` |
+| AT-04 | 13/13 | NFR-02: 3 Klicks; Doppelbuchung abgelehnt; vergangener Tag abgelehnt, heute und morgen buchbar |
+| AT-05 | 13/13 | nur eigene Buchungen; Rückfrage; fremde Buchung: „Diese Buchung kann nicht storniert werden, …“; Smartphone-Breite ohne Überlauf |
+| AT-06 | 8/8 | reale Hallen, aktueller Hinweistext |
+| AT-07 | 10/10 | Postleitzahlsuche einschließlich ungültiger Eingaben, Kombination und Zurücksetzen |
+| AT-08 | 18/18 | 3 Klicks; Tablet zwei Spalten; Fokusfolge beginnt mit „Zum Inhalt springen“, sichtbarer Fokusrahmen; Hinweis auf 10 von 10 Seiten |
+| Altbestand (R75-09) | 5/5 | Demo-Halle Nord bleibt wegen ihrer Buchung, Süd und West entfernt; nicht in der Übersicht, nicht buchbar; Abzeichen unter „Meine Buchungen“; Stornieren möglich |
+
+**Ergebnis:** 93 von 93 automatisierten Prüfschritten bestanden (AT-01 bis AT-08: 88/88; Altbestand: 5/5); keine Abweichung. Abdeckung der Anforderungen und Befunde: [Reviewprotokoll #36](reviewprotokoll-36.md).
+
+**Menschliche Ausführung:** weiterhin offen für AT-01 bis AT-08 und den Altbestand. Dafür gibt es eine zusammenhängende [Anleitung für die menschlichen Akzeptanztests](anleitung-menschliche-akzeptanztests.md) mit allen Schritten, aktuellen Wortlauten, PowerShell-Befehlen, isolierten Testdaten und Spalten für die eigenen Beobachtungen. Die Tabellen „Tatsächliches Ergebnis“, „Urteil“, „Prüfer“ und „Datum“ oben bleiben „offen“, bis der Projektverantwortliche sie selbst ausfüllt.
+
 ---
 
-**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Testentwurf AT-06 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71. Testentwurf AT-07, automatisierter Browserlauf und Regressionsläufe von AT-04 bis AT-06 mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #73. Testentwurf AT-08, automatisierter Browserlauf und Regressionsläufe von AT-01 bis AT-07 mit Claude Code (Opus) am 09.12.2026 nach dem Implementierungsauftrag zu #75. Anpassung der Testvorgaben an die Startdaten ohne Demo-Hallen, Ursachenanalyse und Abschlussläufe AT-01 bis AT-08 mit Claude Code (Opus) am 09.12.2026 nach dem Abschlusskorrekturauftrag zu #75. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.
+**KI-Nutzung:** Testentwurf AT-01 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem freigegebenen Implementierungsplan zu #26. Testentwurf AT-02 und automatisierter Browserlauf mit Claude Code (Opus) am 06.12.2026 nach dem Arbeitsauftrag zu #27. Testentwurf AT-03 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #28. Testentwurf AT-04 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #29; Erweiterung um AK-04.5 bis AK-04.7 (REQ-04.4) und erneuter automatisierter Lauf am selben Tag ebenso. Testentwurf AT-05 und automatisierter Browserlauf mit getrennten Browser-Kontexten mit Claude Code (Opus) am 07.12.2026 nach dem Arbeitsauftrag zu #30; Erweiterung um die Rückfrage (Schritte 6a, 6b) und zweiter automatisierter Lauf am selben Tag nach dem Auftrag „Abschlusskorrekturen – Issue #30“. Testentwurf AT-06 und automatisierter Browserlauf mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #71. Testentwurf AT-07, automatisierter Browserlauf und Regressionsläufe von AT-04 bis AT-06 mit Claude Code (Opus) am 07.12.2026 nach dem Implementierungsauftrag zu #73. Testentwurf AT-08, automatisierter Browserlauf und Regressionsläufe von AT-01 bis AT-07 mit Claude Code (Opus) am 09.12.2026 nach dem Implementierungsauftrag zu #75. Anpassung der Testvorgaben an die Startdaten ohne Demo-Hallen, Ursachenanalyse und Abschlussläufe AT-01 bis AT-08 mit Claude Code (Opus) am 09.12.2026 nach dem Abschlusskorrekturauftrag zu #75. Übernahme der Browser-Skripte nach `tests/akzeptanz/`, automatisierte Läufe zu #36 und die Anleitung für die menschlichen Akzeptanztests mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #36. Die menschliche Ausführung im Browser und die Eintragung ihrer Ergebnisse erfolgen durch den Projektverantwortlichen.

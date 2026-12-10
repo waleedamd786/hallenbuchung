@@ -361,3 +361,15 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Issue-Text:** Der Text von Issue #35 war zunächst nicht abrufbar (privates Repository, kein `gh`). Grundlage war der Arbeitsauftrag. Danach hat der Projektverantwortliche den Originaltext per Screenshot bestätigt; Claude Code hat den Abgleich im Reviewprotokoll #35, Abschnitt 6a, dokumentiert (R35-08).
 - **Mutationsprobe:** Bewusst begrenzt; I22 bis I36 wurden auf Anweisung abgebrochen bzw. nicht ausgeführt, I12 und I17 nach den neuen Tests nicht erneut ausgeführt.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
+
+**Akzeptanztests abschließend durchführen (#36, 10.12.2026):**
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 10.12.2026 | `tests/akzeptanz/` | Claude Code (Opus): Übernahme der Browser-Skripte aus dem temporären Arbeitsordner, Ruff-Korrekturen, Modulköpfe; automatisierte Läufe AT-01 bis AT-08 und Altbestand | Vorhandene Skripte wiederverwenden, Orakel nicht abschwächen, reproduzierbare Nachweise sichern | Menschliche Prüfung ausstehend |
+| 10.12.2026 | `anleitung-menschliche-akzeptanztests.md`, `reviewprotokoll-36.md`, `akzeptanztests.md`, Traceability, READMEs, CHANGELOG, Testfälle, diese Datei | Claude Code (Opus): Anleitung für die menschlichen Akzeptanztests, KI-Review der Abdeckung, Dokumentation | Kompakte Anleitung mit zusammenhängendem Ablauf; keine menschlichen Prüfungen simulieren | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise:**
+- **Issue-Text:** Der Text von Issue #36 war nicht abrufbar (privates Repository, kein `gh`). Grundlage war der Arbeitsauftrag (R36-05).
+- **Akzeptanztests:** Alle Ergebnisse stammen aus automatisierten Browserläufen von Claude Code; die menschliche Ausführung steht aus.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
