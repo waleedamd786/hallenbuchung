@@ -1,4 +1,4 @@
-"""bilder – Bildschirmfotos und Breitenprüfung (Hilfsmodul).
+"""bilder: Bildschirmfotos und Breitenprüfung (Hilfsmodul).
 
 Startet die echte Anwendung mit eigener, neuer SQLite-Datenbank im
 Arbeitsordner und steuert Headless Chrome über das
@@ -166,8 +166,8 @@ def main():
         viewport(cdp, 1440, 900, False)
 
         # Breitenprüfung über alle Seitenarten (angemeldet + Gast)
-        pfade = list(seiten.values()) + [
-            "/buchungen", f"/hallen/7/zeitfenster?datum={tag}"]
+        pfade = [*seiten.values(),
+                 "/buchungen", f"/hallen/7/zeitfenster?datum={tag}"]
         befunde = []
         for breite in BREITEN:
             viewport(cdp, breite, 900, breite < 1024)

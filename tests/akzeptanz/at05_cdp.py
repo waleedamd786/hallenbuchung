@@ -1,4 +1,4 @@
-"""at05_cdp – Automatisierter Browserlauf zu AT-05 (eigene Buchungen).
+"""at05_cdp: Automatisierter Browserlauf zu AT-05 (eigene Buchungen).
 
 Startet die echte Anwendung mit eigener, neuer SQLite-Datenbank im
 Arbeitsordner und steuert Headless Chrome über das

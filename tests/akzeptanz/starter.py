@@ -1,4 +1,4 @@
-"""starter – Startet die Anwendung mit festem Anwendungsdatum.
+"""starter: Startet die Anwendung mit festem Anwendungsdatum.
 
 Wird von den Browserläufen als Serverprozess gestartet.
 Das Datum kommt aus der Umgebungsvariablen AT04_HEUTE; der Port

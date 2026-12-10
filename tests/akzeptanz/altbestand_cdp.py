@@ -1,4 +1,4 @@
-"""altbestand_cdp – Browserlauf mit Altbestand (ehemalige Demo-Buchung).
+"""altbestand_cdp: Browserlauf mit Altbestand (ehemalige Demo-Buchung).
 
 Startet die echte Anwendung mit eigener, neuer SQLite-Datenbank im
 Arbeitsordner und steuert Headless Chrome über das

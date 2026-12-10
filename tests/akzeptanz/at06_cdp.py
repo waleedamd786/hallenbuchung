@@ -1,4 +1,4 @@
-"""at06_cdp – Automatisierter Browserlauf zu AT-06 (reale Hallen).
+"""at06_cdp: Automatisierter Browserlauf zu AT-06 (reale Hallen).
 
 Startet die echte Anwendung mit eigener, neuer SQLite-Datenbank im
 Arbeitsordner und steuert Headless Chrome über das

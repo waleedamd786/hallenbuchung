@@ -10,7 +10,7 @@
 |---|---|
 | Prüfgegenstand | Akzeptanztests AT-01 bis AT-08 ([akzeptanztests.md](akzeptanztests.md)) auf Branch `akzeptanztests-36` (Basis `46d2ec4`, Merge von #35) |
 | Auftrag | Arbeitsauftrag des Projektverantwortlichen zu #36 vom 10.12.2026 |
-| Issue-Text | Nicht abrufbar (privates Repository, kein `gh`). Grundlage ist der Arbeitsauftrag; der Abgleich mit dem Originaltext steht aus (R36-05) |
+| Issue-Text | Zunächst nicht abrufbar (privates Repository, kein `gh`). Am 10.12.2026 hat der Projektverantwortliche den Originaltext per GitHub-Screenshot bestätigt: „Akzeptanzkriterien aller Must-Anforderungen überprüfen“. Abgleich in Abschnitt 1a (R36-05) |
 | Grundlage | REQ-01 bis REQ-05 mit AK-01.1 bis AK-05.3 ([04-1](../requirements/04-1-epics-user-stories.md)), UC-01 bis UC-09 ([04-2](../requirements/04-2-use-cases.md)), NFR-01 bis NFR-06 ([05](../requirements/05-nfr.md)), nachträgliche Erweiterungen #71, #73, #75 einschließlich R75-09 und R75-11 |
 | Neu | `tests/akzeptanz/` (Browser-Skripte und README), [anleitung-menschliche-akzeptanztests.md](anleitung-menschliche-akzeptanztests.md), dieses Protokoll |
 | Unverändert | gesamter Anwendungscode, alle Unit- und Integrationstests, Konfiguration, Abhängigkeiten |
@@ -37,6 +37,59 @@ Schweregrade wie in den bisherigen Reviewprotokollen: **Hoch**, **Mittel**, **Ni
 
 Kein Akzeptanzkriterium ist ohne Akzeptanztest oder begründeten automatisierten Nachweis. Neue Akzeptanztests wurden nicht angelegt.
 
+## 1a. Abgleich mit der ursprünglichen Aufgabenstellung von Issue #36
+
+Originaltext laut GitHub-Screenshot, bestätigt vom Projektverantwortlichen am 10.12.2026: „Akzeptanzkriterien aller Must-Anforderungen überprüfen“.
+
+**Priorisierung:** Laut [04-1](../requirements/04-1-epics-user-stories.md), Abschnitt 4, sind REQ-01 bis REQ-05 **Must**; ihre Unteranforderungen (REQ-01.1 bis REQ-05.3, einschließlich REQ-02.3 bis REQ-02.5 aus #73 und REQ-04.4) übernehmen die Priorität. Should- und Could-Anforderungen gibt es nicht; REQ-06 bis REQ-08 sind Won't und werden nicht geprüft. Für NFR-01 bis NFR-06 legt [05](../requirements/05-nfr.md), Abschnitt 5, **keine** MoSCoW-Priorität fest; sie werden als Qualitätsanforderungen des MVP mit ihrem Nachweis aufgeführt, ohne sie einer Priorität zuzuordnen.
+
+**Legende:** „autom. AT“ = automatisierter Browserlauf von Claude Code am 10.12.2026 (bestanden); „TC“ = Unit- bzw. Integrationstests (alle bestanden im Lauf mit 361 Tests); „menschlich“ = Ausführung durch den Projektverantwortlichen nach der [Anleitung](anleitung-menschliche-akzeptanztests.md).
+
+| Must-Anforderung | AK | Akzeptanztest (Schritte, autom. AT bestanden) | Unit- und Integrationstests | Anleitung Nr. | Menschlich |
+|---|---|---|---|---|---|
+| REQ-01 Anmeldung | AK-01.1 | AT-01/4–5; Zugriff auf Buchungsfunktionen AT-04/1–4 | TC-36, TC-45, TC-52; TC-22, TC-87 | 14–16 | offen |
+| | AK-01.2 | AT-01/2–3 | TC-37, TC-46, TC-53, TC-204 | 12–13 | offen |
+| REQ-02 Hallenübersicht, Stadtfilter | AK-02.1 | AT-02/2, AT-06/2, AT-08/2 | TC-29, TC-58, TC-62, TC-140 | 2 | offen |
+| | AK-02.2 | AT-02/3–6 | TC-30, TC-59, TC-64, TC-139, TC-168 | 3 | offen |
+| REQ-02.3 bis REQ-02.5 Postleitzahlsuche | AK-02.3 | AT-07/2 | TC-146, TC-149, TC-154, TC-158, TC-164, TC-165 | 4 | offen |
+| | AK-02.4 | AT-07/4 | TC-148, TC-151, TC-161 | 6 | offen |
+| | AK-02.5 | AT-07/3 | TC-150, TC-160 | 5 | offen |
+| | AK-02.6 | AT-07/5–6 | TC-152, TC-155, TC-166, TC-167 | 7 | offen |
+| | AK-02.7 | AT-07/7, AT-02/7 | TC-169 | 8 | offen |
+| REQ-03 Zeitfenster | AK-03.1 | AT-03/4 | TC-32, TC-73 | 9 | offen |
+| | AK-03.2 | AT-03/6–7 | TC-70, TC-74 | 20 | offen |
+| REQ-04 Buchen | AK-04.1 | AT-04/4 | TC-01, TC-22, TC-142 | 16 | offen |
+| | AK-04.2 | AT-04/7 | TC-05, TC-86 | 21 | offen |
+| | AK-04.3 | AT-04/8–9 | TC-87, TC-89 | 9–10 | offen |
+| | AK-04.4 | **kein Browser-Akzeptanztest** (nicht verlässlich nachstellbar); Näherung AT-04/7 | **TC-93, TC-94** (je 30 parallele Versuche), TC-23 | 21 (Näherung) | offen (nur Näherung möglich) |
+| REQ-04.4 vergangene Tage | AK-04.5 | AT-04/11 (Oberfläche) | TC-99 (Service), TC-103 (direkte Anfrage) | 19 | offen |
+| | AK-04.6 | AT-04/12 | TC-100, TC-104 | 18 | offen |
+| | AK-04.7 | AT-04/13 | TC-100, TC-104 | 16 | offen |
+| REQ-05 eigene Buchungen | AK-05.1 | AT-05/4–5 | TC-39, TC-106, TC-110, TC-111 | 22–23 | offen |
+| | AK-05.2 | AT-05/6b–8 | TC-09, TC-40, TC-114, TC-115, TC-143 | 26 | offen |
+| | AK-05.3 | AT-05/9–10 | TC-10, TC-41, TC-116 | 24 | offen |
+
+**Nichtfunktionale Anforderungen (ohne MoSCoW-Priorität):**
+
+| NFR | Automatisierter Nachweis | Akzeptanztest | Menschlich |
+|---|---|---|---|
+| NFR-01 Anzeige ≤ 1 s | TC-85, TC-145, TC-171 | AT-03 (Browsermessung: Median 12,4 ms) | subjektive Beobachtung offen |
+| NFR-02 ≤ 3 Klicks | – (Klickzählung nur im Browser) | AT-04/4 und AT-08/10: 3 Klicks | eigene Klickzählung offen (Anleitung Nr. 16) |
+| NFR-03 nur Passwort-Hashes | TC-36, TC-37, TC-53, TC-204 | AT-01 (indirekt) | – |
+| NFR-04 Gleichzeitigkeit | TC-23, TC-93, TC-94, TC-122 | nicht nachstellbar (R36-04) | – |
+| NFR-05 ≥ 80 % Zweige BuchungService | 10/10 Zweige = 100 % | – | – |
+| NFR-06 andere Startdaten | TC-44, TC-84, TC-95, TC-124 | – | – |
+
+**Nachweislücken, ausdrücklich benannt:**
+1. **Menschliche Ausführung:** Für keines der 21 Akzeptanzkriterien liegt eine menschliche Ausführung vor; alle AT-Ergebnisse stammen aus automatisierten Browserläufen von Claude Code.
+2. **AK-04.4:** Kein Akzeptanztest im Browser; nachgewiesen nur durch Integrationstests (TC-93, TC-94). Die Anleitung prüft eine Näherung (Nr. 21).
+3. **Szenariodatum:** AK-03.1, AK-03.2 und AK-04.5 bis AK-04.7 nennen den 10.12.2026. Die automatisierten Läufe setzen dieses Datum über `HEUTE`; die menschliche Ausführung verwendet das tatsächliche Datum („heute“, „gestern“, „morgen“). Das ist gleichwertig, aber nicht wörtlich dasselbe Szenario.
+4. **Priorisierung:** 04-1 vermerkt, dass die Prioritäten „zu validieren“ sind; das bleibt eine Aufgabe des Projektverantwortlichen und wird hier nicht geändert.
+
+Darüber hinaus gibt es keine Lücke: Jedes Akzeptanzkriterium aller Must-Anforderungen hat einen bestandenen automatisierten Nachweis, und alle bis auf AK-04.4 haben einen bestandenen automatisierten Akzeptanztest im Browser.
+
+**Ergebnis:** Die Aufgabenstellung von #36 ist für die automatisierten Nachweise erfüllt (KI-Bewertung); R36-05 ist abgeschlossen. Die menschliche Überprüfung der Akzeptanzkriterien steht aus.
+
 ## 2. Automatisierte Läufe (Claude Code, 10.12.2026)
 
 Ergebnisse und Einzelwerte: [akzeptanztests.md](akzeptanztests.md), Abschnitt „Läufe zu Issue #36“.
@@ -56,6 +109,8 @@ Codestand `46d2ec4` (Arbeitsstand ohne Änderungen am Anwendungscode), Windows 1
 | Altbestand (R75-09) | 5 | 5/5 bestanden | 15 s | Nord bleibt wegen Buchung, Süd und West entfernt; Abzeichen; Stornieren |
 | **Summe** | **93** | **93/93** | | keine Abweichung |
 
+**Lauf nach den Korrekturen zu R36-02 (10.12.2026):** Nach den Änderungen an `at01_cdp.py` bis `at04_cdp_v2.py` (gemeinsame Hilfen für alle Läufe) und `bilder.py` wurden alle neun Läufe erneut ausgeführt: AT-01 8/8, AT-02 8/8, AT-03 10/10, AT-04 13/13, AT-05 13/13, AT-06 8/8, AT-07 10/10, AT-08 18/18, Altbestand 5/5 – **93/93**, keine Abweichung.
+
 Vorlauf: Vor der Übernahme ins Repository liefen AT-01 bis AT-04 bereits einmal aus dem Scratchpad (je bestanden); dieser Vorlauf wurde abgebrochen, damit der dokumentierte Lauf mit den übernommenen Dateien erfolgt.
 
 ## 3. Reproduzierbarkeit der Browserläufe
@@ -72,7 +127,7 @@ Die Skripte lagen bisher nur im temporären Arbeitsordner von Claude Code und w�
 |---|---|
 | Ruff, Projektkonfiguration (`ruff check .`, einschließlich `tests/akzeptanz/`) | 0 Meldungen (nach Behebung der 37 Meldungen in den übernommenen Skripten) |
 | Ruff, erweitert (`--select E,W,F,I,N,D,UP,B,SIM,ANN,RUF,PL`, Google-Konvention, 79/72 Zeichen) für `src` und `tests` ohne `tests/akzeptanz/` | 0 Meldungen |
-| Ruff, erweitert für `tests/akzeptanz/` | 487 Meldungen, überwiegend fehlende Docstrings und Typangaben, Mehrfachanweisungen, lange Funktionen (R36-02) |
+| Ruff, erweitert für `tests/akzeptanz/` | erster Lauf 487 Meldungen; nach den Korrekturen zu R36-02 noch 466 (Abschnitt 6a) |
 | Vollständiger pytest-Lauf (`pytest --cov=hallenbuchung --cov-branch`) | **361 passed**; 485/485 Anweisungen, 66/66 Zweige = 100 %; `buchung_service.py` 40/40 und 10/10 (NFR-05) |
 
 Keine Mutationstests und keine erneute Analyse der Unit- und Integrationstests (Auftrag).
@@ -93,19 +148,40 @@ Keine Mutationstests und keine erneute Analyse der Unit- und Integrationstests (
 | ID | Schwere | Ort | Befund | Bewertung / Korrektur | Status |
 |---|---|---|---|---|---|
 | R36-01 | Mittel | Browser-Skripte | Die automatisierten Akzeptanzläufe waren nur im temporären Arbeitsordner gespeichert und damit nicht dauerhaft wiederholbar | In `tests/akzeptanz/` übernommen (Abschnitt 3) | behoben |
-| R36-02 | Hinweis | `tests/akzeptanz/` | Die Skripte erfüllen den erweiterten Ruff-Regelsatz (487 Meldungen) und den Coding-Standard nur eingeschränkt (Hilfsfunktionen ohne Docstrings und Typangaben, kurze Variablennamen); die Projektkonfiguration meldet nichts | Bewusst nicht überarbeitet: Prüfwerkzeug, kein Anwendungscode; eine Überarbeitung von rund 2800 Zeilen wäre ein Refactoring ohne Auftrag. Entscheidung des Projektverantwortlichen | offen |
-| R36-03 | Niedrig | AT-01 bis AT-07 | Die Vorgabetabellen enthalten historische Wortlaute (Sie-Ansprache, alter Hinweistext, „Tabelle“); die gültigen Wortlaute stehen in den Hinweisen zu #75 | Nicht geändert, um historische Prüfgrundlagen zu erhalten; die Anleitung verwendet die aktuellen Wortlaute | hingenommen |
-| R36-04 | Hinweis | AK-04.4 | Gleichzeitigkeit ist von Hand nicht verlässlich herstellbar | Näherung in AT-04/7 und Anleitung Nr. 21; Nachweis TC-93, TC-94 | hingenommen |
-| R36-05 | Hinweis | Dokumentation | Der Text von Issue #36 war nicht abrufbar | Abgleich durch den Projektverantwortlichen | offen |
-| R36-06 | Hinweis | Feste Hilfswerte | Die Skripte erwarten Chrome unter dem Standardpfad und Windows | in der README dokumentiert | hingenommen |
+| R36-02 | Hinweis | `tests/akzeptanz/` | Die Skripte erfüllen den erweiterten Ruff-Regelsatz (487 Meldungen) und den Coding-Standard nur eingeschränkt (Hilfsfunktionen ohne Docstrings und Typangaben, kurze Variablennamen); die Projektkonfiguration meldet nichts | Gruppiert und bewertet (Abschnitt 6a): keine Programmierfehler, keine Sicherheitslücke; Zuverlässigkeitsrisiken (`assert`, Operatorvorrang) und einfache Stilbefunde behoben; 466 rein stilistische bzw. begründete Meldungen dokumentiert und akzeptiert | abgeschlossen (Entscheidung des Projektverantwortlichen vom 10.12.2026) |
+| R36-03 | Niedrig | AT-01 bis AT-07 | Die Vorgabetabellen enthalten historische Wortlaute (Sie-Ansprache, alter Hinweistext, „Tabelle“); die gültigen Wortlaute stehen in den Hinweisen zu #75 | Nicht geändert, um historische Prüfgrundlagen zu erhalten; die Anleitung verwendet die aktuellen Wortlaute | akzeptiert (Entscheidung des Projektverantwortlichen vom 10.12.2026) |
+| R36-04 | Hinweis | AK-04.4 | Gleichzeitigkeit ist von Hand nicht verlässlich herstellbar | Näherung in AT-04/7 und Anleitung Nr. 21; Nachweis TC-93, TC-94 | akzeptiert (Entscheidung des Projektverantwortlichen vom 10.12.2026) |
+| R36-05 | Hinweis | Dokumentation | Der Text von Issue #36 war zunächst nicht abrufbar | Originaltext am 10.12.2026 per Screenshot bestätigt; Abgleich mit allen Must-Anforderungen, AK, Testfall-IDs und NFR in Abschnitt 1a; Nachweislücken benannt | abgeschlossen |
+| R36-06 | Hinweis | Feste Hilfswerte | Die Skripte erwarten Chrome unter dem Standardpfad und Windows | in der README dokumentiert | akzeptiert (Entscheidung des Projektverantwortlichen vom 10.12.2026) |
 
 Es gibt keine Abweichung im Anwendungsverhalten; der Anwendungscode wurde nicht geändert.
+
+## 6a. Bewertung der erweiterten Ruff-Befunde (R36-02)
+
+Zusätzlich zum erweiterten Regelsatz wurde einmal gezielt mit den Sicherheits- und Zuverlässigkeitsregeln (`S`, `B`, `BLE`, `PLE`, `PLW`, `PERF`, `TRY`) geprüft. Keine Ruff-Regel wurde deaktiviert; die Projektkonfiguration ist unverändert.
+
+| Gruppe | Regeln (Anzahl im ersten Lauf) | Bewertung | Maßnahme |
+|---|---|---|---|
+| Programmierfehler | Pyflakes `F`, Bugbear `B`, `PLE`, `PLW` | **keine Meldung** | – |
+| Zuverlässigkeit der Prüfungen | `S101` `assert` im WebSocket-Handshake (4) | Bei `python -O` entfiele die Prüfung; ein fehlgeschlagener Handshake bliebe unbemerkt | **behoben:** explizite Prüfung mit `ConnectionError` |
+| | `RUF021` `and`/`or` ohne Klammern im Orakel von AT-04 Schritt 9 (1) | Bedeutung war korrekt, aber schwer lesbar | **behoben:** Klammern gesetzt |
+| Sicherheit | `S603` `subprocess` ohne Shell (21), `S310` `urlopen` (4) | Feste Argumente bzw. feste URLs auf `127.0.0.1`, keine Benutzereingaben, keine Shell; kein Risiko. Chrome öffnet den DevTools-Port nur lokal und nur für die Dauer des Laufs | akzeptiert |
+| Einfacher Stil | `E702` Semikolon (8), `RUF005` (1), `RUF002` Gedankenstrich in den neuen Modulköpfen (11) | trivial | **behoben** |
+| Fachlich gewollt | `RUF001`/`RUF003` Gedankenstrich in Zeichenketten (7) | Sollwerte aus der Oberfläche, z. B. „18:00–19:00“ und „Ehemalige fiktive Demo-Halle – nicht mehr buchbar“ | akzeptiert |
+| Struktur der Skripte | `E402` (14), `PLC0415` (1) | Importe nach `sys.path.insert`, damit die Skripte ohne Paketinstallation laufen | akzeptiert |
+| Dokumentation | `D101`, `D102`, `D103`, `D107` (98) | Hilfsfunktionen und -klassen ohne eigenen Docstring. Jedes Modul hat den Modulkopf nach Kapitel 5 (Zweck, Autor, Datum, Bezug, KI); jede Prüfung meldet Schritt, Sollwert und Beobachtung im Ausgabeprotokoll | akzeptiert als begründete Ausnahme für ergänzende Prüfwerkzeuge (siehe unten) |
+| Typangaben | `ANN001`, `ANN201`, `ANN202`, `ANN204`, `ANN003` (277) | Kapitel 5 fordert Typangaben an öffentlichen Schnittstellen der Anwendung; die Skripte haben keine Schnittstelle für anderen Code | akzeptiert |
+| Komplexität | `PLR2004` magische Werte (61), `PLR0915` lange Funktionen (8) | Sollwerte der Schritte (z. B. 30 Hallen, 3 Klicks, 1000 Buchungen) stehen bewusst sichtbar im Orakel; jede `main` folgt der Schrittfolge eines Akzeptanztests | akzeptiert |
+
+**Ergebnis:** 487 → 466 Meldungen; Projektkonfiguration 0 Meldungen. Die betroffenen Browserläufe AT-01 bis AT-08 und Altbestand wurden nach den Korrekturen erneut ausgeführt: 93/93 bestanden (Abschnitt 2).
+
+**Begründete Ausnahme und Grenze:** CLAUDE.md und Kapitel 5 verlangen Docstrings für öffentliche Funktionen. Die Skripte sind ergänzende Prüfwerkzeuge außerhalb der Anwendung und der pytest-Suite; ihre fehlenden Funktions-Docstrings sind eine dokumentierte Abweichung. Der Projektverantwortliche hat am 10.12.2026 entschieden, rein stilistische Abweichungen für diese Werkzeuge zu akzeptieren, sofern sie den Professorenvorgaben nicht widersprechen. Ob die fehlenden Funktions-Docstrings dieser Bedingung genügen, beurteilt er abschließend selbst; Claude Code hat sie nicht ergänzt, weil das einer Überarbeitung von rund 100 Funktionen gleichkäme.
 
 ## 7. Offene Punkte
 
 1. Menschliche Ausführung aller Akzeptanztests nach der [Anleitung](anleitung-menschliche-akzeptanztests.md), einschließlich Smartphone, Tablet, Tastatur und persönlicher visueller Abnahme; nicht verfügbare Geräte kennzeichnen.
 2. Eintrag der Ergebnisse in [akzeptanztests.md](akzeptanztests.md) und in die Spalte „Menschliche Prüfung“ (Abschnitt 5).
-3. Abgleich mit dem Text von Issue #36 (R36-05) und Entscheidung zu R36-02.
+3. ~~Abgleich mit dem Text von Issue #36 (R36-05) und Entscheidung zu R36-02.~~ Erledigt am 10.12.2026 (Abschnitte 1a und 6a). Offen bleibt nur die Bestätigung, dass die fehlenden Funktions-Docstrings der Prüfwerkzeuge als Ausnahme genügen (Abschnitt 6a).
 4. R34-07 (Vollständigkeit des Testkonzepts) bleibt bis #38 vorgemerkt.
 5. GitHub Actions nach dem Push prüfen.
 

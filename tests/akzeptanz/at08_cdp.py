@@ -1,4 +1,4 @@
-"""at08_cdp – Automatisierter Browserlauf zu AT-08 (Webdesign).
+"""at08_cdp: Automatisierter Browserlauf zu AT-08 (Webdesign).
 
 Startet die echte Anwendung mit eigener, neuer SQLite-Datenbank im
 Arbeitsordner und steuert Headless Chrome über das

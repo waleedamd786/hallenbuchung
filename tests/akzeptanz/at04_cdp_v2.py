@@ -1,4 +1,4 @@
-"""at04_cdp_v2 – Automatisierter Browserlauf zu AT-04 (Buchen).
+"""at04_cdp_v2: Automatisierter Browserlauf zu AT-04 (Buchen).
 
 Startet die echte Anwendung mit eigener, neuer SQLite-Datenbank im
 Arbeitsordner und steuert Headless Chrome über das
@@ -61,7 +61,11 @@ class WebSocket:
         antwort = b""
         while b"\r\n\r\n" not in antwort:
             antwort += self.s.recv(1)
-        assert b" 101 " in antwort.split(b"\r\n")[0], antwort
+        # Explizite Prüfung statt assert: bliebe bei python -O sonst
+        # wirkungslos und ein fehlgeschlagener Handshake unbemerkt.
+        if b" 101 " not in antwort.split(b"\r\n")[0]:
+            raise ConnectionError(
+                f"WebSocket-Handshake fehlgeschlagen: {antwort!r}")
 
     def senden(self, text):
         daten = text.encode()
@@ -70,9 +74,11 @@ class WebSocket:
         if n < 126:
             kopf.append(0x80 | n)
         elif n < 65536:
-            kopf.append(0x80 | 126); kopf += struct.pack(">H", n)
+            kopf.append(0x80 | 126)
+            kopf += struct.pack(">H", n)
         else:
-            kopf.append(0x80 | 127); kopf += struct.pack(">Q", n)
+            kopf.append(0x80 | 127)
+            kopf += struct.pack(">Q", n)
         maske = os.urandom(4)
         kopf += maske
         self.s.sendall(bytes(kopf) + bytes(
@@ -366,7 +372,7 @@ def main():
             f"?datum={ziel_tag}"))
         titel9 = cdp.js("document.title + ' | ' + document.body.innerText"
                         ".slice(0, 60)")
-        protokoll(9, "", buchungen(db) == stand9 and "405" in titel9
+        protokoll(9, "", (buchungen(db) == stand9 and "405" in titel9)
                   or ("Method Not Allowed" in titel9
                       and buchungen(db) == stand9),
                   f"Antwort: {titel9!r}; DB unverändert "

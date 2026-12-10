@@ -694,7 +694,9 @@ Die Bildschirmfotos (Desktop, Smartphone) liegen im Scratchpad, nicht im Reposit
 | AT-08 | 18/18 | 3 Klicks; Tablet zwei Spalten; Fokusfolge beginnt mit „Zum Inhalt springen“, sichtbarer Fokusrahmen; Hinweis auf 10 von 10 Seiten |
 | Altbestand (R75-09) | 5/5 | Demo-Halle Nord bleibt wegen ihrer Buchung, Süd und West entfernt; nicht in der Übersicht, nicht buchbar; Abzeichen unter „Meine Buchungen“; Stornieren möglich |
 
-**Ergebnis:** 93 von 93 automatisierten Prüfschritten bestanden (AT-01 bis AT-08: 88/88; Altbestand: 5/5); keine Abweichung. Abdeckung der Anforderungen und Befunde: [Reviewprotokoll #36](reviewprotokoll-36.md).
+**Ergebnis:** 93 von 93 automatisierten Prüfschritten bestanden (AT-01 bis AT-08: 88/88; Altbestand: 5/5); keine Abweichung.
+
+**Wiederholung nach den Reviewkorrekturen (R36-02, 10.12.2026):** Nach Zuverlässigkeitskorrekturen an den Skripten (explizite Prüfung statt `assert` im WebSocket-Handshake, Klammern im Orakel von AT-04 Schritt 9; Prüflogik und Sollwerte sonst unverändert) wurden alle neun Läufe erneut ausgeführt: wieder **93/93**, keine Abweichung. Der Abgleich mit der Aufgabenstellung „Akzeptanzkriterien aller Must-Anforderungen überprüfen“ steht im [Reviewprotokoll #36](reviewprotokoll-36.md), Abschnitt 1a. Abdeckung der Anforderungen und Befunde: [Reviewprotokoll #36](reviewprotokoll-36.md).
 
 **Menschliche Ausführung:** weiterhin offen für AT-01 bis AT-08 und den Altbestand. Dafür gibt es eine zusammenhängende [Anleitung für die menschlichen Akzeptanztests](anleitung-menschliche-akzeptanztests.md) mit allen Schritten, aktuellen Wortlauten, PowerShell-Befehlen, isolierten Testdaten und Spalten für die eigenen Beobachtungen. Die Tabellen „Tatsächliches Ergebnis“, „Urteil“, „Prüfer“ und „Datum“ oben bleiben „offen“, bis der Projektverantwortliche sie selbst ausfüllt.
 

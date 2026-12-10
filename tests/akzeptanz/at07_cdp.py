@@ -1,4 +1,4 @@
-"""at07_cdp – Automatisierter Browserlauf zu AT-07 (Postleitzahlsuche).
+"""at07_cdp: Automatisierter Browserlauf zu AT-07 (Postleitzahlsuche).
 
 Startet die echte Anwendung mit eigener, neuer SQLite-Datenbank im
 Arbeitsordner und steuert Headless Chrome über das
