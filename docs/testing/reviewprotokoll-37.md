@@ -3,6 +3,9 @@
 > **Prüfarten, klar getrennt:**
 > - **Werkzeugläufe (automatisiert):** Claude Code (Opus) hat am 10.12.2026 einen vollständigen pytest-Lauf mit Anweisungs- und Zweigüberdeckung, eine getrennte NFR-05-Messung nur mit den Unit-Tests und Ruff mit der Projektkonfiguration ausgeführt.
 > - **KI-unterstütztes Review:** Claude Code hat die Messkonfiguration, den Messumfang und die Ausschlüsse geprüft, die Ergebnisse bewertet und die Werte mit den Referenzwerten verglichen.
+> - **Abschlusskorrekturen (10.12.2026, Abschnitt 9):**
+>   - Folienabgleich nach Angaben des Projektverantwortlichen: ChatGPT hat die Originalfolien eingesehen, Claude Code nicht.
+>   - Automatische NFR-05-Prüfung in GitHub Actions; das Prüfskript ist gezielt mit gültigen, unzureichenden und fehlenden Messdaten geprüft.
 > - **Menschliche Prüfung:** Ausstehend. Die Spalte „Menschliche Prüfung“ in Abschnitt 7 füllt der Projektverantwortliche selbst aus.
 
 | Angabe | Inhalt |
@@ -12,9 +15,9 @@
 | Auftrag | Arbeitsauftrag des Projektverantwortlichen zu #37 vom 10.12.2026 |
 | Issue-Text | Nicht abrufbar: Das Repository ist privat, `gh` ist nicht installiert, die GitHub-API liefert 404. Grundlage ist der Arbeitsauftrag (R37-01) |
 | Grundlage | NFR-05 ([05-nfr.md](../requirements/05-nfr.md)), QS-05 ([Qualitätsszenarien](../architecture/qualitaetsszenarien.md#qs-05--testbarkeit)), ADR-01, `CLAUDE.md` (Whitebox: Zweigüberdeckung ermitteln; NFR-05 nicht durch die Gesamtüberdeckung nachweisen), Reviewprotokolle #34 und #35 |
-| Neu | dieses Protokoll |
-| Geändert | [testfaelle.md](testfaelle.md) (Abschnitt 4), [Traceability](../traceability.md), [Testing-README](README.md), [CHANGELOG](../../CHANGELOG.md), [KI-Nutzung](../ki-nutzung.md) |
-| Unverändert | gesamter Anwendungscode, alle Tests, Mess- und Werkzeugkonfiguration (`pyproject.toml`, `ci.yml`), Abhängigkeiten |
+| Neu | dieses Protokoll; mit den Abschlusskorrekturen das Prüfskript [`tests/qualitaet/pruefe_nfr05.py`](../../tests/qualitaet/pruefe_nfr05.py) (R37-03) |
+| Geändert | [testfaelle.md](testfaelle.md) (Abschnitt 4), [Traceability](../traceability.md), [Testing-README](README.md), [CHANGELOG](../../CHANGELOG.md), [KI-Nutzung](../ki-nutzung.md); mit den Abschlusskorrekturen `.github/workflows/ci.yml` (zusätzlicher Schritt) und [tests/README.md](../../tests/README.md) |
+| Unverändert | gesamter Anwendungscode, alle Tests, `pyproject.toml`, Abhängigkeiten; in `ci.yml` alle bestehenden Schritte unverändert (die Messung in Abschnitt 1–2 fand vor der Ergänzung statt) |
 | Abgrenzung | Kein Testbericht (#38), keine Bearbeitung von R34-07 (#38), keine MoSCoW-Validierung (#40), kein Release (#39). Auf Anweisung: keine Mutationstests, keine neuen Tests, keine Wiederholung der Browser-Akzeptanztests |
 
 Schweregrade wie in den bisherigen Reviewprotokollen: **Hoch**, **Mittel**, **Niedrig**, **Hinweis**.
@@ -124,9 +127,10 @@ Alle Messwerte entsprechen den Referenzwerten. Der Anwendungscode ist seit #35 u
 - Die Gesamtmessung weist für das Modul dieselben 10 / 10 Zweige aus.
 
 **Bezug zu den Vorlesungsunterlagen:**
+- *Stand der Erstfassung; der Folienabgleich ist in Abschnitt 9.1 nachgetragen.*
 - Die Folien zu Kapitel 6 (Qualitätssicherung) liegen weder im Repository noch lokal vor. `CLAUDE.md` vermerkt, dass genaue Folienvorgaben zu Kapitel 6.1/6.2 beim späteren Abgleich zu ergänzen sind.
 - Die Bewertung folgt deshalb `CLAUDE.md` (Whitebox: Zweigüberdeckung ermitteln; NFR-05 nicht aus der Gesamtüberdeckung ableiten; keine Sollwerte aus dem Ist-Verhalten), QS-05 und den allgemein üblichen Definitionen der Überdeckungsmaße.
-- Ein Abgleich mit den Folien steht aus (R37-02).
+- Der Abgleich mit den Folien ist in Abschnitt 9.1 nachgetragen (R37-02).
 
 ## 5. Nachweis der Kriterien zu Issue #37
 
@@ -141,7 +145,7 @@ Der Issue-Text war nicht abrufbar (R37-01). Die Kriterien stammen aus dem Arbeit
 | K5 | Zahl der ausgeführten, bestandenen und fehlgeschlagenen Tests | Abschnitt 2: 361 / 361 / 0 | erfüllt |
 | K6 | Abgrenzung des Messumfangs und Prüfung der Ausschlüsse | Abschnitt 3: keine Ausschlüsse | erfüllt |
 | K7 | Keine künstliche Erhöhung der Überdeckung | Abschnitt 3; keine Änderung an Konfiguration, Tests oder Code | erfüllt |
-| K8 | Bewertung: Unterschied der Maße, Aussagekraft, Grenzen, keine Fehlerfreiheit | Abschnitt 4 | erfüllt; Folienabgleich offen (R37-02) |
+| K8 | Bewertung: Unterschied der Maße, Aussagekraft, Grenzen, keine Fehlerfreiheit | Abschnitt 4 und 9.1 (Folienabgleich) | erfüllt |
 | K9 | Ruff mit Projektkonfiguration | Abschnitt 2: 0 Meldungen | erfüllt |
 | K10 | Dokumentation mit Datum, Commit, Umgebung, Befehlen, Soll/Ist, Traceability und KI-Nutzung | dieses Protokoll, [testfaelle.md](testfaelle.md) Abschnitt 4, [Traceability](../traceability.md), [KI-Nutzung](../ki-nutzung.md) | erfüllt |
 | K11 | Automatisierte und menschliche Prüfungen getrennt | Kopf dieses Protokolls, Abschnitt 7 | erfüllt; menschliche Prüfung ausstehend |
@@ -151,9 +155,9 @@ Der Issue-Text war nicht abrufbar (R37-01). Die Kriterien stammen aus dem Arbeit
 | ID | Schwere | Ort | Befund | Bewertung / Maßnahme | Status |
 |---|---|---|---|---|---|
 | R37-01 | Hinweis | Issue #37 | Der Originaltext von Issue #37 einschließlich der Akzeptanzkriterien war nicht abrufbar | Kriterien aus dem Arbeitsauftrag abgeleitet (Abschnitt 5). Wie bei #35 und #36 bitte den Originaltext bestätigen; danach Abgleich nachtragen | offen |
-| R37-02 | Hinweis | Bewertung | Die Folien zu Kapitel 6 liegen nicht vor | Bewertung nach `CLAUDE.md`, QS-05 und allgemeinen Definitionen; Abgleich mit den Folien durch den Projektverantwortlichen | offen |
-| R37-03 | Hinweis | `.github/workflows/ci.yml` | Der CI-Lauf misst die Überdeckung, prüft aber keinen Schwellenwert. Ein Rückgang unter 80 % im BuchungService würde GitHub Actions nicht scheitern lassen | Mögliche Ergänzung, z. B. ein eigener Schritt mit `--cov-fail-under=80` für die NFR-05-Messung. Nicht umgesetzt, weil die Messkonfiguration laut Auftrag unverändert bleibt; Entscheidung des Projektverantwortlichen | offen (Vorschlag) |
-| R37-04 | Hinweis | Messumfang | Templates, `schema.sql` und SQL-Texte erfasst Coverage.py nicht | Durch Integrations- und Akzeptanztests fachlich geprüft (Abschnitt 3); im Testbericht (#38) als Grenze nennen | akzeptiert (KI-Bewertung) |
+| R37-02 | Hinweis | Bewertung | Die Folien zu Kapitel 6 liegen nicht vor | Abgleich nachgetragen (Abschnitt 9.1). Die Originalfolien hat ChatGPT eingesehen, nicht Claude Code; der Projektverantwortliche hat das Ergebnis übermittelt. Die Bewertung entspricht grundsätzlich der Vorlesung | erledigt (10.12.2026) |
+| R37-03 | Hinweis | `.github/workflows/ci.yml` | Der CI-Lauf misst die Überdeckung, prüft aber keinen Schwellenwert. Ein Rückgang unter 80 % im BuchungService würde GitHub Actions nicht scheitern lassen | Auf Entscheidung des Projektverantwortlichen umgesetzt: eigener CI-Schritt mit Unit-Test-Messung und Prüfskript, das allein die Zweigüberdeckung des BuchungService bewertet (Abschnitt 9.2) | behoben (10.12.2026) |
+| R37-04 | Hinweis | Messumfang | Templates, `schema.sql` und SQL-Texte erfasst Coverage.py nicht | Durch Integrations- und Akzeptanztests fachlich geprüft (Abschnitt 3); laut Entscheidung des Projektverantwortlichen für den Testbericht (#38) vorgemerkt, hier nicht weiter bearbeitet | vorgemerkt für #38 |
 
 Keine Abweichung von den Referenzwerten, kein Fehler im Anwendungscode, keine Änderung an Code oder Tests.
 
@@ -167,18 +171,81 @@ Keine Abweichung von den Referenzwerten, kein Fehler im Anwendungscode, keine Ä
 | Keine Sollwerte aus dem Ist | Soll aus NFR-05 und QS-05; für die Gesamtüberdeckung bewusst kein Sollwert erfunden | Abschnitt 2 | ausstehend |
 | Nachvollziehbarkeit | Datum, Commit, Versionen, Befehle dokumentiert | Abschnitt 1 | ausstehend |
 | Keine Fehlerfreiheitsbehauptung | Grenzen benannt | Abschnitt 4 | ausstehend |
+| NFR-05 in CI (Abschlusskorrektur) | Nur Unit-Tests, nur Zweige des BuchungService, Mindestwert 80 %, ungültige Daten scheitern; 16 Prüffälle wie erwartet | Abschnitt 9.2 | ausstehend |
 | Persönliche Wiederholung der Messung | – | Befehle in Abschnitt 1 | ausstehend |
 
 ## 8. Offene Punkte
 
 1. Originaltext von Issue #37 bestätigen (R37-01).
-2. Abgleich der Bewertung mit den Folien zu Kapitel 6 (R37-02).
-3. Entscheidung zu einem Schwellenwert in GitHub Actions (R37-03).
+2. ~~Abgleich der Bewertung mit den Folien zu Kapitel 6 (R37-02).~~ Erledigt am 10.12.2026 (Abschnitt 9.1).
+3. ~~Entscheidung zu einem Schwellenwert in GitHub Actions (R37-03).~~ Umgesetzt am 10.12.2026 (Abschnitt 9.2); Ergebnis des ersten CI-Laufs nach dem Push prüfen.
 4. Menschliche Prüfung dieses Protokolls und persönliche Wiederholung der Messung (Abschnitt 7).
-5. R34-07 (Vollständigkeit des Testkonzepts) bleibt bis #38 vorgemerkt; der Testbericht (#38) übernimmt die Werte dieses Protokolls.
+5. R34-07 (Vollständigkeit des Testkonzepts) bleibt bis #38 vorgemerkt; der Testbericht (#38) übernimmt die Werte dieses Protokolls und stellt die Grenzen der Testabdeckung dar (R37-04).
 6. Die noch zu validierende MoSCoW-Priorisierung wird mit Issue #40 abschließend überprüft.
 7. GitHub Actions nach dem Push prüfen.
 
+
+## 9. Abschlusskorrekturen (10.12.2026)
+
+### 9.1 Abgleich mit den Vorlesungsunterlagen (R37-02)
+
+**Quelle:** Kai Petersen, Hochschule Flensburg, *Qualitätssicherung II – Blackbox- und Whitebox-Test*, 11.11.2026, Datei `06-2-blackbox-whitebox.pdf`.
+
+**Transparenz:** Claude Code hat die Originaldatei nicht gelesen. Die Folien hat ChatGPT eingesehen; der Projektverantwortliche hat den folgenden Abgleich am 10.12.2026 übermittelt. Claude Code hat die Folieninhalte nur dieser Übermittlung entnommen und mit Abschnitt 4 verglichen.
+
+| Folien (laut Abgleich) | Inhalt | Entsprechung in diesem Protokoll |
+|---|---|---|
+| 35–36 | Anweisungsüberdeckung C0 und ihre begrenzte Fehlererkennung | Abschnitt 4: Anweisungsüberdeckung; Beispiel, in dem 100 % Anweisungen einen Zweig ungeprüft lassen |
+| 37–38 | Zweigüberdeckung C1; Grenzen bei Schleifen, Zweigkombinationen und zusammengesetzten Bedingungen | Abschnitt 4: Zweigüberdeckung als stärkeres Kriterium; Grenzen 3 (keine Pfade, keine Teilbedingungen) |
+| 40–49 | Bedingungsüberdeckung, MC/DC und Pfadüberdeckung | Abschnitt 4, Grenze 3: Coverage.py misst diese Maße nicht; für das Projekt nicht gemessen und nicht gefordert |
+| 50 | Hierarchie der Überdeckungsmaße; C1 als praktisches Mindestkriterium | NFR-05 und QS-05 fordern C1 im BuchungService; erreicht sind 100 % C1 dort und im gesamten Anwendungscode |
+| 51 | Blackbox-, Whitebox- und explorative Tests ergänzen sich | Abschnitt 4, Aussagekraft: Testorakel aus Anforderungen (Blackbox, Äquivalenzklassen und Grenzwerte in [testfaelle.md](testfaelle.md)), Überdeckung (Whitebox) und menschliche Browserprüfungen aus #36 |
+
+**Ergebnis:** Laut Abgleich entspricht die Bewertung in Abschnitt 4 grundsätzlich den Aussagen der Vorlesung. Die Messung betrifft C0 und C1. Mit 100 % C1 ist das Mindestkriterium aus Folie 50 erfüllt. Die stärkeren Maße aus den Folien 40–49 wurden nicht gemessen; das bleibt eine benannte Grenze und keine Lücke einer Anforderung.
+
+### 9.2 Automatische NFR-05-Prüfung in GitHub Actions (R37-03)
+
+**Umsetzung:**
+- Der neue Schritt „NFR-05 – Zweigüberdeckung BuchungService (Unit-Tests)“ in `.github/workflows/ci.yml` folgt auf die unveränderte Gesamtmessung und läuft unter derselben Bedingung.
+- Er führt nur `pytest tests/unit --cov=hallenbuchung.services.buchung_service --cov-branch --cov-report=json:nfr05-coverage.json` aus, mit eigener Datendatei `.coverage.nfr05`. Danach folgt `python tests/qualitaet/pruefe_nfr05.py nfr05-coverage.json`.
+- Das Skript [`pruefe_nfr05.py`](../../tests/qualitaet/pruefe_nfr05.py) nutzt nur die Standardbibliothek und hat Modulkopf und Google-Docstrings.
+  - Es liest `covered_branches` und `num_branches` von `buchung_service.py`, berechnet daraus selbst die Zweigüberdeckung und vergleicht sie mit 80 %.
+  - Es gibt Soll, Ist und Urteil aus. Rückgabecode 0 gibt es nur bei erfüllter Anforderung.
+  - Fehlende Datei, ungültiges JSON, ein Bericht ohne Zweigmessung, ein fehlendes oder doppeltes Modul, unplausible oder fehlende Zahlen und 0 Zweige ergeben Rückgabecode 1.
+  - Scheitern die Unit-Tests selbst, bricht der Schritt schon bei pytest ab.
+- pytest sammelt das Skript nicht; es bleibt bei 361 Tests (`--collect-only`).
+
+**Warum nicht nur `--cov-fail-under=80`:** Dieser Parameter prüft den kombinierten Wert aus Anweisungen und Zweigen. Ein Beispiel: Bei 40 / 40 Anweisungen und 7 / 10 Zweigen ergäbe sich (40 + 7) / (40 + 10) = 94 %. Der Schritt bestünde, obwohl die Zweigüberdeckung nur 70 % beträgt (Rechnung, kein Lauf).
+
+**Gezielte Prüfung der Mechanik (Claude Code, 10.12.2026):**
+- Eine echte Messung mit den Unit-Tests: 110 passed. Ein zweiter echter Lauf ohne `--cov-branch` lieferte den Bericht für den Fall „ohne Zweigmessung“.
+- Alle übrigen Fälle sind Kopien des echten Berichts mit gezielt veränderten Werten oder bewusst defekte Dateien im temporären Arbeitsordner.
+- Das Skript wurde nach den Ruff-Korrekturen (Umbenennung der Ausnahme, Zeilenumbrüche) mit allen Fällen erneut ausgeführt, mit denselben Ergebnissen.
+
+| Fall | Messdaten | Erwartet | Tatsächlich |
+|---|---|---|---|
+| gültig | echte Messung: 10 / 10 | Rückgabecode 0, „ERFÜLLT“ | 0, „Ist: 10/10 Zweige = 100.0 %“, ERFÜLLT |
+| Grenzwert | 8 / 10 = 80 % | 0, ERFÜLLT | 0, ERFÜLLT |
+| unzureichend | 7 / 10 = 70 % | 1, NICHT ERFÜLLT | 1, NICHT ERFÜLLT |
+| unzureichend knapp | 79 / 100 = 79 % | 1, NICHT ERFÜLLT | 1, NICHT ERFÜLLT |
+| fehlend | Datei nicht vorhanden | 1 | 1, „keine gültigen Messdaten“ |
+| ungültig | kein JSON; JSON-Liste statt Objekt | 1 | je 1 |
+| ohne Zweigmessung | echter Lauf ohne `--cov-branch` | 1 | 1 |
+| Modul fehlt bzw. doppelt | Eintrag entfernt bzw. verdoppelt | 1 | je 1 |
+| unplausibel | 11 / 10; Zahl als Text; Wahrheitswert; `summary` fehlt | 1 | je 1 |
+| keine Zweige | 0 / 0 | 1 | 1 |
+| ohne Argument | – | 1 | 1 |
+
+**Grenzen:**
+- Das Skript bewertet einen vorhandenen Bericht. Dass dieser nur aus Unit-Tests stammt, stellt der Befehl im CI-Schritt sicher (`tests/unit`), nicht das Skript.
+- Der neue CI-Schritt selbst läuft erst nach dem Push in GitHub Actions; sein Ergebnis ist dort zu prüfen.
+
+**Werkzeugläufe:**
+- Ruff mit Projektkonfiguration: 0 Meldungen.
+- Der erweiterte Regelsatz (`E,W,F,I,N,D,UP,B,SIM,ANN,RUF,PL`, Google-Konvention) für `tests/qualitaet/` meldete zunächst `N818` und `PLR2004`; nach der Behebung 0 Meldungen.
+- Die YAML-Datei wurde nicht maschinell geprüft, weil kein YAML-Parser in der `.venv` installiert ist. Die Prüfung erfolgt beim CI-Lauf.
+- Keine vollständige lokale Testwiederholung (Auftrag).
+
 ---
 
-**KI-Nutzung:** Messung, Auswertung und dieses Protokoll erstellt mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #37. Alle Werte stammen aus den tatsächlichen Läufen in Abschnitt 1. Eine menschliche Prüfung hat nicht stattgefunden.
+**KI-Nutzung:** Messung, Auswertung und dieses Protokoll erstellt mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #37. Alle Werte stammen aus den tatsächlichen Läufen in Abschnitt 1 und 9.2. Abschlusskorrekturen (Prüfskript, CI-Schritt, Nachtrag) ebenfalls mit Claude Code am 10.12.2026. Den Folienabgleich in 9.1 hat ChatGPT anhand der Originalfolien erstellt; Claude Code hat die Folien nicht gelesen. Eine menschliche Prüfung hat nicht stattgefunden.

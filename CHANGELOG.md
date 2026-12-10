@@ -48,6 +48,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Akzeptanztests abschließend: automatisierte Browserläufe AT-01 bis AT-08 (88/88) und Altbestand (5/5) ohne Abweichung; Browser-Skripte aus dem temporären Arbeitsordner nach `tests/akzeptanz/` übernommen (nur Standardbibliothek, keine pytest-Tests); Anleitung `docs/testing/anleitung-menschliche-akzeptanztests.md`; Reviewprotokoll `docs/testing/reviewprotokoll-36.md` (#36).
 - Abschluss der Reviewbefunde zu #36: Abgleich mit der Aufgabenstellung „Akzeptanzkriterien aller Must-Anforderungen überprüfen“ (R36-05); Bewertung der erweiterten Ruff-Befunde der Browser-Skripte mit Zuverlässigkeitskorrekturen (R36-02); Browserläufe danach erneut 93/93 (#36).
 - Abschließende Messung der Testabdeckung: 361/361 Tests bestanden, Anweisungen 485/485 und Zweige 66/66 = 100 % ohne Ausschlüsse; NFR-05 getrennt nur mit Unit-Tests 10/10 Zweige im BuchungService; Reviewprotokoll `docs/testing/reviewprotokoll-37.md` (#37).
+- Automatische Prüfung von NFR-05 in GitHub Actions: eigener Schritt mit Unit-Test-Messung des BuchungService und Prüfskript `tests/qualitaet/pruefe_nfr05.py` (Zweigüberdeckung mindestens 80 %, Fehlschlag bei Unterschreitung oder ungültigen Messdaten); Folienabgleich im Reviewprotokoll #37 (#37).
 
 ### Geändert
 

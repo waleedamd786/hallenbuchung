@@ -382,9 +382,10 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
 | 10.12.2026 | `reviewprotokoll-37.md`, Testfälle Abschnitt 4, Traceability, Testing-README, CHANGELOG, diese Datei | Claude Code (Opus): Coverage-Gesamtlauf, getrennte NFR-05-Messung mit Unit-Tests, Ruff, Prüfung von Messumfang und Ausschlüssen, Bewertung und Dokumentation | Testabdeckung mit der vorhandenen Konfiguration reproduzierbar messen, Anweisungs- und Zweigüberdeckung trennen, NFR-05 nicht aus der Gesamtüberdeckung ableiten, keine künstliche Erhöhung | Menschliche Prüfung ausstehend |
+| 10.12.2026 | `tests/qualitaet/pruefe_nfr05.py`, `.github/workflows/ci.yml`, `reviewprotokoll-37.md` (Abschnitt 9), Traceability, CHANGELOG, `tests/README.md`, diese Datei | Claude Code (Opus): Prüfskript und CI-Schritt für NFR-05, gezielte Prüfung mit gültigen, unzureichenden und fehlenden Messdaten, Nachtrag des Folienabgleichs. ChatGPT: Einsicht der Originalfolien `06-2-blackbox-whitebox.pdf` und Abgleich mit der Bewertung | NFR-05 in CI nur aus Unit-Tests und nur über die Zweigüberdeckung prüfen, ungültige Messdaten nie als Erfolg werten; Folienabgleich transparent übernehmen | Menschliche Prüfung ausstehend |
 
 **Transparenzhinweise:**
 - **Issue-Text:** Der Text von Issue #37 war nicht abrufbar (privates Repository, kein `gh`); Grundlage war der Arbeitsauftrag (R37-01).
-- **Vorlesungsunterlagen:** Die Folien zu Kapitel 6 lagen nicht vor; die Bewertung stützt sich auf `CLAUDE.md`, QS-05 und allgemeine Definitionen (R37-02).
+- **Vorlesungsunterlagen:** Die Folien zu Kapitel 6 lagen Claude Code nicht vor; die Erstbewertung stützt sich auf `CLAUDE.md`, QS-05 und allgemeine Definitionen. Den Abgleich mit `06-2-blackbox-whitebox.pdf` hat ChatGPT anhand der Originalfolien erstellt; Claude Code hat ihn nur nach der Übermittlung durch den Projektverantwortlichen nachgetragen (R37-02).
 - **Messwerte:** Alle Werte stammen aus den tatsächlich ausgeführten Läufen; keine Mutationstests, keine neuen Tests, keine Wiederholung der Browser-Akzeptanztests.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
