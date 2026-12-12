@@ -4,6 +4,12 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 ## [Unreleased]
 
+Noch keine Änderungen nach v0.9.
+
+## [v0.9] – 2026-12-11
+
+**Release:** Implementierung und Tests. Vorbereitet am 11.12.2026 (#39); Git-Tag `v0.9` und GitHub-Release folgen nach dem Merge auf `main` aus dem Merge-Commit. Release Notes: [docs/release-notes-v0.9.md](docs/release-notes-v0.9.md).
+
 ### Hinzugefügt
 
 - SQLite-Schema, Fachmodelle, fachliche Ausnahmen, abstrakte Repository-Schnittstellen und SQLite-Repositorys für die Datenzugriffsschicht (#25).
@@ -50,6 +56,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Abschließende Messung der Testabdeckung: 361/361 Tests bestanden, Anweisungen 485/485 und Zweige 66/66 = 100 % ohne Ausschlüsse; NFR-05 getrennt nur mit Unit-Tests 10/10 Zweige im BuchungService; Reviewprotokoll `docs/testing/reviewprotokoll-37.md` (#37).
 - Automatische Prüfung von NFR-05 in GitHub Actions: eigener Schritt mit Unit-Test-Messung des BuchungService und Prüfskript `tests/qualitaet/pruefe_nfr05.py` (Zweigüberdeckung mindestens 80 %, Fehlschlag bei Unterschreitung oder ungültigen Messdaten); Folienabgleich im Reviewprotokoll #37 (#37).
 - Testkonzept `docs/testing/testkonzept.md` (R34-07) und Testbericht `docs/testing/testbericht.md` mit Ergebnissen, Testabdeckung, Erfüllung von REQ-01 bis REQ-05, 21 AK und NFR-01 bis NFR-06, Grenzen der Qualitätssicherung (R37-04), Befunden und Qualitätsurteil; Reviewprotokoll `docs/testing/reviewprotokoll-38.md` (#38).
+- Release Notes `docs/release-notes-v0.9.md` und Reviewprotokoll `docs/testing/reviewprotokoll-39.md` zur Release-Bereitschaft (#39).
 
 ### Geändert
 
@@ -93,6 +100,14 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 ### Behoben
 
 - Zu große Hallen-IDs oder Zeitfensternummern im Pfad (ab 2^63) führten in der Zeitfensteransicht und beim Buchen zu HTTP 500; sie werden jetzt mit 404 ohne technische Details abgelehnt. Vorbestehender Fehler aus #28/#29, gefunden und behoben in #30 (R30-03); Tests TC-125 bis TC-128, Rückfrage TC-129, AT-05 13/13.
+
+### Bekannte Einschränkungen und Ausblick
+
+- Studienprojekt: Die Hallen sind real, Verfügbarkeiten und Buchungen werden nur simuliert; keine Kooperation mit den Hallenbetreibern.
+- Nur MVP-Umfang; kein Online-Deployment. Die Anwendung läuft lokal.
+- Die Testergebnisse sind der historische Messstand aus #34 bis #37 (361/361 Tests, 93/93 Browserschritte, 100 % Anweisungs- und Zweigüberdeckung, NFR-05 10/10). Der Anwendungscode ist seitdem unverändert.
+- Offen: menschliches Quellcode-Review und menschliche Sonderprüfungen, Darstellung der CSRF-Fehlerseite (R26-05, #44), Bestätigung der GitHub-Actions-Läufe (R38-01) und der Issue-Texte (R37-01, R38-02, R39-01), MoSCoW-Validierung (#40).
+- Abschlussdokumentation, Reflexion und Abgabe folgen mit v1.0 (#40 bis #45).
 
 ## [v0.3] – 2026-12-03
 
@@ -182,7 +197,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 ## Weitere geplante Releases
 
-- v0.9 – Implementierung und Tests
+- v0.9 – Implementierung und Tests (vorbereitet, Veröffentlichung nach dem Merge von #39)
 - v1.0 – Abschluss und Abgabe
 
 Die Zieltermine stehen im [README](README.md).
