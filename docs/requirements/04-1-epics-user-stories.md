@@ -176,25 +176,56 @@ Als angemeldeter Nutzer möchte ich meine eigenen Buchungen ansehen und stornier
 
 ## 4. Priorisierung nach MoSCoW
 
-Must = zwingend im MVP; Should = wichtig, aber verzichtbar; Could = optional; Won't = nicht Bestandteil dieser Projektversion. In diesem bewusst kleinen MVP sind bisher keine Should- oder Could-Anforderungen festgelegt. Die Prioritäten beruhen auf dem Projektplan und sind zu validieren.
+Must = zwingend im MVP; Should = wichtig, aber verzichtbar; Could = optional; Won't = nicht Bestandteil dieser Projektversion. Die Projektaufgabe P1 (S. 2) verlangt eine Priorisierung mit Begründung je Anforderung und nennt MoSCoW als Beispiel. Die Prioritäten beruhen auf dem Projektplan. Der Projektverantwortliche hat sie am 13.12.2026 validiert (R40-06):
+- Unter den funktionalen Anforderungen gibt es keine Should-Anforderung.
+- Could sind REQ-02.3 bis REQ-02.5.
+- Die Prioritäten der nichtfunktionalen Anforderungen stehen in [05-nfr](05-nfr.md), Abschnitt 5.
 
 | ID | Anforderung | Priorität | Begründung (Rationale) |
 |---|---|---|---|
 | REQ-01 | Mit vorhandenem Konto anmelden | Must | Buchungen und Stornierungen müssen einer Identität zugeordnet werden können. |
 | REQ-02 | Hallen anzeigen und nach Stadt filtern | Must | Eine passende Halle muss vor der Buchung gefunden werden können. |
+| REQ-02.3 bis REQ-02.5 | Hallenliste nach Postleitzahl filtern (nachträgliche Erweiterung #73) | Could | Optionale Funktion, nicht Teil des ursprünglichen MVP. Der Stadtfilter (REQ-02.2) ermöglicht weiterhin die vollständige Hallenauswahl. Entscheidung des Projektverantwortlichen vom 13.12.2026. |
 | REQ-03 | Freie Zeitfenster für Halle und Datum anzeigen | Must | Die Sichtbarkeit der Verfügbarkeit ist Grundlage der Buchung. |
 | REQ-04 | Freies Zeitfenster buchen und Doppelbuchungen verhindern | Must | Die verlässliche Buchung ist der zentrale Nutzen des Systems. |
+| REQ-04.4 | Vergangene Buchungstage ablehnen | Must | Vergangene Buchungstage dürfen nicht buchbar sein, da sonst fachlich ungültige Buchungen entstehen könnten. Grundlage ist die Entscheidung des Projektverantwortlichen vom 07.12.2026; Priorität bestätigt am 13.12.2026. |
 | REQ-05 | Eigene Buchungen ansehen und stornieren | Must | Nutzer brauchen Übersicht und müssen nicht benötigte Zeitfenster wieder freigeben können. |
 | REQ-06 | Registrierung neuer Nutzer | Won't | Vorhandene Testkonten genügen für den geplanten Funktionsnachweis. |
 | REQ-07 | Hallenverwaltung durch den Hallenverwalter | Won't | Hallen werden zunächst als Startdaten bereitgestellt. |
 | REQ-08 | Bezahlung, E-Mail und Kartenansicht | Won't | Diese Funktionen liegen außerhalb des begrenzten Semesterumfangs. |
 
-Die Unteranforderungen REQ-01.1 bis REQ-05.3 übernehmen jeweils die Priorität der übergeordneten Anforderung. Die jeweiligen Gründe ergeben sich aus der zugehörigen Story und der konkretisierten Funktion (gültige Anmeldung, gezielte Suche, sichtbare Verfügbarkeit, Konfliktvermeidung bzw. eigene Buchungsverwaltung).
+**Vererbungsregel (präzisiert am 13.12.2026, R40-06):**
+- Eine Unteranforderung übernimmt die Priorität und die Begründung ihrer übergeordneten Anforderung, wenn die Tabelle keine eigene Zeile für sie enthält.
+- Eine eigene Zeile mit eigener Begründung ist nötig, wenn die Unteranforderung nachträglich ergänzt wurde oder von der Priorität der übergeordneten Anforderung abweicht.
+
+Daraus ergibt sich:
+- **Must durch Übernahme:** REQ-01.1, REQ-01.2, REQ-02.1, REQ-02.2, REQ-03.1, REQ-03.2, REQ-04.1 bis REQ-04.3 und REQ-05.1 bis REQ-05.3.
+- **Eigene Zeile:** REQ-02.3 bis REQ-02.5 (Could) und REQ-04.4 (Must).
+
+Die Priorität sagt aus, wie verzichtbar eine Anforderung für den Projektumfang ist. Das Wort „muss“ in den Anforderungstexten beschreibt dagegen das verbindliche Verhalten der angebotenen Funktion. Beides bleibt unverändert, ebenso alle Akzeptanzkriterien, auch bei der Could-Anforderung REQ-02.3 bis REQ-02.5. Die Gründe der übernommenen Prioritäten ergeben sich aus der zugehörigen Story und der konkretisierten Funktion (gültige Anmeldung, gezielte Suche, sichtbare Verfügbarkeit, Konfliktvermeidung bzw. eigene Buchungsverwaltung).
+
+**Ergänzungen ohne eigene ID (Entscheidung 13.12.2026):**
+- Das Abmelden (#26) ist REQ-01 zugeordnet.
+- Die realen Hallenstandorte (#71) sind REQ-02 zugeordnet.
+- Das Webdesign (#75) ist eine dokumentierte Gestaltungsentscheidung, keine Anforderung.
+- Neue REQ-IDs entstehen dadurch nicht.
+- Die Kandidaten K-02 (Preisübersicht) und K-03 (Hallengröße und Materialien) bleiben Could-Kandidaten in der [Interviewauswertung](erhebung/auswertung.md), Abschnitt 5. Sie haben keine REQ-ID und sind keine verbindlichen Anforderungen.
+
+**Änderungsvermerk 13.12.2026 (#40, R40-06):**
+- **Bisheriger Stand:** „In diesem bewusst kleinen MVP sind bisher keine Should- oder Could-Anforderungen festgelegt. Die Prioritäten beruhen auf dem Projektplan und sind zu validieren.“ Die Unteranforderungen erbten pauschal die Priorität der übergeordneten Anforderung.
+- **Neu nach Entscheidung des Projektverantwortlichen:**
+  - Validierung der Prioritäten;
+  - Zeilen für REQ-02.3 bis REQ-02.5 (Could) und REQ-04.4 (Must, mit ausdrücklicher Begründung);
+  - präzisierte Vererbungsregel;
+  - Zuordnung der Ergänzungen ohne ID;
+  - Hinweis auf P1, S. 2.
+- **Unverändert:** IDs, Anforderungstexte und Akzeptanzkriterien.
+- Die Formulierung erfolgte mit Claude Code (Opus). Claude Code hat P1 nicht selbst eingesehen.
 
 ## 5. Übersicht der Querverweise
 
 | Epic | Story | Anforderung | Ziel(e) | Geplanter Use Case | Akzeptanzkriterien |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | E-1 | US-01 | REQ-01 | Z-2 | UC-01 | AK-01.1 bis AK-01.2 |
 | E-2 | US-02 | REQ-02 | Z-1 | UC-02 (UC-08, UC-09) | AK-02.1 bis AK-02.7 (AK-02.3 bis AK-02.7 seit #73) |
 | E-2 | US-03 | REQ-03 | Z-1 | UC-03 | AK-03.1 bis AK-03.2 |

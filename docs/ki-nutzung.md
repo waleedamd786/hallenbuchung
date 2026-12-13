@@ -413,3 +413,20 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Issue-Text:** Der Text von Issue #39 war nicht abrufbar; Grundlage war der Arbeitsauftrag (R39-01). Den CI-Status konnte Claude Code nicht einsehen (R38-01).
 - **Messwerte:** Keine Tests, Mutationstests oder Browserläufe erneut ausgeführt; der Anwendungscode ist seit `46d2ec4` unverändert.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
+
+**Traceability-Matrix vervollständigen (#40, 13.12.2026):**
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 13.12.2026 | `docs/traceability.md` (Abschnitt 7, Anhang A, Statuskorrekturen), `reviewprotokoll-40.md`, Testing-README, CHANGELOG, diese Datei | Claude Code (Opus): Bestandsaufnahme, Zuordnung von Anforderungen zu Architektur, Entwurf, Code und Tests; temporäre Prüfskripte für TC-IDs, Code-Bezeichner und Links; Anhang A automatisch erzeugt | Matrix vervollständigen, bidirektional prüfen, keine Zuordnungen erfinden, Lücken offen kennzeichnen, automatisierte und menschliche Prüfung trennen | Menschliche Prüfung ausstehend |
+| 13.12.2026 | `architektur.md` (Abschnitt 4, Änderungsvermerk), `traceability.md` (7.4), `reviewprotokoll-40.md` (R40-04, Abschnitt 13), CHANGELOG, diese Datei | Claude Code (Opus): UC-09 im Anforderungsbezug der vorhandenen Komponenten ergänzt, Nachweis im Code | UC-09 in der Architektur dokumentieren; nur vorhandene Komponenten; keine Architekturänderung; R40-06 offen lassen | Menschliche Prüfung ausstehend |
+| 13.12.2026 | `entwurf.md` (drei Bezugsangaben, Änderungsvermerk), `reviewprotokoll-40.md` (R40-10, Abschnitt 14), CHANGELOG, diese Datei | Claude Code (Opus): Prüfung des Bedeutungsumfangs der drei Stellen und Nachtrag von UC-09 | R40-10 beheben; keine Entwurfsinhalte ändern; abweichende Stellen nicht blind anpassen | Menschliche Prüfung ausstehend |
+| 13.12.2026 | `04-1` (§4), `05-nfr` (§5), `04-2` (UC-09), `01-einleitung`, `traceability.md`, `testbericht.md`, `testkonzept.md`, `reviewprotokoll-40.md` (R40-06, Abschnitt 15), CHANGELOG, diese Datei | Claude Code (Opus): MoSCoW-Analyse als Entscheidungsvorlage; nach den Entscheidungen D1 bis D6 des Projektverantwortlichen Prüfung der NFR-Prioritäten gegen die Anforderungstexte und konsistente Dokumentation | R40-06 analysieren, Vorschlag ohne Änderungen; danach Entscheidungen umsetzen, keine IDs und Formulierungen ändern, Vererbungsregel präzisieren | Prioritäten vom Projektverantwortlichen entschieden; Prüfung der Dokumentation ausstehend |
+| 14.12.2026 | `04-1` (Trennzeile der Querverweistabelle), `reviewprotokoll-40.md` (R40-11, R40-12, Abschnitt 16), CHANGELOG, diese Datei | Claude Code (Opus): Formatkorrektur und Markdown-Prüfung aller versionierten Markdown-Dateien | R40-11 beheben, nur die Trennzeile ändern, weitere offene Format- und Dokumentationsbefunde prüfen | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise:**
+- **Issue-Text:** Der Text von Issue #40 und seine Kommentare waren nicht abrufbar (R40-01).
+- **Projektaufgabe P1:** Claude Code hat P1 nicht eingesehen; die Angabe zu S. 2 (Priorisierung und Begründung je Anforderung, MoSCoW als Beispiel) stammt vom Projektverantwortlichen.
+- **Prüfskripte:** Die Skripte liefen nur temporär im Scratchpad und sind nicht Teil des Repositorys; ihr Vorgehen steht im Reviewprotokoll #40, Abschnitt 3.
+- **Messwerte:** Keine Tests ausgeführt; alle Ergebnisse stammen aus den Protokollen zu #34 bis #37.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.

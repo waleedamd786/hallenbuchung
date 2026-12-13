@@ -34,6 +34,13 @@ verhindert werden.
 | REQ-07 | Hallenverwaltung durch den Hallenverwalter              | Won’t     |
 | REQ-08 | Bezahlung, E-Mail-Benachrichtigungen und Kartenansicht  | Won’t     |
 
+**Ergänzung 13.12.2026 (#40, R40-06):** Die nachträglich ergänzte
+Postleitzahlsuche (REQ-02.3 bis REQ-02.5, #73) hat die Priorität Could
+und gehört nicht zum MVP. Die Prioritäten im Einzelnen und die der
+nichtfunktionalen Anforderungen stehen in
+[04-1](04-1-epics-user-stories.md), Abschnitt 4, und
+[05-nfr](05-nfr.md), Abschnitt 5.
+
 Hallen und Zeitfenster werden für den ersten Stand als Startdaten
 bereitgestellt. Die Anmeldung erfolgt mit einem bereits vorhandenen
 Konto; eine Registrierung neuer Nutzer ist nicht Teil des MVP.

@@ -61,7 +61,25 @@ Die Architekturentscheidungen und Testnachweise werden in den jeweiligen Projekt
 
 ## 5. Priorisierung
 
-Für die nichtfunktionalen Anforderungen wird im HallenBuchung-Gesamtplan keine gesonderte MoSCoW-Priorisierung festgelegt. Die MoSCoW-Priorisierung mit Must, Should, Could und Won't gilt für die funktionalen Anforderungen REQ-01 bis REQ-08 und wird in `04-1-epics-user-stories.md` dokumentiert.
+Die Projektaufgabe P1 (S. 2) verlangt eine Priorisierung mit Begründung **je Anforderung** und nennt MoSCoW als Beispiel. Das gilt auch für die nichtfunktionalen Anforderungen. Die Priorisierung der funktionalen Anforderungen steht in [04-1](04-1-epics-user-stories.md), Abschnitt 4.
+
+Die folgenden Prioritäten hat der Projektverantwortliche am 13.12.2026 festgelegt (R40-06). Die Bedeutung von Must, Should, Could und Won't entspricht 04-1.
+
+| ID | Priorität | Begründung |
+|---|---|---|
+| NFR-01 | Must | Die Anzeige der freien Zeitfenster ist Grundlage jeder Buchung (REQ-03, Z-1). Ohne zeitnahe Anzeige ist das Kernszenario nicht sinnvoll nutzbar. |
+| NFR-02 | Should | Unterstützt das abgeleitete Qualitätsziel Z-2.1 (einfacher Buchungsablauf, I-01). Wichtig für die Bedienbarkeit. Eine Buchung bliebe aber auch mit mehr Klicks fachlich korrekt möglich; die Funktion hängt nicht davon ab. |
+| NFR-03 | Must | Schutz der Zugangsdaten. Gespeicherte Klartextpasswörter wären ein Sicherheitsmangel, unabhängig vom Funktionsumfang (Architektur, Abschnitt 6). |
+| NFR-04 | Must | Der Ausschluss von Doppelbuchungen auch bei gleichzeitigen Anfragen ist Kern von REQ-04.2 und Z-3. Ohne ihn ist die Buchung nicht verlässlich. |
+| NFR-05 | Must | Messbarer Qualitätsnachweis der Geschäftslogik im Projektplan (ADR-01, Testbericht). Er sichert die Testbarkeit der zentralen Buchungsregeln und wird in jedem CI-Lauf geprüft. |
+| NFR-06 | Should | Hält künftige Zeitfenstereinteilungen ohne Codeänderung offen (ADR-03), etwa den Interviewwunsch nach 90 Minuten. Eine Änderungsanforderung ist nicht freigegeben (CR-01 ist nur ein Planbeispiel), und die MVP-Funktionen hängen nicht davon ab. Der Nachweis mit alternativen Test-Startdaten wurde trotzdem erbracht. |
+
+**Formulierung und Priorität:** Die Anforderungstexte und ihre Wörter „muss“ bzw. „dürfen“ bleiben unverändert. Sie beschreiben das zu prüfende Qualitätsziel; die Priorität drückt aus, wie verzichtbar es für den Projektumfang ist. Das gilt auch bei Should.
+
+**Änderungsvermerk 13.12.2026 (#40, R40-06):**
+- **Bisheriger Text:** „Für die nichtfunktionalen Anforderungen wird im HallenBuchung-Gesamtplan keine gesonderte MoSCoW-Priorisierung festgelegt. Die MoSCoW-Priorisierung mit Must, Should, Could und Won't gilt für die funktionalen Anforderungen REQ-01 bis REQ-08 …“
+- **Korrektur:** Der Abgleich mit der Projektaufgabe P1, S. 2, ergab, dass eine Priorisierung mit Begründung je Anforderung verlangt ist. Die Aussage zum Gesamtplan bleibt als dessen Inhalt zutreffend, reicht aber nicht aus.
+- **Quellen:** Die Prioritäten hat der Projektverantwortliche vorgeschlagen. Claude Code (Opus) hat sie gegen die Anforderungstexte geprüft und formuliert. P1 hat Claude Code nicht selbst eingesehen; die Angabe zu P1 stammt vom Projektverantwortlichen.
 
 ## 6. Quellen und Verweise
 

@@ -5,9 +5,17 @@
 ## 1. Grundlagen und Abgrenzung
 
 - [Funktionale Anforderungen](../requirements/04-1-epics-user-stories.md): REQ-01 bis REQ-05 (Must).
-- [Use Cases](../requirements/04-2-use-cases.md): UC-01 bis UC-08.
+- [Use Cases](../requirements/04-2-use-cases.md): UC-01 bis UC-09.
 - [Nichtfunktionale Anforderungen](../requirements/05-nfr.md) und [Qualitätsszenarien](../architecture/qualitaetsszenarien.md).
 - [Softwarearchitektur](../architecture/architektur.md), [ADR-01](../architecture/adr/ADR-01-schichten.md), [ADR-02](../architecture/adr/ADR-02-sqlite.md), [ADR-03](../architecture/adr/ADR-03-zeitfenster.md).
+
+**Änderungsvermerk 13.12.2026 (#40, R40-10):** Die Bezugsangaben in Abschnitt 1, 2 und 5 lauteten bisher „UC-01 bis UC-08“. UC-09 „Nach Postleitzahl suchen“ (#73) ist im Entwurf seit dem 07.12.2026 inhaltlich enthalten:
+- Abschnitt 2: `HallenService.hallen_anzeigen(stadt, plz)`, `HalleRepository.liste(stadt, plz)`, `Halle.plz`;
+- Abschnitt 2.1: Postleitzahlsuche;
+- Abschnitt 5: Spalte `halle.plz`;
+- Abschnitt 8: REQ-02 / UC-09.
+
+Nur die Bezugsangaben wurden deshalb auf „UC-01 bis UC-09“ ergänzt, wie in [architektur.md](../architecture/architektur.md), Abschnitt 4 (R40-04). Entwurfsinhalte, Diagramme und Datenmodell sind unverändert. Die Ergänzung erfolgte mit Claude Code (Opus); die Prüfung durch den Projektverantwortlichen steht aus.
 
 Der geschichtete Monolith verwendet Python, Flask, Jinja und SQLite. Es gibt weiterhin fünf Zeitfenster à 60 Minuten von 17 bis 22 Uhr. Registrierung, Hallenverwaltung, Zahlung, E-Mail und Kartenansicht bleiben außerhalb des MVP. Eine andere Zeitfenstereinteilung wird nur als separater Änderbarkeitsnachweis betrachtet, sofern keine fachliche Änderung beschlossen wird.
 
@@ -15,7 +23,7 @@ Der geschichtete Monolith verwendet Python, Flask, Jinja und SQLite. Es gibt wei
 
 ## 2. Klassendiagramm – zentrale Klassen
 
-**Bezug:** REQ-01 bis REQ-05, UC-01 bis UC-08; insbesondere ADR-01 und NFR-05. Die Fachklassen sind als unveränderliche Python-Datenklassen (`dataclass(frozen=True)`) vorgesehen. Attribute sind mit Sichtbarkeit und Typ angegeben; `+` bedeutet öffentlich, `-` privat (in Python durch einen führenden Unterstrich gekennzeichnet). Fachliche Beziehungen sind als Assoziationen dargestellt, SQL-Fremdschlüssel stehen im ER-Diagramm.
+**Bezug:** REQ-01 bis REQ-05, UC-01 bis UC-09; insbesondere ADR-01 und NFR-05. Die Fachklassen sind als unveränderliche Python-Datenklassen (`dataclass(frozen=True)`) vorgesehen. Attribute sind mit Sichtbarkeit und Typ angegeben; `+` bedeutet öffentlich, `-` privat (in Python durch einen führenden Unterstrich gekennzeichnet). Fachliche Beziehungen sind als Assoziationen dargestellt, SQL-Fremdschlüssel stehen im ER-Diagramm.
 
 ```mermaid
 classDiagram
@@ -239,7 +247,7 @@ flowchart TD
 
 ## 5. ER-Diagramm und Datenmodell
 
-**Bezug:** REQ-01 bis REQ-05, UC-01 bis UC-08; ADR-02, ADR-03, NFR-01, NFR-03, NFR-04 und NFR-06.
+**Bezug:** REQ-01 bis REQ-05, UC-01 bis UC-09; ADR-02, ADR-03, NFR-01, NFR-03, NFR-04 und NFR-06.
 
 ```mermaid
 erDiagram
