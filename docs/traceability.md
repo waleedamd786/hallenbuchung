@@ -211,7 +211,7 @@ Architekturkomponenten nach [architektur.md](architecture/architektur.md), Absch
 | ID | Architekturkomponente | ADR | Qualitätsmaßnahme ([architektur.md](architecture/architektur.md), Abschnitt 6) | Entwurf |
 |---|---|---|---|---|
 | REQ-01 | Web-Oberfläche → Anmeldung (AnmeldungService) → Datenzugriff (NutzerRepository) | [ADR-01](architecture/adr/ADR-01-schichten.md) | Passwort-Hashing (NFR-03) | [§2](design/entwurf.md#2-klassendiagramm--zentrale-klassen) Klassendiagramm (AnmeldungService, NutzerRepository einschließlich `finde`), [§2.1](design/entwurf.md#21-fachobjekte-und-schnittstellen), [§5](design/entwurf.md#5-er-diagramm-und-datenmodell) Tabelle `nutzer` |
-| REQ-02 | Web-Oberfläche → Hallen (HallenService) → Datenzugriff (HalleRepository) | ADR-01, [ADR-02](architecture/adr/ADR-02-sqlite.md) | – | §2 (HallenService, HalleRepository, `liste(stadt, plz)`), §5 Tabelle `halle`, [§5.2](design/entwurf.md#52-startdaten-und-änderbarkeit) Startdaten |
+| REQ-02 (UC-02, UC-08, UC-09) | Web-Oberfläche → Hallen (HallenService) → Datenzugriff (HalleRepository) | ADR-01, [ADR-02](architecture/adr/ADR-02-sqlite.md) | – | §2 (HallenService, HalleRepository, `liste(stadt, plz)`), §5 Tabelle `halle`, [§5.2](design/entwurf.md#52-startdaten-und-änderbarkeit) Startdaten |
 | REQ-03 | Web-Oberfläche → Hallen (HallenService) → Datenzugriff (ZeitfensterRepository, BuchungRepository) | ADR-01, ADR-02, [ADR-03](architecture/adr/ADR-03-zeitfenster.md) | gezielte Belegungsabfrage (NFR-01), Zeitfenster als Daten (NFR-06) | §2 (HallenService, ZeitfensterRepository), §5 und §5.2 |
 | REQ-04 | Web-Oberfläche → Buchung (BuchungService) → Datenzugriff (BuchungRepository) | ADR-01, ADR-02, ADR-03 | [Schutz vor Doppelbuchungen](architecture/architektur.md#schutz-vor-doppelbuchungen) (UNIQUE und Transaktion), kurzer Buchungsablauf (NFR-02) | §2 und §2.2 (BuchungService, Datumsgeber Europe/Berlin), [§3](design/entwurf.md#3-sd-zeitfenster-buchen-uc-04) Sequenzdiagramm UC-04, [§5.1](design/entwurf.md#51-relationales-schema-entwurf) UNIQUE |
 | REQ-05 | Web-Oberfläche → Buchung (BuchungService) → Datenzugriff (BuchungRepository) | ADR-01 | Nutzeridentität nur aus der Session | §2 (`eigene_buchungen`, `storniere`, `liste_fuer_nutzer`, `loesche_eigene`), [§4](design/entwurf.md#4-aktivitätsdiagramm--buchung-stornieren-uc-05) Aktivitätsdiagramm UC-05 |
@@ -223,7 +223,12 @@ Architekturkomponenten nach [architektur.md](architecture/architektur.md), Absch
 | NFR-05 | Buchung (Abhängigkeit nur von Schnittstellen) | ADR-01 | Schichten und Repository-Schnittstellen | §2, [§6](design/entwurf.md#6-entwurfsprinzipien-und-entwurfsmuster), §7 QS-05 |
 | NFR-06 | Hallen, Buchung, Datenzugriff | ADR-03 | Zeitfenster als Daten | §5.2, §6, §7 QS-06 |
 
-**Lücke (dokumentiert, nicht behoben):** UC-09 und die Postleitzahlsuche (#73) stehen nicht in der Anforderungsspalte der Komponententabelle in [architektur.md](architecture/architektur.md), Abschnitt 4. Dort ist „UC-01 bis UC-08“ angegeben. Die Suche liegt technisch in denselben Komponenten (Hallen, Datenzugriff). Die Architektur ist freigegeben (v0.2) und wurde deshalb nicht geändert (R40-04).
+**UC-09 (Postleitzahlsuche, #73):** Seit dem 13.12.2026 steht UC-09 im Anforderungsbezug der Komponenten „Web-Oberfläche“ und „Hallen“ in [architektur.md](architecture/architektur.md), Abschnitt 4, mit Änderungsvermerk (R40-04 behoben). Die Suche nutzt die vorhandenen Komponenten:
+- Web-Oberfläche: `start`, `PARAMETER_PLZ`, `start.html`;
+- Hallen: `pruefe_postleitzahl`, `HallenService.hallen_anzeigen`;
+- Datenzugriff: `HalleRepository.liste`, `SqliteHalleRepository.liste`.
+
+Die Architektur bleibt unverändert, ohne neue Komponente oder Schnittstelle. Die Zuordnung stimmt mit Abschnitt 7.3 (REQ-02: UC-02, UC-08, UC-09) und 7.5 (REQ-02.3 bis 02.5) überein.
 
 ### 7.5 Implementierungszuordnung
 

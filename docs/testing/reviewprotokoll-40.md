@@ -68,7 +68,7 @@ Nicht erneut geprüft wurden abgeschlossene Implementierungsarbeiten. Es fanden 
 
 Jede Must-Anforderung und jede NFR hat eine Komponente nach architektur.md Abschnitt 4, die zuständigen ADRs und die Qualitätsmaßnahme aus Abschnitt 6 (Matrix 7.4).
 
-Lücke: Die Komponententabelle der Architektur nennt UC-01 bis UC-08, aber nicht UC-09 (Postleitzahlsuche, #73). Siehe R40-04.
+Lücke bei der ersten Prüfung: Die Komponententabelle der Architektur nannte UC-01 bis UC-08, nicht aber UC-09 (Postleitzahlsuche, #73). Sie ist mit dem Nachtrag in Abschnitt 13 behoben (R40-04).
 
 ## 6. Entwurfszuordnung
 
@@ -128,11 +128,12 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 | R40-01 | Der Originaltext von Issue #40 und seine Kommentare sind nicht abrufbar | Abgleich nur gegen die zitierte Beschreibung und den Auftrag | offen; Bestätigung durch den Projektverantwortlichen |
 | R40-02 | In Abschnitt 2 und 3 der Matrix stand mehrfach „menschliche Ausführung offen“ bzw. „menschlich offen“ und „menschliche Zählung offen“, obwohl #36 die menschliche Ausführung dokumentiert | veraltet | **behoben:** Status nach #36 korrigiert, mit Verweis auf die Einschränkungen in 7.6 |
 | R40-03 | REQ-01 stand auf „teilweise“ mit „AK-01.1 nur für den Anmeldestatus“, NFR-06 auf „teilweise“, und Abschnitt 3 nannte Code- und Testverweise „teilweise eingetragen“ | veraltet seit #29, #30 und #38 | **behoben** |
-| R40-04 | Die Komponententabelle in `architektur.md`, Abschnitt 4, nennt UC-01 bis UC-08, nicht UC-09 (#73) | Die Zuordnung ist über die Komponente „Hallen“ nachvollziehbar; die freigegebene Architektur (v0.2) wurde nicht eigenmächtig geändert | offen; Entscheidung des Projektverantwortlichen, ob ein Änderungsvermerk in `architektur.md` folgt |
+| R40-04 | Die Komponententabelle in `architektur.md`, Abschnitt 4, nannte UC-01 bis UC-08, nicht UC-09 (#73) | unvollständiger Anforderungsbezug; die Architektur selbst deckt die Suche ab | **behoben** am 13.12.2026 auf Auftrag des Projektverantwortlichen: UC-09 mit Änderungsvermerk ergänzt, ohne Architekturänderung (Abschnitt 13) |
 | R40-05 | Die Webdesign-Testfälle (TC-172, TC-173, TC-179, TC-180, TC-183, TC-185) prüfen eine Projektentscheidung (#75), keine Anforderungs-ID | korrekt so dokumentiert, keine künstliche Zuordnung | akzeptiert (Hinweis) |
 | R40-06 | Die MoSCoW-Prioritäten sind in 04-1 als „zu validieren“ markiert; Should und Could sind nicht festgelegt | Validierung ist eine fachliche Entscheidung; freigegebene Anforderungen wurden nicht geändert | offen; Entscheidung des Projektverantwortlichen |
 | R40-07 | Es gab keine Zuordnung von Testfall-ID zu Testfunktion | Professor kann den Code-Nachweis nicht direkt finden | **behoben:** Anhang A, automatisch erzeugt |
 | R40-08 | Es gab keine Zuordnung je AK mit getrenntem automatisiertem und menschlichem Status in der Matrix | nur im Testbericht | **behoben:** Abschnitt 7.6 |
+| R40-10 | `entwurf.md` nennt im Bezug „UC-01 bis UC-08“ (Zeilen 8, 18 und 242), nicht UC-09. Gefunden beim Nachtrag zu R40-04 | Der Inhalt ist korrekt: Klassendiagramm und Schnittstellen enthalten `liste(stadt, plz)` seit #73. Nur die Bezugsangabe ist unvollständig; sie lag nicht im Auftrag | offen; Entscheidung des Projektverantwortlichen |
 | R40-09 | NFR-01-Nachweis TC-145 nennt „33 Hallen“ (Stand #71) | historisch korrekt, Stand angegeben | akzeptiert, unverändert erhalten |
 
 ## 11. Verbleibende Einschränkungen
@@ -141,7 +142,7 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 - Die Zuordnung von Architektur und Entwurf sowie die Gruppierung der 64 Testfälle nach Prüfziel sind KI-gestützte Bewertungen, keine automatische Ableitung.
 - Testergebnisse sind historisch (7.2). Für #40 wurden keine Tests ausgeführt, weil der Code seit `46d2ec4` unverändert ist.
 - CI-Läufe sind für Claude Code nicht einsehbar (R38-01).
-- Offen bleiben: menschliches Quellcode-Review, menschliche Sonderprüfungen, Darstellung R26-05 (#44), R40-01, R40-04, R40-06.
+- Offen bleiben: menschliches Quellcode-Review, menschliche Sonderprüfungen, Darstellung R26-05 (#44), R40-01, R40-06, R40-10.
 
 ## 12. Erfüllung der abgeleiteten Arbeitskriterien
 
@@ -156,6 +157,30 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 | A7 | bidirektionale Prüfung mit dokumentierten Lücken | Matrix 7.9, Abschnitt 9 und 10 | erfüllt | ausstehend |
 | A8 | keine erfundenen Zuordnungen, korrekte Inhalte erhalten | Abschnitte 3 und 10 | erfüllt | ausstehend |
 | A9 | Originaltext des Issues abgeglichen | – | **nicht möglich** (R40-01) | ausstehend |
+
+## 13. Nachtrag 13.12.2026: R40-04 behoben
+
+**Auftrag:** Folgeauftrag des Projektverantwortlichen: „UC-09 in der Architektur dokumentieren“. Gearbeitet wurde auf demselben Branch, ausgehend von `a7c86b6` (= `origin/traceability-40`, Arbeitsverzeichnis sauber).
+
+**Änderung:**
+- [architektur.md](../architecture/architektur.md), Abschnitt 4:
+  - Anforderungsbezug „UC-01 bis UC-08“ → „UC-01 bis UC-09“, sowohl in der Einleitung als auch in der Zeile „Web-Oberfläche“;
+  - Zeile „Hallen“: Aufgabe „nach Stadt oder Postleitzahl filtern“, Use Cases um UC-09 ergänzt;
+  - Änderungsvermerk unter der Tabelle.
+- Keine neue Komponente, Schnittstelle oder Schicht. Das Komponentendiagramm, die anderen Use Cases und die Zeilen „Anmeldung“, „Buchung“ und „Datenzugriff“ bleiben unverändert; „Datenzugriff“ führt wie bisher keine Use Cases.
+- [traceability.md](../traceability.md), Abschnitt 7.4: Der Hinweis „Lücke“ ist durch die Zuordnung ersetzt, und die Zeile REQ-02 nennt UC-02, UC-08 und UC-09.
+
+**Nachweis der vorhandenen Implementierung** (Code gelesen, nicht geändert):
+
+| Komponente | Schicht | Nachweis |
+|---|---|---|
+| Web-Oberfläche | Routen und Templates | `start` in `routes.py` (Zeile 323) mit `PARAMETER_PLZ = "plz"` (Zeile 145); Suchfeld `name="plz"` in `templates/start.html` (Zeile 60) |
+| Hallen | Services | `pruefe_postleitzahl` (Zeile 52) und `HallenService.hallen_anzeigen(stadt, plz)` (Zeile 103) in `services/hallen_service.py` |
+| Datenzugriff | Repository-Schnittstelle und SQLite | `HalleRepository.liste(stadt, plz)` in `repositories/schnittstellen.py` (Zeile 61); `SqliteHalleRepository.liste` in `repositories/sqlite_repository.py` (Zeile 139) |
+
+Die Abhängigkeitsrichtung Routen → Services → Schnittstellen → SQLite-Repositorys (ADR-01) bleibt gewahrt. Tests: TC-146 bis TC-153 (Unit) und TC-154 bis TC-171 (Integration), siehe Traceability 7.7.
+
+**Prüfungen:** Linkprüfung und Tabellenspalten der geänderten Dateien sowie `git diff --check`, beide ohne Befund. Bezeichner und Zeilen sind per Lesen und `grep` im Code belegt. Keine Tests ausgeführt, kein Anwendungscode geändert. R40-06 (MoSCoW) bleibt ausdrücklich offen. Neu gefunden und nicht bearbeitet: R40-10 (`entwurf.md`).
 
 ---
 

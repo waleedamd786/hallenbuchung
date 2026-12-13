@@ -50,17 +50,24 @@ Das folgende UML-Komponentendiagramm visualisiert die geplante Komponentenstrukt
 
 [Komponentendiagramm als SVG öffnen](komponenten.drawio.svg).
 
-**Anforderungsbezug:** REQ-01 bis REQ-05, UC-01 bis UC-08, NFR-01 bis NFR-06.
+**Anforderungsbezug:** REQ-01 bis REQ-05, UC-01 bis UC-09, NFR-01 bis NFR-06.
 
 Es stellt die folgenden logischen Komponenten und ihre bereitgestellten bzw. benötigten Schnittstellen dar. Die Komponenten sind Teile derselben Flask-Anwendung, keine unabhängig deployten Microservices.
 
 | Komponente | Aufgabe | Bereitgestellte Schnittstelle (Entwurfsname) | Benötigte Schnittstellen | Anforderungsbezug |
 |---|---|---|---|---|
-| Web-Oberfläche | Eingaben, HTTP-Routen, HTML-Ansichten und Rückmeldungen | HTTP-Oberfläche | AnmeldungService, HallenService, BuchungService | REQ-01 bis REQ-05; UC-01 bis UC-08 |
+| Web-Oberfläche | Eingaben, HTTP-Routen, HTML-Ansichten und Rückmeldungen | HTTP-Oberfläche | AnmeldungService, HallenService, BuchungService | REQ-01 bis REQ-05; UC-01 bis UC-09 |
 | Anmeldung | Zugangsdaten prüfen und Nutzeridentität ermitteln | AnmeldungService | NutzerRepository | REQ-01; UC-01; NFR-03 |
-| Hallen | Hallen anzeigen und filtern; Zeitfenster und Belegungsstatus ermitteln | HallenService | HalleRepository, ZeitfensterRepository, BuchungRepository | REQ-02, REQ-03; UC-02, UC-03, UC-08; NFR-01, NFR-06 |
+| Hallen | Hallen anzeigen und nach Stadt oder Postleitzahl filtern; Zeitfenster und Belegungsstatus ermitteln | HallenService | HalleRepository, ZeitfensterRepository, BuchungRepository | REQ-02, REQ-03; UC-02, UC-03, UC-08, UC-09; NFR-01, NFR-06 |
 | Buchung | Verfügbarkeit prüfen, buchen, eigene Buchungen anzeigen und stornieren | BuchungService | HalleRepository, ZeitfensterRepository, BuchungRepository | REQ-04, REQ-05; UC-04 bis UC-07; NFR-02, NFR-04, NFR-05, NFR-06 |
 | Datenzugriff | Daten lesen und schreiben; Integritätsregeln beim Speichern durchsetzen | NutzerRepository, HalleRepository, ZeitfensterRepository, BuchungRepository | SQLite über Python `sqlite3` | REQ-01 bis REQ-05; NFR-01, NFR-04, NFR-06 |
+
+**Änderungsvermerk 13.12.2026 (#40, R40-04):** UC-09 „Nach Postleitzahl suchen“ (REQ-02.3 bis REQ-02.5, nachträgliche Erweiterung #73 vom 07.12.2026) ist im Anforderungsbezug ergänzt. Die Architektur selbst ist unverändert: keine neue Komponente, Schnittstelle oder Schicht, und das Komponentendiagramm gilt weiter. Die Suche verwendet die vorhandenen Komponenten in der bestehenden Abhängigkeitsrichtung:
+- **Web-Oberfläche:** Route `start` mit dem GET-Parameter `plz` in `routes.py`, Suchfeld in `start.html`.
+- **Hallen:** `pruefe_postleitzahl` und `HallenService.hallen_anzeigen(stadt, plz)` in `services/hallen_service.py`.
+- **Datenzugriff:** `HalleRepository.liste(stadt, plz)` in `repositories/schnittstellen.py`, mit gebundenen Parametern umgesetzt in `SqliteHalleRepository.liste` (`repositories/sqlite_repository.py`).
+
+Die Zeile „Datenzugriff“ führt wie bisher nur Anforderungen, keine Use Cases.
 
 Die Namen außer `BuchungService` und `BuchungRepository` sind vorgeschlagene Schnittstellennamen zur Konkretisierung des Gesamtplans. Sie werden bei der Erstellung des Diagramms und im Detailentwurf konsistent übernommen bzw. abgestimmt.
 
