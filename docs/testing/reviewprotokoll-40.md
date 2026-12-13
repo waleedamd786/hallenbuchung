@@ -133,7 +133,7 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 | R40-06 | Die MoSCoW-Prioritäten sind in 04-1 als „zu validieren“ markiert; Should und Could sind nicht festgelegt | Validierung ist eine fachliche Entscheidung; freigegebene Anforderungen wurden nicht geändert | offen; Entscheidung des Projektverantwortlichen |
 | R40-07 | Es gab keine Zuordnung von Testfall-ID zu Testfunktion | Professor kann den Code-Nachweis nicht direkt finden | **behoben:** Anhang A, automatisch erzeugt |
 | R40-08 | Es gab keine Zuordnung je AK mit getrenntem automatisiertem und menschlichem Status in der Matrix | nur im Testbericht | **behoben:** Abschnitt 7.6 |
-| R40-10 | `entwurf.md` nennt im Bezug „UC-01 bis UC-08“ (Zeilen 8, 18 und 242), nicht UC-09. Gefunden beim Nachtrag zu R40-04 | Der Inhalt ist korrekt: Klassendiagramm und Schnittstellen enthalten `liste(stadt, plz)` seit #73. Nur die Bezugsangabe ist unvollständig; sie lag nicht im Auftrag | offen; Entscheidung des Projektverantwortlichen |
+| R40-10 | `entwurf.md` nannte im Bezug „UC-01 bis UC-08“ (Zeilen 8, 18 und 242), nicht UC-09. Gefunden beim Nachtrag zu R40-04 | Der Inhalt ist korrekt: Klassendiagramm und Schnittstellen enthalten `liste(stadt, plz)` seit #73. Nur die Bezugsangabe war unvollständig | **behoben** am 13.12.2026 auf Auftrag des Projektverantwortlichen (Abschnitt 14) |
 | R40-09 | NFR-01-Nachweis TC-145 nennt „33 Hallen“ (Stand #71) | historisch korrekt, Stand angegeben | akzeptiert, unverändert erhalten |
 
 ## 11. Verbleibende Einschränkungen
@@ -142,7 +142,7 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 - Die Zuordnung von Architektur und Entwurf sowie die Gruppierung der 64 Testfälle nach Prüfziel sind KI-gestützte Bewertungen, keine automatische Ableitung.
 - Testergebnisse sind historisch (7.2). Für #40 wurden keine Tests ausgeführt, weil der Code seit `46d2ec4` unverändert ist.
 - CI-Läufe sind für Claude Code nicht einsehbar (R38-01).
-- Offen bleiben: menschliches Quellcode-Review, menschliche Sonderprüfungen, Darstellung R26-05 (#44), R40-01, R40-06, R40-10.
+- Offen bleiben: menschliches Quellcode-Review, menschliche Sonderprüfungen, Darstellung R26-05 (#44), R40-01, R40-06.
 
 ## 12. Erfüllung der abgeleiteten Arbeitskriterien
 
@@ -181,6 +181,29 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 Die Abhängigkeitsrichtung Routen → Services → Schnittstellen → SQLite-Repositorys (ADR-01) bleibt gewahrt. Tests: TC-146 bis TC-153 (Unit) und TC-154 bis TC-171 (Integration), siehe Traceability 7.7.
 
 **Prüfungen:** Linkprüfung und Tabellenspalten der geänderten Dateien sowie `git diff --check`, beide ohne Befund. Bezeichner und Zeilen sind per Lesen und `grep` im Code belegt. Keine Tests ausgeführt, kein Anwendungscode geändert. R40-06 (MoSCoW) bleibt ausdrücklich offen. Neu gefunden und nicht bearbeitet: R40-10 (`entwurf.md`).
+
+## 14. Nachtrag 13.12.2026: R40-10 behoben
+
+**Auftrag:** Folgeauftrag des Projektverantwortlichen „R40-10 beheben“. Gearbeitet wurde auf demselben Branch, ausgehend von `396aea8` (= `origin/traceability-40`, Arbeitsverzeichnis sauber).
+
+**Prüfung des Bedeutungsumfangs:** Alle drei Stellen sind gleichartige Bezugsangaben für das ganze Dokument bzw. den Abschnitt, also keine Teilmenge der Use Cases. UC-09 ist in jedem der drei Bezugsbereiche inhaltlich enthalten:
+
+| Stelle in [entwurf.md](../design/entwurf.md) | Bezug | UC-09 inhaltlich enthalten |
+|---|---|---|
+| Abschnitt 1, Grundlagen (bisher Zeile 8) | Use Cases des gesamten Entwurfs | ja: §2.1 „Postleitzahlsuche“, §8 „REQ-02 / UC-02, UC-08, UC-09“, Abschnitt zu #73 |
+| Abschnitt 2, Klassendiagramm (bisher Zeile 18) | Klassen und Schnittstellen | ja: `Halle.plz`, `HallenService.hallen_anzeigen(stadt, plz)`, `HalleRepository.liste(stadt, plz)` im Diagramm |
+| Abschnitt 5, ER-Diagramm (bisher Zeile 242) | Datenmodell | ja: Attribut `plz` der Entität `halle` und Spalte `plz` im relationalen Schema |
+
+**Änderung:** Die drei Angaben lauten jetzt „UC-01 bis UC-09“. Am Ende von Abschnitt 1 steht ein Änderungsvermerk mit Begründung. Entwurfsinhalte, Diagramme, Datenmodell und Schnittstellen sind unverändert. Architektur und Entwurf nennen damit übereinstimmend UC-01 bis UC-09.
+
+**Traceability:** Die Entwurfsverweise in `traceability.md` (7.4 und Abschnitt 2) zeigen auf Abschnitte und Anker, die unverändert bestehen. Eine Änderung war nicht nötig.
+
+**Prüfungen:**
+- In `docs/` steht nirgends mehr „UC-01 bis UC-08“ als aktuelle Angabe; die einzigen Treffer sind Zitate des früheren Stands in diesem Protokoll und im Änderungsvermerk von `entwurf.md`.
+- Linkprüfung mit Ankern und Tabellenspalten der geänderten Dateien: ohne Befund.
+- `git diff --check` und `git diff --cached --check`: ohne Befund.
+
+Keine Tests ausgeführt, kein Anwendungscode geändert. R40-06 (MoSCoW) bleibt offen.
 
 ---
 
