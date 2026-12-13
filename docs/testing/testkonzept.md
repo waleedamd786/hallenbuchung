@@ -16,7 +16,7 @@
 | Paket `hallenbuchung` unter `src/`: App-Factory, Routen, Services, Repository-Schnittstellen, SQLite-Repositorys, Modelle, Fehlerklassen | Won't-Anforderungen REQ-06 bis REQ-08 (Registrierung, Hallenverwaltung, Zahlung/E-Mail/Karte): keine Implementierung, kein Test |
 | Jinja-Templates, `schema.sql` und Startdaten (über Integrations- und Akzeptanztests) | Last- und Dauertests, Penetrationstests, Betrieb im Internet |
 | Oberfläche im Browser (Akzeptanztests AT-01 bis AT-08, Altbestand) | Vollständige Barrierefreiheitsprüfung, andere Browser als Chrome |
-| Werkzeuge der QS selbst, soweit sie Nachweise erzeugen (`tests/akzeptanz/`, `tests/qualitaet/pruefe_nfr05.py`) | Should- und Could-Anforderungen: Laut [04-1](../requirements/04-1-epics-user-stories.md), Abschnitt 4, sind keine festgelegt; die MoSCoW-Validierung folgt mit #40 |
+| Werkzeuge der QS selbst, soweit sie Nachweise erzeugen (`tests/akzeptanz/`, `tests/qualitaet/pruefe_nfr05.py`) | Should- und Could-Anforderungen: Laut [04-1](../requirements/04-1-epics-user-stories.md), Abschnitt 4, sind keine festgelegt; die MoSCoW-Validierung folgt mit #40. Nachtrag 13.12.2026 (R40-06): REQ-02.3 bis REQ-02.5 sind jetzt Could; ihre Tests bleiben im Umfang |
 
 ## 3. Teststufen
 

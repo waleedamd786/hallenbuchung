@@ -4,8 +4,35 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 ## [Unreleased]
 
+### Geändert
+
+- Traceability-Matrix vervollständigt: Abschnitt 7 verknüpft jede Anforderung mit Ziel, Use Case, Architektur, Entwurf, Code (Klassen, Methoden, Funktionen), Testfällen, Akzeptanztests, Ergebnis mit Bezugsstand und einheitlichem Status; Rückwärtsprüfung; Anhang A ordnet alle 200 Testfälle ihrer Testfunktion zu; veraltete Statusangaben korrigiert. Reviewprotokoll `docs/testing/reviewprotokoll-40.md` (#40).
+- Architektur: UC-09 (Postleitzahlsuche) im Anforderungsbezug der Komponenten „Web-Oberfläche“ und „Hallen“ ergänzt, mit Änderungsvermerk; keine Architekturänderung (R40-04, #40).
+- Detailentwurf: Bezugsangaben in den Abschnitten 1, 2 und 5 auf UC-01 bis UC-09 ergänzt, mit Änderungsvermerk; Entwurfsinhalte unverändert (R40-10, #40).
+- MoSCoW-Prioritäten vom Projektverantwortlichen validiert (R40-06, #40):
+  - REQ-02.3 bis REQ-02.5 (Postleitzahlsuche) jetzt Could;
+  - REQ-04.4 bleibt Must, mit ausdrücklicher Begründung;
+  - NFR-01, NFR-03, NFR-04, NFR-05 Must und NFR-02, NFR-06 Should, mit Begründung nach Projektaufgabe P1, S. 2;
+  - Vererbungsregel präzisiert;
+  - Abmelden REQ-01 und reale Hallen REQ-02 zugeordnet.
+
+  Aktualisiert: 04-1, 05-nfr, 04-2, 01-einleitung, Traceability, Testbericht, Testkonzept. IDs, Anforderungstexte und AK sind unverändert.
+- 04-1, Abschnitt 5: Trennzeile der Tabelle „Übersicht der Querverweise“ auf sechs Spalten korrigiert (R40-11, #40).
+- KI-Nutzung abschließend überprüft (#41). `docs/ki-nutzung.md` enthält jetzt:
+  - Titel und Übersicht, Rollen und Lesart;
+  - Arbeitsmodi von Claude Code (Plan-, manueller und Auto-Modus);
+  - Statusnachtrag zu allen eigenen Prüfungen mit Stand 14.12.2026;
+  - weitere ChatGPT-Nutzung ab 04.12.2026;
+  - Abgleich mit den Vorgaben der Lehrveranstaltung;
+  - die wiederhergestellten Einträge vom 28.11. bis 30.11.2026;
+  - Nachträge zu Leitfaden und Retrospektiven;
+  - einheitliche Gliederung.
+
+  Das Promptprotokoll `docs/ki/prompts.md` enthält jetzt Originalauszüge der Aufträge an Claude Code (P-02 bis P-24). Platzhalter und veraltete Statusangaben sind in README, Promptprotokoll, `src/README.md` und `tests/README.md` aktualisiert.
+
 ### Behoben
 
+- `docs/ki-nutzung.md`: Die am 03.12.2026 (`ee99460`) versehentlich überschriebenen Einträge der Erstfassung sind aus der Git-Historie wiederhergestellt. Fehlerhafte Überschrift „- ## Sprint 3“ und als Fließtext gesetzte Abschnittstitel zu #34 bis #40 sind korrigiert (#41).
 - Tabellendarstellung: unmaskierte senkrechte Striche in `|safe` in `reviewprotokoll-75.md` und `testfaelle.md` maskiert; Reviewprotokoll `docs/testing/reviewprotokoll-44.md` (R40-12, #44).
 
 ## [v0.9] – 2026-12-11

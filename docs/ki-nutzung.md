@@ -1,4 +1,155 @@
-## Ergänzung zur Anforderungsphase v0.1
+# Dokumentation der KI-Nutzung
+
+**Stand:** 14.12.2026, abschließende Überprüfung (#41).
+
+Dieses Protokoll legt offen, wofür KI im Projekt HallenBuchung eingesetzt wurde, mit welchen Prompts und welche eigenen Prüfungen bzw. Änderungen der Projektverantwortliche vorgenommen hat. Die Projektaufgabe verlangt laut der Erstfassung dieses Protokolls vom 30.11.2026 (S. 4) genau diese Offenlegung. Claude Code hat die Projektaufgabe selbst nicht eingesehen.
+
+**Inhalt:**
+
+- [Beteiligte und Rollen](#beteiligte-und-rollen)
+- [Lesart und Kennzeichnung](#lesart-und-kennzeichnung)
+- [Arbeitsmodi von Claude Code](#arbeitsmodi-von-claude-code)
+- [Stand der eigenen Prüfungen (Statusnachtrag 14.12.2026)](#stand-der-eigenen-prüfungen-statusnachtrag-14122026)
+- [Weitere ChatGPT-Nutzung ab 04.12.2026](#weitere-chatgpt-nutzung-ab-04122026)
+- [Abgleich mit den Vorgaben der Lehrveranstaltung](#abgleich-mit-den-vorgaben-der-lehrveranstaltung)
+- [Chronologisches Protokoll](#chronologisches-protokoll), ab [28.11.2026](#projektstart-2811-bis-30112026-nachtrag-41) bis [#41](#ki-nutzung-abschließend-überprüfen-41-14122026)
+- Originalwortlaute der Prompts: [Promptprotokoll](ki/prompts.md)
+
+## Beteiligte und Rollen
+
+| Beteiligte | Werkzeug | Tatsächliche Aufgaben (mit Nachweis) |
+|---|---|---|
+| ChatGPT | Chat, ohne Zugriff auf das Repository | <ul><li>Projektorganisation: Labels, Milestones, Issues und Backlog (30.11.)</li><li>Erstentwürfe (P-01)</li><li>Interviewleitfaden sowie Strukturierung und Auswertung der Interviews</li><li>Vision, Stakeholder, Ziele und Zielbaum, User Stories und NFRs</li><li>Use Cases, Traceability v0.1–v0.3, Architektur, UML und ADRs</li><li>Qualitätsszenarien, Detailentwurf, CI-Konfiguration (#2)</li><li>Retrospektiven und CHANGELOG bis v0.3</li><li>Implementierung von Commit `75d448c`</li></ul>Ab 04.12.: GitHub-Anleitungen, Formulierungshilfen, zusätzliche Reviews, Folienabgleich und Bestätigung von Bildschirmfotos ([unten](#weitere-chatgpt-nutzung-ab-04122026)) |
+| Claude (Chat) | Chat | Projektfahrplan („Gesamtplan“) vom 28.11.2026. Originalprompt und vollständiger Plantext sind nicht erhalten |
+| Claude Code | Erweiterung für VS Code mit dem Modell Claude Opus 5.5, Zugriff auf das lokale Repository | Ab 04.12.2026: <ul><li>KI-Reviews</li><li>Überarbeitung und Implementierung ab #25/#31</li><li>Tests, Werkzeugläufe und automatisierte Browserläufe</li><li>Dokumentation</li><li>Commits und Pushes nach ausdrücklicher Freigabe</li></ul>Steuerdatei: [`CLAUDE.md`](../CLAUDE.md). Keine separat ausgewählten Skills. Teilagenten nur für den Abruf von Webseiten bei #71 |
+| Projektverantwortlicher | – | <ul><li>Interviews und Member Checking</li><li>Fachliche Entscheidungen und Freigaben</li><li>Eigene Testläufe vom 05.12. und 06.12.2026</li><li>Begonnene Quellcodeprüfung vom 06.12.2026</li><li>Menschliche Akzeptanzprüfung vom 10.12.2026</li><li>Kontrolle von CI-Läufen (#38, #39)</li><li>Pull Requests, Merges, Tag und Release</li></ul>Einzelheiten im [Statusnachtrag](#stand-der-eigenen-prüfungen-statusnachtrag-14122026) |
+
+## Lesart und Kennzeichnung
+
+- **„Prompt sinngemäß“** ist eine Rekonstruktion, kein Zitat. Originalwortlaute stehen nur im [Promptprotokoll](ki/prompts.md): P-01 für ChatGPT, P-02 bis P-24 für Claude Code.
+- **Spalte „Eigene Prüfung“:**
+  - Eine Freigabe oder Entscheidung des Projektverantwortlichen ist keine Quellcodeprüfung.
+  - Ein Werkzeuglauf durch Claude Code ist keine persönliche Testausführung.
+  - Ein automatisierter Browserlauf ist keine menschliche Akzeptanzprüfung.
+- **„Ausstehend“** in älteren Einträgen gibt den Stand des jeweiligen Datums wieder. Historische Einträge bleiben unverändert. Was sich seitdem geändert hat, steht im [Statusnachtrag](#stand-der-eigenen-prüfungen-statusnachtrag-14122026).
+- **Git-Autorenschaft:** Alle Commits sind unter dem Git-Konto des Projektverantwortlichen erstellt. Das belegt nicht, wer den Inhalt erarbeitet hat.
+  - Die Zeile „Co-Authored-By: Claude Opus 5.5“ tragen die Commits, die Claude Code ab `b9a0247` (06.12.2026) erstellt hat.
+  - ChatGPT-Beiträge sind in Git nicht gekennzeichnet. Sie stehen nur in diesem Protokoll und in den KI-Vermerken der Dateien.
+- **Datumsangaben** sind Ortszeit. Arbeiten nach Mitternacht sind teilweise dem Arbeitstag zugeordnet, an dem sie begonnen haben.
+
+## Arbeitsmodi von Claude Code
+
+Grundlage ist das lokale Sitzungsprotokoll von Claude Code: Berechtigungsmodus je Nutzernachricht und Aufrufe zum Verlassen des Planmodus. Es ist nicht Teil des Repositorys. Uhrzeiten in Ortszeit.
+
+| Zeitraum | Modus | Zusammenhang |
+|---|---|---|
+| 04.12.2026, 21:05–21:48 | Planmodus | <ul><li>Prüfbericht zu `75d448c` (P-02)</li><li>Plan der Überarbeitung (#25, #31)</li></ul>Claude Code legt einen Plan vor und arbeitet erst nach Freigabe |
+| 04.12.2026, ab 21:22, bis 06.12.2026 | Standardmodus mit Bestätigung der Werkzeugaufrufe | Überarbeitung von #25/#31 nach freigegebenem Plan (P-03) |
+| 05.12.2026, 16:33 | Planmodus | Abschließender Review- und Verbesserungsplan K1–K9 (P-04) |
+| 05.12.2026, 17:08, bis 06.12.2026, 12:36 | **manueller Modus** mit Diff-Freigabe | <ul><li>Ausdrücklich vereinbart: „Bleibe im manuellen Modus“ (P-05), „Wir bleiben im Manual Mode“ (06.12., 01:26)</li><li>Vor jeder Änderung zeigte Claude Code den geplanten Diff; umgesetzt wurde erst nach Freigabe</li><li>Betroffen: K1–K9, V1, V2, V4, CHANGELOG, Commit und Push von `b9a0247`</li></ul>Die Aussage zum „manuellen Modus“ im [Abschnitt #25/#31](#implementierung-v09--datenbank-repositorys-und-qualitätssicherung-25-31-35) bezieht sich nur auf diese Schritte |
+| 06.12.2026, 01:22 | Planmodus | Abschließender Bericht zum Review- und Verbesserungsauftrag |
+| 06.12.2026, 15:03–15:31 | Standard- und Planmodus | Bestandsaufnahme und Implementierungsplan #26, Fassung 1 (P-07) |
+| 06.12.2026, 22:20 | Planmodus | Implementierungsplan #26, Fassung 2. Danach Freigabe |
+| ab 06.12.2026, 22:36 | **Auto-Modus** | <ul><li>Fertigstellung von #26 (P-08) und alle folgenden Issues bis #41</li><li>Gewöhnliche Entwicklungs-, Test- und Reviewschritte ohne Einzelfreigabe</li><li>Commit und Push nur nach ausdrücklicher Freigabe oder ausdrücklichem Auftrag</li><li>Pull Requests, Merges, Tags und Issue-Abschlüsse nicht durch Claude Code</li></ul> |
+
+Der Planmodus wurde also nicht nur für #26 genutzt, sondern auch am 04. bis 06.12.2026 für #25/#31. Der Projektfahrplan vom 28.11.2026 ist davon unabhängig: Ihn hat Claude im Chat erstellt, nicht Claude Code.
+
+## Stand der eigenen Prüfungen (Statusnachtrag 14.12.2026)
+
+Dieser Abschnitt ordnet die in älteren Einträgen offenen Prüfungen dem heutigen Stand zu. Als durchgeführt gilt nur, was belegt oder vom Projektverantwortlichen bestätigt ist.
+
+| Prüfung | Stand 14.12.2026 | Nachweis |
+|---|---|---|
+| Persönliche Testausführung (automatisierte Tests) | **Durchgeführt am 05.12.2026:** 51/51 bestanden, 100 % Überdeckung der damaligen Datenzugriffsschicht, 15,60 s.<br>**Durchgeführt am 06.12.2026:** Ruff ohne Befunde, pytest 55 passed in 12,42 s, Python 3.12.10, Überdeckung nicht dokumentiert.<br>**Danach keine persönlichen Testläufe belegt.** Alle späteren Ergebnisse stammen aus Läufen von Claude Code und aus GitHub Actions | Einträge vom 05./06.12.2026 unten; [testfaelle.md](testing/testfaelle.md) |
+| Menschliche Quellcodeprüfung | **Teilweise begonnen, nicht abgeschlossen.**<ul><li>Am 06.12.2026 begann der Projektverantwortliche die Einzelprüfung der 36 Punkte A1–I3 zu #25/#31. Sein Urteil zu A1 lautet „erfüllt mit Anmerkung“ (Begründung im Promptprotokoll, P-06).</li><li>Danach entschied er sich gegen die vollständige Einzelprüfung und für eine kompakte Prüfung kritischer Bereiche.</li><li>Dazu legte Claude Code einen lesenden Bericht vor. Der Projektverantwortliche erklärte die Prüfung anschließend für abgeschlossen. Seine eigenen Einzelergebnisse sind nicht dokumentiert.</li><li>In keinem Reviewprotokoll ist eine menschliche Prüfung eingetragen. Die Spalten stehen auf „ausstehend“.</li></ul>**Ein vollständiges menschliches Quellcode-Review hat nicht stattgefunden** | [P-06](ki/prompts.md#p-06--begonnene-menschliche-quellcodeprüfung-25-31); [Testbericht](testing/testbericht.md), Abschnitt 7 |
+| Formale Inspektion | **Nicht durchgeführt** | – |
+| Menschliche Akzeptanzprüfung AT-01 bis AT-08 und Altbestand | **Durchgeführt am 10.12.2026** im Browser (Chrome): alle browserbezogenen Schritte, teils mit Einzelbericht, teils nachträglich ohne Einzelbericht bestätigt.<ul><li>19 von 21 AK menschlich geprüft, davon AK-04.3 und AK-04.5 nur auf Oberflächenebene.</li><li>AK-04.4 und AK-05.3 sind nur automatisiert nachgewiesen.</li><li>Nicht menschlich geprüft: echte Gleichzeitigkeit, direkte bzw. manipulierte HTTP-Anfragen, Datenbankprüfungen, echte Geräte, Screenreader, gesonderte Tastatur-, Graustufen- und Zoomprüfung, Start ohne SECRET_KEY</li></ul> | [Testbericht](testing/testbericht.md), Abschnitt 8; [Reviewprotokoll #36](testing/reviewprotokoll-36.md), Abschnitt 1a |
+| GitHub Actions | **Persönlich kontrolliert, mit Bildschirmfotos belegt:**<ul><li>erfolgreiche Läufe zu #38;</li><li>erfolgreiche Läufe zum Pull Request und zum Merge von #39, insbesondere zum Merge-Commit `665bc04` auf `main`.</li></ul>Andere Läufe gelten **nicht** als persönlich überprüft. Claude Code konnte den CI-Status nie selbst einsehen (R38-01). Die Bildschirmfotos liegen nicht im Repository | Angabe des Projektverantwortlichen vom 14.12.2026 |
+| Architekturreview v0.2 | Fachliche Freigabe der ADRs und Bestätigung der Diagrammkontrolle durch den Projektverantwortlichen dokumentiert (03.12.2026). Umfang und Einzelergebnisse der Prüfung sind nicht dokumentiert | Commit `fa9c3df`; ADR-01 bis ADR-03 (Status); [architektur.md](architecture/architektur.md), Abschnitt 8 |
+| Qualitätsszenarien („Abgleich vor dem Merge vorgesehen“) | **Nicht belegt**, offen | – |
+| Entwurfsreview v0.3 | **Nicht belegt**, offen. [entwurf.md](design/entwurf.md), Abschnitt 8, enthält nur die geplanten Prüfpunkte | – |
+| Konsistenzprüfung der Traceability (v0.1), Diagrammprüfung der Use Cases (v0.1) | **Nicht belegt**, offen. Die Traceability wurde mit #40 KI-gestützt vervollständigt; eine menschliche Prüfung steht aus | [Reviewprotokoll #40](testing/reviewprotokoll-40.md) |
+| Stichprobe der Hallenquellen (#71) | **Nicht durchgeführt**, offen | – |
+| Kontrolle des Use-Case-Diagramms in draw.io (#73) | **Nicht durchgeführt**, offen | – |
+| Prüfung der KI-erstellten Texte (README, Anforderungen, Entwurf, Testdokumentation, Reviewprotokolle) | **Offen**, außer den ausdrücklich freigegebenen Diffs vom 05./06.12.2026. Freigaben von Entscheidungen sind keine Textprüfung | Einträge unten |
+| Originaltexte der Issues | Per Screenshot bestätigt für #34, #35 und #36. Für #40 und #41 hat der Projektverantwortliche den Originaltext im Auftrag mitgegeben. Für die übrigen Issues konnte Claude Code den Text nicht lesen | Reviewprotokolle #34–#36; P-23, P-24 |
+
+**Entscheidungen und Freigaben** des Projektverantwortlichen sind in den Abschnitten unten und in den Reviewprotokollen einzeln belegt. Beispiele:
+
+- MVP-Abgrenzung;
+- sechs Entscheidungen zu #26;
+- REQ-04.4 mit `tzdata`;
+- R27-01, R27-04, R28-04, R29-02, R30-04, R71-01, R73-03 bis R73-08, R75-09 bis R75-11;
+- D1 bis D6 zu R40-06.
+
+Sie sind eigene fachliche Leistungen, aber keine Prüfungen des Quellcodes.
+
+## Weitere ChatGPT-Nutzung ab 04.12.2026
+
+ChatGPT wurde nach dem 04.12.2026 weiter genutzt. Die Angaben unten stammen vom Projektverantwortlichen (14.12.2026). Die einzelnen Prompts und Antworten sind nicht erhalten. ChatGPT hatte keinen Zugriff auf das Repository und hat keine Dateien verändert.
+
+| Zweck | Zeitraum | Einordnung |
+|---|---|---|
+| GitHub-Anleitungen, Unterstützung bei Pull Requests und Releases | ab 04.12.2026, u. a. #39 | Die Schritte auf GitHub hat der Projektverantwortliche selbst ausgeführt |
+| Formulierung von Issue- und Commit-Beschreibungen | ab 04.12.2026 | Welche Texte betroffen sind, ist nicht einzeln dokumentiert |
+| Prüfung von Berichten von Claude Code | ab 05.12.2026 | Einzeln belegt: Review vom 05.12.2026 (21 Dateien) und README-Diff vom 06.12.2026 (siehe [#25/#31](#implementierung-v09--datenbank-repositorys-und-qualitätssicherung-25-31-35)) |
+| Bestätigung von Bildschirmfotos der menschlichen Akzeptanzprüfung | 10.12.2026 | [#36](#akzeptanztests-abschließend-durchführen-36-10122026) |
+| Abgleich mit den Originalfolien `06-2-blackbox-whitebox.pdf` | 10.12.2026 | [#37](#testabdeckung-messen-und-dokumentieren-37-10122026), [#38](#testbericht-erstellen-und-testkonzept-überprüfen-38-10122026) |
+| Analyse von Dokumentation und Traceability, Abschlussarbeiten zu #39 und #40 | 11.–14.12.2026 | Ergebnisse hat der Projektverantwortliche in seine Aufträge und Entscheidungen übernommen (z. B. D1 bis D6) |
+
+## Abgleich mit den Vorgaben der Lehrveranstaltung
+
+Die Vorlesungsfolien hat Claude Code nicht gelesen. Die Vorgaben unten stammen aus [`CLAUDE.md`](../CLAUDE.md), dem [Coding-Standard](coding-standard.md) und den Aufträgen des Projektverantwortlichen (P-02, P-03).
+
+| Vorgabe | Umsetzung im Projekt | Grenzen |
+|---|---|---|
+| PEP 8 und PEP 257 | Ruff mit `line-length = 79`, E501 und W505 (`max-doc-length = 72`) in `pyproject.toml`; Ruff-Lauf in GitHub Actions | Ein grüner Linter ersetzt kein Review |
+| Docstrings im Google-Stil, Modulkommentare mit Autor, Datum, REQ-Bezug und KI-Hinweis | [Coding-Standard](coding-standard.md) §2; Prüfpunkte der [Review-Checkliste](testing/review-checkliste.md) | Eingehalten laut KI-Reviews und Ruff, nicht menschlich geprüft |
+| Kommentararten (Inline-, Block-, Modulkommentar, Docstring) | Coding-Standard §2; Checkliste C | wie oben |
+| Code-Reviews | <ul><li>KI-Reviews je Issue nach Checkliste A–J mit Reviewprotokollen</li><li>zusätzliche ChatGPT-Reviews am 05./06.12.2026</li><li>menschliche Prüfung nur begonnen ([Statusnachtrag](#stand-der-eigenen-prüfungen-statusnachtrag-14122026))</li></ul> | Kein vollständiges menschliches Review, keine formale Inspektion |
+| Statische und dynamische QS (Ruff, pytest, Überdeckung) | Ruff und pytest mit Zweigüberdeckung in GitHub Actions; NFR-05-Prüfung `tests/qualitaet/pruefe_nfr05.py` | Persönliche Testläufe nur am 05./06.12.2026 |
+| Offenlegung von KI-Nutzung und eigener Leistung | dieses Protokoll, [Promptprotokoll](ki/prompts.md), KI-Vermerke in den Dateien, Co-Author-Zeilen | Nicht erhaltene Prompts sind als solche gekennzeichnet |
+
+## Chronologisches Protokoll
+
+### Projektstart 28.11. bis 30.11.2026 (Nachtrag #41)
+
+Die Erstfassung dieses Protokolls (Commit `70a7b50`, 30.11.2026) enthielt die folgenden Einträge. Commit `ee99460` vom 03.12.2026 hat sie versehentlich überschrieben, statt neue Einträge anzuhängen. Sie werden hier aus der Git-Historie unverändert wiederhergestellt. Die Spalte „Eigene Prüfung“ zeigt den Stand vom 30.11.2026.
+
+| Datum | Phase / Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung / Änderung |
+|---|---|---|---|---|
+| 28.11.2026 | Gesamtplan | Claude: Projektplanung | Originalprompt noch nachtragen | Offen |
+| 30.11.2026 | Setup / GitHub | ChatGPT: Labels, Milestones und Backlog | Alle Issues erstellen | Erstellung der Issues vom Nutzer bestätigt; fachliche Prüfung offen |
+| 30.11.2026 | README.md | ChatGPT: Entwurf | P-01 | Offen |
+| 30.11.2026 | CHANGELOG.md | ChatGPT: Entwurf | P-01 | Offen |
+| 30.11.2026 | docs/ki-nutzung.md | ChatGPT: Protokollentwurf | P-01 | Offen |
+| 30.11.2026 | docs/requirements/01-einleitung.md | ChatGPT: Vision | P-01 | Offen |
+| 30.11.2026 | docs/requirements/02-stakeholder.md | ChatGPT: Stakeholderanalyse | P-01 | Offen |
+| 30.11.2026 | docs/requirements/03-ziele.md | ChatGPT: Zielentwurf | P-01 | Offen |
+| 30.11.2026 | docs/requirements/glossar.md | ChatGPT: Begriffe | P-01 | Offen |
+| 30.11.2026 | docs/ki/prompts.md | ChatGPT: Promptprotokoll | P-01 | Offen |
+
+Die Erstfassung legte außerdem diese Regeln fest:
+
+- KI-Hinweis in jeder Markdown-Datei und bei KI-unterstütztem Code;
+- Offenlegung der Steuerdatei, falls KI direkt am Repository arbeitet;
+- keine erfundenen Interviewaussagen, Tests, Commits oder Prüfungen.
+
+**Stand 14.12.2026:**
+
+- Der Originalprompt zum Gesamtplan ist nicht erhalten.
+- Eine dokumentierte eigene Prüfung der P-01-Entwürfe liegt nicht vor. Die Dateien wurden in den folgenden Phasen überarbeitet.
+
+### Weitere Nachträge zu v0.1 bis v0.3 (#41)
+
+Diese KI-Beiträge sind in den Dateien selbst vermerkt, fehlten aber bisher in diesem Protokoll:
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 30.11.–01.12.2026 | `docs/requirements/erhebung/leitfaden.md` (#3) | ChatGPT: ursprünglicher Leitfaden anhand des Claude-Projektplans (S. 9), Anpassung an acht kurze WhatsApp-Fragen | Fragen zum Kopieren und Verschicken erstellen; Fragen kürzen (laut KI-Vermerk der Datei) | Befragung durch den Projektverantwortlichen. Eine dokumentierte Prüfung des Leitfadens liegt nicht vor |
+| 03.12.2026 | `docs/retrospektiven.md` (Sprints v0.1 bis v0.3) | ChatGPT: Formulierung der Retrospektiven | nicht erhalten | Die persönliche Bewertung erfolgt laut KI-Vermerk durch den Projektverantwortlichen. Die Retrospektiven bleiben unverändert |
+
+### Ergänzung zur Anforderungsphase v0.1
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung / Änderung |
 |---|---|---|---|---|
@@ -15,7 +166,7 @@ Die Interviewantworten wurden nicht durch KI erzeugt.
 Die fachliche Verantwortung und endgültige Freigabe
 der Anforderungen liegen beim Projektverantwortlichen.
 
-## Architekturphase v0.2
+### Architekturphase v0.2
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -26,7 +177,7 @@ der Anforderungen liegen beim Projektverantwortlichen.
 | 03.12.2026 | Traceability-Matrix | ChatGPT: Querverweise | Architekturzuordnungen ergänzen | Verknüpfungen kontrollieren |
 | 03.12.2026 | CHANGELOG | ChatGPT: Release-Dokumentation | Release v0.2 vorbereiten | Vor Veröffentlichung prüfen |
 
-## Ergänzung der Qualitätsszenarien
+### Ergänzung der Qualitätsszenarien
 
 - Datum: 03.12.2026
 - KI-Werkzeug: ChatGPT
@@ -36,7 +187,7 @@ der Anforderungen liegen beim Projektverantwortlichen.
 - Eigene Prüfung: Abgleich mit den bestehenden NFRs und Architekturentscheidungen vor dem Merge vorgesehen.
 - Die bestehenden Anforderungen bleiben unverändert.
 
-- ## Sprint 3 – Detailentwurf (v0.3)
+### Sprint 3 – Detailentwurf (v0.3)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -51,11 +202,11 @@ der Anforderungen liegen beim Projektverantwortlichen.
 Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 
 
-## Implementierung v0.9 – Datenbank, Repositorys und Qualitätssicherung (#25, #31, #35)
+### Implementierung v0.9 – Datenbank, Repositorys und Qualitätssicherung (#25, #31, #35)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
-| 03.12.2026 | Schema, Modelle, Fehler, Repositorys, erste Integrationstests (Commit 75d448c) | ChatGPT: Implementierung gemäß Detailentwurf | Datenbank und Repositorys nach Klassendiagramm umsetzen | Vom Projektverantwortlichen nachzutragen |
+| 03.12.2026 | Schema, Modelle, Fehler, Repositorys, erste Integrationstests (Commit 75d448c) | ChatGPT: Implementierung gemäß Detailentwurf | Datenbank und Repositorys nach Klassendiagramm umsetzen | Nachtrag 14.12.2026 (#41): ChatGPT hat Schema, Modelle, Fehlerklassen, Repositorys und Tests gemäß dem damaligen Entwurf erstellt. Eine gesonderte persönliche Quellcodeprüfung dieses Commits ist nicht dokumentiert. Der spätere persönliche Testlauf vom 06.12.2026 (55/55) ist eine eigene Testausführung, kein menschliches Code-Review |
 | 04.12.2026 | Prüfbericht zum Commit 75d448c | Claude Code (Opus): KI-unterstütztes Review, Ruff- und pytest-Läufe | Nach Professorenfeedback systematisches statisches und dynamisches Review, deutschsprachiger Prüfbericht ohne Dateiänderungen | Bericht ausgewertet; Freigabe zur Überarbeitung mit Vorgaben (Autor, Google-Docstrings, 79/72 Zeichen) |
 | 04./05.12.2026 | Quellcode in `src/hallenbuchung/`, `schema.sql` | Claude Code (Opus): Überarbeitung | Modulköpfe, Docstrings, Kommentare, Konstanten, Zeilenlänge; Datumsprüfung; neue fiktive Demo-Hashes | Ausstehend |
 | 04./05.12.2026 | `pyproject.toml`, `requirements*.txt`, CI, `.gitignore` | Claude Code (Opus): Reproduzierbarkeit | Ruff mit 79 Zeichen und E501, gepinnte Abhängigkeiten | Ausstehend; GitHub-Actions-Lauf nach dem Push |
@@ -77,9 +228,9 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 
 **Aufgabenstellung (sinngemäß, Projektverantwortlicher, 04.12.2026):** Review von Kommentaren, Docstrings, Coding-Standard, Code Smells, Fehlerbehandlung, Datenbankintegrität und Entwurfstreue; Tests erneut ausführen, Abdeckung und Lücken untersuchen; nach Freigabe die Befunde beheben, Testfälle mit ID und Orakel dokumentieren, Review protokollieren. Keine Commits, kein Push, keine neuen fachlichen Anforderungen, REQ-01 nicht implementieren.
 
-**Aufgabenstellung (sinngemäß, Projektverantwortlicher, 05./06.12.2026):** Abschließenden Review- und Verbesserungsplan ohne Dateiänderungen erstellen; nach Freigabe K1–K9, V1, V2 und V4 umsetzen (V3 nicht). Manueller Modus: vor jeder Änderung den geplanten Diff zeigen und auf Freigabe warten, nur die genannten Dateien ändern, keine fachlichen Anforderungen ändern, keine Commits, Pushes oder Merges, keine Issues schließen.
+**Aufgabenstellung (sinngemäß, Projektverantwortlicher, 05./06.12.2026):** Abschließenden Review- und Verbesserungsplan ohne Dateiänderungen erstellen; nach Freigabe K1–K9, V1, V2 und V4 umsetzen (V3 nicht). Manueller Modus: vor jeder Änderung den geplanten Diff zeigen und auf Freigabe warten, nur die genannten Dateien ändern, keine fachlichen Anforderungen ändern, keine Commits, Pushes oder Merges, keine Issues schließen. *Präzisierung 14.12.2026 (#41):* Der manuelle Modus galt ab dem Auftrag vom 05.12.2026, 17:08 (P-05), für K1–K9, V1, V2 und V4 bis zum Push am 06.12.2026. Die Überarbeitung vom 04./05.12.2026 lief nach einer Freigabe auf Planebene ohne Diff-Freigabe je Änderung. Ab #26 arbeitete Claude Code im Auto-Modus ([Arbeitsmodi](#arbeitsmodi-von-claude-code)).
 
-**Transparenzhinweise:**
+**Transparenzhinweise zu #25, #31 und #35:**
 
 - Der Erstbericht enthielt einen Zählfehler (19 statt 16 E501-Meldungen); er ist im [Reviewprotokoll](testing/reviewprotokoll-25-31.md) korrigiert.
 - Beim Überarbeiten von `sqlite_repository.py` entstand ein fehlerhafter, unvollständiger Zwischenstand. Er wurde vor jedem Testlauf vollständig ersetzt und ist im Ergebnis nicht enthalten.
@@ -87,7 +238,7 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 - Die Ergebnisse stammen aus tatsächlichen lokalen Läufen. Zwei KI-Reviews (Claude Code, ChatGPT) und eine persönliche Testausführung (51/51) liegen vor. Die **menschliche Prüfung des Quellcodes** durch den Projektverantwortlichen und eine formale Inspektion stehen weiterhin aus.
 - Stand 06.12.2026: Die Freigaben der Diffs vom 05./06.12.2026 sind Prüfungen der geplanten Textänderungen, keine Quellcodeprüfung. Die Daten der Einträge vom 05./06.12.2026 entsprechen den lokal protokollierten Zeitpunkten (Ortszeit). Die persönliche Testausführung des Endstands (Ruff, 55/55) ist am 06.12.2026 erfolgt. Weiterhin ausstehend: menschliche Quellcodeprüfung (Spalte „Menschliche Prüfung“, 0 von 36), formale Inspektion falls vorgesehen, GitHub-Actions-Lauf nach dem Push sowie die Prüfung der Release-Links und -Daten im Browser.
 
-## Implementierung v0.9 – Anmeldung (#26)
+### Implementierung v0.9 – Anmeldung (#26)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -108,7 +259,7 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 - Der automatisierte Browserlauf von AT-01 wurde von Claude Code gesteuert und ist keine menschliche Prüfung.
 - Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-26.md`), menschliche Ausführung von AT-01 und der GitHub-Actions-Lauf nach dem Push.
 
-## Implementierung v0.9 – Hallenübersicht und Stadtfilter (#27)
+### Implementierung v0.9 – Hallenübersicht und Stadtfilter (#27)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -128,7 +279,7 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 - Der automatisierte Browserlauf von AT-02 wurde von Claude Code gesteuert und ist keine menschliche Prüfung.
 - Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-27.md`), menschliche Ausführung von AT-02 und der GitHub-Actions-Lauf nach dem Push.
 
-## Implementierung v0.9 – Zeitfenster und Belegungsstatus (#28)
+### Implementierung v0.9 – Zeitfenster und Belegungsstatus (#28)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -149,7 +300,7 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 - Der automatisierte Browserlauf von AT-03 und die Zeitmessungen wurden von Claude Code ausgeführt und sind keine menschliche Prüfung.
 - Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-28.md`), menschliche Ausführung von AT-03 und der GitHub-Actions-Lauf nach dem Push.
 
-## Implementierung v0.9 – Zeitfenster buchen (#29)
+### Implementierung v0.9 – Zeitfenster buchen (#29)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -170,7 +321,7 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 - Das Issue selbst konnte nicht auf GitHub gelesen werden (keine `gh`-CLI); Grundlage waren der Arbeitsauftrag und die Anforderungsdokumente.
 - Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-29.md`), menschliche Ausführung von AT-04 und der GitHub-Actions-Lauf nach dem Push.
 
-## Implementierung v0.9 – Vergangene Buchungstage REQ-04.4 (#29)
+### Implementierung v0.9 – Vergangene Buchungstage REQ-04.4 (#29)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -194,7 +345,7 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 
 **Konsistenzauftrag #29 (07.12.2026):** Claude Code (Opus) hat auf Anweisung des Projektverantwortlichen dessen Freigaben zu R29-02 (sieben Datumslinks) und R28-04 (`halle_anzeigen`) in Reviewprotokollen, Entwurf, Testdokumentation und Traceability nachgetragen. Die NFR-04-Testzahlen wurden anhand des Sitzungsprotokolls abgeglichen und korrigiert (R29-32). Danach liefen Ruff, pytest mit Überdeckung und die getrennte NFR-05-Messung erneut. Die Freigaben sind Entscheidungen, keine menschliche Quellcodeprüfung; diese und die menschliche Ausführung von AT-04 stehen aus.
 
-## Implementierung v0.9 – Eigene Buchungen verwalten (#30)
+### Implementierung v0.9 – Eigene Buchungen verwalten (#30)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -217,7 +368,7 @@ Die fachliche Prüfung erfolgt im abschließenden Entwurfsreview.
 - Das Issue selbst konnte nicht auf GitHub gelesen werden (keine `gh`-CLI); Grundlage waren der Arbeitsauftrag und die Anforderungsdokumente.
 - Alle Ergebnisse stammen aus tatsächlichen Läufen von Claude Code; eine menschliche Prüfung wird nicht behauptet. Weiterhin ausstehend: persönliche Testausführung, menschliche Quellcodeprüfung (Spalte in `reviewprotokoll-30.md`), menschliche Ausführung von AT-05 und der GitHub-Actions-Lauf nach dem Push.
 
-## Nachträgliche Erweiterung – Reale Hallenstandorte (#71)
+### Nachträgliche Erweiterung – Reale Hallenstandorte (#71)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -247,7 +398,7 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge und Schließen des Issues; PLZ
 - **Nachtrag 07.12.2026:** Die Entscheidungen des Projektverantwortlichen zu R71-01 (Verteilung akzeptiert) und R71-06 (für das Webdesign-Issue vorgemerkt) hat Claude Code im Reviewprotokoll #71 (Abschnitt 2a), im Quellenverzeichnis und in AT-06 dokumentiert; keine funktionale Änderung. Prompt sinngemäß: Entscheidungen nachvollziehbar dokumentieren, Diff prüfen, Dokumentation committen und pushen.
 - **Ergebnisse:** Alle stammen aus tatsächlichen Läufen. Ausstehend sind die persönliche Testausführung, die menschliche Quellcodeprüfung, die menschliche Ausführung von AT-06 mit der Quellenstichprobe und der GitHub-Actions-Lauf nach dem Push.
 
-## Nachträgliche Erweiterung – Postleitzahlsuche (#73)
+### Nachträgliche Erweiterung – Postleitzahlsuche (#73)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -277,7 +428,7 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge und Schließen des Issues; Umk
 - **Port der Vorführung:** Die echte Anwendung lief auf Port 5001; Port 5000 blieb unberührt, ein dort laufender Server des Nutzers wurde nicht beendet.
 - **Ergebnisse:** Alle stammen aus tatsächlichen Läufen. Ausstehend sind die persönliche Testausführung, die menschliche Quellcodeprüfung, die menschliche Ausführung von AT-07 (einschließlich Smartphone) und der GitHub-Actions-Lauf nach dem Push.
 - **Abschlusskorrekturen 07.12.2026:** Claude Code (Opus) hat nach dem Auftrag „Abschlusskorrekturen – Issue #73“ das Use-Case-Diagramm aktualisiert. Ein Hilfsskript im Scratchpad las das im SVG eingebettete draw.io-Modell, ergänzte UC-09 mit Assoziation und «extend» nach 04-2 und erzeugte daraus `use-cases.drawio` und das SVG; das gerenderte Bild wurde geprüft. Außerdem untersuchte Claude Code die Mutation M42 mit den Gegenproben M50 und M42+M50 und dokumentierte die Entscheidungen des Projektverantwortlichen zu R73-03 bis R73-08 im Reviewprotokoll #73 (Abschnitt 2a). Prompt sinngemäß: Diagramm mit bearbeitbarer Quelle aktualisieren, keine Beziehungen erfinden; M42 untersuchen, keine künstlichen Tests; Reviewentscheidungen dokumentieren. Code und Tests unverändert. Die Kontrolle in draw.io selbst und alle menschlichen Prüfungen stehen aus.
-## Gestaltung – professionelles und responsives Webdesign (#75)
+### Gestaltung – professionelles und responsives Webdesign (#75)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -307,7 +458,7 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Skriptfehler:** Beim Erstellen von Hilfsskripten im Scratchpad veränderte die Shell erneut Backslashes in regulären Ausdrücken. Das wurde vor jedem Testlauf korrigiert und im Diff geprüft.
 - **Ergebnisse:** Alle stammen aus tatsächlichen Läufen. Ausstehend sind die persönliche Testausführung, die menschliche Quellcodeprüfung, die menschliche Ausführung von AT-08 (einschließlich Smartphone, Tablet und Tastatur) und der GitHub-Actions-Lauf nach dem Push.
 
-**Abschlusskorrektur zu #75 (09.12.2026):**
+#### Abschlusskorrektur zu #75 (09.12.2026)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -315,13 +466,13 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 | 09.12.2026 | Skripte der automatisierten Akzeptanztests (Scratchpad), `akzeptanztests.md` | Claude Code (Opus): Ursachenanalyse AT-02/AT-03, Anpassung veralteter Orakel, Abschlussläufe AT-01 bis AT-08 (alle ohne Abweichung), 68 Bildschirmfotos | Ursachen trennen (veraltetes Orakel oder echter Fehler), keine Schritte streichen oder abschwächen | Menschliche Ausführung der Akzeptanztests ausstehend |
 | 09.12.2026 | Anforderungen (Änderungsvermerk), Entwurf §5.2, Gestaltungskonzept (G-7, G-8), Traceability, Testfälle 3.11, Reviewprotokoll #75 Abschnitt 8, Reviewprotokoll #30 (Status R30-14), READMEs, CHANGELOG, Quellenverzeichnis, diese Datei | Claude Code (Opus): dritter KI-Reviewdurchgang (R75-09 bis R75-12) und Dokumentation | Entfernen als spätere, freigegebene Projektentscheidung dokumentieren; historische Stände nicht verfälschen | Menschliche Prüfung ausstehend |
 
-**Transparenzhinweise zur Abschlusskorrektur:**
+**Transparenzhinweise zur Abschlusskorrektur (#75):**
 - **Konflikt gemeldet:** Eine Demo-Halle mit Buchungen in einer bestehenden Datenbank bleibt erhalten und bis zum Start ohne Buchungen buchbar (R75-09). Das wurde nicht eigenmächtig über eine neue Fachregel oder Schemaänderung gelöst.
 - **Orakel:** AT-02 und AT-03 wichen wegen veralteter Erwartungen ab. Es gab keinen Fehler der Anwendung. Die Begründung je Schritt steht in `akzeptanztests.md`. Historische Läufe und Testtabellen wurden nicht rückwirkend geändert.
 - **Port:** Prüfungen liefen auf den Ports 5058, 5059 und 5070. Ein Server des Nutzers auf Port 5000 wurde nicht beendet.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht. Alle bisher ausstehenden menschlichen Prüfungen bleiben offen.
 
-**Letzte Abschlusskorrekturen zu #75 (09.12.2026):**
+#### Letzte Abschlusskorrekturen zu #75 (09.12.2026)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -330,7 +481,7 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 | 09.12.2026 | Skripte der automatisierten Akzeptanztests (Scratchpad), `akzeptanztests.md` | Claude Code (Opus): Hinweis-Orakel von AT-06 und AT-08 angepasst, Abschlussläufe AT-01 bis AT-08 und Browserlauf mit Altbestand | Getrennte Datenbanken je Lauf | Menschliche Ausführung ausstehend |
 | 09.12.2026 | Anforderungen (Änderungsvermerke), Entwurf, Gestaltungskonzept, Traceability, Testfälle 3.12, Akzeptanztests, Reviewprotokoll #75 Abschnitt 9, READMEs, CHANGELOG, diese Datei | Claude Code (Opus): vierter KI-Reviewdurchgang und Dokumentation | Entscheidungen zu R75-09 bis R75-11 dokumentieren; keine menschlichen Prüfungen vortäuschen | Menschliche Prüfung ausstehend |
 
-**Transparenzhinweise:**
+**Transparenzhinweise zu den letzten Abschlusskorrekturen (#75):**
 - **Bestandstests:** Einige Tests nutzten die exakten Demo-Hallen als buchbare Testhallen und scheiterten nach der neuen Regel erwartungsgemäß. Sie verwenden jetzt gleichartige Testhallen mit anderem Namen; die Testziele und Orakel bleiben erhalten (R75-13).
 - **Skriptfehler:** Shell und Editor wandelten Escape-Sequenzen (`\u2013`) erneut in das Zeichen selbst um. Die Sequenzen wurden deshalb per Python-Skript geschrieben und mit Ruff geprüft.
 - **Browserlauf:** Bei einem Lauf von AT-02 überschritt nur das Beenden des Headless-Chrome nach allen 8 erfüllten Schritten die Wartezeit. Der Lauf wurde wiederholt; beide Ausgaben liegen im Scratchpad.
@@ -338,18 +489,18 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Port:** Prüfungen liefen auf Port 5070; ein Server des Nutzers auf Port 5000 wurde nicht beendet.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
 
-**Unit-Tests abschließend prüfen (#34, 09.12.2026):**
+### Unit-Tests abschließend prüfen (#34, 09.12.2026)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
 | 09.12.2026 | `tests/unit/test_anmeldung_service.py` (TC-204) | Claude Code (Opus): Bestandsaufnahme der Unit-Tests, Mutationsprobe U01 bis U26, Ergänzung eines fachlich begründeten Tests | Unit-Tests auf Vollständigkeit prüfen; nur begründete Lücken schließen, keine künstlichen Tests | Menschliche Prüfung ausstehend |
 | 09.12.2026 | `reviewprotokoll-34.md`, Testfälle 3.13, Traceability, READMEs, CHANGELOG, diese Datei | Claude Code (Opus): KI-Review der Unit-Tests und Dokumentation | Unit-Tests getrennt von der Gesamtsuite dokumentieren; #35 bis #39 nicht vorwegnehmen | Menschliche Prüfung ausstehend |
 
-**Transparenzhinweise:**
+**Transparenzhinweise zu #34:**
 - **Issue-Text:** Der Text von Issue #34 war zunächst nicht abrufbar (privates Repository, kein `gh`). Grundlage war der Arbeitsauftrag. Danach hat der Projektverantwortliche den Originaltext per Screenshot bestätigt; Claude Code hat den Abgleich im Reviewprotokoll #34, Abschnitt 6a, dokumentiert.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
 
-**Integrationstests abschließend prüfen (#35, 10.12.2026):**
+### Integrationstests abschließend prüfen (#35, 10.12.2026)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -357,12 +508,12 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 | 10.12.2026 | `tests/integration/test_sqlite_repository.py` (TC-209), `reviewprotokoll-35.md`, Testfälle 3.14 | Claude Code (Opus): Abschlusskorrektur R35-05 und Eintrag der Reviewentscheidungen des Projektverantwortlichen | Integrationstest für die zugesicherte zeitliche Reihenfolge ergänzen; keine weiteren Mutationstests | Menschliche Prüfung ausstehend |
 | 10.12.2026 | `reviewprotokoll-35.md`, Testfälle 3.14, Traceability, READMEs, CHANGELOG, diese Datei | Claude Code (Opus): KI-Review der Integrationstests und Dokumentation | Begrenzte Mutationsprüfung nachvollziehbar dokumentieren; #36 bis #39 nicht vorwegnehmen | Menschliche Prüfung ausstehend |
 
-**Transparenzhinweise:**
+**Transparenzhinweise zu #35:**
 - **Issue-Text:** Der Text von Issue #35 war zunächst nicht abrufbar (privates Repository, kein `gh`). Grundlage war der Arbeitsauftrag. Danach hat der Projektverantwortliche den Originaltext per Screenshot bestätigt; Claude Code hat den Abgleich im Reviewprotokoll #35, Abschnitt 6a, dokumentiert (R35-08).
 - **Mutationsprobe:** Bewusst begrenzt; I22 bis I36 wurden auf Anweisung abgebrochen bzw. nicht ausgeführt, I12 und I17 nach den neuen Tests nicht erneut ausgeführt.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
 
-**Akzeptanztests abschließend durchführen (#36, 10.12.2026):**
+### Akzeptanztests abschließend durchführen (#36, 10.12.2026)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
@@ -371,50 +522,86 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 | 10.12.2026 | `akzeptanztests.md`, `anleitung-menschliche-akzeptanztests.md`, `reviewprotokoll-36.md`, Traceability, Testfälle, diese Datei | Claude Code (Opus): Übertragung der vom Projektverantwortlichen berichteten menschlichen Akzeptanzergebnisse in die Dokumentation; ChatGPT: Bestätigung einzelner Ergebnisse anhand von Bildschirmfotos des Projektverantwortlichen | Nur tatsächlich ausgeführte Einzelprüfungen als bestanden eintragen; nicht ausgeführte und ausdrücklich nicht geprüfte Teile offen lassen | Ergebnisse stammen aus der eigenen Ausführung des Projektverantwortlichen |
 | 10.12.2026 | `akzeptanztests.md`, `anleitung-menschliche-akzeptanztests.md`, `reviewprotokoll-36.md`, Traceability, Testfälle, diese Datei | Claude Code (Opus): Übertragung der nachträglichen persönlichen Bestätigung des Projektverantwortlichen für die übrigen Browserschritte | Bestätigte Schritte als bestanden „ohne Einzelbericht“ kennzeichnen; keine Einzelbeobachtungen oder Messwerte erfinden; nicht bestätigte Sonderprüfungen offen lassen | Bestätigung stammt vom Projektverantwortlichen |
 
-**Transparenzhinweise:**
+**Transparenzhinweise zu #36:**
 - **Issue-Text:** Der Text von Issue #36 war zunächst nicht abrufbar (privates Repository, kein `gh`). Danach hat der Projektverantwortliche den Originaltext per Screenshot bestätigt; Claude Code hat den Abgleich mit allen Must-Anforderungen im Reviewprotokoll #36, Abschnitt 1a, dokumentiert (R36-05). Die Bewertung der erweiterten Ruff-Befunde (R36-02), die Korrekturen an den Browser-Skripten und der Nachtrag der 98 Docstrings (ausführbarer Code per Syntaxbaumvergleich unverändert) stammen ebenfalls von Claude Code (Abschnitt 6a).
 - **Akzeptanztests:** Bis zum Nachtrag unten stammten alle Ergebnisse aus automatisierten Browserläufen von Claude Code.
 - **Menschliche Akzeptanzprüfung (Nachtrag 10.12.2026):** Der Projektverantwortliche hat Teile von AT-01 bis AT-08 und den Altbestand selbst im Browser (Chrome) ausgeführt. Einen Teil der Ergebnisse hat er mit Bildschirmfotos ChatGPT zur Bestätigung vorgelegt. Claude Code hat nur seine Angaben übertragen und keine eigene menschliche Prüfung behauptet. Danach hat er bestätigt, auch die übrigen browserbezogenen Prüfungen persönlich und erfolgreich durchgeführt zu haben, ohne jeden Einzelschritt zu berichten. Diese Schritte sind als bestanden „ohne Einzelbericht“ eingetragen, ohne erfundene Einzelbeobachtungen.
 - **Ausdrücklich nicht menschlich geprüft:** echte gleichzeitige HTTP-Anfragen, manipulierte bzw. direkte HTTP-Anfragen, Datenbankprüfungen, echtes Smartphone oder Tablet, Screenreader, gesonderte Tastatur-, Graustufen- und Zoomprüfung, Start ohne SECRET_KEY. Auch ein menschliches Quellcode-Review hat nicht stattgefunden.
 
-**Testabdeckung messen und dokumentieren (#37, 10.12.2026):**
+### Testabdeckung messen und dokumentieren (#37, 10.12.2026)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
 | 10.12.2026 | `reviewprotokoll-37.md`, Testfälle Abschnitt 4, Traceability, Testing-README, CHANGELOG, diese Datei | Claude Code (Opus): Coverage-Gesamtlauf, getrennte NFR-05-Messung mit Unit-Tests, Ruff, Prüfung von Messumfang und Ausschlüssen, Bewertung und Dokumentation | Testabdeckung mit der vorhandenen Konfiguration reproduzierbar messen, Anweisungs- und Zweigüberdeckung trennen, NFR-05 nicht aus der Gesamtüberdeckung ableiten, keine künstliche Erhöhung | Menschliche Prüfung ausstehend |
 | 10.12.2026 | `tests/qualitaet/pruefe_nfr05.py`, `.github/workflows/ci.yml`, `reviewprotokoll-37.md` (Abschnitt 9), Traceability, CHANGELOG, `tests/README.md`, diese Datei | Claude Code (Opus): Prüfskript und CI-Schritt für NFR-05, gezielte Prüfung mit gültigen, unzureichenden und fehlenden Messdaten, Nachtrag des Folienabgleichs. ChatGPT: Einsicht der Originalfolien `06-2-blackbox-whitebox.pdf` und Abgleich mit der Bewertung | NFR-05 in CI nur aus Unit-Tests und nur über die Zweigüberdeckung prüfen, ungültige Messdaten nie als Erfolg werten; Folienabgleich transparent übernehmen | Menschliche Prüfung ausstehend |
 
-**Transparenzhinweise:**
+**Transparenzhinweise zu #37:**
 - **Issue-Text:** Der Text von Issue #37 war nicht abrufbar (privates Repository, kein `gh`); Grundlage war der Arbeitsauftrag (R37-01).
 - **Vorlesungsunterlagen:** Die Folien zu Kapitel 6 lagen Claude Code nicht vor; die Erstbewertung stützt sich auf `CLAUDE.md`, QS-05 und allgemeine Definitionen. Den Abgleich mit `06-2-blackbox-whitebox.pdf` hat ChatGPT anhand der Originalfolien erstellt; Claude Code hat ihn nur nach der Übermittlung durch den Projektverantwortlichen nachgetragen (R37-02).
 - **Messwerte:** Alle Werte stammen aus den tatsächlich ausgeführten Läufen; keine Mutationstests, keine neuen Tests, keine Wiederholung der Browser-Akzeptanztests.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
 
-**Testbericht erstellen und Testkonzept überprüfen (#38, 10.12.2026):**
+### Testbericht erstellen und Testkonzept überprüfen (#38, 10.12.2026)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
 | 10.12.2026 | `testkonzept.md`, `testbericht.md`, `reviewprotokoll-38.md`, Hinweis in `testfaelle.md` Abschnitt 6, Testing-README, Traceability, CHANGELOG, diese Datei | Claude Code (Opus): Prüfung des Testvorgehens (R34-07), Testkonzept und Testbericht aus den vorhandenen Nachweisen, Konsistenz- und Verweisprüfung | Testkonzept vervollständigen, geplant und durchgeführt trennen; Testbericht nur mit nachgewiesenen Ergebnissen; keine Fehlerfreiheit versprechen; keine Prüfungen erfinden | Menschliche Prüfung ausstehend |
 | 10.12.2026 | Nachträge in `reviewprotokoll-25-31.md` (D-08, S-21) und `reviewprotokoll-26.md` (R26-05), `testbericht.md`, `reviewprotokoll-38.md`, Traceability, diese Datei | Claude Code (Opus): Bewertung offener Befunde und Konsistenzkorrekturen des Testberichts | D-08 und S-21 gegen Tests, Coding-Standard, Architektur und Entwurf bewerten; R26-05 nach Sicherheit und Darstellung trennen; historische Ergebnisse erhalten | Menschliche Prüfung ausstehend |
 
-**Transparenzhinweise:**
+**Transparenzhinweise zu #38:**
 - **Issue-Text:** Der Text von Issue #38 war nicht abrufbar; Grundlage war der Arbeitsauftrag (R38-02). Den CI-Status konnte Claude Code nicht einsehen (R38-01).
 - **Vorlesungsunterlagen:** Den Bezug auf `06-2-blackbox-whitebox.pdf` (Folien 5–15, 29–33, 35–38, 40–51) hat ChatGPT anhand der Originalfolien hergestellt; Claude Code hat die Folien nicht gelesen und nur die Angaben des Projektverantwortlichen übernommen.
 - **Messwerte:** Keine Tests erneut ausgeführt; alle Zahlen stammen aus den Protokollen zu #34 bis #37.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
 
-**Release v0.9 vorbereiten (#39, 11.12.2026):**
+### Release v0.9 vorbereiten (#39, 11.12.2026)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
 | 11.12.2026 | `docs/release-notes-v0.9.md`, `reviewprotokoll-39.md`, CHANGELOG (Abschnitt v0.9), README (Projektstand, CI-Beschreibung, Releasetabelle, Links), Testing-README, diese Datei | Claude Code (Opus): Prüfung der Release-Bereitschaft aus vorhandenen Nachweisen, Release Notes, Einordnung offener Befunde, Veröffentlichungsschritte | Release v0.9 vorbereiten; Ergebnisse als historisch kennzeichnen; Blocker und Einschränkungen trennen; kein Tag und kein GitHub-Release | Menschliche Prüfung ausstehend |
 
-**Transparenzhinweise:**
+**Transparenzhinweise zu #39:**
 - **Issue-Text:** Der Text von Issue #39 war nicht abrufbar; Grundlage war der Arbeitsauftrag (R39-01). Den CI-Status konnte Claude Code nicht einsehen (R38-01).
 - **Messwerte:** Keine Tests, Mutationstests oder Browserläufe erneut ausgeführt; der Anwendungscode ist seit `46d2ec4` unverändert.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
 
-**Abschließende Qualitätskontrolle (#44, ab 14.12.2026):**
+### Traceability-Matrix vervollständigen (#40, 13.12.2026)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 13.12.2026 | `docs/traceability.md` (Abschnitt 7, Anhang A, Statuskorrekturen), `reviewprotokoll-40.md`, Testing-README, CHANGELOG, diese Datei | Claude Code (Opus): Bestandsaufnahme, Zuordnung von Anforderungen zu Architektur, Entwurf, Code und Tests; temporäre Prüfskripte für TC-IDs, Code-Bezeichner und Links; Anhang A automatisch erzeugt | Matrix vervollständigen, bidirektional prüfen, keine Zuordnungen erfinden, Lücken offen kennzeichnen, automatisierte und menschliche Prüfung trennen | Menschliche Prüfung ausstehend |
+| 13.12.2026 | `architektur.md` (Abschnitt 4, Änderungsvermerk), `traceability.md` (7.4), `reviewprotokoll-40.md` (R40-04, Abschnitt 13), CHANGELOG, diese Datei | Claude Code (Opus): UC-09 im Anforderungsbezug der vorhandenen Komponenten ergänzt, Nachweis im Code | UC-09 in der Architektur dokumentieren; nur vorhandene Komponenten; keine Architekturänderung; R40-06 offen lassen | Menschliche Prüfung ausstehend |
+| 13.12.2026 | `entwurf.md` (drei Bezugsangaben, Änderungsvermerk), `reviewprotokoll-40.md` (R40-10, Abschnitt 14), CHANGELOG, diese Datei | Claude Code (Opus): Prüfung des Bedeutungsumfangs der drei Stellen und Nachtrag von UC-09 | R40-10 beheben; keine Entwurfsinhalte ändern; abweichende Stellen nicht blind anpassen | Menschliche Prüfung ausstehend |
+| 13.12.2026 | `04-1` (§4), `05-nfr` (§5), `04-2` (UC-09), `01-einleitung`, `traceability.md`, `testbericht.md`, `testkonzept.md`, `reviewprotokoll-40.md` (R40-06, Abschnitt 15), CHANGELOG, diese Datei | Claude Code (Opus): MoSCoW-Analyse als Entscheidungsvorlage; nach den Entscheidungen D1 bis D6 des Projektverantwortlichen Prüfung der NFR-Prioritäten gegen die Anforderungstexte und konsistente Dokumentation | R40-06 analysieren, Vorschlag ohne Änderungen; danach Entscheidungen umsetzen, keine IDs und Formulierungen ändern, Vererbungsregel präzisieren | Prioritäten vom Projektverantwortlichen entschieden; Prüfung der Dokumentation ausstehend |
+| 14.12.2026 | `04-1` (Trennzeile der Querverweistabelle), `reviewprotokoll-40.md` (R40-11, R40-12, Abschnitt 16), CHANGELOG, diese Datei | Claude Code (Opus): Formatkorrektur und Markdown-Prüfung aller versionierten Markdown-Dateien | R40-11 beheben, nur die Trennzeile ändern, weitere offene Format- und Dokumentationsbefunde prüfen | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise zu #40:**
+- **Issue-Text:** Der Text von Issue #40 und seine Kommentare waren nicht abrufbar (R40-01).
+- **Projektaufgabe P1:** Claude Code hat P1 nicht eingesehen; die Angabe zu S. 2 (Priorisierung und Begründung je Anforderung, MoSCoW als Beispiel) stammt vom Projektverantwortlichen.
+- **Prüfskripte:** Die Skripte liefen nur temporär im Scratchpad und sind nicht Teil des Repositorys; ihr Vorgehen steht im Reviewprotokoll #40, Abschnitt 3.
+- **Messwerte:** Keine Tests ausgeführt; alle Ergebnisse stammen aus den Protokollen zu #34 bis #37.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
+
+### KI-Nutzung abschließend überprüfen (#41, 14.12.2026)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 14.12.2026 | Bestandsaufnahme ohne Dateiänderungen | Claude Code (Opus 5.5): Prüfung dieses Protokolls, des Promptprotokolls, der KI-Vermerke aller Markdown-Dateien, von README und CHANGELOG sowie der Commit-Historie (Autoren, Co-Author-Zeilen, Historie dieser Datei) | Vorhandene und fehlende Angaben ermitteln, offene Fragen vorlegen, noch nichts ändern (P-24) | Bericht vom Projektverantwortlichen geprüft; Entscheidungen und Klarstellungen zu zehn Fragen am 14.12.2026 |
+| 14.12.2026 | diese Datei (Kopf, Rollen, Lesart, Arbeitsmodi, Statusnachtrag, weitere ChatGPT-Nutzung, Abgleich mit den Vorgaben, Nachträge, Gliederung), `docs/ki/prompts.md` (P-02 bis P-24), README, CHANGELOG, `src/README.md`, `tests/README.md` | Claude Code (Opus 5.5): Dokumentation; Auswertung des lokalen Sitzungsprotokolls (Auszüge der Originalaufträge, Berechtigungsmodi, begonnene Quellcodeprüfung); temporäre Prüfskripte für Links, Anker und Tabellen | Dokumentation nach den Entscheidungen vervollständigen; Original und Rekonstruktion trennen; fehlende Nachweise als fehlend kennzeichnen; keine menschlichen Prüfungen erfinden | Inhaltliche Angaben zu CLAUDE.md, `75d448c`, CI-Kontrolle und ChatGPT-Nutzung vom Projektverantwortlichen; Prüfung der überarbeiteten Dokumentation ausstehend |
+
+**Transparenzhinweise zu #41:**
+
+- **Issue-Text:** Den Originaltext von #41 hat der Projektverantwortliche im Auftrag mitgegeben (P-24). Kommentare zum Issue konnte Claude Code nicht lesen.
+- **Sitzungsprotokoll:** Arbeitsmodi, Uhrzeiten und Prompt-Auszüge stammen aus dem lokalen Sitzungsprotokoll von Claude Code. Es reicht vom 04.12.2026 bis heute und liegt nicht im Repository. Für ChatGPT gibt es keine vergleichbare Quelle; dort stützt sich die Dokumentation auf die Angaben des Projektverantwortlichen.
+- **Befunde aus dem Sitzungsprotokoll:**
+  - Der Planmodus wurde nicht nur für #26, sondern auch am 04. bis 06.12.2026 für #25/#31 genutzt.
+  - Die am 06.12.2026 begonnene menschliche Quellcodeprüfung (Urteil zu A1) war bisher nicht dokumentiert. Sie ist jetzt im Statusnachtrag eingeordnet und gilt nicht als vollständiges Review.
+- **Wiederhergestellte Einträge:** Die Einträge vom 28.11. bis 30.11.2026 stammen unverändert aus Commit `70a7b50`.
+- **Unverändert:** Historische Einträge, Retrospektiven, Anwendungscode und Tests. Tests liefen nicht, weil nur Dokumentation geändert wurde.
+- **Abgrenzung:** Die Korrektur R40-12 (#44) liegt auf dem eigenen Branch `qualitaetskontrolle-44` und ist hier nicht enthalten.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
+
+### Abschließende Qualitätskontrolle (#44, ab 14.12.2026)
 
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|

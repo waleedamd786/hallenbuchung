@@ -94,7 +94,7 @@ Die Testkonten sind ausschließlich fiktive Demo-Daten und keine echten Zugangsd
 | `demo1@example.test` | `Demo1-Passwort!` |
 | `demo2@example.test` | `Demo2-Passwort!` |
 
-Die Anmeldung (REQ-01) ist seit #26 umgesetzt. Die E-Mail-Adresse wird ohne Leerzeichen am Rand und in Kleinschreibung geprüft; bei falschen Zugangsdaten erscheint immer dieselbe neutrale Meldung. TC-36 und TC-37 prüfen die gespeicherten Hashes, TC-45 bis TC-57 die Anmeldung und Abmeldung. Der Akzeptanztest AT-01 lief automatisiert in Headless Chrome ohne Abweichung; die Ausführung durch den Projektverantwortlichen steht aus.
+Die Anmeldung (REQ-01) ist seit #26 umgesetzt. Die E-Mail-Adresse wird ohne Leerzeichen am Rand und in Kleinschreibung geprüft; bei falschen Zugangsdaten erscheint immer dieselbe neutrale Meldung. TC-36 und TC-37 prüfen die gespeicherten Hashes, TC-45 bis TC-57 die Anmeldung und Abmeldung. Der Akzeptanztest AT-01 lief automatisiert in Headless Chrome ohne Abweichung. Der Projektverantwortliche hat ihn am 10.12.2026 selbst ausgeführt (#36), außer Schritt 8 (Start ohne SECRET_KEY).
 
 ## Dokumentation
 - [Produktvision](docs/requirements/01-einleitung.md)
@@ -102,7 +102,7 @@ Die Anmeldung (REQ-01) ist seit #26 umgesetzt. Die E-Mail-Adresse wird ohne Leer
 - [Projektziele](docs/requirements/03-ziele.md)
 - [Glossar](docs/requirements/glossar.md)
 - [Versionsänderungen](CHANGELOG.md)
-- [KI-Nutzung](docs/ki-nutzung.md)
+- [KI-Nutzung](docs/ki-nutzung.md) und [Promptprotokoll](docs/ki/prompts.md)
 - [Coding-Standard](docs/coding-standard.md)
 - [Testfälle](docs/testing/testfaelle.md), [Akzeptanztests](docs/testing/akzeptanztests.md) und Reviewprotokolle zu [#25/#31](docs/testing/reviewprotokoll-25-31.md), [#26](docs/testing/reviewprotokoll-26.md), [#27](docs/testing/reviewprotokoll-27.md), [#28](docs/testing/reviewprotokoll-28.md), [#29](docs/testing/reviewprotokoll-29.md) und [#30](docs/testing/reviewprotokoll-30.md)
 - [Testkonzept](docs/testing/testkonzept.md), [Testbericht](docs/testing/testbericht.md) und weitere Reviewprotokolle im [Testing-Verzeichnis](docs/testing/README.md)
@@ -135,7 +135,7 @@ Offizielle Abgabe: 18.12.2026, 23:59 Uhr. Bei privatem Repository muss der Lehre
 
 ---
 **KI-Nutzung:**
-- Erstentwurf mit ChatGPT (30.11.2026), Prompt P-01: Markdown-Dateien für HallenBuchung erstellen. Eigene Prüfung und Änderungen: noch offen.
+- Erstentwurf mit ChatGPT (30.11.2026), Prompt P-01: Markdown-Dateien für HallenBuchung erstellen. Eine dokumentierte eigene Prüfung des Erstentwurfs liegt nicht vor; der Text wurde danach mehrfach überarbeitet.
 - Überarbeitung mit Claude Code (Opus) am 05.12.2026: Projektstand, Installation und Prüfbefehle, fiktive Testzugänge, Dokumentationslinks und Release-Status; am 06.12.2026 Abschnitt „Technik“ und dieser Vermerk.
 - Zusätzliches KI-Review durch ChatGPT (05.12.2026, gemeldet): Prüfung der damals 21 geänderten und neuen Dateien, darunter der damalige Stand dieses README.
 - Überarbeitung mit Claude Code (Opus) am 06.12.2026 für #26: Technik, Projektstand, Startanleitung, Testzugänge und Dokumentationslinks.
@@ -143,4 +143,5 @@ Offizielle Abgabe: 18.12.2026, 23:59 Uhr. Bei privatem Repository muss der Lehre
 - Überarbeitung mit Claude Code (Opus) am 07.12.2026 für #28: Technik, Projektstand, Startanleitung und Dokumentationslinks.
 - Überarbeitung mit Claude Code (Opus) am 07.12.2026 für #29: Technik, Projektstand, Startanleitung und Dokumentationslinks; Ergänzung zu REQ-04.4 (vergangene Tage, `tzdata`) am selben Tag.
 - Überarbeitung mit Claude Code (Opus) am 11.12.2026 für #39: Projektstand, Beschreibung der automatischen Prüfungen, Releasetabelle und Dokumentationslinks.
+- Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #41: Stand von AT-01, Link zum Promptprotokoll und dieser Vermerk.
 - Persönliche Prüfung der Überarbeitung durch den Projektverantwortlichen: **ausstehend**. Details: [KI-Protokoll](docs/ki-nutzung.md).

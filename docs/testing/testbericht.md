@@ -86,7 +86,7 @@ Gemessen am 10.12.2026 auf `1698681` mit `pytest --cov=hallenbuchung --cov-branc
 
 ## 6. Erfüllung der Anforderungen
 
-### 6.1 Funktionale Anforderungen (alle Must)
+### 6.1 Funktionale Anforderungen
 
 | ID | Prüfverfahren | Testnachweis | Ergebnis | Status | Dokumentation |
 |---|---|---|---|---|---|
@@ -98,6 +98,8 @@ Gemessen am 10.12.2026 auf `1698681` mit `pytest --cov=hallenbuchung --cov-branc
 | REQ-06 bis REQ-08 | – | – | – | Won't: nicht implementiert, nicht getestet (vereinbarter Umfang) | [04-1](../requirements/04-1-epics-user-stories.md), Abschnitt 4 |
 
 Should- und Could-Anforderungen sind laut 04-1 nicht festgelegt. Die abschließende MoSCoW-Validierung folgt mit #40.
+
+**Nachtrag 13.12.2026 (#40, R40-06):** Der Projektverantwortliche hat die Prioritäten validiert. REQ-01 bis REQ-05 bleiben Must, einschließlich REQ-04.4. REQ-02.3 bis REQ-02.5 (Postleitzahlsuche) sind jetzt Could. Die NFRs haben Prioritäten erhalten: NFR-01, NFR-03, NFR-04 und NFR-05 Must, NFR-02 und NFR-06 Should; siehe [04-1](../requirements/04-1-epics-user-stories.md), Abschnitt 4, und [05-nfr](../requirements/05-nfr.md), Abschnitt 5. Die Überschrift lautete bisher „Funktionale Anforderungen (alle Must)“. Ergebnisse, Nachweise und Status dieses Berichts ändern sich dadurch nicht.
 
 ### 6.2 Akzeptanzkriterien
 
@@ -231,7 +233,7 @@ Alle 21 AK haben einen bestandenen automatisierten Nachweis. 19 davon sind zusä
 | D-08 (R38-04) | AK-04.4 war ursprünglich nur auf Repository-Ebene nachgewiesen (TC-23) | – | **erledigt** | TC-94 (Service) und TC-93 (Route) mit je 30 gleichzeitigen Versuchen; Reviewprotokoll #25/#31, Abschnitt 6 | – |
 | R38-01 | CI-Status für Claude Code nicht einsehbar | erfolgreiche Läufe nicht selbst geprüft | **offen** | Bestätigung auf der Actions-Seite | – |
 | – | Menschliches Quellcode-Review und Sonderprüfungen (Abschnitt 8) | keine unabhängige menschliche Codeprüfung | **offen** | nicht durchgeführt | Entscheidung des Projektverantwortlichen |
-| – | MoSCoW-Priorisierung „zu validieren“ | Einordnung des Umfangs | **offen** | – | #40 |
+| – | MoSCoW-Priorisierung „zu validieren“ | Einordnung des Umfangs | **erledigt** (Nachtrag 13.12.2026) | vom Projektverantwortlichen validiert (R40-06) | #40 |
 
 Bekannte offene Fehler im Anwendungsverhalten: **keine**. Alle automatisierten Tests und Browserprüfschritte sind bestanden, und die menschliche Prüfung ergab keine Abweichung. Die vollständige Befundliste steht in den Reviewprotokollen. Weitere Einzelbefunde sind dort dokumentiert oder akzeptiert, z. B. R71-01 (Verteilung der Hallen), R75-08 und R75-14.
 
