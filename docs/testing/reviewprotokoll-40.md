@@ -134,7 +134,8 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 | R40-07 | Es gab keine Zuordnung von Testfall-ID zu Testfunktion | Professor kann den Code-Nachweis nicht direkt finden | **behoben:** Anhang A, automatisch erzeugt |
 | R40-08 | Es gab keine Zuordnung je AK mit getrenntem automatisiertem und menschlichem Status in der Matrix | nur im Testbericht | **behoben:** Abschnitt 7.6 |
 | R40-10 | `entwurf.md` nannte im Bezug „UC-01 bis UC-08“ (Zeilen 8, 18 und 242), nicht UC-09. Gefunden beim Nachtrag zu R40-04 | Der Inhalt ist korrekt: Klassendiagramm und Schnittstellen enthalten `liste(stadt, plz)` seit #73. Nur die Bezugsangabe war unvollständig | **behoben** am 13.12.2026 auf Auftrag des Projektverantwortlichen (Abschnitt 14) |
-| R40-11 | Tabelle „Übersicht der Querverweise“ in 04-1, Abschnitt 5: Kopfzeile mit 6, Trennzeile mit 7 Spalten (vorbestehend) | Markdown-Darstellung kann fehlerhaft sein; der Inhalt ist korrekt | offen; Korrektur der Trennzeile nach Freigabe |
+| R40-11 | Tabelle „Übersicht der Querverweise“ in 04-1, Abschnitt 5: Kopfzeile mit 6, Trennzeile mit 7 Spalten (vorbestehend) | Markdown-Darstellung kann fehlerhaft sein; der Inhalt ist korrekt | **behoben** am 14.12.2026 nach Freigabe: Trennzeile auf 6 Spalten (Abschnitt 16) |
+| R40-12 | Zwei Tabellen außerhalb von #40 enthalten `\|safe` (ohne Backslash) in einer Code-Spanne ohne Escape: `reviewprotokoll-75.md` Zeile 159 und `testfaelle.md` Zeile 444. In GitHub-Markdown teilt der senkrechte Strich die Zelle auch innerhalb von Backticks | Darstellung: eine überzählige Zelle, Text dahinter verschoben; Inhalt korrekt. Vorbestehend aus #73/#75, nicht Gegenstand von #40 | offen; Korrektur (`\|safe`) nur nach Freigabe, z. B. in #44 |
 | R40-09 | NFR-01-Nachweis TC-145 nennt „33 Hallen“ (Stand #71) | historisch korrekt, Stand angegeben | akzeptiert, unverändert erhalten |
 
 ## 11. Verbleibende Einschränkungen
@@ -143,7 +144,7 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 - Die Zuordnung von Architektur und Entwurf sowie die Gruppierung der 64 Testfälle nach Prüfziel sind KI-gestützte Bewertungen, keine automatische Ableitung.
 - Testergebnisse sind historisch (7.2). Für #40 wurden keine Tests ausgeführt, weil der Code seit `46d2ec4` unverändert ist.
 - CI-Läufe sind für Claude Code nicht einsehbar (R38-01).
-- Offen bleiben: menschliches Quellcode-Review, menschliche Sonderprüfungen, Darstellung R26-05 (#44), R40-01, R40-11.
+- Offen bleiben: menschliches Quellcode-Review, menschliche Sonderprüfungen, Darstellung R26-05 (#44), R40-01, R40-12.
 
 ## 12. Erfüllung der abgeleiteten Arbeitskriterien
 
@@ -245,6 +246,24 @@ Ergebnisse:
 - „zu validieren“ und „keine gesonderte MoSCoW“ erscheinen nur noch als zitierter früherer Stand in den Änderungsvermerken bzw. in der erledigten Befundzeile des Testberichts. Die Treffer in 04-2 zu „zu validieren“ betreffen UI-Details der Use Cases, keine Prioritäten.
 - `git diff --check` ohne Befund.
 - **Neuer Befund R40-11:** Die Tabelle in 04-1, Abschnitt 5 (Querverweise), hat 6 Spalten im Kopf, aber 7 in der Trennzeile. Das bestand schon vor dieser Änderung (Stand `d4bdfb3`). Nicht behoben, weil es außerhalb des Auftrags liegt.
+
+## 16. Nachtrag 14.12.2026: R40-11 behoben, Formatprüfung
+
+**Auftrag:** Freigabe des Projektverantwortlichen „R40-11 beheben“, auf `traceability-40`, ausgehend von `1478bd2`.
+
+**Änderung:** In [04-1](../requirements/04-1-epics-user-stories.md), Abschnitt 5, hat die Trennzeile der Tabelle „Übersicht der Querverweise“ jetzt 6 statt 7 Spalten, passend zum Kopf. Inhalte und Formulierungen sind unverändert.
+
+**Prüfungen:**
+- Alle Zeilen der korrigierten Tabelle haben 6 Spalten.
+- Prüfskript über alle versionierten Markdown-Dateien (`git ls-files '*.md'`): relative Links und Anker gültig.
+- Spaltenzahl je Tabelle: einheitlich, außer R40-12, das außerhalb von #40 liegt.
+- `git diff --check` ohne Befund.
+
+**Weitere offene Befunde aus #40:**
+- R40-01: Issue-Text nicht abrufbar.
+- R40-12: neu, vorbestehend, außerhalb von #40.
+- R40-05 und R40-09 sind akzeptierte Hinweise.
+- Alle übrigen Befunde R40-02 bis R40-11 sind behoben bzw. erledigt.
 
 ---
 

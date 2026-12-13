@@ -17,6 +17,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
   - Abmelden REQ-01 und reale Hallen REQ-02 zugeordnet.
 
   Aktualisiert: 04-1, 05-nfr, 04-2, 01-einleitung, Traceability, Testbericht, Testkonzept. IDs, Anforderungstexte und AK sind unverändert.
+- 04-1, Abschnitt 5: Trennzeile der Tabelle „Übersicht der Querverweise“ auf sechs Spalten korrigiert (R40-11, #40).
 
 ## [v0.9] – 2026-12-11
 

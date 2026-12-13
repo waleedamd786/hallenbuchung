@@ -225,7 +225,7 @@ Die Priorität sagt aus, wie verzichtbar eine Anforderung für den Projektumfang
 ## 5. Übersicht der Querverweise
 
 | Epic | Story | Anforderung | Ziel(e) | Geplanter Use Case | Akzeptanzkriterien |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | E-1 | US-01 | REQ-01 | Z-2 | UC-01 | AK-01.1 bis AK-01.2 |
 | E-2 | US-02 | REQ-02 | Z-1 | UC-02 (UC-08, UC-09) | AK-02.1 bis AK-02.7 (AK-02.3 bis AK-02.7 seit #73) |
 | E-2 | US-03 | REQ-03 | Z-1 | UC-03 | AK-03.1 bis AK-03.2 |
