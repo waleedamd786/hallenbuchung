@@ -38,7 +38,7 @@ UC-07 und UC-08 konkretisieren vorhandene Anforderungen (REQ-04.2 und REQ-02.2);
 
 ## 3. Übersicht und Querverweise
 
-Alle aufgeführten Use Cases konkretisieren Must-Anforderungen des MVP. Grundlage sind der Claude-Gesamtplan (28.11.2026, S. 2–3, 10–11), die [funktionalen Anforderungen](04-1-epics-user-stories.md) und die beiden bestätigten Interviewprotokolle. Die Interviewbezüge stützen den fachlichen Bedarf; konkrete MVP-Ausgestaltungen bleiben Projektentscheidungen. Die Bestätigung der Interviewaussagen ist keine Freigabe sämtlicher Use Cases durch die Interviewpartner.
+Alle aufgeführten Use Cases außer UC-09 konkretisieren Must-Anforderungen des MVP. UC-09 konkretisiert die Could-Anforderungen REQ-02.3 bis REQ-02.5 (Priorität seit 13.12.2026, R40-06). Grundlage sind der Claude-Gesamtplan (28.11.2026, S. 2–3, 10–11), die [funktionalen Anforderungen](04-1-epics-user-stories.md) und die beiden bestätigten Interviewprotokolle. Die Interviewbezüge stützen den fachlichen Bedarf; konkrete MVP-Ausgestaltungen bleiben Projektentscheidungen. Die Bestätigung der Interviewaussagen ist keine Freigabe sämtlicher Use Cases durch die Interviewpartner.
 
 | ID | Name | User Story | Anforderungen | Akzeptanzkriterien | Ziele |
 |---|---|---|---|---|---|
@@ -249,7 +249,7 @@ Nachträgliche, vom Projektverantwortlichen am 07.12.2026 freigegebene Erweiteru
 
 | Feld | Inhalt |
 |---|---|
-| Priorität | Wie REQ-02 angeboten; ihre Nutzung ist optional. |
+| Priorität | Could (REQ-02.3 bis REQ-02.5; Entscheidung des Projektverantwortlichen vom 13.12.2026, R40-06). Die Nutzung ist optional; die Hallenauswahl bleibt über UC-02 und UC-08 vollständig möglich. Bisheriger Eintrag: „Wie REQ-02 angeboten; ihre Nutzung ist optional.“ |
 | Akteur | Besucher (Gast oder Nutzer) |
 | Beschreibung | Der Besucher grenzt die Hallenliste auf eine exakte fünfstellige Postleitzahl ein, wahlweise zusammen mit dem Stadtfilter (UC-08). |
 | Auslöser | Der Besucher gibt in der Hallenübersicht eine Postleitzahl ein und wählt „Filtern“. |

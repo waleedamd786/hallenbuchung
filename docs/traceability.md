@@ -78,7 +78,7 @@ Die sechs NFRs stammen aus dem Gesamtplan vom 28.11.2026 und sind in [05-nfr.md]
 | NFR-05 | Mindestens 80 % Zweigüberdeckung im BuchungService anhand des Testberichts nachweisen. Nachgewiesen im [Testbericht](testing/testbericht.md), Abschnitt 5 (10 / 10 Zweige = 100 %). |
 | NFR-06 | Neue Zeitfenstereinteilung durch geänderte Startdaten und angepasste Tests ohne Änderung an Klassen oder Methoden nachweisen. |
 
-Die Architekturentscheidungen und die ergänzenden [Qualitätsszenarien](architecture/qualitaetsszenarien.md) sind in der Architekturspalte verknüpft. Die Qualitätsszenarien sind mit Release v0.2 veröffentlicht. Die Verweise dokumentieren geplante Architekturmaßnahmen, keine bereits erreichte Qualität. Die Entwurfsverweise sind ergänzt. Code- und Testverweise wurden mit #25 bis #38 schrittweise eingetragen und mit #40 in Abschnitt 7 zusammengeführt und vervollständigt. NFR-04 konkretisiert die bereits vorhandene funktionale Korrektheitsregel; NFR-05 ist zugleich ein Qualitätssicherungsziel. Die IDs bleiben gemäß Gesamtplan erhalten. Für die NFRs ist keine gesonderte MoSCoW-Priorisierung vorgesehen.
+Die Architekturentscheidungen und die ergänzenden [Qualitätsszenarien](architecture/qualitaetsszenarien.md) sind in der Architekturspalte verknüpft. Die Qualitätsszenarien sind mit Release v0.2 veröffentlicht. Die Verweise dokumentieren geplante Architekturmaßnahmen, keine bereits erreichte Qualität. Die Entwurfsverweise sind ergänzt. Code- und Testverweise wurden mit #25 bis #38 schrittweise eingetragen und mit #40 in Abschnitt 7 zusammengeführt und vervollständigt. NFR-04 konkretisiert die bereits vorhandene funktionale Korrektheitsregel; NFR-05 ist zugleich ein Qualitätssicherungsziel. Die IDs bleiben gemäß Gesamtplan erhalten. Die MoSCoW-Prioritäten der NFRs sind seit dem 13.12.2026 mit Begründung in [05-nfr](requirements/05-nfr.md), Abschnitt 5, festgelegt (R40-06); bis dahin war keine gesonderte Priorisierung vorgesehen.
 
 ## 4. MVP-Abgrenzung
 
@@ -87,6 +87,7 @@ Die Architekturentscheidungen und die ergänzenden [Qualitätsszenarien](archite
 | REQ-06 | Registrierung neuer Nutzer | Won't | Vorhandene Testkonten genügen für den geplanten Funktionsnachweis. |
 | REQ-07 | Hallenverwaltung durch den Hallenverwalter | Won't | Hallen werden als Startdaten bereitgestellt. |
 | REQ-08 | Bezahlung, E-Mail und Kartenansicht | Won't | Außerhalb des begrenzten Projektumfangs. |
+| REQ-02.3 bis REQ-02.5 | Postleitzahlsuche (#73) | Could | Optional, nicht Teil des ursprünglichen MVP. Implementiert und getestet; der Stadtfilter genügt für die vollständige Hallenauswahl (R40-06, 13.12.2026). |
 
 Für REQ-06 bis REQ-08 sind in dieser Projektversion keine Implementierungs- oder Testzuordnungen vorgesehen.
 
@@ -182,21 +183,27 @@ Quellen: [04-1](requirements/04-1-epics-user-stories.md) (Abschnitte 3 bis 5), [
 | ID | Beschreibung (gekürzt) | Priorität | Ziel | User Story / Use Case | Akzeptanzkriterien | Status |
 |---|---|---|---|---|---|---|
 | REQ-01 | Anmeldung mit vorhandenem Testkonto (01.1); ungültige Zugangsdaten ablehnen mit Hinweis (01.2) | Must | Z-2 | US-01; UC-01 | AK-01.1, AK-01.2 | implementiert; automatisiert bestanden; menschlich bestätigt (Start ohne `SECRET_KEY` nicht geprüft) |
-| REQ-02 | Hallen mit Name und Stadt anzeigen (02.1), nach Stadt filtern (02.2); Postleitzahlsuche (02.3 bis 02.5, #73) | Must | Z-1 | US-02; UC-02, UC-08, UC-09 | AK-02.1 bis AK-02.7 | implementiert; automatisiert bestanden; menschlich bestätigt |
+| REQ-02 | Hallen mit Name und Stadt anzeigen (02.1), nach Stadt filtern (02.2); Postleitzahlsuche (02.3 bis 02.5, #73) | Must; REQ-02.3 bis 02.5 Could | Z-1 | US-02; UC-02, UC-08, UC-09 | AK-02.1 bis AK-02.7 | implementiert; automatisiert bestanden; menschlich bestätigt |
 | REQ-03 | Fünf Zeitfenster je Halle und Datum anzeigen (03.1) mit Status frei oder belegt (03.2) | Must | Z-1 | US-03; UC-03 | AK-03.1, AK-03.2 | implementiert; automatisiert bestanden; menschlich bestätigt (Datenbankschritte nur automatisiert) |
 | REQ-04 | Freies Zeitfenster buchen (04.1); Doppelbuchungen ablehnen, auch gleichzeitig (04.2); Gäste ablehnen (04.3); vergangene Tage ablehnen (04.4) | Must | Z-2, Z-2.1, Z-3, Z-3.1 | US-04; UC-04, UC-07 | AK-04.1 bis AK-04.7 | implementiert; automatisiert bestanden; menschlich teilweise bestätigt (AK-04.3 und AK-04.5 nur Oberfläche, AK-04.4 nur automatisiert) |
 | REQ-05 | Eigene Buchungen anzeigen (05.1), stornieren (05.2), fremde ablehnen (05.3) | Must | Z-2 | US-05; UC-05, UC-06 | AK-05.1 bis AK-05.3 | implementiert; automatisiert bestanden; menschlich teilweise bestätigt (AK-05.3 nur automatisiert) |
 | REQ-06 | Registrierung neuer Nutzer | Won't | – | – | – | nicht umgesetzt (Won't) |
 | REQ-07 | Hallenverwaltung durch den Hallenverwalter | Won't | – | – | – | nicht umgesetzt (Won't) |
 | REQ-08 | Bezahlung, E-Mail und Kartenansicht | Won't | – | – | – | nicht umgesetzt (Won't) |
-| NFR-01 | Freie Zeitfenster in höchstens 1 s anzeigen | – (NFR) | Z-1 | US-03; UC-03; [QS-01](architecture/qualitaetsszenarien.md#qs-01--zeitverhalten) | – | automatisiert bestanden unter dokumentierten Bedingungen; nicht menschlich gemessen |
-| NFR-02 | Buchung nach der Anmeldung mit höchstens 3 Klicks | – (NFR) | Z-2.1 | US-04; UC-04; [QS-02](architecture/qualitaetsszenarien.md#qs-02--bedienbarkeit) | – | automatisiert bestanden (3 Klicks); menschlich bestätigt (höchstens 3, Zahl nicht berichtet) |
-| NFR-03 | Passwörter nur als Hash | – (NFR) | Z-2 (unterstützend) | US-01; UC-01; [QS-03](architecture/qualitaetsszenarien.md#qs-03--sicherheit) | – | nur automatisiert nachgewiesen |
-| NFR-04 | Genau eine Buchung bei gleichzeitigen Anfragen | – (NFR) | Z-3, Z-3.1 | US-04; UC-04, UC-07; [QS-04](architecture/qualitaetsszenarien.md#qs-04--korrektheit) | AK-04.4 | nur automatisiert nachgewiesen |
-| NFR-05 | Mindestens 80 % Zweigüberdeckung im BuchungService | – (NFR) | Querschnitt | [QS-05](architecture/qualitaetsszenarien.md#qs-05--testbarkeit) | – | automatisiert bestanden (10 / 10), in CI abgesichert |
-| NFR-06 | Neue Zeitfenstereinteilung ohne Änderung von Klassen oder Methoden | – (NFR) | Querschnitt | US-03, US-04; UC-03, UC-04; [QS-06](architecture/qualitaetsszenarien.md#qs-06--änderbarkeit) | – | nur automatisiert nachgewiesen (alternative Test-Startdaten) |
+| NFR-01 | Freie Zeitfenster in höchstens 1 s anzeigen | Must | Z-1 | US-03; UC-03; [QS-01](architecture/qualitaetsszenarien.md#qs-01--zeitverhalten) | – | automatisiert bestanden unter dokumentierten Bedingungen; nicht menschlich gemessen |
+| NFR-02 | Buchung nach der Anmeldung mit höchstens 3 Klicks | Should | Z-2.1 | US-04; UC-04; [QS-02](architecture/qualitaetsszenarien.md#qs-02--bedienbarkeit) | – | automatisiert bestanden (3 Klicks); menschlich bestätigt (höchstens 3, Zahl nicht berichtet) |
+| NFR-03 | Passwörter nur als Hash | Must | Z-2 (unterstützend) | US-01; UC-01; [QS-03](architecture/qualitaetsszenarien.md#qs-03--sicherheit) | – | nur automatisiert nachgewiesen |
+| NFR-04 | Genau eine Buchung bei gleichzeitigen Anfragen | Must | Z-3, Z-3.1 | US-04; UC-04, UC-07; [QS-04](architecture/qualitaetsszenarien.md#qs-04--korrektheit) | AK-04.4 | nur automatisiert nachgewiesen |
+| NFR-05 | Mindestens 80 % Zweigüberdeckung im BuchungService | Must | Querschnitt | [QS-05](architecture/qualitaetsszenarien.md#qs-05--testbarkeit) | – | automatisiert bestanden (10 / 10), in CI abgesichert |
+| NFR-06 | Neue Zeitfenstereinteilung ohne Änderung von Klassen oder Methoden | Should | Querschnitt | US-03, US-04; UC-03, UC-04; [QS-06](architecture/qualitaetsszenarien.md#qs-06--änderbarkeit) | – | nur automatisiert nachgewiesen (alternative Test-Startdaten) |
 
-**Should und Could:** Nach [04-1](requirements/04-1-epics-user-stories.md), Abschnitt 4, sind keine festgelegt. Die Prioritäten Must und Won't sind laut 04-1 „zu validieren“. Die Validierung ist eine fachliche Entscheidung des Projektverantwortlichen und wurde hier nicht vorweggenommen (R40-06). Für die NFRs ist keine MoSCoW-Priorität vorgesehen (Abschnitt 3).
+**Prioritäten (validiert am 13.12.2026, R40-06):** Der Projektverantwortliche hat die MoSCoW-Prioritäten nach der Projektaufgabe P1, S. 2 (Priorisierung und Begründung je Anforderung) festgelegt.
+- REQ-01 bis REQ-05 sind Must, einschließlich REQ-04.4 mit eigener Begründung.
+- REQ-02.3 bis REQ-02.5 sind Could: optional und nicht Teil des ursprünglichen MVP.
+- REQ-06 bis REQ-08 sind Won't.
+- Bei den NFRs sind NFR-01, NFR-03, NFR-04 und NFR-05 Must, NFR-02 und NFR-06 Should.
+
+Begründungen: [04-1](requirements/04-1-epics-user-stories.md), Abschnitt 4, und [05-nfr](requirements/05-nfr.md), Abschnitt 5. Funktionale Should-Anforderungen gibt es nicht. Die Could-Kandidaten K-02 und K-03 bleiben ohne REQ-ID in der [Interviewauswertung](requirements/erhebung/auswertung.md).
 
 **Ergänzungen ohne eigene Anforderungs-ID:** Sie sind vom Projektverantwortlichen freigegeben und unter den betroffenen Anforderungen geführt:
 - Abmelden (#26);

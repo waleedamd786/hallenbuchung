@@ -130,10 +130,11 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 | R40-03 | REQ-01 stand auf „teilweise“ mit „AK-01.1 nur für den Anmeldestatus“, NFR-06 auf „teilweise“, und Abschnitt 3 nannte Code- und Testverweise „teilweise eingetragen“ | veraltet seit #29, #30 und #38 | **behoben** |
 | R40-04 | Die Komponententabelle in `architektur.md`, Abschnitt 4, nannte UC-01 bis UC-08, nicht UC-09 (#73) | unvollständiger Anforderungsbezug; die Architektur selbst deckt die Suche ab | **behoben** am 13.12.2026 auf Auftrag des Projektverantwortlichen: UC-09 mit Änderungsvermerk ergänzt, ohne Architekturänderung (Abschnitt 13) |
 | R40-05 | Die Webdesign-Testfälle (TC-172, TC-173, TC-179, TC-180, TC-183, TC-185) prüfen eine Projektentscheidung (#75), keine Anforderungs-ID | korrekt so dokumentiert, keine künstliche Zuordnung | akzeptiert (Hinweis) |
-| R40-06 | Die MoSCoW-Prioritäten sind in 04-1 als „zu validieren“ markiert; Should und Could sind nicht festgelegt | Validierung ist eine fachliche Entscheidung; freigegebene Anforderungen wurden nicht geändert | offen; Entscheidung des Projektverantwortlichen |
+| R40-06 | Die MoSCoW-Prioritäten sind in 04-1 als „zu validieren“ markiert; Should und Could sind nicht festgelegt | Validierung ist eine fachliche Entscheidung | **erledigt**: vom Projektverantwortlichen am 13.12.2026 validiert (Entscheidungen D1 bis D6), dokumentiert in Abschnitt 15 |
 | R40-07 | Es gab keine Zuordnung von Testfall-ID zu Testfunktion | Professor kann den Code-Nachweis nicht direkt finden | **behoben:** Anhang A, automatisch erzeugt |
 | R40-08 | Es gab keine Zuordnung je AK mit getrenntem automatisiertem und menschlichem Status in der Matrix | nur im Testbericht | **behoben:** Abschnitt 7.6 |
 | R40-10 | `entwurf.md` nannte im Bezug „UC-01 bis UC-08“ (Zeilen 8, 18 und 242), nicht UC-09. Gefunden beim Nachtrag zu R40-04 | Der Inhalt ist korrekt: Klassendiagramm und Schnittstellen enthalten `liste(stadt, plz)` seit #73. Nur die Bezugsangabe war unvollständig | **behoben** am 13.12.2026 auf Auftrag des Projektverantwortlichen (Abschnitt 14) |
+| R40-11 | Tabelle „Übersicht der Querverweise“ in 04-1, Abschnitt 5: Kopfzeile mit 6, Trennzeile mit 7 Spalten (vorbestehend) | Markdown-Darstellung kann fehlerhaft sein; der Inhalt ist korrekt | offen; Korrektur der Trennzeile nach Freigabe |
 | R40-09 | NFR-01-Nachweis TC-145 nennt „33 Hallen“ (Stand #71) | historisch korrekt, Stand angegeben | akzeptiert, unverändert erhalten |
 
 ## 11. Verbleibende Einschränkungen
@@ -142,7 +143,7 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 - Die Zuordnung von Architektur und Entwurf sowie die Gruppierung der 64 Testfälle nach Prüfziel sind KI-gestützte Bewertungen, keine automatische Ableitung.
 - Testergebnisse sind historisch (7.2). Für #40 wurden keine Tests ausgeführt, weil der Code seit `46d2ec4` unverändert ist.
 - CI-Läufe sind für Claude Code nicht einsehbar (R38-01).
-- Offen bleiben: menschliches Quellcode-Review, menschliche Sonderprüfungen, Darstellung R26-05 (#44), R40-01, R40-06.
+- Offen bleiben: menschliches Quellcode-Review, menschliche Sonderprüfungen, Darstellung R26-05 (#44), R40-01, R40-11.
 
 ## 12. Erfüllung der abgeleiteten Arbeitskriterien
 
@@ -204,6 +205,46 @@ Die Abhängigkeitsrichtung Routen → Services → Schnittstellen → SQLite-Rep
 - `git diff --check` und `git diff --cached --check`: ohne Befund.
 
 Keine Tests ausgeführt, kein Anwendungscode geändert. R40-06 (MoSCoW) bleibt offen.
+
+## 15. Nachtrag 13.12.2026: R40-06 (MoSCoW) validiert
+
+**Grundlage:** Entscheidungen D1 bis D6 des Projektverantwortlichen vom 13.12.2026 nach der KI-gestützten Analyse; gearbeitet wurde auf `traceability-40`, ausgehend von `d4bdfb3`. Die Prioritäten sind **Entscheidungen des Projektverantwortlichen**, kein KI-Ergebnis. Claude Code hat die Originalquellen vor der Umsetzung erneut gelesen (04-1, 05-nfr, 04-2, 01-einleitung, 03-ziele, Interviewauswertung) und die NFR-Prioritäten gegen die Anforderungstexte geprüft. Die Projektaufgabe P1 hat Claude Code nicht eingesehen; die Angabe zu P1, S. 2, stammt vom Projektverantwortlichen.
+
+| Entscheidung | Inhalt | Umsetzung |
+|---|---|---|
+| D1 | REQ-02.3 bis REQ-02.5 Could | 04-1 §4 (eigene Zeile), 04-2 (UC-09 und Übersicht), 01-einleitung, Traceability 4 und 7.3 |
+| D2 | REQ-04.4 bleibt Must, mit ausdrücklicher Begründung | 04-1 §4 (eigene Zeile) |
+| D3 | K-02 und K-03 bleiben Could-Kandidaten ohne REQ-ID | 04-1 §4 (Verweis), Traceability 7.3; Interviewauswertung unverändert, weil sie diesen Stand schon enthält |
+| D4 | NFR-01, NFR-03, NFR-04, NFR-05 Must; NFR-02, NFR-06 Should, mit Begründung | 05-nfr §5 (Tabelle, Korrektur der bisherigen Aussage), Traceability 3 und 7.3 |
+| D5 | Keine neuen IDs; Abmelden → REQ-01, reale Hallen → REQ-02, Webdesign = Gestaltungsentscheidung | 04-1 §4; Traceability 7.3 entsprach dem bereits |
+| D6 | P1, S. 2: Priorisierung und Begründung je Anforderung, MoSCoW als Beispiel | 04-1 §4, 05-nfr §5, Traceability 7.3 |
+
+**Prüfung der NFR-Prioritäten gegen die Anforderungstexte (vor der Umsetzung):**
+- Kein Widerspruch gefunden.
+- NFR-01, NFR-03 und NFR-04 betreffen Kernfunktion, Sicherheit und Integrität (REQ-03, REQ-01, REQ-04.2).
+- NFR-05 ist der Qualitätsnachweis aus dem Projektplan und in CI abgesichert.
+- NFR-02 (Z-2.1, abgeleitetes Qualitätsziel) und NFR-06 (keine freigegebene Änderungsanforderung) sind für die Funktionsfähigkeit verzichtbar.
+- Hinweis: NFR-02, NFR-06 und REQ-02.3 bis REQ-02.5 sind mit „muss“ formuliert. Die Texte bleiben unverändert; die neue Vererbungsregel in 04-1 und der Hinweis in 05-nfr trennen Priorität und Verbindlichkeit des Verhaltens.
+
+**Vererbungsregel:** präzisiert in 04-1 §4. Unteranforderungen übernehmen Priorität und Begründung, außer bei eigener Zeile, die bei nachträglicher Ergänzung oder Abweichung nötig ist.
+
+**Weitere angepasste Dokumente:**
+- [Testbericht](testbericht.md): Überschrift 6.1, Nachtrag, Befundzeile in Abschnitt 10.
+- [Testkonzept](testkonzept.md): Nachtrag in der Abgrenzung.
+- Die Reviewprotokolle #36 bis #39 bleiben als historische Stände unverändert. Ihre Aussagen „MoSCoW folgt mit #40“ und „ohne MoSCoW-Priorität“ beschreiben den damaligen Stand.
+
+**Nicht geändert:** IDs, Anforderungstexte, Akzeptanzkriterien, Code und Tests. Die Akzeptanztests zu AK-02.3 bis AK-02.7 bleiben gültig. Issue #36 prüfte „Akzeptanzkriterien aller Must-Anforderungen“; seine Nachweise gehen jetzt über die Must-Anforderungen hinaus.
+
+**Prüfungen:**
+- Linkprüfung mit Ankern und Tabellenspalten der geänderten Dateien.
+- Suche nach verbliebenen Aussagen „zu validieren“ bzw. „keine gesonderte MoSCoW“ in den aktuellen Dokumenten.
+- `git diff --check`.
+
+Ergebnisse:
+- Links und Anker in den zehn geänderten Dateien: alle gültig.
+- „zu validieren“ und „keine gesonderte MoSCoW“ erscheinen nur noch als zitierter früherer Stand in den Änderungsvermerken bzw. in der erledigten Befundzeile des Testberichts. Die Treffer in 04-2 zu „zu validieren“ betreffen UI-Details der Use Cases, keine Prioritäten.
+- `git diff --check` ohne Befund.
+- **Neuer Befund R40-11:** Die Tabelle in 04-1, Abschnitt 5 (Querverweise), hat 6 Spalten im Kopf, aber 7 in der Trennzeile. Das bestand schon vor dieser Änderung (Stand `d4bdfb3`). Nicht behoben, weil es außerhalb des Auftrags liegt.
 
 ---
 
