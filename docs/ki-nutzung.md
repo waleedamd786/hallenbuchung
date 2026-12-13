@@ -413,3 +413,15 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Issue-Text:** Der Text von Issue #39 war nicht abrufbar; Grundlage war der Arbeitsauftrag (R39-01). Den CI-Status konnte Claude Code nicht einsehen (R38-01).
 - **Messwerte:** Keine Tests, Mutationstests oder Browserläufe erneut ausgeführt; der Anwendungscode ist seit `46d2ec4` unverändert.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
+
+**Traceability-Matrix vervollständigen (#40, 13.12.2026):**
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 13.12.2026 | `docs/traceability.md` (Abschnitt 7, Anhang A, Statuskorrekturen), `reviewprotokoll-40.md`, Testing-README, CHANGELOG, diese Datei | Claude Code (Opus): Bestandsaufnahme, Zuordnung von Anforderungen zu Architektur, Entwurf, Code und Tests; temporäre Prüfskripte für TC-IDs, Code-Bezeichner und Links; Anhang A automatisch erzeugt | Matrix vervollständigen, bidirektional prüfen, keine Zuordnungen erfinden, Lücken offen kennzeichnen, automatisierte und menschliche Prüfung trennen | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise:**
+- **Issue-Text:** Der Text von Issue #40 und seine Kommentare waren nicht abrufbar (R40-01).
+- **Prüfskripte:** Die Skripte liefen nur temporär im Scratchpad und sind nicht Teil des Repositorys; ihr Vorgehen steht im Reviewprotokoll #40, Abschnitt 3.
+- **Messwerte:** Keine Tests ausgeführt; alle Ergebnisse stammen aus den Protokollen zu #34 bis #37.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
