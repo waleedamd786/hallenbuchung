@@ -18,6 +18,21 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
   Aktualisiert: 04-1, 05-nfr, 04-2, 01-einleitung, Traceability, Testbericht, Testkonzept. IDs, Anforderungstexte und AK sind unverändert.
 - 04-1, Abschnitt 5: Trennzeile der Tabelle „Übersicht der Querverweise“ auf sechs Spalten korrigiert (R40-11, #40).
+- KI-Nutzung abschließend überprüft (#41). `docs/ki-nutzung.md` enthält jetzt:
+  - Titel und Übersicht, Rollen und Lesart;
+  - Arbeitsmodi von Claude Code (Plan-, manueller und Auto-Modus);
+  - Statusnachtrag zu allen eigenen Prüfungen mit Stand 14.12.2026;
+  - weitere ChatGPT-Nutzung ab 04.12.2026;
+  - Abgleich mit den Vorgaben der Lehrveranstaltung;
+  - die wiederhergestellten Einträge vom 28.11. bis 30.11.2026;
+  - Nachträge zu Leitfaden und Retrospektiven;
+  - einheitliche Gliederung.
+
+  Das Promptprotokoll `docs/ki/prompts.md` enthält jetzt Originalauszüge der Aufträge an Claude Code (P-02 bis P-24). Platzhalter und veraltete Statusangaben sind in README, Promptprotokoll, `src/README.md` und `tests/README.md` aktualisiert.
+
+### Behoben
+
+- `docs/ki-nutzung.md`: Die am 03.12.2026 (`ee99460`) versehentlich überschriebenen Einträge der Erstfassung sind aus der Git-Historie wiederhergestellt. Fehlerhafte Überschrift „- ## Sprint 3“ und als Fließtext gesetzte Abschnittstitel zu #34 bis #40 sind korrigiert (#41).
 
 ## [v0.9] – 2026-12-11
 
