@@ -156,7 +156,7 @@ Die Läufe nutzten Headless Chrome 158.0.8127.108 über das DevTools-Protokoll. 
 |---|---|
 | CSRF | Jedes POST-Formular (Anmelden, Abmelden, Buchen, Stornieren) enthält weiterhin `csrf_token`; CSRF-Schutz aktiv (TC-184, TC-181 Status 400 ohne Token) |
 | Identität | Kein Formular überträgt `nutzer_id` oder `passwort_hash`; Nutzer-ID weiter nur aus der Session (TC-184) |
-| Ausgabe | Kein `|safe`, kein `Markup`; Autoescaping unverändert aktiv. Symbole sind statisches SVG im Makro, ohne Benutzereingaben |
+| Ausgabe | Kein `\|safe`, kein `Markup`; Autoescaping unverändert aktiv. Symbole sind statisches SVG im Makro, ohne Benutzereingaben |
 | Externe Ressourcen | Keine externen Skripte, Stylesheets, Schriften oder Bilder (TC-173); damit auch keine Datenweitergabe an Dritte |
 | Fehlerseiten | 404 und 500 ohne Pfade, Tracebacks oder Versionsangaben |
 | Weiterleitungen | Keine neuen Weiterleitungen; kein `next`-Parameter |

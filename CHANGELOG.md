@@ -4,7 +4,9 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 ## [Unreleased]
 
-Noch keine Änderungen nach v0.9.
+### Behoben
+
+- Tabellendarstellung: unmaskierte senkrechte Striche in `|safe` in `reviewprotokoll-75.md` und `testfaelle.md` maskiert; Reviewprotokoll `docs/testing/reviewprotokoll-44.md` (R40-12, #44).
 
 ## [v0.9] – 2026-12-11
 

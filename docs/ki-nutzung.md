@@ -413,3 +413,9 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Issue-Text:** Der Text von Issue #39 war nicht abrufbar; Grundlage war der Arbeitsauftrag (R39-01). Den CI-Status konnte Claude Code nicht einsehen (R38-01).
 - **Messwerte:** Keine Tests, Mutationstests oder Browserläufe erneut ausgeführt; der Anwendungscode ist seit `46d2ec4` unverändert.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
+
+**Abschließende Qualitätskontrolle (#44, ab 14.12.2026):**
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 14.12.2026 | `reviewprotokoll-75.md` und `testfaelle.md` (je eine Zeile), `reviewprotokoll-44.md`, Testing-README, CHANGELOG, diese Datei | Claude Code (Opus): Maskierung zweier senkrechter Striche in Tabellen (R40-12) und Prüfung der Tabellen | R40-12 unter #44 beheben; nur die Escapes ändern, sichtbaren Inhalt erhalten | Menschliche Prüfung ausstehend |

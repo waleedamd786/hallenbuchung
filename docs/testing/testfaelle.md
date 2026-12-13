@@ -441,7 +441,7 @@ Bestätigen und Abbrechen im echten Browser weist der automatisierte Lauf von AT
 | M44 | Link „Filter zurücksetzen“ nur bei Stadtfilter | TC-158 |
 | M45 | Kein eigener Hinweis bei PLZ ohne Treffer | TC-160, TC-167 |
 | M46 | Suchfeld ohne Wert | TC-158, TC-162, TC-164 |
-| M47 | Suchfeld mit `|safe` | TC-162 |
+| M47 | Suchfeld mit `\|safe` | TC-162 |
 | M48 | Anderer Text des aktiven PLZ-Filters | TC-158, TC-166 |
 | M49 | Ohne `aria-invalid` | TC-161 |
 
