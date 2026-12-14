@@ -12,7 +12,7 @@ Dieses Protokoll legt offen, wofür KI im Projekt HallenBuchung eingesetzt wurde
 - [Stand der eigenen Prüfungen (Statusnachtrag 14.12.2026)](#stand-der-eigenen-prüfungen-statusnachtrag-14122026)
 - [Weitere ChatGPT-Nutzung ab 04.12.2026](#weitere-chatgpt-nutzung-ab-04122026)
 - [Abgleich mit den Vorgaben der Lehrveranstaltung](#abgleich-mit-den-vorgaben-der-lehrveranstaltung)
-- [Chronologisches Protokoll](#chronologisches-protokoll), ab [28.11.2026](#projektstart-2811-bis-30112026-nachtrag-41) bis [#41](#ki-nutzung-abschließend-überprüfen-41-14122026)
+- [Chronologisches Protokoll](#chronologisches-protokoll), ab [28.11.2026](#projektstart-2811-bis-30112026-nachtrag-41) bis [#42](#reflexion-schreiben-42-14122026)
 - Originalwortlaute der Prompts: [Promptprotokoll](ki/prompts.md)
 
 ## Beteiligte und Rollen
@@ -96,6 +96,7 @@ ChatGPT wurde nach dem 04.12.2026 weiter genutzt. Die Angaben unten stammen vom 
 | Bestätigung von Bildschirmfotos der menschlichen Akzeptanzprüfung | 10.12.2026 | [#36](#akzeptanztests-abschließend-durchführen-36-10122026) |
 | Abgleich mit den Originalfolien `06-2-blackbox-whitebox.pdf` | 10.12.2026 | [#37](#testabdeckung-messen-und-dokumentieren-37-10122026), [#38](#testbericht-erstellen-und-testkonzept-überprüfen-38-10122026) |
 | Analyse von Dokumentation und Traceability, Abschlussarbeiten zu #39 und #40 | 11.–14.12.2026 | Ergebnisse hat der Projektverantwortliche in seine Aufträge und Entscheidungen übernommen (z. B. D1 bis D6) |
+| Reflexion: gezielte Fragen, Strukturierung und Formulierung des ersten vollständigen Entwurfs | bis 14.12.2026 | Persönliche Erfahrungen und Bewertungen stammen vom Projektverantwortlichen ([#42](#reflexion-schreiben-42-14122026)) |
 
 ## Abgleich mit den Vorgaben der Lehrveranstaltung
 
@@ -599,4 +600,20 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Wiederhergestellte Einträge:** Die Einträge vom 28.11. bis 30.11.2026 stammen unverändert aus Commit `70a7b50`.
 - **Unverändert:** Historische Einträge, Retrospektiven, Anwendungscode und Tests. Tests liefen nicht, weil nur Dokumentation geändert wurde.
 - **Abgrenzung:** Die Korrektur R40-12 (#44) liegt auf dem eigenen Branch `qualitaetskontrolle-44` und ist hier nicht enthalten.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
+
+### Reflexion schreiben (#42, 14.12.2026)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 14.12.2026 | Analyse ohne Dateiänderungen | Claude Code (Opus 5.5): Analyse der Projekthistorie aus Dokumentation und Commits; belegter Verlauf, dokumentierte Schwierigkeiten, Verbesserungsvorschläge, Gliederung, Fragen an den Projektverantwortlichen und ein Entwurf mit markierten Lücken für persönliche Einschätzungen | Projektverlauf aus belegbaren Quellen ermitteln; nur Analyse, keine Datei, kein Commit | Analyse vom Projektverantwortlichen gelesen; die Reflexion hat er danach selbst ausgearbeitet |
+| vor dem 14.12.2026, genaues Datum nicht dokumentiert | `docs/reflexion.md` | ChatGPT: gezielte Fragen, Strukturierung und Formulierung des ersten vollständigen Entwurfs | nicht erhalten | Persönliche Erfahrungen, Bewertungen und Schlussfolgerungen stammen vom Projektverantwortlichen |
+| 14.12.2026 | `docs/reflexion.md` | Claude Code (Opus 5.5): Abgleich der Reflexion mit der Repository-Dokumentation; Korrektur der Anzahl der Demo-Hallen von zwei auf drei; Formatierung (Zeilenende); Qualitätsprüfung; Commit `9b1648e` und Push | Reflexion prüfen, inhaltliche Aussagen nicht verändern, keine Erfahrungen erfinden | Hinweise des Berichts vom Projektverantwortlichen ausgewertet |
+| 14.12.2026 | `docs/reflexion.md` (Ergänzung zu `75d448c`, KI-Hinweis), diese Datei, CHANGELOG | Claude Code (Opus 5.5): Dokumentation der KI-Nutzung zu #42; sachliche Ergänzung, dass ChatGPT die erste Implementierung der Datenzugriffsschicht erstellt hat; Prüfung von Links, Ankern und Tabellen; Commit und Push | KI-Beiträge zu #42 getrennt nach ChatGPT und Claude Code dokumentieren; Beschreibung der ChatGPT-Nutzung prüfen und ggf. sachlich korrigieren | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise zu #42:**
+
+- **Herkunft der Inhalte:** Die persönlichen Erfahrungen und Bewertungen der Reflexion stammen vom Projektverantwortlichen. Weder ChatGPT noch Claude Code haben persönliche Erfahrungen ergänzt.
+- **ChatGPT:** Die Angaben zur Unterstützung bei der Reflexion stammen vom Projektverantwortlichen (14.12.2026). Prompts und Antworten sind nicht erhalten. ChatGPT hatte keinen Zugriff auf das Repository. Die erste Implementierung der Datenzugriffsschicht (`75d448c`, 03.12.2026) durch ChatGPT ist [oben](#implementierung-v09--datenbank-repositorys-und-qualitätssicherung-25-31-35) dokumentiert und jetzt auch in der Reflexion genannt.
+- **Claude Code:** Die Reflexion wurde nur sachlich korrigiert und formatiert; die inhaltlichen Aussagen sind unverändert. Die Aussagen zur Streichung der Änderungsanforderungen und zu den Interviewpartnern beruhen allein auf den Angaben des Projektverantwortlichen.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.

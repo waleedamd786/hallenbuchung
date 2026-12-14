@@ -28,7 +28,7 @@ Während des Projekts konnte ich mein technisches Verständnis erheblich erweite
 
 Eine wichtige Erfahrung war für mich die Qualitätssicherung. Ich habe gelernt, dass eine funktionierende Anwendung nicht automatisch eine qualitativ hochwertige Anwendung ist. Tests, Codequalität, Dokumentation und regelmäßige Überprüfungen gehören ebenfalls zu einer guten Softwareentwicklung.
 
-Bei der Arbeit mit KI-Werkzeugen habe ich unterschiedliche Aufgaben verteilt. ChatGPT nutzte ich überwiegend für Kommunikation, Planung, Prompting und Dokumentation. Claude Code war für mich die wichtigste Unterstützung bei der eigentlichen Implementierung. Besonders überzeugt haben mich die Qualität der Ergebnisse, die direkte Verbindung mit VS Code und GitHub sowie die Möglichkeiten zur automatisierten Durchführung von Tests.
+Bei der Arbeit mit KI-Werkzeugen habe ich unterschiedliche Aufgaben verteilt. ChatGPT nutzte ich überwiegend für Kommunikation, Planung, Prompting und Dokumentation. Außerdem hat ChatGPT die erste Implementierung der Datenzugriffsschicht erstellt (Commit `75d448c`). Claude Code war für mich die wichtigste Unterstützung bei der eigentlichen Implementierung. Besonders überzeugt haben mich die Qualität der Ergebnisse, die direkte Verbindung mit VS Code und GitHub sowie die Möglichkeiten zur automatisierten Durchführung von Tests.
 
 Trotz dieser Unterstützung wurde mir bewusst, dass man die Ergebnisse einer KI verstehen und überprüfen muss. Ich kann inzwischen einen großen Teil des Codes nachvollziehen, allerdings ist meine eigene vollständige Quellcodeprüfung noch nicht abgeschlossen.
 
@@ -47,3 +47,7 @@ Bei einem zukünftigen Projekt würde ich insbesondere die einzelnen Phasen real
 Mein wichtigstes Lernergebnis ist, dass man ein Softwareentwicklungsprojekt immer als Ganzes betrachten muss. Jedes einzelne Artefakt ist wichtig und bildet die Grundlage für weitere Arbeitsschritte. Interviews, Anforderungen, Architektur, Entwurf, Implementierung und Testing hängen eng miteinander zusammen. Wenn ein Bereich nicht sorgfältig bearbeitet wird, kann sich das auf alle nachfolgenden Schritte auswirken.
 
 Das Projekt hat mir gezeigt, dass erfolgreiche Softwareentwicklung weit mehr bedeutet als nur Programmieren. Entscheidend ist das Zusammenspiel aller Phasen, von der ersten Idee bis zur fertigen Anwendung.
+
+---
+
+**KI-Nutzung:** Die persönlichen Erfahrungen, Bewertungen und Schlussfolgerungen in dieser Reflexion stammen vom Projektverantwortlichen. ChatGPT hat bei der Ausarbeitung unterstützt: gezielte Fragen, Strukturierung und Formulierung des ersten vollständigen Entwurfs. Claude Code (Opus 5.5) hat die Reflexion mit der Projektdokumentation abgeglichen und überarbeitet (Anzahl der Demo-Hallen, Hinweis auf `75d448c`, Formatierung). Einzelheiten: [KI-Nutzung](ki-nutzung.md#reflexion-schreiben-42-14122026).
