@@ -34,6 +34,10 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 - `docs/ki-nutzung.md`: Die am 03.12.2026 (`ee99460`) versehentlich überschriebenen Einträge der Erstfassung sind aus der Git-Historie wiederhergestellt. Fehlerhafte Überschrift „- ## Sprint 3“ und als Fließtext gesetzte Abschnittstitel zu #34 bis #40 sind korrigiert (#41).
 
+### Hinzugefügt
+
+- Persönliche Projektreflexion `docs/reflexion.md` mit KI-Transparenzhinweis; KI-Nutzung zu #42 in `docs/ki-nutzung.md` dokumentiert (#42).
+
 ## [v0.9] – 2026-12-11
 
 **Release:** Implementierung und Tests. Vorbereitet am 11.12.2026 (#39); Git-Tag `v0.9` und GitHub-Release folgen nach dem Merge auf `main` aus dem Merge-Commit. Release Notes: [docs/release-notes-v0.9.md](docs/release-notes-v0.9.md).
