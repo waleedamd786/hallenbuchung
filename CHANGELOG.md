@@ -38,6 +38,7 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 - `docs/ki-nutzung.md`: Die am 03.12.2026 (`ee99460`) versehentlich überschriebenen Einträge der Erstfassung sind aus der Git-Historie wiederhergestellt. Fehlerhafte Überschrift „- ## Sprint 3“ und als Fließtext gesetzte Abschnittstitel zu #34 bis #40 sind korrigiert (#41).
 - Tabellendarstellung: unmaskierte senkrechte Striche in `|safe` in `reviewprotokoll-75.md` und `testfaelle.md` maskiert; Reviewprotokoll `docs/testing/reviewprotokoll-44.md` (R40-12, #44). Verweis auf die Behebung im Reviewprotokoll #40 nachgetragen.
+- Abgelehnte CSRF-Prüfungen (fehlendes, ungültiges oder abgelaufenes Formular-Token) zeigen jetzt die deutsche Fehlerseite „Anfrage abgelehnt“ statt der englischen Standardseite „400 Bad Request“. Status 400 und CSRF-Schutz bleiben unverändert; neue Tests TC-210 bis TC-213 (R26-05, #44).
 
 ## [v0.9] – 2026-12-11
 

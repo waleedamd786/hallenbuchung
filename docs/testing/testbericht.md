@@ -61,6 +61,8 @@ Die Spalte „Datum, Stand“ nennt den Softwarestand der jeweiligen Messung.
 
 **CI-Status:** Claude Code kann GitHub Actions nicht einsehen (privates Repository, kein `gh`, die API liefert 404). Dass die Läufe zu #37 einschließlich des neuen NFR-05-Schritts erfolgreich waren, ist deshalb hier nicht selbst geprüft. Der Projektverantwortliche bestätigt es auf der Actions-Seite (R38-01).
 
+**Nachtrag 14.12.2026 (#44, R26-05):** Nach der deutschen CSRF-Fehlerseite (Abschnitt 10) lief die Testsuite erneut (Claude Code, Branch `qualitaetskontrolle-44`, vor dem Commit): **371 / 371 bestanden** (110 Unit, 261 Integration; neu TC-210 bis TC-213), 0 fehlgeschlagen; Ruff ohne Befund. Die Tabelle oben bleibt der Stand von #37. Browserläufe wurden nicht wiederholt. Die abschließende Messung auf dem finalen Stand folgt in #44, Phase 2.
+
 ## 5. Testabdeckung
 
 Gemessen am 10.12.2026 auf `1698681` mit `pytest --cov=hallenbuchung --cov-branch` ([Reviewprotokoll #37](reviewprotokoll-37.md)). Es gibt keine Ausschlüsse und keine eigene Messkonfiguration.
@@ -83,6 +85,8 @@ Gemessen am 10.12.2026 auf `1698681` mit `pytest --cov=hallenbuchung --cov-branc
 - Der BuchungService allein durch die 110 Unit-Tests erreicht 40 / 40 Anweisungen und **10 / 10 Zweige = 100 %** (Soll mindestens 80 %).
 - Die Anforderung ist **erfüllt**. Der Nachweis kommt aus der getrennten Messung, nicht aus der Gesamtüberdeckung (QS-05).
 - Seit #37 prüft GitHub Actions dies bei jedem Push automatisch und scheitert unter 80 % oder bei ungültigen Messdaten.
+
+**Nachtrag 14.12.2026 (#44, R26-05):** `routes.py` jetzt 173 / 173 Anweisungen und 24 / 24 Zweige; Gesamt **490 / 490 = 100 %** C0 und **66 / 66 = 100 %** C1. NFR-05 unverändert 10 / 10 Zweige allein durch die 110 Unit-Tests. Einzelheiten in [testfaelle.md](testfaelle.md), Abschnitt 4.
 
 ## 6. Erfüllung der Anforderungen
 
@@ -220,7 +224,7 @@ Alle 21 AK haben einen bestandenen automatisierten Nachweis. 19 davon sind zusä
 | R30-03 | HTTP 500 bei zu großen Pfad-IDs (vorbestehend aus #28/#29) | Serverfehler statt 404 | **behoben** (#30) | TC-125 bis TC-128 | – |
 | R35-05 | Zeitliche Reihenfolge der Zeitfenster nicht zugesichert | mögliche falsche Anzeige | **behoben** (#35) | TC-209 | – |
 | R37-03 | NFR-05 nicht automatisch in CI geprüft | unbemerkter Rückgang möglich | **behoben** (#37) | `pruefe_nfr05.py`, 16/16 Prüffälle | – |
-| R26-05 | Abgelaufenes oder fehlendes CSRF-Token führt zur englischen Standardseite „400 Bad Request“ | **keine Sicherheitslücke**: Die Anfrage wird abgelehnt, ohne Zustandsänderung (TC-54); nur die Fehlerdarstellung ist wenig benutzerfreundlich | **offen (Darstellung)** | eigene deutsche Fehlerseite wäre möglich; Bewertung im [Reviewprotokoll #26](reviewprotokoll-26.md), Nachtrag | #44 (Entscheidung) |
+| R26-05 | Abgelaufenes oder fehlendes CSRF-Token führte zur englischen Standardseite „400 Bad Request“ | keine Sicherheitslücke: Die Anfrage wurde und wird abgelehnt, ohne Zustandsänderung (TC-54); betroffen war nur die Darstellung | **behoben** (#44, 14.12.2026) | deutsche Fehlerseite mit Status 400, CSRF-Schutz unverändert; TC-210 bis TC-213; [Reviewprotokoll #44](reviewprotokoll-44.md), Abschnitt 3 | – |
 | R30-14 / R75-07 | Rückfrage vor dem Stornieren nur mit JavaScript (Inline-Handler) | ohne JavaScript keine Rückfrage; Server prüft unabhängig | **akzeptierte Einschränkung** | Schutz nur vor Fehlklicks | – |
 | R73-05, R75-10, U01 | Einzelne Mutationen ohne beobachtbare Wirkung bzw. nur indirekt erkannt | keine fachliche Lücke festgestellt | **akzeptiert** | doppelte Absicherung bzw. Ergebnis für Nutzer gleich | – |
 | R36-03 | Historische Wortlaute in AT-01 bis AT-07 | Leser müssen die Hinweise zu #75 beachten | **akzeptiert** | historische Prüfgrundlagen erhalten | – |
@@ -255,6 +259,8 @@ Das ist ein begründetes Urteil auf Grundlage der vorhandenen Nachweise, **keine
 - die menschliche Prüfung dieses Berichts.
 
 Diese Schritte liegen beim Projektverantwortlichen bzw. in späteren Issues.
+
+**Nachtrag 14.12.2026 (#44):** Die Entscheidung zu R26-05 ist gefallen; die Darstellung ist behoben (Abschnitt 10). Der Anwendungscode hat sich damit gegenüber `04af0cd` geändert. Das Urteil oben bezieht sich weiter auf `04af0cd`; das Freigabeurteil für den finalen Stand folgt in #44, Phase 2.
 
 ## Quellen und Vorlesungsbezug
 

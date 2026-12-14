@@ -119,7 +119,7 @@ Ergebnis der KI-, werkzeug- und skriptgestützten Bewertung: Alle betroffenen Pu
 1. Menschliche Quellcodeprüfung durch den Projektverantwortlichen; Spalte „Menschliche Prüfung“ ausfüllen.
 2. Persönliche Ausführung von Ruff und pytest auf diesem Stand.
 3. Menschliche Ausführung von AT-01 im Browser ([akzeptanztests.md](akzeptanztests.md)); der automatisierte Browserlauf (8/8) ersetzt sie nicht.
-4. R26-05: verständliche Fehlerseite bei abgelaufenem CSRF-Token (Vorschlag, nicht beauftragt). Bewertet am 10.12.2026 (#38): Darstellungsfrage, Entscheidung mit #44.
+4. R26-05: verständliche Fehlerseite bei abgelaufenem CSRF-Token (Vorschlag, nicht beauftragt). Bewertet am 10.12.2026 (#38): Darstellungsfrage, Entscheidung mit #44. **Behoben am 14.12.2026 (#44):** deutsche Fehlerseite mit Status 400, siehe [Reviewprotokoll #44](reviewprotokoll-44.md), Abschnitt 3.
 5. GitHub-Actions-Lauf nach dem Push (Installation von Flask-WTF und WTForms aus `requirements.txt`).
 6. AK-01.1 „Buchungsfunktionen aufrufen“ mit #29.
 

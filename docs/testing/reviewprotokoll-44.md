@@ -162,7 +162,7 @@ In GitHub-Tabellen erscheint `\|` innerhalb einer Code-Spanne als `|`. Der sicht
 | Befund | Inhalt | Stand 14.12.2026 | Nächster Schritt |
 |---|---|---|---|
 | R40-12 | Unmaskierte Striche in zwei Tabellen | **behoben** in `c5437e7` (Abschnitt 1). Verweis im Reviewprotokoll #40 ergänzt (Zeile R40-12 und Abschnitt 17) | – |
-| R26-05 | Englische Standardseite „400 Bad Request“ bei fehlendem oder abgelaufenem CSRF-Token | offen (Darstellung), keine Sicherheitslücke | Vorschlag in 2.6, Entscheidung des Projektverantwortlichen |
+| R26-05 | Englische Standardseite „400 Bad Request“ bei fehlendem oder abgelaufenem CSRF-Token | offen (Darstellung), keine Sicherheitslücke. **Nachtrag:** behoben am 14.12.2026, Abschnitt 3 | Vorschlag in 2.6; umgesetzt nach Auftrag des Projektverantwortlichen (Abschnitt 3) |
 | R37-01, R38-02, R39-01 | Issue-Texte von #37, #38 und #39 nicht abrufbar | offen; keine Bestätigung in den Projektdokumenten | Originaltexte bestätigen (z. B. Screenshot wie bei #34 bis #36) |
 | R40-01 | Issue-Text von #40 | teilweise: Die Originalbeschreibung ist im Auftrag zitiert (P-23); Kommentare nicht geprüft | Bestätigung, dass keine Kommentare mit Zusatzanforderungen existieren |
 | R38-01 | CI-Status nicht einsehbar | teilweise bestätigt (#38, #39, `665bc04`; KI-Protokoll, Statusnachtrag) | wie H-3 |
@@ -236,6 +236,8 @@ Historische Angaben, etwa „Offen“ in den Release-Notes v0.9 und im CHANGELOG
 
 **Entscheidung:** offen, beim Projektverantwortlichen. Ohne Freigabe bleibt R26-05 eine dokumentierte Einschränkung.
 
+**Nachtrag 14.12.2026:** Der Projektverantwortliche hat die Umsetzung beauftragt. Umsetzung, Abweichungen vom Vorschlag und Nachweise stehen in Abschnitt 3.
+
 ### 2.7 Durchgeführte Werkzeugläufe in dieser Phase
 
 | Lauf | Ergebnis |
@@ -257,6 +259,96 @@ Historische Angaben, etwa „Offen“ in den Release-Notes v0.9 und im CHANGELOG
 7. #44 Phase 2: vollständiger Abschlusslauf (Ruff, pytest mit Zweigüberdeckung, NFR-05, ggf. Browserläufe) auf dem finalen Stand, CI-Kontrolle, Freigabeurteil.
 8. Ggf. Online-Bereitstellung (H-4), Release v1.0 mit Tag, Abgabe (#45).
 
+## 3. R26-05: Umsetzung der deutschen CSRF-Fehlerseite (14.12.2026)
+
+**Auftrag:** „Arbeitsauftrag: R26-05 – Deutsche CSRF-Fehlerseite implementieren“ des Projektverantwortlichen; Claude Code (Opus 5.5) im Auto-Modus auf Branch `qualitaetskontrolle-44`. Bewertet wird hier nur R26-05. #44 insgesamt bleibt bis Phase 2 offen.
+
+### 3.1 Ausgangslage und Analyse
+
+- Ausgangsstand `122217a`, Arbeitsbaum sauber, Branch `qualitaetskontrolle-44`.
+- `CSRFProtect(app)` in `create_app` prüft jede POST-Anfrage in einer `before_request`-Funktion. Fehlt das Token oder ist es ungültig bzw. abgelaufen, löst Flask-WTF `CSRFError` aus, bevor eine Route läuft. `CSRFError` ist eine Unterklasse von `BadRequest` (Status 400). Einen Handler gab es nicht; Flask zeigte die englische Standardseite.
+- **Reihenfolge:** Die CSRF-Prüfung ist vor dem Blueprint-Hook `lade_angemeldeten_nutzer` registriert. Bei einer abgelehnten Anfrage ist `g.nutzer` deshalb nicht gesetzt. Ohne Gegenmaßnahme zeigte die Fehlerseite angemeldeten Nutzern die Gastnavigation.
+- **Konfiguration:** Im Repository gibt es keine `WTF_CSRF_*`-Einstellung und keine Ausnahme mit `csrf.exempt`; es gilt der Flask-WTF-Standard.
+- Die gewollten 400-Antworten der PLZ-Prüfung und der Zeitfensteransicht rendern ihre Seiten selbst und sind keine `CSRFError`.
+
+### 3.2 Umsetzung
+
+- **`routes.py`:**
+  - Import von `CSRFError`.
+  - Neuer Handler `anfrage_abgelehnt` über `@bp.app_errorhandler(CSRFError)`. Er lädt den angemeldeten Nutzer nach (`lade_angemeldeten_nutzer()`, nur lesend; nötig wegen der Reihenfolge in 3.1) und gibt `anfrage_abgelehnt.html` mit `HTTPStatus.BAD_REQUEST` zurück.
+  - Der Fehlergrund aus `CSRFError` wird bewusst nicht ausgegeben.
+  - Modulkopf um „Überarbeitet“ und den KI-Hinweis ergänzt.
+- **Neue Vorlage `templates/anfrage_abgelehnt.html`** nach dem Aufbau von `nicht_gefunden.html`:
+  - Überschrift „Anfrage abgelehnt“ und Erklärung in Du-Form;
+  - Hinweis, dass nichts gebucht, storniert oder geändert wurde;
+  - Link zur Hallenübersicht;
+  - keine Tokens, Gründe oder technischen Details.
+- **Unverändert:** CSRF-Konfiguration und `create_app`, alle Routen, 404- und 500-Seite, PLZ-Prüfung, Anmelden und Abmelden, Datenmodell, Services, Repositorys, Abhängigkeiten. Keine Route ist von der CSRF-Prüfung ausgenommen.
+- **Abweichungen vom Vorschlag in 2.6:**
+  - Vorlagenname `anfrage_abgelehnt.html` statt `formular_abgelaufen.html`, weil auch fehlende und manipulierte Tokens die Seite auslösen.
+  - Nachladen des angemeldeten Nutzers (3.1).
+  - Vier Testfunktionen statt ein bis zwei, wie im Auftrag gefordert.
+
+### 3.3 Sicherheitsvorgaben des Auftrags
+
+| Vorgabe | Nachweis | Ergebnis |
+|---|---|---|
+| HTTP-Status bleibt 400 | TC-210, TC-211 (8 Ausführungen); TC-54, TC-88, TC-119, TC-181 unverändert bestanden | erfüllt |
+| Ungültige CSRF-Anfragen werden vollständig abgelehnt | Der Handler läuft erst nach der Ablehnung durch `CSRFProtect`; keine Route wird ausgeführt (TC-210, TC-211) | erfüllt |
+| CSRF-Schutz vollständig aktiv | `__init__.py` unverändert (Diff); alle neuen Tests mit aktivem Schutz | erfüllt |
+| Keine Zustandsänderung durch abgelehnte Anfragen | TC-210, TC-211 prüfen Session und Buchungen in der Datenbank | erfüllt |
+| Keine Ausnahme für einzelne POST-Routen | keine `csrf.exempt` im Quellcode (Suche), Diff | erfüllt |
+| Keine Änderung der CSRF-Konfiguration | keine `WTF_CSRF_*`-Einstellung (Suche), Diff | erfüllt |
+
+### 3.4 Tests
+
+TC-210 bis TC-213 in `tests/integration/test_csrf_fehlerseite.py`: 4 Testfunktionen mit 10 Ausführungen, echter CSRF-Schutz, isolierte Testdatenbank. Testfälle, Orakel und Ergebnisse: [testfaelle.md](testfaelle.md), Abschnitt 3.15.
+
+**Wirksamkeitsprobe:** Ohne `lade_angemeldeten_nutzer()` im Handler scheitern 3 von 4 Ausführungen von TC-210 (Abmelden, Buchen, Stornieren). Danach wurde der Code wiederhergestellt; der Diff ist identisch mit dem geprüften Stand.
+
+### 3.5 Werkzeugläufe (Claude Code, 14.12.2026, lokale `.venv`)
+
+| Lauf | Vor der Änderung | Nach der Änderung |
+|---|---|---|
+| `pytest --cov=hallenbuchung --cov-branch` | 361 passed, 0 failed (154,18 s) | **371 passed**, 0 failed (155,77 s) |
+| Anweisungen gesamt | 485 / 485 | **490 / 490 = 100 %** |
+| Zweige gesamt | 66 / 66 | **66 / 66 = 100 %** |
+| `routes.py` | 168 / 168, 24 / 24 Zweige | 173 / 173, 24 / 24 Zweige |
+| NFR-05: `pytest tests/unit --cov=hallenbuchung.services.buchung_service --cov-branch`, ausgewertet mit `pruefe_nfr05.py` | nicht erneut gemessen (Referenz #37: 10 / 10) | 110 passed, **10 / 10 Zweige = 100 %**, „ERFÜLLT“ |
+| Neue Tests allein | – | 10 passed |
+| `ruff check .` (Projektkonfiguration) | – | „All checks passed!“ |
+| Ruff zusätzlich mit `E`, `W`, `D` (Google-Konvention) für `routes.py` und die neue Testdatei | – | ohne Befund |
+| `git diff --check` | – | ohne Befund |
+
+Die Messdateien der Überdeckung lagen außerhalb des Repositorys. Browserläufe wurden nicht ausgeführt.
+
+### 3.6 Code-Review (KI-Review durch Claude Code)
+
+Geprüft wurde der Diff anhand der [Review-Checkliste](review-checkliste.md), Abschnitte A bis J: Entwurfsübereinstimmung, Verantwortlichkeiten, Typen, Namen, Kommentare und Docstrings, Fehlerbehandlung, Datenintegrität, Sicherheit und Verständlichkeit. Das ist ein **KI-Review**, keine menschliche Prüfung und keine formale Inspektion.
+
+| Befund | Art | Beschreibung | Maßnahme | Status |
+|---|---|---|---|---|
+| R44-01 | Mittel | Fehlerseite zeigte angemeldeten Nutzern die Gastnavigation, weil die CSRF-Prüfung vor `lade_angemeldeten_nutzer` läuft (3.1) | Nachladen im Handler mit Blockkommentar zum Warum; Wirksamkeitsprobe (3.4) | behoben vor dem Commit |
+| R44-02 | Niedrig | Zu lange Docstring-Zeilen in der neuen Testdatei (W505, E501) | umgebrochen | behoben vor dem Commit |
+| R44-03 | Hinweis | Eine Ersetzung mit PowerShell hat die neue Testdatei während der Bearbeitung falsch kodiert (Umlaute, BOM); 8 Testfehlschläge | mit Python repariert, UTF-8 ohne BOM, CRLF; erneuter Lauf grün | behoben vor dem Commit |
+| R44-04 | Hinweis | Andere `BadRequest`-Fälle außer `CSRFError` zeigen weiter die englische Standardseite | bewusst nicht geändert (Auftrag: allgemeine 400-Behandlung unverändert) | akzeptierte Abgrenzung |
+| R44-05 | Hinweis | Der zeitliche Ablauf eines Tokens wird nicht eigens getestet; TC-211 deckt die Klasse „ungültiges Token“ ab | Verhalten beruht auf Flask-WTF (wie Reviewprotokoll #26, Nachtrag) | dokumentiert |
+| R44-06 | Hinweis | Scheitert das Nachladen des Nutzers selbst (z. B. Datenbankfehler), greift der bestehende 500-Handler | gleiches Verhalten wie bei jeder anderen Seite | dokumentiert |
+
+**Menschliche Prüfung:** ausstehend. Der Projektverantwortliche hat Code, Vorlage und Tests noch nicht selbst geprüft; eine Sichtprüfung der Seite im Browser steht ebenfalls aus.
+
+### 3.7 Geänderte Dateien
+
+- Code: `src/hallenbuchung/routes.py`; neu `src/hallenbuchung/templates/anfrage_abgelehnt.html`.
+- Tests: neu `tests/integration/test_csrf_fehlerseite.py`.
+- Dokumentation: `docs/testing/testfaelle.md`, `docs/testing/testbericht.md`, dieses Protokoll, `docs/testing/reviewprotokoll-26.md`, `docs/design/entwurf.md`, `docs/traceability.md`, `docs/ki-nutzung.md`, `tests/README.md`, `CHANGELOG.md`.
+
+### 3.8 Ergebnis
+
+**R26-05 ist behoben.** Abgelehnte CSRF-Prüfungen zeigen eine deutsche Fehlerseite; Status 400 und CSRF-Schutz sind unverändert, abgelehnte Anfragen ändern keinen Zustand. Commit: „CSRF-Fehlerseite auf Deutsch anzeigen (R26-05, #44)“. Seine ID kann nicht im selben Commit stehen; sie steht im Abschlussbericht an den Projektverantwortlichen und in der Git-Historie und wird in Phase 2 nachgetragen.
+
+Offen bleiben die menschliche Prüfung (3.6) und die übrigen Punkte aus 2.8.
+
 ---
 
-**KI-Nutzung:** Erstellt mit Claude Code (Opus 5.5) am 14.12.2026 für #44; Abschnitt 2 (Phase 1) am selben Tag ergänzt. Werkzeugläufe: nur Ruff und temporäre Prüfskripte; keine Tests ausgeführt, kein Anwendungscode geändert. Die Liste der Professorenvorgaben stammt aus dem Auftrag des Projektverantwortlichen (Projektaufgabe, von ChatGPT eingesehen); Claude Code hat die Projektaufgabe nicht gelesen. Eine menschliche Prüfung steht aus.
+**KI-Nutzung:** Erstellt mit Claude Code (Opus 5.5) am 14.12.2026 für #44; Abschnitt 2 (Phase 1) am selben Tag ergänzt. Werkzeugläufe: nur Ruff und temporäre Prüfskripte; keine Tests ausgeführt, kein Anwendungscode geändert. Die Liste der Professorenvorgaben stammt aus dem Auftrag des Projektverantwortlichen (Projektaufgabe, von ChatGPT eingesehen); Claude Code hat die Projektaufgabe nicht gelesen. Abschnitt 3 (R26-05) am selben Tag ergänzt; dafür hat Claude Code Anwendungscode geändert und Tests ausgeführt (Abschnitt 3.5). Eine menschliche Prüfung steht aus.
