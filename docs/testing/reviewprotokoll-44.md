@@ -337,6 +337,8 @@ Geprüft wurde der Diff anhand der [Review-Checkliste](review-checkliste.md), Ab
 
 **Menschliche Prüfung:** ausstehend. Der Projektverantwortliche hat Code, Vorlage und Tests noch nicht selbst geprüft; eine Sichtprüfung der Seite im Browser steht ebenfalls aus.
 
+**Nachtrag 14.12.2026:** Die Browserprüfung der Seite (Schritte A bis F) wurde vom Projektverantwortlichen privat durchgeführt und am 14.12.2026 nachträglich als bestanden bestätigt (Abschnitt 3.9). Das menschliche Quellcode-Review von Code, Vorlage und Tests bleibt **ausstehend**.
+
 ### 3.7 Geänderte Dateien
 
 - Code: `src/hallenbuchung/routes.py`; neu `src/hallenbuchung/templates/anfrage_abgelehnt.html`.
@@ -345,9 +347,37 @@ Geprüft wurde der Diff anhand der [Review-Checkliste](review-checkliste.md), Ab
 
 ### 3.8 Ergebnis
 
-**R26-05 ist behoben.** Abgelehnte CSRF-Prüfungen zeigen eine deutsche Fehlerseite; Status 400 und CSRF-Schutz sind unverändert, abgelehnte Anfragen ändern keinen Zustand. Commit: „CSRF-Fehlerseite auf Deutsch anzeigen (R26-05, #44)“. Seine ID kann nicht im selben Commit stehen; sie steht im Abschlussbericht an den Projektverantwortlichen und in der Git-Historie und wird in Phase 2 nachgetragen.
+**R26-05 ist behoben.** Abgelehnte CSRF-Prüfungen zeigen eine deutsche Fehlerseite; Status 400 und CSRF-Schutz sind unverändert, abgelehnte Anfragen ändern keinen Zustand. Commit: „CSRF-Fehlerseite auf Deutsch anzeigen (R26-05, #44)“. Seine ID kann nicht im selben Commit stehen; sie steht im Abschlussbericht an den Projektverantwortlichen und in der Git-Historie und wird in Phase 2 nachgetragen. **Nachtrag 14.12.2026:** Commit `b3164c4`, gepusht nach `origin/qualitaetskontrolle-44`.
 
 Offen bleiben die menschliche Prüfung (3.6) und die übrigen Punkte aus 2.8.
+
+**Nachtrag 14.12.2026:** Die menschliche Browserprüfung ist erledigt (3.9). Offen bleiben das menschliche Quellcode-Review (3.6) und die übrigen Punkte aus 2.8. #44 bleibt offen.
+
+### 3.9 Nachtrag: menschliche Browserprüfung (bestätigt am 14.12.2026)
+
+**Herkunft:** Der Projektverantwortliche hat die Browserprüfung selbst und privat durchgeführt und sie am 14.12.2026 im Arbeitsauftrag an Claude Code nachträglich als vollständig bestanden bestätigt. Grundlage waren die Schritte A bis F der Anleitung, die Claude Code am selben Tag erstellt hat: Das versteckte Feld `csrf_token` wird über die Browserkonsole entfernt, dann wird das Formular abgeschickt.
+
+**Transparenz:**
+- Das tatsächliche Ausführungsdatum und die Browserversion sind nicht dokumentiert.
+- In diesem Arbeitsauftrag liegen keine Bildschirmfotos der Prüfung vor. Einzelbeobachtungen je Schritt wurden nicht berichtet.
+- Die Ergebnisse sind deshalb als **nachträglich durch den Projektverantwortlichen bestätigt** gekennzeichnet.
+- Claude Code und ChatGPT haben die Browserprüfung nicht durchgeführt. Claude Code hat nur einen lokalen Testserver mit separater Testdatenbank und die Anleitung vorbereitet und diesen Nachtrag dokumentiert.
+
+| Schritt | Prüfung | Erwartetes Ergebnis (Anleitung) | Ergebnis |
+|---|---|---|---|
+| A | Anmeldung ohne CSRF-Token (als Gast) | Status 400; Überschrift „Anfrage abgelehnt“ mit deutschem Hinweis und Link zur Hallenübersicht; keine technischen Fehlermeldungen; weiter Gast | bestanden (nachträglich bestätigt) |
+| B | Normale Anmeldung mit gültigem CSRF-Token | angemeldet; Kopf zeigt „Angemeldet als …“, „Meine Buchungen“ und „Abmelden“ | bestanden (nachträglich bestätigt) |
+| C | Buchung ohne CSRF-Token (angemeldet) | Status 400 und deutsche Seite; Navigation des angemeldeten Nutzers bleibt sichtbar; keine Buchung, Zeitfenster weiter frei | bestanden (nachträglich bestätigt) |
+| D | Stornierung ohne CSRF-Token (angemeldet) | Status 400 und deutsche Seite; Navigation bleibt sichtbar; Buchung bleibt erhalten | bestanden (nachträglich bestätigt) |
+| E | Abmeldung ohne CSRF-Token | Status 400 und deutsche Seite; weiter angemeldet | bestanden (nachträglich bestätigt) |
+| F | Positive Gegenprobe mit gültigem CSRF-Token | Buchen, Stornieren und Abmelden funktionieren wie gewohnt, ohne Fehlerseite | bestanden (nachträglich bestätigt) |
+
+**Nicht menschlich geprüft:**
+- Anfragen mit ungültigem, also manipuliertem Token: nur automatisiert mit TC-211.
+- Abgrenzung zur PLZ-Fehlerseite: nur automatisiert mit TC-213.
+- Menschliches Quellcode-Review: offen.
+
+Die automatisierten Ergebnisse von TC-210 bis TC-213 (3.4, 3.5) bleiben davon getrennt und unverändert.
 
 ---
 

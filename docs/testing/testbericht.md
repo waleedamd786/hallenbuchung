@@ -196,6 +196,8 @@ Alle 21 AK haben einen bestandenen automatisierten Nachweis. 19 davon sind zusä
   Für diese Teile gibt es nur automatisierte Nachweise oder keine.
 - **Nachweis:** [akzeptanztests.md](akzeptanztests.md), Abschnitt „Menschliche Akzeptanzprüfung“.
 
+**Nachtrag 14.12.2026 (#44, R26-05):** Die Browserprüfung der deutschen CSRF-Fehlerseite wurde vom Projektverantwortlichen privat durchgeführt und am 14.12.2026 nachträglich als bestanden bestätigt. Geprüft wurden Anmeldung, Buchung, Stornierung und Abmeldung ohne CSRF-Token, die normale Anmeldung und eine Gegenprobe mit gültigem Token (Schritte A bis F). Ausführungsdatum und Browserversion sind nicht dokumentiert, Bildschirmfotos liegen nicht vor. Anfragen mit ungültigem Token (TC-211) und die Abgrenzung zur PLZ-Fehlerseite (TC-213) sind nur automatisiert geprüft. Das menschliche Quellcode-Review bleibt offen. Einzelheiten: [Reviewprotokoll #44](reviewprotokoll-44.md), Abschnitt 3.9.
+
 ## 9. Grenzen der Qualitätssicherung (R37-04)
 
 1. **100 % Überdeckung ist keine Fehlerfreiheit.** Tests können Fehler zeigen, aber nicht ihre Abwesenheit beweisen. Die Messung sagt nur, dass jede Anweisung und jeder erfasste Zweig mindestens einmal ausgeführt wurde.
@@ -224,7 +226,7 @@ Alle 21 AK haben einen bestandenen automatisierten Nachweis. 19 davon sind zusä
 | R30-03 | HTTP 500 bei zu großen Pfad-IDs (vorbestehend aus #28/#29) | Serverfehler statt 404 | **behoben** (#30) | TC-125 bis TC-128 | – |
 | R35-05 | Zeitliche Reihenfolge der Zeitfenster nicht zugesichert | mögliche falsche Anzeige | **behoben** (#35) | TC-209 | – |
 | R37-03 | NFR-05 nicht automatisch in CI geprüft | unbemerkter Rückgang möglich | **behoben** (#37) | `pruefe_nfr05.py`, 16/16 Prüffälle | – |
-| R26-05 | Abgelaufenes oder fehlendes CSRF-Token führte zur englischen Standardseite „400 Bad Request“ | keine Sicherheitslücke: Die Anfrage wurde und wird abgelehnt, ohne Zustandsänderung (TC-54); betroffen war nur die Darstellung | **behoben** (#44, 14.12.2026) | deutsche Fehlerseite mit Status 400, CSRF-Schutz unverändert; TC-210 bis TC-213; [Reviewprotokoll #44](reviewprotokoll-44.md), Abschnitt 3 | – |
+| R26-05 | Abgelaufenes oder fehlendes CSRF-Token führte zur englischen Standardseite „400 Bad Request“ | keine Sicherheitslücke: Die Anfrage wurde und wird abgelehnt, ohne Zustandsänderung (TC-54); betroffen war nur die Darstellung | **behoben** (#44, 14.12.2026) | deutsche Fehlerseite mit Status 400, CSRF-Schutz unverändert; TC-210 bis TC-213; Browserprüfung A bis F nachträglich menschlich bestätigt (14.12.2026); [Reviewprotokoll #44](reviewprotokoll-44.md), Abschnitt 3 und 3.9 | – |
 | R30-14 / R75-07 | Rückfrage vor dem Stornieren nur mit JavaScript (Inline-Handler) | ohne JavaScript keine Rückfrage; Server prüft unabhängig | **akzeptierte Einschränkung** | Schutz nur vor Fehlklicks | – |
 | R73-05, R75-10, U01 | Einzelne Mutationen ohne beobachtbare Wirkung bzw. nur indirekt erkannt | keine fachliche Lücke festgestellt | **akzeptiert** | doppelte Absicherung bzw. Ergebnis für Nutzer gleich | – |
 | R36-03 | Historische Wortlaute in AT-01 bis AT-07 | Leser müssen die Hinweise zu #75 beachten | **akzeptiert** | historische Prüfgrundlagen erhalten | – |
