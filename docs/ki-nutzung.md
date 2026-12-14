@@ -606,3 +606,10 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 | Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
 |---|---|---|---|---|
 | 14.12.2026 | `reviewprotokoll-75.md` und `testfaelle.md` (je eine Zeile), `reviewprotokoll-44.md`, Testing-README, CHANGELOG, diese Datei | Claude Code (Opus): Maskierung zweier senkrechter Striche in Tabellen (R40-12) und Prüfung der Tabellen | R40-12 unter #44 beheben; nur die Escapes ändern, sichtbaren Inhalt erhalten | Menschliche Prüfung ausstehend |
+| 14.12.2026 | Merge von `main` in `qualitaetskontrolle-44` (`9db7945`); `reviewprotokoll-44.md` (Abschnitt 2), `reviewprotokoll-40.md` (Verweis auf R40-12, Abschnitt 17), Testing-README, CHANGELOG, diese Datei | Claude Code (Opus 5.5): Konfliktauflösung; lesende Qualitätskontrolle mit Checkliste der Professorenvorgaben, Dokumentationsprüfung aller Markdown-Dateien (temporäre Skripte), Prüfung von Tags, Branches und versionierten Dateien, Ruff-Lauf, Vorschlag zu R26-05 | Phase 1 der abschließenden Qualitätskontrolle: Branch aktualisieren, Pflichtartefakte gegen die Professorenvorgaben prüfen, offene Befunde und menschliche Prüfungen auflisten; keine Tests, keine neuen Funktionen, kein Freigabeurteil | Menschliche Prüfung ausstehend |
+
+**Transparenzhinweise zu #44:**
+- **Professorenvorgaben:** Die geprüften Vorgaben stammen aus dem Auftrag des Projektverantwortlichen. ChatGPT hat dafür die Projektaufgabe (S. 2–6) eingesehen; Claude Code hat sie nicht gelesen.
+- **Nicht zugänglich:** Issues, GitHub-Releases, CI-Status und Zugriffsrechte des Repositorys konnte Claude Code nicht einsehen. Sie sind als „menschlich zu prüfen“ gekennzeichnet.
+- **Messwerte:** Nur Ruff ausgeführt; alle Testergebnisse sind historisch (#34 bis #37).
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.

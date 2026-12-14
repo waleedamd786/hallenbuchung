@@ -29,7 +29,7 @@ Dieser Ordner dokumentiert die Qualitätssicherung der Web-Anwendung HallenBuchu
 | [`reviewprotokoll-38.md`](reviewprotokoll-38.md) | KI-unterstütztes Review zu #38: R34-07, R37-04, Konsistenz- und Verweisprüfung, Befunde R38-xx | vorhanden; menschliche Prüfung ausstehend |
 | [`reviewprotokoll-39.md`](reviewprotokoll-39.md) | KI-unterstütztes Review zu #39: Release-Bereitschaft v0.9, Releaseblocker und Einschränkungen, Prüfung der Release-Dokumentation, Veröffentlichungsschritte, Befunde R39-xx | vorhanden; menschliche Prüfung ausstehend |
 | [`reviewprotokoll-40.md`](reviewprotokoll-40.md) | KI-gestützte Prüfung der Traceability zu #40: Vollständigkeit, Architektur-, Entwurfs-, Code- und Testzuordnung, bidirektionale Prüfung mit Skripten, Befunde R40-xx | vorhanden; menschliche Prüfung ausstehend |
-| [`reviewprotokoll-44.md`](reviewprotokoll-44.md) | Abschließende Qualitätskontrolle zu #44 (wird fortgeschrieben): bisher Korrektur der Tabellenmaskierung R40-12 | vorhanden; menschliche Prüfung ausstehend |
+| [`reviewprotokoll-44.md`](reviewprotokoll-44.md) | Abschließende Qualitätskontrolle zu #44 (wird fortgeschrieben): Korrektur der Tabellenmaskierung R40-12; Phase 1 mit Checkliste der Professorenvorgaben, offenen Befunden, menschlichen Prüfungen und Vorschlag zu R26-05 | vorhanden; menschliche Prüfung ausstehend |
 
 Die automatisierten Unit- und Integrationstests werden im Ordner `tests/` abgelegt. Für die automatisierten Tests sind pytest und für die Messung der Testabdeckung pytest-cov vorgesehen.
 

@@ -30,10 +30,14 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
   Das Promptprotokoll `docs/ki/prompts.md` enthält jetzt Originalauszüge der Aufträge an Claude Code (P-02 bis P-24). Platzhalter und veraltete Statusangaben sind in README, Promptprotokoll, `src/README.md` und `tests/README.md` aktualisiert.
 
+### Hinzugefügt
+
+- Vorbereitende Qualitätskontrolle (#44, Phase 1): Checkliste der Professorenvorgaben mit Status und offenen Maßnahmen, Stand der offenen Reviewbefunde und menschlichen Prüfungen, Dokumentationsprüfung aller Markdown-Dateien, Vorschlag zu R26-05 (deutsche CSRF-Fehlerseite, noch nicht umgesetzt) in `docs/testing/reviewprotokoll-44.md`, Abschnitt 2.
+
 ### Behoben
 
 - `docs/ki-nutzung.md`: Die am 03.12.2026 (`ee99460`) versehentlich überschriebenen Einträge der Erstfassung sind aus der Git-Historie wiederhergestellt. Fehlerhafte Überschrift „- ## Sprint 3“ und als Fließtext gesetzte Abschnittstitel zu #34 bis #40 sind korrigiert (#41).
-- Tabellendarstellung: unmaskierte senkrechte Striche in `|safe` in `reviewprotokoll-75.md` und `testfaelle.md` maskiert; Reviewprotokoll `docs/testing/reviewprotokoll-44.md` (R40-12, #44).
+- Tabellendarstellung: unmaskierte senkrechte Striche in `|safe` in `reviewprotokoll-75.md` und `testfaelle.md` maskiert; Reviewprotokoll `docs/testing/reviewprotokoll-44.md` (R40-12, #44). Verweis auf die Behebung im Reviewprotokoll #40 nachgetragen.
 
 ## [v0.9] – 2026-12-11
 
