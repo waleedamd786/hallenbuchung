@@ -29,9 +29,18 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
   - einheitliche Gliederung.
 
   Das Promptprotokoll `docs/ki/prompts.md` enthält jetzt Originalauszüge der Aufträge an Claude Code (P-02 bis P-24). Platzhalter und veraltete Statusangaben sind in README, Promptprotokoll, `src/README.md` und `tests/README.md` aktualisiert.
+- README auf den tatsächlichen Stand gebracht (#43):
+  - umgesetzter Funktionsumfang einschließlich Postleitzahlsuche statt „Geplanter Funktionsumfang“;
+  - neue Abschnitte Voraussetzungen, Installation, Konfiguration, Start, Bedienung, Tests und Qualitätsprüfungen sowie Einschränkungen;
+  - Projektstand als aktueller Stand statt datierter Zwischenstände (D-03); Projektphase 5 ohne die entfallene Änderungsanforderung (D-04); Releasetabelle mit den Git-Tags und dem Pre-release v0.9 (D-01);
+  - Dokumentationslinks nach Bereichen geordnet.
+- CHANGELOG: Nachtrag zum Stand von v0.9 (Merge, Tag und Pre-release) und Abschnitt „Weitere geplante Releases“ aktualisiert (D-02, #43).
+- Release Notes v0.9: datierter Nachtrag zu Merge, Tag, Pre-release und dem Stand der Folge-Issues #40 bis #45; der ursprüngliche Text bleibt erhalten (#43).
+- Ordner-READMEs in `docs/`, `src/` und `tests/`: Überschriften wie „Geplante Inhalte“ und veraltete Statusangaben aus Issue #1 auf den Ist-Stand gebracht (D-05, #43).
 
 ### Hinzugefügt
 
+- Persönliche Projektreflexion `docs/reflexion.md` mit KI-Transparenzhinweis; KI-Nutzung zu #42 in `docs/ki-nutzung.md` dokumentiert (#42).
 - Vorbereitende Qualitätskontrolle (#44, Phase 1): Checkliste der Professorenvorgaben mit Status und offenen Maßnahmen, Stand der offenen Reviewbefunde und menschlichen Prüfungen, Dokumentationsprüfung aller Markdown-Dateien, Vorschlag zu R26-05 (deutsche CSRF-Fehlerseite, noch nicht umgesetzt) in `docs/testing/reviewprotokoll-44.md`, Abschnitt 2.
 
 ### Behoben
@@ -43,6 +52,8 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 ## [v0.9] – 2026-12-11
 
 **Release:** Implementierung und Tests. Vorbereitet am 11.12.2026 (#39); Git-Tag `v0.9` und GitHub-Release folgen nach dem Merge auf `main` aus dem Merge-Commit. Release Notes: [docs/release-notes-v0.9.md](docs/release-notes-v0.9.md).
+
+**Nachtrag 14.12.2026 (#43, D-02):** Pull Request #39 wurde am 12.12.2026 gemergt (`665bc04`). Das Tag `v0.9` liegt auf diesem Merge-Commit. Das GitHub-Release „v0.9 – Implementierung und Tests“ ist als Pre-release veröffentlicht. Der übrige Text dieses Abschnitts gibt den Stand vom 11.12.2026 wieder.
 
 ### Hinzugefügt
 
@@ -231,10 +242,11 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 ## Weitere geplante Releases
 
-- v0.9 – Implementierung und Tests (vorbereitet, Veröffentlichung nach dem Merge von #39)
-- v1.0 – Abschluss und Abgabe
+- v1.0 – Abschluss und Abgabe (geplant; Abgabe am 18.12.2026)
+
+v0.9 ist mit dem Tag `v0.9` vom 12.12.2026 als Pre-release veröffentlicht (siehe Nachtrag im Abschnitt v0.9).
 
 Die Zieltermine stehen im [README](README.md).
 
 ---
-**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung der Releases v0.1, v0.2 und v0.3 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe der Release-Einträge erfolgen durch den Projektverantwortlichen. Stand 05.12.2026: Die Releases v0.1, v0.2 und v0.3 sind veröffentlicht. Details: [KI-Protokoll](docs/ki-nutzung.md).
+**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung der Releases v0.1, v0.2 und v0.3 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe der Release-Einträge erfolgen durch den Projektverantwortlichen. Stand 05.12.2026: Die Releases v0.1, v0.2 und v0.3 sind veröffentlicht. Details: [KI-Protokoll](docs/ki-nutzung.md). Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #43: Nachtrag zu v0.9, Abschnitt „Weitere geplante Releases“ und Einträge unter Unreleased; frühere Fortschreibungen durch Claude Code sind im KI-Protokoll je Issue verzeichnet. Persönliche Prüfung ausstehend.
