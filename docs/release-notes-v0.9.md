@@ -2,6 +2,8 @@
 
 **Status:** vorbereitet am 11.12.2026 auf dem Branch `release-v09-39` (#39). Git-Tag `v0.9` und GitHub-Release werden erst nach dem Merge auf `main` aus dem Merge-Commit erstellt; siehe [Reviewprotokoll #39](testing/reviewprotokoll-39.md), Abschnitt 7.
 
+**Nachtrag 15.12.2026 (#43):** Pull Request #39 wurde am 12.12.2026 gemergt; das Git-Tag `v0.9` liegt auf dem Merge-Commit `665bc04`. Das GitHub-Release „v0.9 – Implementierung und Tests“ ist mit diesem Tag als Pre-release veröffentlicht; die Releaseseite hat der Projektverantwortliche am 15.12.2026 geprüft. Von den unter „Abgabedokumentation folgt mit v1.0“ genannten Issues sind #40 (Traceability und MoSCoW), #41 (KI-Nutzung) und #42 (Reflexion) inzwischen auf `main` gemergt. #43 (README und CHANGELOG) und #44 (abschließende QS) sind in Bearbeitung; #45 (Release v1.0) steht aus. Der übrige Text gibt unverändert den Stand vom 11.12.2026 wieder.
+
 Der folgende Text ist zum Kopieren in das GitHub-Release bestimmt. Die Abschnitte „Qualitätssicherung“ und „Bekannte Einschränkungen“ geben den **historischen Messstand** vom 09. und 10.12.2026 wieder (#34 bis #38). Der Anwendungscode ist seit Commit `46d2ec4` unverändert; die Messungen gelten deshalb auch für diesen Stand. Für das Release wurden sie nicht wiederholt.
 
 ---
@@ -97,4 +99,4 @@ Einzelheiten stehen im [Testbericht](testing/testbericht.md), im [Testkonzept](t
 
 ---
 
-**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 11.12.2026 nach dem Arbeitsauftrag zu #39, ausschließlich aus vorhandenen Nachweisen; keine Tests erneut ausgeführt. Eine menschliche Prüfung dieser Release Notes steht aus.
+**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 11.12.2026 nach dem Arbeitsauftrag zu #39, ausschließlich aus vorhandenen Nachweisen; keine Tests erneut ausgeführt. Nachtrag zum Stand am 15.12.2026 mit Claude Code (Opus 5.5) für #43. Eine menschliche Prüfung dieser Release Notes steht aus.
