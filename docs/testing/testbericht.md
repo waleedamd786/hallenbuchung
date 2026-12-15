@@ -264,6 +264,8 @@ Diese Schritte liegen beim Projektverantwortlichen bzw. in späteren Issues.
 
 **Nachtrag 14.12.2026 (#44):** Die Entscheidung zu R26-05 ist gefallen; die Darstellung ist behoben (Abschnitt 10). Der Anwendungscode hat sich damit gegenüber `04af0cd` geändert. Das Urteil oben bezieht sich weiter auf `04af0cd`; das Freigabeurteil für den finalen Stand folgt in #44, Phase 2.
 
+**Nachtrag 15.12.2026 (#44, Phase 2):** Abschlusslauf durch Claude Code auf dem integrierten Stand `ab7bb7a` (`main` mit #42 und #43 zusammengeführt; Anwendungscode wie `b3164c4`), lokale `.venv`, Python 3.12.10, Befehle wie in `.github/workflows/ci.yml`: Ruff ohne Befund; 371 von 371 Testausführungen bestanden (110 Unit, 261 Integration), 490 von 490 Anweisungen und 66 von 66 Zweigen abgedeckt (je 100 %); NFR-05 mit 10 von 10 Zweigen allein durch die 110 Unit-Tests, `pruefe_nfr05.py` meldet „ERFÜLLT“. Browserläufe wurden nicht wiederholt. Die automatisierten Kriterien sind damit auch auf dem finalen Stand erfüllt; die Freigabe durch den Projektverantwortlichen steht aus ([Reviewprotokoll #44](reviewprotokoll-44.md), Abschnitt 4).
+
 ## Quellen und Vorlesungsbezug
 
 - Kai Petersen, *Qualitätssicherung II – Blackbox- und Whitebox-Test*, 11.11.2026 (`06-2-blackbox-whitebox.pdf`):
@@ -280,4 +282,4 @@ Diese Schritte liegen beim Projektverantwortlichen bzw. in späteren Issues.
 
 ---
 
-**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #38, ausschließlich aus vorhandenen Nachweisen; keine Tests erneut ausgeführt. Eine menschliche Prüfung dieses Berichts steht aus.
+**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #38, ausschließlich aus vorhandenen Nachweisen; keine Tests erneut ausgeführt. Eine menschliche Prüfung dieses Berichts steht aus. Nachträge für #44 am 14.12.2026 (R26-05) und 15.12.2026 (Phase 2) mit Claude Code (Opus 5.5); dafür hat Claude Code die Tests selbst ausgeführt.

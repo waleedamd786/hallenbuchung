@@ -12,7 +12,7 @@ HallenBuchung unterstützt Sportgruppen dabei, Sport- und Schulturnhallen zu fin
 
 ## Funktionsumfang
 
-Umgesetzt und automatisiert getestet sind (Stand `main`, 14.12.2026):
+Umgesetzt und automatisiert getestet sind (Stand 15.12.2026):
 
 - **Anmeldung und Abmeldung** mit vorhandenen fiktiven Testkonten (REQ-01). Bei falschen Zugangsdaten erscheint immer dieselbe neutrale Meldung. Abmelden ist eine ergänzende Funktion ohne eigene Anforderung.
 - **Hallenübersicht** mit 30 realen Sporthallen in Flensburg, Heide, Husum, Kiel, Rendsburg und Neumünster, jeweils mit Postleitzahl und Adresse (REQ-02, #71). Name, Postleitzahl und Adresse stammen aus öffentlich abrufbaren Quellen (Stand 07.12.2026, [Quellenverzeichnis](docs/requirements/hallendaten-quellen.md)).
@@ -150,27 +150,29 @@ Mit installierter `requirements-dev.txt`, im Projektverzeichnis:
 
 Die Tests verwenden ausschließlich temporäre Testdatenbanken. Die Browserläufe der Akzeptanztests unter [`tests/akzeptanz/`](tests/akzeptanz/README.md) sind keine pytest-Tests und werden gesondert gestartet.
 
-**Letzte dokumentierte Messung** (10.12.2026, Commit `1698681`, [Testbericht](docs/testing/testbericht.md)): 361 von 361 Tests bestanden, 100 % Anweisungs- und Zweigüberdeckung, NFR-05 mit 10 von 10 Zweigen im BuchungService erfüllt, 93 von 93 automatisierte Browserprüfschritte bestanden. Der Anwendungscode unter `src/hallenbuchung/` ist seit `46d2ec4` unverändert. Am 10.12.2026 hat der Projektverantwortliche die Akzeptanztests selbst im Browser ausgeführt; 19 der 21 Akzeptanzkriterien sind damit zusätzlich menschlich geprüft.
+**Abschließende Messung** (15.12.2026, Commit `ab7bb7a`, ausgeführt von Claude Code in der lokalen `.venv`, [Reviewprotokoll #44](docs/testing/reviewprotokoll-44.md), Abschnitt 4): 371 von 371 Testausführungen bestanden (110 Unit, 261 Integration), 490 von 490 Anweisungen und 66 von 66 Zweigen abgedeckt (je 100 %), NFR-05 mit 10 von 10 Zweigen im BuchungService allein durch die Unit-Tests erfüllt, Ruff ohne Befund.
+
+Die Browserläufe wurden dabei nicht wiederholt. Die 93 von 93 bestandenen automatisierten Browserprüfschritte sind der Stand vom 10.12.2026 (Commit `1698681`, [Testbericht](docs/testing/testbericht.md)); seitdem hat sich der Anwendungscode nur durch die deutsche CSRF-Fehlerseite (#44) geändert. Am 10.12.2026 hat der Projektverantwortliche die Akzeptanztests selbst im Browser ausgeführt; 19 der 21 Akzeptanzkriterien sind damit zusätzlich menschlich geprüft. Die CSRF-Fehlerseite hat er am 14.12.2026 im Browser geprüft (Schritte A bis F, nachträglich bestätigt).
 
 ## Einschränkungen
 
 - Studienprojekt: Verfügbarkeiten und Buchungen sind simuliert, es besteht keine Kooperation mit den Hallenbetreibern.
 - Die Anwendung läuft lokal; es gibt keine Online-Bereitstellung.
 - Die Rückfrage vor dem Stornieren benötigt JavaScript; ohne JavaScript wird ohne Rückfrage storniert. Die serverseitigen Prüfungen gelten unabhängig davon (R30-14, R75-07).
-- Bei fehlendem oder abgelaufenem CSRF-Token zeigt `main` die englische Standardseite „400 Bad Request“. Die Anfrage wird trotzdem abgelehnt, ohne Zustandsänderung. Eine deutsche Fehlerseite ist im noch nicht gemergten Issue #44 umgesetzt (R26-05).
+- Abgelehnte CSRF-Prüfungen (fehlendes, ungültiges oder abgelaufenes Formular-Token) zeigen die deutsche Fehlerseite „Anfrage abgelehnt“ mit Status 400; die Anfrage ändert nichts (R26-05, #44). Andere fehlerhafte Anfragen mit Status 400, die die Anwendung nicht selbst behandelt, zeigen weiterhin die englische Standardseite (R44-04).
 - Ein vollständiges menschliches Quellcode-Review und eine formale Inspektion haben nicht stattgefunden ([KI-Nutzung, Statusnachtrag](docs/ki-nutzung.md#stand-der-eigenen-prüfungen-statusnachtrag-14122026)).
 
 Die vollständige Befundliste steht im [Testbericht](docs/testing/testbericht.md), Abschnitt 10.
 
 ## Projektstand
 
-Stand 14.12.2026, Branch `main`:
+Stand 15.12.2026:
 
 - Alle fünf funktionalen Must-Anforderungen REQ-01 bis REQ-05 und NFR-01 bis NFR-06 sind umgesetzt und unter den dokumentierten Bedingungen nachgewiesen ([Testbericht](docs/testing/testbericht.md), [Traceability-Matrix](docs/traceability.md)).
 - Nachträglich und vom Projektverantwortlichen freigegeben kamen hinzu: 30 reale Hallen (#71), die Postleitzahlsuche (#73) und das Webdesign (#75). Die fiktiven Demo-Hallen sind seit #75 aus den Startdaten entfernt.
 - Release v0.9 (Implementierung und Tests) ist als GitHub-Pre-release mit dem Tag `v0.9` veröffentlicht.
-- Seitdem sind die Traceability (#40), die Dokumentation der KI-Nutzung (#41) und die [Reflexion](docs/reflexion.md) (#42) abgeschlossen.
-- In Arbeit sind die abschließende Qualitätskontrolle (#44, eigener Branch) sowie README und CHANGELOG (#43). Danach folgen Release v1.0 und die Abgabe (#45).
+- Seitdem sind die Traceability (#40), die Dokumentation der KI-Nutzung (#41), die [Reflexion](docs/reflexion.md) (#42) sowie README und CHANGELOG (#43) abgeschlossen.
+- Die abschließende Qualitätskontrolle (#44) hat die deutsche CSRF-Fehlerseite ergänzt (R26-05) und den Abschlusslauf vom 15.12.2026 dokumentiert; ihre Freigabe durch den Projektverantwortlichen steht aus. Danach folgen Release v1.0 und die Abgabe (#45).
 
 Der Verlauf je Issue mit den jeweiligen Zwischenständen steht im [CHANGELOG](CHANGELOG.md).
 
@@ -223,4 +225,5 @@ Offizielle Abgabe: 18.12.2026, 23:59 Uhr. Bei privatem Repository muss der Lehre
 - Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #41: Stand von AT-01, Link zum Promptprotokoll und dieser Vermerk.
 - Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #43 (D-01, D-03, D-04): Gliederung, Funktionsumfang, Voraussetzungen, Installation, Konfiguration, Start, Bedienung, Einschränkungen, Projektstand, Projektphasen, Releasetabelle und Dokumentationslinks. Die bisherigen datierten Zwischenstände des Projektstands sind entfernt; sie stehen im CHANGELOG und in der Git-Historie.
 - Korrektur mit Claude Code (Opus 5.5) am 15.12.2026 für #43 nach dem zweiten KI-Prüfbericht (F1 bis F5): Releasetabelle mit Tag und Pre-release v0.9, Datumswahl in „Zeitfenster ansehen“, Einstieg der Installation, Herkunft der Hallendaten, Hinweis zu den Umgebungsvariablen, sachliche Formulierungen in „Technik“ und Projektphase 5.
+- Aktualisierung mit Claude Code (Opus 5.5) am 15.12.2026 für #44 (Phase 2): Stand des Funktionsumfangs, abschließende Messung, Einschränkung zur CSRF-Fehlerseite und Projektstand.
 - Persönliche Prüfung der Überarbeitung durch den Projektverantwortlichen: **ausstehend**. Details: [KI-Protokoll](docs/ki-nutzung.md).

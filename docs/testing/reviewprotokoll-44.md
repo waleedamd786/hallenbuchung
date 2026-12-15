@@ -1,8 +1,8 @@
 # Reviewprotokoll #44 – Abschließende Qualitätskontrolle
 
-**Stand:** 14.12.2026. Das Protokoll wird im Verlauf von #44 fortgeschrieben. Abschnitt 1 enthält die Korrektur zu R40-12, Abschnitt 2 die vorbereitende Qualitätskontrolle (Phase 1). Die abschließende Prüfung (Phase 2) folgt nach #42 und #43.
-**Branch:** `qualitaetskontrolle-44`, erstellt von `main` = `origin/main` = `665bc04`; am 14.12.2026 mit `main` (`2dde683`) zusammengeführt (Abschnitt 2.1).
-**Art:** KI-unterstützte Dokumentationskorrektur und Qualitätskontrolle durch Claude Code (Opus 5.5). Eine menschliche Prüfung hat nicht stattgefunden; sie steht aus.
+**Stand:** 15.12.2026. Das Protokoll wird im Verlauf von #44 fortgeschrieben. Abschnitt 1 enthält die Korrektur zu R40-12, Abschnitt 2 die vorbereitende Qualitätskontrolle (Phase 1). Abschnitt 3 enthält die Umsetzung von R26-05, Abschnitt 4 die abschließende Prüfung (Phase 2, 15.12.2026).
+**Branch:** `qualitaetskontrolle-44`, erstellt von `main` = `origin/main` = `665bc04`; am 14.12.2026 mit `main` (`2dde683`) zusammengeführt (Abschnitt 2.1), am 15.12.2026 erneut mit `main` (`b47f228`) zum Merge-Commit `ab7bb7a` (Abschnitt 4.1).
+**Art:** KI-unterstützte Dokumentationskorrektur und Qualitätskontrolle durch Claude Code (Opus 5.5). Eine menschliche Prüfung dieses Protokolls hat nicht stattgefunden; sie steht aus. Menschlich bestätigt sind nur die in 3.9 und 4.4 ausdrücklich genannten Einzelprüfungen.
 
 ## 1. R40-12: Unmaskierte senkrechte Striche in Tabellen
 
@@ -379,6 +379,226 @@ Offen bleiben die menschliche Prüfung (3.6) und die übrigen Punkte aus 2.8.
 
 Die automatisierten Ergebnisse von TC-210 bis TC-213 (3.4, 3.5) bleiben davon getrennt und unverändert.
 
+## 4. Phase 2: Abschließende Qualitätskontrolle (15.12.2026)
+
+**Auftrag:** „Issue #44 – Abschließende Qualitätskontrolle (Phase 2)“ des Projektverantwortlichen vom 15.12.2026.
+
+**Art:** KI-unterstützte Qualitätskontrolle durch Claude Code (Opus 5.5).
+
+- Messwerte selbst ermittelt (4.2).
+- Keine Browserläufe.
+- Keine Änderung an Anwendungscode und Tests.
+- Keine menschliche Prüfung und keine formale Inspektion.
+
+### 4.1 Integration von `main`
+
+| Prüfpunkt | Ergebnis |
+|---|---|
+| Ausgangszustand | Branch `qualitaetskontrolle-44`, Working Tree sauber, lokal = `origin/qualitaetskontrolle-44` = `c88ba49` |
+| `origin/main` nach `git fetch` | `b47f228`, Merge von #43 (Eltern `b2ede3e` und `acf72b7`); `acf72b7` ist enthalten |
+| Commits von #44 | `c5437e7`, `b3164c4` und `c88ba49` im Branch vorhanden |
+| Integration | lokaler Merge-Commit `ab7bb7a` (Eltern `c88ba49` und `b47f228`); kein Rebase, kein Reset, kein Force-Push |
+| Konflikt `docs/ki-nutzung.md` | Beide Seiten erhalten: Abschnitte #42 und #43 aus `main`, danach Abschnitt #44 (Reihenfolge nach Issue-Nummer) |
+| Konflikt `tests/README.md` | Statuszeile aus #43 und die Ergänzung zur CSRF-Fehlerseite aus #44 erhalten |
+| Automatisch zusammengeführt, kontrolliert | `CHANGELOG.md`: Der Merge hatte einen zweiten Abschnitt „Hinzugefügt“ unter „Unreleased“ erzeugt. Beide Einträge stehen jetzt in einem Abschnitt (R44-07). `docs/testing/README.md`: Einträge beider Seiten vorhanden |
+| Übernommen ohne Konflikt | `docs/reflexion.md` (#42); README, Release Notes und Ordner-READMEs aus #43 |
+
+### 4.2 Abschlusslauf (Claude Code, 15.12.2026)
+
+Ausgeführt auf `ab7bb7a` mit sauberem Working Tree, lokale `.venv`, Python 3.12.10. Die Befehle entsprechen `.github/workflows/ci.yml`. Messdateien lagen außerhalb des Repositorys.
+
+| Lauf | Ergebnis | Referenz (Phase 1, R26-05) | Abweichung |
+|---|---|---|---|
+| `ruff check .` | „All checks passed!“ | ohne Befund | keine |
+| `pytest --cov=hallenbuchung --cov-branch` | **371 passed**, 0 failed (173,43 s) | 371 passed | keine |
+| davon Unit / Integration | 110 / 261 (`pytest --collect-only`) | 110 / 261 | keine |
+| Anweisungen | **490 / 490 = 100 %** | 490 / 490 | keine |
+| Zweige | **66 / 66 = 100 %** | 66 / 66 | keine |
+| NFR-05: `pytest tests/unit --cov=hallenbuchung.services.buchung_service --cov-branch`, ausgewertet mit `pruefe_nfr05.py` | 110 passed; **10 / 10 Zweige = 100 %**, „ERFÜLLT“ | 10 / 10 | keine |
+| Browserläufe AT-01 bis AT-08 | **nicht wiederholt**; historischer Stand 93/93 vom 10.12.2026 (#36) | – | – |
+
+Je Modul sind alle Anweisungen und Zweige abgedeckt. Die Dokumentationsänderungen nach dem Lauf betreffen nur Markdown-Dateien; ein erneuter Lauf war deshalb nicht nötig.
+
+**Zählweise:** 204 Testfall-IDs (TC-01 bis TC-10, TC-20 bis TC-213) entsprechen 204 Testfunktionen. Durch Parametrisierung ergeben sie 371 pytest-Ausführungen.
+
+### 4.3 Dokumentationsprüfung
+
+Geprüft mit temporären Skripten (nicht im Repository) über `git ls-files '*.md'`, 60 Dateien, nach den Änderungen dieser Phase:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Relative Links und Überschriftenanker | 0 Fehler |
+| Tabellenstruktur | 0 Fehler; R40-12 damit auch auf dem integrierten Stand behoben |
+| Testfall-IDs | Alle 204 IDs aus den Testfunktionen stehen in `testfaelle.md` und in Anhang A der Traceability; keine doppelt, keine ohne Test |
+| Versionsangaben | Tags v0.1 bis v0.3 nur als Tags, v0.9 als Pre-release (vom Projektverantwortlichen bestätigt), v1.0 als geplant; Zieltermin 17.12.2026 (Planung) und Abgabe 18.12.2026 bewusst getrennt |
+| Geheimnisse und lokale Dateien | 124 versionierte Dateien; keine Datenbank-, `.env`-, Coverage- oder Cache-Dateien; Musterprüfung ohne Treffer außer dem dokumentierten Testwert `kein-gueltiges-token` in TC-211 |
+| Zeilenenden und Kodierung | geänderte Dateien UTF-8 ohne BOM, Zeilenenden wie zuvor |
+| `git diff --check` | ohne Befund |
+
+### 4.4 Status der Kontrollpunkte aus 2.2 und 2.5
+
+Abschnitt 2.2 enthält 43 Kontrollpunkte (A-1 bis H-4), Abschnitt 2.5 die Dokumentationsmängel D-01 bis D-05. Der Auftrag zu Phase 2 nennt 41 Kontrollpunkte; im Protokoll stehen tatsächlich 43.
+
+**Kategorien:**
+
+- **erfüllt und nachgewiesen:** Artefakt vorhanden, Nachweis im Repository oder durch einen Werkzeuglauf.
+- **durch KI geprüft:** inhaltlich nur von Claude Code geprüft.
+- **durch Menschen bestätigt:** vom Projektverantwortlichen selbst geprüft und bestätigt.
+- **noch offen**
+- **nicht mehr erforderlich**
+- **nicht überprüfbar:** für Claude Code nicht zugänglich.
+
+Mehrere Kategorien je Punkt sind möglich.
+
+| Nr. | Status 15.12.2026 | Begründung |
+|---|---|---|
+| A-1 | erfüllt und nachgewiesen | unverändert |
+| A-2 | erfüllt und nachgewiesen | unverändert; Interviews in `requirements/erhebung/` |
+| A-3 | erfüllt und nachgewiesen | unverändert |
+| A-4 | erfüllt und nachgewiesen | unverändert |
+| A-5 | erfüllt und nachgewiesen; noch offen (menschlich) | Kontrolle des Diagramms in draw.io (#73) nicht dokumentiert |
+| A-6 | erfüllt und nachgewiesen | unverändert |
+| A-7 | erfüllt und nachgewiesen; durch Menschen bestätigt | MoSCoW vom Projektverantwortlichen validiert (#40) |
+| B-1 bis B-5 | erfüllt und nachgewiesen | unverändert |
+| C-1 bis C-4 | erfüllt und nachgewiesen | unverändert; Entwurf um R26-05 ergänzt (Abschnitt 3) |
+| C-5 | durch KI geprüft; noch offen (menschlich) | menschliche Stichprobe empfohlen |
+| D-1 | erfüllt und nachgewiesen | 371/371 am 15.12.2026; Browserläufe historisch (10.12.2026); CSRF-Seite im Browser durch Menschen bestätigt (3.9) |
+| D-2 | erfüllt und nachgewiesen | unverändert |
+| D-3 | erfüllt und nachgewiesen | Ruff am 15.12.2026 ohne Befund |
+| D-4 | durch KI geprüft; noch offen (menschlich) | menschliches Quellcode-Review nur begonnen (06.12.2026, A1) |
+| D-5 | erfüllt und nachgewiesen; durch KI geprüft | README mit Installation, Konfiguration, Start, Bedienung und Testkonten (#43, `acf72b7`); Prüfung der Texte durch den Projektverantwortlichen laut KI-Protokoll ausstehend |
+| E-1 | erfüllt und nachgewiesen | 110 Unit-Ausführungen am 15.12.2026 |
+| E-2 | erfüllt und nachgewiesen | 261 Integrationsausführungen am 15.12.2026 |
+| E-3 | erfüllt und nachgewiesen; durch Menschen bestätigt (19/21 AK, 10.12.2026); noch offen (Sonderprüfungen) | siehe 4.6 |
+| E-4 | erfüllt und nachgewiesen | unverändert |
+| E-5 | erfüllt und nachgewiesen | Testbericht mit Nachtrag vom 15.12.2026 |
+| E-6 | erfüllt und nachgewiesen | 490/490, 66/66, NFR-05 10/10 am 15.12.2026 |
+| E-7 | erfüllt und nachgewiesen | Befundstand in 4.5 |
+| F-1 | erfüllt und nachgewiesen | 173 Commits auf diesem Branch, davon 140 mit Issue-Nummer in der Nachricht |
+| F-2 | nicht überprüfbar; noch offen (menschlich) | Issues, Board und PRs für Claude Code nicht einsehbar |
+| F-3 | erfüllt und nachgewiesen | Tags v0.1, v0.2, v0.3, v0.9 |
+| F-4 | durch Menschen bestätigt (v0.9); nicht überprüfbar (v0.1 bis v0.3) | Pre-release „v0.9 – Implementierung und Tests“ am 15.12.2026 vom Projektverantwortlichen geprüft; für v0.1 bis v0.3 dokumentiert das README nur die Tags |
+| F-5 | erfüllt und nachgewiesen | CHANGELOG aus #43 und Phase 2 |
+| F-6 | erfüllt und nachgewiesen | unverändert |
+| F-7 | nicht mehr erforderlich | Nach Angabe des Projektverantwortlichen hat der Professor die Änderungsanforderung mündlich gestrichen. Ein schriftlicher Nachweis liegt nicht vor und wird nicht behauptet. Dokumentiert in README (Phase 5), [Reflexion](../reflexion.md) und KI-Protokoll. #32 und #33 schließt allein der Projektverantwortliche |
+| G-1 | erfüllt und nachgewiesen; noch offen (menschlich) | 204/204 Testfall-IDs zugeordnet (4.3); menschliche Prüfung der Matrix offen |
+| G-2 | erfüllt und nachgewiesen | [Reflexion](../reflexion.md) (#42), rund 830 Wörter |
+| G-3 | erfüllt und nachgewiesen | KI-Protokoll fortgeschrieben bis #44 |
+| H-1 | nicht überprüfbar; noch offen (menschlich) | Lesezugriff des Professors nicht nachgewiesen; eine Einladung allein genügt nicht (4.7) |
+| H-2 | erfüllt und nachgewiesen | 4.3 |
+| H-3 | durch Menschen bestätigt (PR #86); noch offen (Branch `qualitaetskontrolle-44` nach Push, Merge nach `main`) | Erfolg der CI-Prüfungen von PR #86 vom Projektverantwortlichen bestätigt |
+| H-4 | noch offen | Vorschlag in 4.8; Entscheidung und Umsetzung beim Projektverantwortlichen |
+| D-01 | erfüllt und nachgewiesen; durch KI geprüft | Releasetabelle (#43) |
+| D-02 | erfüllt und nachgewiesen; durch KI geprüft | Nachtrag v0.9 im CHANGELOG (#43) |
+| D-03 | erfüllt und nachgewiesen; durch KI geprüft | Funktionsumfang, Bedienung, Projektstand (#43, aktualisiert in Phase 2) |
+| D-04 | erfüllt und nachgewiesen; durch KI geprüft | Phase 5 ohne Änderungsanforderung (#43) |
+| D-05 | erfüllt und nachgewiesen; durch KI geprüft | Ordner-READMEs (#43) |
+
+### 4.5 Status der Reviewbefunde
+
+| Befund | Status 15.12.2026 |
+|---|---|
+| R40-12 | **behoben** (`c5437e7`); auf dem integrierten Stand erneut geprüft: 0 Tabellenfehler |
+| R26-05 | **behoben** (`b3164c4`); TC-210 bis TC-213 bestanden; Browserprüfung A bis F durch Menschen bestätigt (3.9); menschliches Code-Review offen |
+| R44-01 bis R44-03 | behoben vor dem Commit (3.6) |
+| R44-04 | akzeptierte Abgrenzung; im README als Einschränkung genannt |
+| R44-05, R44-06 | dokumentiert |
+| R44-07 | Doppelter Abschnitt „Hinzugefügt“ im CHANGELOG nach dem Merge; **behoben** im Merge-Commit `ab7bb7a` |
+| R44-08 | Veraltete Stände nach der Integration: README (Messung vom 10.12.2026, Einschränkung „englische Seite“, „#43 in Arbeit“), Testing- und Test-README (361 Tests); **behoben** in Phase 2 |
+| F1 bis F5 (#43) | behoben in `acf72b7` |
+| R30-14, R75-07 | akzeptierte Einschränkung (Rückfrage vor dem Stornieren nur mit JavaScript) |
+| R37-01, R38-02, R39-01 | noch offen: Issue-Texte nicht abrufbar; Bestätigung durch den Projektverantwortlichen |
+| R40-01 | teilweise; Kommentare zu #40 nicht geprüft |
+| R38-01 | teilweise bestätigt (#38, #39, `665bc04`, PR #86); weitere CI-Läufe wie H-3 |
+| Menschliches Quellcode-Review | noch offen; keine formale Inspektion |
+
+### 4.6 Abdeckungsmatrix der Professorenvorgaben
+
+**Quelle:** Die Liste der Vorgaben stammt aus dem Auftrag des Projektverantwortlichen zu Phase 2. Claude Code hat weder die Vorlesungsfolien noch die Projektaufgabe gelesen; Seitenangaben fehlen deshalb. Bewertet wird nur, ob ein Nachweis im Repository vorhanden ist, nicht die inhaltliche Qualität im Sinne der Lehrveranstaltung.
+
+| Vorgabe | Nachweis | Status | Fehlender Nachweis |
+|---|---|---|---|
+| Projektorganisation und Vorgehensmodell | README (Projektphasen, Releases), Issues und Milestones (Reflexion), [Retrospektiven](../retrospektiven.md) Sprint 1 bis 3 | teilweise nachgewiesen | Kein eigenes Dokument zum Vorgehensmodell gefunden; Retrospektiven nur für Sprint 1 bis 3. Ob mehr verlangt ist, kann Claude Code nicht beurteilen |
+| Produktvision und Ziele | [01-einleitung](../requirements/01-einleitung.md), [03-ziele](../requirements/03-ziele.md) mit Zieldiagramm | erfüllt | – |
+| Stakeholder und Interviews | [02-stakeholder](../requirements/02-stakeholder.md), Leitfaden, zwei Interviews, Auswertung in `requirements/erhebung/` | erfüllt | – |
+| Funktionale und nichtfunktionale Anforderungen | [04-1](../requirements/04-1-epics-user-stories.md), [05-nfr](../requirements/05-nfr.md) | erfüllt | – |
+| Priorisierung und Akzeptanzkriterien | MoSCoW in 04-1 und 05-nfr, 21 AK | erfüllt; durch Menschen bestätigt (#40) | – |
+| Use Cases | [04-2](../requirements/04-2-use-cases.md), Use-Case-Diagramm | erfüllt | Kontrolle in draw.io |
+| Architektur und Architekturentscheidungen | [architektur.md](../architecture/architektur.md), Komponenten- und Verteilungsdiagramm, ADR-01 bis ADR-03 | erfüllt | – |
+| Qualitätsziele und Qualitätsszenarien | 05-nfr, [QS-01 bis QS-06](../architecture/qualitaetsszenarien.md) | erfüllt | menschlicher Abgleich (2.4, Nr. 4) |
+| Detailentwurf und UML-Diagramme | [entwurf.md](../design/entwurf.md): Klassen-, Sequenz-, Aktivitäts- und ER-Diagramm | erfüllt | – |
+| Implementierung | `src/hallenbuchung/`, Schichten nach ADR-01 | erfüllt | – |
+| Coding-Standard | [coding-standard.md](../coding-standard.md), Ruff-Konfiguration, Ruff ohne Befund | erfüllt | – |
+| Kommentare und Docstrings | Modulköpfe, Google-Docstrings, KI-Reviews nach Checkliste | durch KI geprüft | menschliche Prüfung |
+| Statische Qualitätssicherung | [Review-Checkliste](review-checkliste.md), Reviewprotokolle, Ruff in CI | erfüllt (KI-Reviews) | menschliches Review, keine formale Inspektion |
+| Dynamische Qualitätssicherung | [Testkonzept](testkonzept.md), [Testfälle](testfaelle.md) mit Äquivalenzklassen und Grenzwerten | erfüllt | – |
+| Unit-Tests | `tests/unit/`, 110 Ausführungen | erfüllt | – |
+| Integrationstests | `tests/integration/`, 261 Ausführungen | erfüllt | – |
+| Akzeptanztests | [akzeptanztests.md](akzeptanztests.md), AT-01 bis AT-08; Browserläufe 93/93 (10.12.2026); menschlich 19/21 AK | erfüllt | Sonderprüfungen (2.4, Nr. 2) |
+| Testabdeckung | 490/490, 66/66; NFR-05 10/10 (4.2) | erfüllt | – |
+| Testbericht | [testbericht.md](testbericht.md) mit Nachtrag vom 15.12.2026 | erfüllt | Freigabe durch den Projektverantwortlichen |
+| Traceability | [traceability.md](../traceability.md) §7 und Anhang A | erfüllt | menschliche Prüfung der Matrix |
+| KI-Nutzungsdokumentation | [ki-nutzung.md](../ki-nutzung.md), [Promptprotokoll](../ki/prompts.md) | erfüllt | – |
+| Retrospektiven und Reflexion | [Retrospektiven](../retrospektiven.md) Sprint 1 bis 3, [Reflexion](../reflexion.md) | erfüllt (Reflexion); teilweise (Retrospektiven) | Retrospektiven zu Implementierung und Test fehlen; ob verlangt, nicht beurteilbar |
+| README und CHANGELOG | [README](../../README.md), [CHANGELOG](../../CHANGELOG.md) (#43, Phase 2) | erfüllt | – |
+| Releases und Abgabedokumentation | Tags v0.1 bis v0.9, Pre-release v0.9, [Release Notes v0.9](../release-notes-v0.9.md) | teilweise | Release v1.0 und Abgabe (#45); Lesezugriff des Professors (H-1) |
+| Änderungsanforderung (#32, #33) | README Phase 5, Reflexion | nicht mehr erforderlich | schriftlicher Nachweis liegt nicht vor (F-7) |
+
+### 4.7 Noch erforderliche menschliche Prüfungen
+
+Keine der folgenden Prüfungen ist als bestanden eingetragen:
+
+1. **GitHub, nur durch den Projektverantwortlichen:**
+   - Lesezugriff des Professors: Unter „Settings → Collaborators“ muss der Professor als Mitglied erscheinen, nicht nur als „Pending invite“. Bestätigung mit Datum dokumentieren.
+   - CI-Lauf dieses Branches nach dem Push und nach dem Merge nach `main`.
+   - Issues, Board und PRs (F-2); Issue-Texte R37-01, R38-02, R39-01, R40-01.
+   - #32 und #33 entsprechend der mündlichen Streichung schließen oder kommentieren.
+2. **Quellcode:** Menschliches Review mindestens der kritischen Stellen (Buchen, Stornieren, Anmeldung, CSRF-Handler) oder ausdrückliche Offenlegung als Grenze.
+3. **Sonderprüfungen aus #36** (2.4, Nr. 2), Kontrolle des Use-Case-Diagramms in draw.io, Stichprobe der Hallenquellen.
+4. **Texte:** README, CHANGELOG, dieses Protokoll und der Testbericht-Nachtrag.
+5. **Freigabe:** Testbericht und #44 insgesamt.
+
+### 4.8 Vorschlag zur Online-Bereitstellung (nicht durchgeführt)
+
+**Technische Ausgangslage im Code:**
+
+- `create_app()` bricht ohne `HALLENBUCHUNG_SECRET_KEY` ab.
+- Der Pfad der Datenbank ist über `HALLENBUCHUNG_DATENBANK` einstellbar.
+- `initialisiere_datenbank` legt Schema, Startdaten und die zwei Testkonten beim ersten Start an und ist idempotent.
+- Es gibt keinen WSGI-Produktionsserver in `requirements.txt`; `flask run` ist nur für die Entwicklung gedacht.
+- `SESSION_COOKIE_SECURE` ist nicht gesetzt.
+
+**Vorschlag (ohne Codeänderung):** ein kostenloser Python-Hoster mit dauerhaftem Dateisystem, eigener WSGI-Anbindung und HTTPS auf einer Subdomain des Anbieters, zum Beispiel PythonAnywhere.
+
+1. Konto anlegen; Bedingungen und aktuelle Python-Version 3.12 vorher prüfen.
+2. Repository auf den Server bringen: Klonen mit einem nur lesenden, zeitlich begrenzten Zugriffstoken, oder Hochladen eines Archivs des Merge-Stands. Das Token nicht im Repository speichern.
+3. Virtuelle Umgebung mit `pip install -r requirements.txt`.
+4. In der WSGI-Datei des Hosters (nicht im Repository):
+   - einen neu erzeugten `HALLENBUCHUNG_SECRET_KEY` setzen;
+   - `HALLENBUCHUNG_DATENBANK` auf eine Datei im Home-Verzeichnis setzen;
+   - `src` in den Suchpfad aufnehmen;
+   - `app = create_app()`;
+   - für HTTPS `app.config["SESSION_COOKIE_SECURE"] = True`.
+5. HTTPS-Erzwingung des Hosters aktivieren.
+6. Prüfen: Anmeldung mit `demo1@example.test`, Buchen, Stornieren, CSRF-Fehlerseite, Abmelden.
+
+**Alternative:** Dienste mit flüchtigem Dateisystem (z. B. kostenlose Container-Hoster) setzen die SQLite-Datenbank bei jedem Neustart zurück; für eine Demo mit Startdaten wäre das vertretbar, Buchungen gingen aber verloren. Dort wäre zusätzlich ein WSGI-Server wie `gunicorn` nötig, also eine neue Abhängigkeit.
+
+**Zugang für den Professor:** Link und die fiktiven Testkonten aus dem README direkt mitteilen. Die Testkonten sind öffentlich bekannt; jeder mit dem Link kann buchen. Nach der Bewertung die Anwendung abschalten oder die Datenbank löschen.
+
+**Grenzen:** Gebucht, angelegt und veröffentlicht wurde nichts. Ob ein Online-Link verlangt ist, ist nur durch den Auftrag des Projektverantwortlichen belegt.
+
+### 4.9 Ergebnis von Phase 2 (KI-Urteil)
+
+- **Tatsächliche Fehler:** keine offenen. R44-07 und R44-08 sind behoben.
+- **Offene Nachweise:** 4.7, besonders Lesezugriff des Professors (H-1), CI nach Push und Merge (H-3) und das menschliche Quellcode-Review.
+- **Optionale Verbesserungen:**
+  - Online-Bereitstellung (4.8);
+  - Dokument zum Vorgehensmodell bzw. Retrospektiven ab Sprint 4, falls verlangt;
+  - deutsche Seite für sonstige 400-Fehler (R44-04).
+
+**Urteil von Claude Code:** Der integrierte Stand ist aus Sicht der automatisierten und dokumentarischen Prüfungen abgabereif. Die Freigabe von #44 trifft allein der Projektverantwortliche nach den Prüfungen aus 4.7.
+
 ---
 
-**KI-Nutzung:** Erstellt mit Claude Code (Opus 5.5) am 14.12.2026 für #44; Abschnitt 2 (Phase 1) am selben Tag ergänzt. Werkzeugläufe: nur Ruff und temporäre Prüfskripte; keine Tests ausgeführt, kein Anwendungscode geändert. Die Liste der Professorenvorgaben stammt aus dem Auftrag des Projektverantwortlichen (Projektaufgabe, von ChatGPT eingesehen); Claude Code hat die Projektaufgabe nicht gelesen. Abschnitt 3 (R26-05) am selben Tag ergänzt; dafür hat Claude Code Anwendungscode geändert und Tests ausgeführt (Abschnitt 3.5). Eine menschliche Prüfung steht aus.
+**KI-Nutzung:** Erstellt mit Claude Code (Opus 5.5) am 14.12.2026 für #44; Abschnitt 2 (Phase 1) am selben Tag ergänzt. Werkzeugläufe: nur Ruff und temporäre Prüfskripte; keine Tests ausgeführt, kein Anwendungscode geändert. Die Liste der Professorenvorgaben stammt aus dem Auftrag des Projektverantwortlichen (Projektaufgabe, von ChatGPT eingesehen); Claude Code hat die Projektaufgabe nicht gelesen. Abschnitt 3 (R26-05) am selben Tag ergänzt; dafür hat Claude Code Anwendungscode geändert und Tests ausgeführt (Abschnitt 3.5). Eine menschliche Prüfung steht aus. Abschnitt 4 (Phase 2) am 15.12.2026 ergänzt; dafür hat Claude Code `main` integriert und Ruff, pytest mit Zweigüberdeckung und die NFR-05-Prüfung selbst ausgeführt, aber keinen Anwendungscode und keine Tests geändert.
