@@ -12,7 +12,7 @@ Dieses Protokoll legt offen, wofür KI im Projekt HallenBuchung eingesetzt wurde
 - [Stand der eigenen Prüfungen (Statusnachtrag 14.12.2026)](#stand-der-eigenen-prüfungen-statusnachtrag-14122026)
 - [Weitere ChatGPT-Nutzung ab 04.12.2026](#weitere-chatgpt-nutzung-ab-04122026)
 - [Abgleich mit den Vorgaben der Lehrveranstaltung](#abgleich-mit-den-vorgaben-der-lehrveranstaltung)
-- [Chronologisches Protokoll](#chronologisches-protokoll), ab [28.11.2026](#projektstart-2811-bis-30112026-nachtrag-41) bis [#42](#reflexion-schreiben-42-14122026)
+- [Chronologisches Protokoll](#chronologisches-protokoll), ab [28.11.2026](#projektstart-2811-bis-30112026-nachtrag-41) bis [#43](#readme-und-changelog-vervollständigen-43-14122026)
 - Originalwortlaute der Prompts: [Promptprotokoll](ki/prompts.md)
 
 ## Beteiligte und Rollen
@@ -616,4 +616,20 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Herkunft der Inhalte:** Die persönlichen Erfahrungen und Bewertungen der Reflexion stammen vom Projektverantwortlichen. Weder ChatGPT noch Claude Code haben persönliche Erfahrungen ergänzt.
 - **ChatGPT:** Die Angaben zur Unterstützung bei der Reflexion stammen vom Projektverantwortlichen (14.12.2026). Prompts und Antworten sind nicht erhalten. ChatGPT hatte keinen Zugriff auf das Repository. Die erste Implementierung der Datenzugriffsschicht (`75d448c`, 03.12.2026) durch ChatGPT ist [oben](#implementierung-v09--datenbank-repositorys-und-qualitätssicherung-25-31-35) dokumentiert und jetzt auch in der Reflexion genannt.
 - **Claude Code:** Die Reflexion wurde nur sachlich korrigiert und formatiert; die inhaltlichen Aussagen sind unverändert. Die Aussagen zur Streichung der Änderungsanforderungen und zu den Interviewpartnern beruhen allein auf den Angaben des Projektverantwortlichen.
+- **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.
+
+### README und CHANGELOG vervollständigen (#43, 14.12.2026)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 14.12.2026 | README, CHANGELOG, `docs/architecture/README.md`, `docs/design/README.md`, `docs/requirements/README.md`, `docs/testing/README.md`, `src/README.md`, `tests/README.md`, diese Datei | Claude Code (Opus 5.5): Überarbeitung des README (Funktionsumfang, Voraussetzungen, Installation, Konfiguration, Start, Bedienung, Einschränkungen, Projektstand, Phasen, Releases), Nachtrag zu v0.9 im CHANGELOG, Ordner-READMEs auf den Ist-Stand; Abgleich mit Tags, Git-Historie und Oberflächentexten; Startprobe mit `flask routes` und einer temporären Datenbank; Prüfung von Links, Ankern und Tabellen | Installation, Start, Bedienung, Testkonten und Versionsänderungen dokumentieren; D-01 bis D-05 aus #44 bearbeiten; kein Anwendungscode, keine erfundenen Releases | Menschliche Prüfung ausstehend |
+| 15.12.2026 | README, CHANGELOG, `docs/release-notes-v0.9.md`, diese Datei | Claude Code (Opus 5.5): zweiter KI-Prüfbericht ohne Dateiänderungen (Befunde F1 bis F5), danach Korrektur: Releasestatus nur mit dem Tag, Datumswahl in der Bedienung, Einstieg der Installation, Nachtrag in den Release Notes, Herkunft der Hallendaten, sachliche statt interner Formulierungen | Befunde F1 bis F5 vollständig beheben; keine unbelegte Veröffentlichung behaupten; historischen Text erhalten | Menschliche Prüfung ausstehend |
+| 15.12.2026 | README, CHANGELOG, `docs/release-notes-v0.9.md`, diese Datei | Claude Code (Opus 5.5): Übernahme der vom Projektverantwortlichen bestätigten Angaben zum GitHub-Pre-release v0.9 | F1 anpassen: bestätigtes Pre-release dokumentieren, nur interne Formulierungen entfernen, persönliche Prüfung der Releaseseite festhalten | Releaseseite vom Projektverantwortlichen persönlich geprüft (15.12.2026); Prüfung der Texte ausstehend |
+
+**Transparenzhinweise zu #43:**
+
+- **Release v0.9:** Das Tag `v0.9` auf `665bc04` ist in der Git-Historie geprüft. Die Veröffentlichung des GitHub-Release war zunächst nicht nachgewiesen; deshalb nannten README, CHANGELOG und Release Notes nach der Korrektur F1 nur das Tag. Am 15.12.2026 hat der Projektverantwortliche die Releaseseite persönlich geprüft und bestätigt: Release „v0.9 – Implementierung und Tests“, Status Pre-release, Tag `v0.9`, Commit `665bc04`. Diese Angaben sind danach übernommen. Claude Code selbst kann die Releaseseite nicht einsehen.
+- **Änderungsanforderung:** Dass sie entfallen ist, beruht auf der Angabe des Projektverantwortlichen in der [Reflexion](reflexion.md); ein schriftlicher Nachweis des Professors liegt im Repository nicht vor.
+- **Bedienung:** Die Beschreibung stützt sich auf die Vorlagen, Routen und Meldungen im Quellcode. Die Anwendung wurde dafür nicht im Browser bedient.
+- **Projektstand:** Die bisherigen datierten Zwischenstände im README sind entfernt; sie stehen im CHANGELOG und in der Git-Historie. Ergebnisse von #44 sind nicht enthalten, weil der Branch nicht gemergt ist.
 - **Menschliche Prüfungen:** Keine wurde durchgeführt oder vorgetäuscht.

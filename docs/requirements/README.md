@@ -1,9 +1,9 @@
 # Anforderungsdokumentation – HallenBuchung
 
 ## Zweck
-Dieser Ordner enthält die Anforderungsdokumentation für die Web-Anwendung HallenBuchung. Die Anforderungen werden auf Grundlage der Erhebung erarbeitet, priorisiert und überprüft.
+Dieser Ordner enthält die Anforderungsdokumentation für die Web-Anwendung HallenBuchung. Die Anforderungen wurden auf Grundlage der Erhebung erarbeitet, priorisiert und überprüft.
 
-## Geplante Inhalte
+## Inhalte
 
 | Datei | Inhalt |
 |---|---|
@@ -19,9 +19,10 @@ Dieser Ordner enthält die Anforderungsdokumentation für die Web-Anwendung Hall
 | `erhebung/` | Interviewleitfaden und Erhebungsprotokolle |
 
 ## Status
-Die Anforderungsdokumentation befindet sich im Aufbau. Die oben aufgeführten Dateien werden in den zugehörigen Issues erstellt und nach der Erhebung überprüft.
+Die Anforderungsdokumentation ist mit dem Tag `v0.1` (Commit `9eb6e4f`, 03.12.2026) abgeschlossen. Später ergänzt wurden REQ-04.4 (vergangene Buchungstage, #29), REQ-02.3 bis REQ-02.5 mit UC-09 (Postleitzahlsuche, #73), die Du-Ansprache der Hinweise (#75) und die Validierung der MoSCoW-Prioritäten (#40); jeweils mit Änderungsvermerk in den Dokumenten.
 
 ## Weitere Dokumentation
+- [Traceability-Matrix](../traceability.md)
 - [KI-Nutzung](../ki-nutzung.md)
 
-**KI-Nutzung:** Gliederungsentwurf mit ChatGPT; eigene Prüfung durch den Projektverantwortlichen steht noch aus.
+**KI-Nutzung:** Gliederungsentwurf mit ChatGPT; eigene Prüfung durch den Projektverantwortlichen steht noch aus. Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #43 (D-05): Überschrift und Status auf den Ist-Stand gebracht; persönliche Prüfung ausstehend.
