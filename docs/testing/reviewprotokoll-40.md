@@ -135,7 +135,7 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 | R40-08 | Es gab keine Zuordnung je AK mit getrenntem automatisiertem und menschlichem Status in der Matrix | nur im Testbericht | **behoben:** Abschnitt 7.6 |
 | R40-10 | `entwurf.md` nannte im Bezug „UC-01 bis UC-08“ (Zeilen 8, 18 und 242), nicht UC-09. Gefunden beim Nachtrag zu R40-04 | Der Inhalt ist korrekt: Klassendiagramm und Schnittstellen enthalten `liste(stadt, plz)` seit #73. Nur die Bezugsangabe war unvollständig | **behoben** am 13.12.2026 auf Auftrag des Projektverantwortlichen (Abschnitt 14) |
 | R40-11 | Tabelle „Übersicht der Querverweise“ in 04-1, Abschnitt 5: Kopfzeile mit 6, Trennzeile mit 7 Spalten (vorbestehend) | Markdown-Darstellung kann fehlerhaft sein; der Inhalt ist korrekt | **behoben** am 14.12.2026 nach Freigabe: Trennzeile auf 6 Spalten (Abschnitt 16) |
-| R40-12 | Zwei Tabellen außerhalb von #40 enthalten `\|safe` (ohne Backslash) in einer Code-Spanne ohne Escape: `reviewprotokoll-75.md` Zeile 159 und `testfaelle.md` Zeile 444. In GitHub-Markdown teilt der senkrechte Strich die Zelle auch innerhalb von Backticks | Darstellung: eine überzählige Zelle, Text dahinter verschoben; Inhalt korrekt. Vorbestehend aus #73/#75, nicht Gegenstand von #40 | offen; Korrektur (`\|safe`) nur nach Freigabe, z. B. in #44 |
+| R40-12 | Zwei Tabellen außerhalb von #40 enthalten `\|safe` (ohne Backslash) in einer Code-Spanne ohne Escape: `reviewprotokoll-75.md` Zeile 159 und `testfaelle.md` Zeile 444. In GitHub-Markdown teilt der senkrechte Strich die Zelle auch innerhalb von Backticks | Darstellung: eine überzählige Zelle, Text dahinter verschoben; Inhalt korrekt. Vorbestehend aus #73/#75, nicht Gegenstand von #40 | offen; Korrektur (`\|safe`) nur nach Freigabe, z. B. in #44. **Nachtrag 14.12.2026: behoben in #44** (`c5437e7`, [Reviewprotokoll #44](reviewprotokoll-44.md), Abschnitt 1; siehe Abschnitt 17) |
 | R40-09 | NFR-01-Nachweis TC-145 nennt „33 Hallen“ (Stand #71) | historisch korrekt, Stand angegeben | akzeptiert, unverändert erhalten |
 
 ## 11. Verbleibende Einschränkungen
@@ -265,6 +265,10 @@ Ergebnisse:
 - R40-05 und R40-09 sind akzeptierte Hinweise.
 - Alle übrigen Befunde R40-02 bis R40-11 sind behoben bzw. erledigt.
 
+## 17. Nachtrag 14.12.2026 (#44): R40-12 behoben
+
+R40-12 ist unter Issue #44 auf dem Branch `qualitaetskontrolle-44` behoben (Commit `c5437e7`): Die beiden senkrechten Striche sind als `\|` maskiert. Einzelheiten und Prüfungen stehen im [Reviewprotokoll #44](reviewprotokoll-44.md), Abschnitt 1. Die Abschnitte 11 und 16 oben geben den Stand vor der Korrektur wieder und bleiben unverändert.
+
 ---
 
-**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 13.12.2026 für #40. Keine Tests, Browserläufe oder Mutationstests ausgeführt; keine Änderung am Anwendungscode. Eine menschliche Prüfung steht aus.
+**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 13.12.2026 für #40. Keine Tests, Browserläufe oder Mutationstests ausgeführt; keine Änderung am Anwendungscode. Abschnitt 17 und der Verweis in der Zeile R40-12 am 14.12.2026 von Claude Code (Opus 5.5) für #44 ergänzt. Eine menschliche Prüfung steht aus.

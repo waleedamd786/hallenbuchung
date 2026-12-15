@@ -26,6 +26,8 @@
 
 **Abschlussprüfung 13.12.2026 (#40):** Die Matrix wurde in beide Richtungen auf Vollständigkeit geprüft und in [Abschnitt 7](#7-abschlussstand-der-traceability-40) zusammengeführt: Anforderungen, Ziele und Use Cases, Architektur und Entwurf, Code mit Klassen, Methoden und Funktionen, Testfälle je Akzeptanzkriterium und Teilanforderung, NFR-Nachweise, Rückwärtsprüfung. [Anhang A](#anhang-a--testfälle-testfunktionen-und-anforderungsbezug) ordnet alle 200 Testfälle ihrer Testfunktion zu. Veraltete Statusangaben in den Abschnitten 2 und 3 („menschliche Ausführung offen“, „teilweise“) sind nach dem Stand von #36 bis #38 korrigiert. Die übrigen Ergänzungen oben bleiben als Verlauf erhalten. Prüfung und Befunde: [Reviewprotokoll #40](testing/reviewprotokoll-40.md).
 
+**Ergänzung 14.12.2026 (#44, R26-05):** Deutsche Fehlerseite bei abgelehnter CSRF-Prüfung (Handler `anfrage_abgelehnt`, Vorlage `anfrage_abgelehnt.html`) als Querschnitt in Abschnitt 7.5 eingetragen; TC-210 bis TC-213 (Datei I-CS) in Abschnitt 7.7, 7.9 und Anhang A. Anforderungen und AK sind unverändert ([Reviewprotokoll #44](testing/reviewprotokoll-44.md), Abschnitt 3).
+
 ## 1. Zweck
 
 Die Traceability-Matrix dokumentiert die Beziehungen zwischen Quellen, Zielen, Anforderungen, User Stories, Use Cases und den späteren technischen Artefakten. Dadurch lassen sich Anforderungen und ihre Auswirkungen bei Änderungen nachvollziehen.
@@ -268,6 +270,7 @@ Alle Pfade liegen unter `src/hallenbuchung/`. Die Bezeichner sind gegen den Quel
 - `create_app` und `initialisiere_datenbank`: Konfiguration, `SECRET_KEY`, CSRF-Schutz, Zusammenbau der Schichten (ADR-01).
 - `interner_fehler` und `fehler.html`: neutrale Fehlerseite.
 - `nicht_gefunden` und `nicht_gefunden.html`: deutsche 404-Seite (R30-13, #75).
+- `anfrage_abgelehnt` und `anfrage_abgelehnt.html`: deutsche Seite bei abgelehnter CSRF-Prüfung, Status 400 (R26-05, #44).
 - `GROESSTE_ID` und `ID_IM_PFAD`: zu große IDs ergeben 404 statt 500 (R30-03).
 - `KATEGORIE_ERFOLG` und `KATEGORIE_FEHLER`: Meldungsarten.
 - `_anmeldung_service`, `_hallen_service`, `_buchung_service` sowie `ANMELDUNG_SERVICE`, `HALLEN_SERVICE`, `BUCHUNG_SERVICE`: Zugriff der Routen auf die Services.
@@ -292,6 +295,7 @@ Kürzel der Testdateien:
 | | I-PL [test_plz_suche_routen.py](../tests/integration/test_plz_suche_routen.py) |
 | | I-WD [test_webdesign.py](../tests/integration/test_webdesign.py) |
 | | I-DH [test_demo_hallen_entfernt.py](../tests/integration/test_demo_hallen_entfernt.py) |
+| | I-CS [test_csrf_fehlerseite.py](../tests/integration/test_csrf_fehlerseite.py) |
 
 Die Testfunktion zu jeder ID steht in Anhang A. Akzeptanztests stehen in [akzeptanztests.md](testing/akzeptanztests.md), die Skripte in [tests/akzeptanz/](../tests/akzeptanz/README.md); die Angabe „AT-04/11“ bedeutet AT-04, Schritt 11. Die Zuordnung der AK übernimmt den [Testbericht](testing/testbericht.md), Abschnitt 6.2.
 
@@ -329,7 +333,7 @@ Abgeleitet aus der Bezugsspalte von [testfaelle.md](testing/testfaelle.md). Aufg
 |---|---|---|
 | REQ-01.1 | TC-36, TC-45, TC-52 | AT-01 |
 | REQ-01.2 | TC-37, TC-38, TC-46, TC-47, TC-53, TC-204 | AT-01 |
-| REQ-01 (allgemein, Sicherheit) | TC-48 bis TC-51, TC-54 bis TC-57, TC-174, TC-193, TC-207, TC-208 | AT-01 |
+| REQ-01 (allgemein, Sicherheit) | TC-48 bis TC-51, TC-54 bis TC-57, TC-174, TC-193, TC-207, TC-208, TC-210 bis TC-212 | AT-01 |
 | REQ-02.1 | TC-29, TC-58, TC-62, TC-63, TC-132, TC-140, TC-153, TC-175, TC-186, TC-192, TC-196, TC-198 | AT-02, AT-06 |
 | REQ-02.2 | TC-30, TC-59, TC-60, TC-64, TC-65, TC-66, TC-139, TC-153, TC-168, TC-192, TC-198 | AT-02 |
 | REQ-02.3 | TC-149, TC-150, TC-152, TC-154, TC-155, TC-158, TC-159, TC-166, TC-167, TC-169, TC-176, TC-192, TC-198 | AT-07 |
@@ -343,11 +347,11 @@ Abgeleitet aus der Bezugsspalte von [testfaelle.md](testing/testfaelle.md). Aufg
 | REQ-04.2 | TC-05, TC-06, TC-08, TC-21, TC-23, TC-86, TC-92, TC-93, TC-94 | AT-04 |
 | REQ-04.3 | TC-87, TC-90, TC-97 | AT-04 |
 | REQ-04.4 | TC-98 bis TC-105 | AT-04 |
-| REQ-04 (allgemein) | TC-02, TC-07, TC-25, TC-26, TC-27, TC-88, TC-89, TC-91, TC-96, TC-127, TC-128, TC-182, TC-195, TC-205 | AT-04 |
+| REQ-04 (allgemein) | TC-02, TC-07, TC-25, TC-26, TC-27, TC-88, TC-89, TC-91, TC-96, TC-127, TC-128, TC-182, TC-195, TC-205, TC-210 bis TC-212 | AT-04 |
 | REQ-05.1 | TC-39, TC-106, TC-110, TC-111, TC-112, TC-123, TC-143, TC-188, TC-196, TC-200 | AT-05 |
 | REQ-05.2 | TC-09, TC-40, TC-109, TC-114, TC-115, TC-122, TC-129, TC-143, TC-188, TC-201 | AT-05 |
 | REQ-05.3 | TC-10, TC-41, TC-42, TC-107, TC-113, TC-116, TC-117, TC-118, TC-120, TC-200 | AT-05 |
-| REQ-05 (allgemein) | TC-108, TC-119, TC-121, TC-170, TC-174, TC-193, TC-197 | AT-05 |
+| REQ-05 (allgemein) | TC-108, TC-119, TC-121, TC-170, TC-174, TC-193, TC-197, TC-210 bis TC-212 | AT-05 |
 
 **Zuordnung der Zeilen „allgemein“:** Diese Testfälle nennen keine Teilanforderung. Sie verweisen auf Entwurf, ADR, Use Case, Checkliste, Entscheidung oder Erweiterung und sind über den Abschnitt in [testfaelle.md](testing/testfaelle.md) bzw. ihren Prüfgegenstand zugeordnet (Abschnitt 7.9).
 
@@ -365,9 +369,9 @@ Abgeleitet aus der Bezugsspalte von [testfaelle.md](testing/testfaelle.md). Aufg
 ### 7.9 Rückwärtsprüfung
 
 **Testfälle → Anforderungen**, automatisch geprüft (Anhang A):
-- Alle 200 Testfall-IDs (TC-01 bis TC-10, TC-20 bis TC-209) kommen sowohl in [testfaelle.md](testing/testfaelle.md) als auch genau in einer Testfunktion vor. Zusammen sind es 46 Unit- und 154 Integrationstestfunktionen.
+- Alle 204 Testfall-IDs (TC-01 bis TC-10, TC-20 bis TC-213) kommen sowohl in [testfaelle.md](testing/testfaelle.md) als auch genau in einer Testfunktion vor. Zusammen sind es 46 Unit- und 158 Integrationstestfunktionen (Stand 14.12.2026, #44; bei #40: 200 IDs bis TC-209 und 154 Integrationstestfunktionen).
 - Es gibt keine Testfunktion ohne Testfall-ID und keine dokumentierte ID ohne Testfunktion.
-- 136 Testfälle nennen in der Bezugsspalte eine REQ-, AK- oder NFR-ID.
+- 140 Testfälle (bei #40: 136) nennen in der Bezugsspalte eine REQ-, AK- oder NFR-ID.
 - Die übrigen 64 nennen stattdessen einen Use Case, einen Entwurfsabschnitt, ein ADR, eine Entscheidung, eine Checkliste oder eine Erweiterung. Sie sind dem folgenden begründeten Prüfziel zugeordnet:
 
 | Prüfziel | Testfälle | Zugeordnete Anforderung |
@@ -392,7 +396,7 @@ Einen Testfall ohne nachvollziehbaren Anforderungsbezug oder begründetes Prüfz
 
 ## Anhang A – Testfälle, Testfunktionen und Anforderungsbezug
 
-Automatisch erzeugt am 13.12.2026 (#40) aus [testfaelle.md](testing/testfaelle.md) (Bezugsspalte, erste Nennung) und den Docstrings der Testfunktionen in `tests/unit/` und `tests/integration/`. Dateikürzel wie in Abschnitt 7.6. Alle 200 Testfälle sind laut [testfaelle.md](testing/testfaelle.md) bestanden (Bezugsstand Abschnitt 7.2).
+Automatisch erzeugt am 13.12.2026 (#40) aus [testfaelle.md](testing/testfaelle.md) (Bezugsspalte, erste Nennung) und den Docstrings der Testfunktionen in `tests/unit/` und `tests/integration/`. Dateikürzel wie in Abschnitt 7.6. Alle 200 Testfälle sind laut [testfaelle.md](testing/testfaelle.md) bestanden (Bezugsstand Abschnitt 7.2). Nachtrag 14.12.2026 (#44): TC-210 bis TC-213 nach derselben Regel ergänzt; bestanden im Lauf zu R26-05 ([testfaelle.md](testing/testfaelle.md), Abschnitt 4).
 
 | Testfall | Datei | Testfunktion | Bezug laut testfaelle.md |
 |---|---|---|---|
@@ -596,6 +600,10 @@ Automatisch erzeugt am 13.12.2026 (#40) aus [testfaelle.md](testing/testfaelle.m
 | TC-207 | I-AN | `test_tc207_session_cookie_attribute` | Entscheidung zu #26, Checkliste J2, AT-01 |
 | TC-208 | I-AN | `test_tc208_keine_gastdaten_nach_anmeldung` | Entwurf §2.1, Checkliste J2 |
 | TC-209 | I-RP | `test_tc209_zeitfenster_in_zeitlicher_reihenfolge` | Schnittstelle `ZeitfensterRepository.liste` („in zeitlicher Reihenfolge“), NFR-06, R35-05 |
+| TC-210 | I-CS | `test_tc210_ohne_token_deutsche_fehlerseite` | R26-05, Checkliste J1, REQ-01, REQ-04, REQ-05 |
+| TC-211 | I-CS | `test_tc211_ungueltiges_token_deutsche_fehlerseite` | R26-05, Checkliste J1, REQ-01, REQ-04, REQ-05 |
+| TC-212 | I-CS | `test_tc212_gueltiges_token_unveraendert` | R26-05, REQ-01, REQ-04, REQ-05 (Regression) |
+| TC-213 | I-CS | `test_tc213_plz_pruefung_unveraendert` | REQ-02.4, AK-02.4, R26-05 (Abgrenzung) |
 
 ---
 

@@ -41,10 +41,13 @@ realen Hallen für die gestaltete Startseite; Fachlogik unverändert.
 Überarbeitet: 09.12.2026, Issue #75 (R75-09): „Meine Buchungen“
 benennt Hallen über ``halle_einer_buchung``, damit Altbuchungen
 ehemaliger Demo-Hallen sichtbar und stornierbar bleiben.
+Überarbeitet: 14.12.2026, Issue #44 (R26-05): deutsche Fehlerseite
+für abgelehnte CSRF-Prüfungen; Status 400 und CSRF-Schutz
+unverändert.
 KI-Unterstützung: Claude Code (Opus) bei der Implementierung nach dem
 freigegebenen Implementierungsplan (#26) und den Arbeitsaufträgen
-(#27 bis #30, #73, #75). Prüfung durch den Projektverantwortlichen
-steht aus.
+(#27 bis #30, #73, #75, #44). Prüfung durch den
+Projektverantwortlichen steht aus.
 """
 
 from datetime import date, timedelta
@@ -61,6 +64,7 @@ from flask import (
     session,
     url_for,
 )
+from flask_wtf.csrf import CSRFError
 from werkzeug.wrappers import Response
 
 from hallenbuchung.fehler import (
@@ -546,6 +550,28 @@ def nicht_gefunden(_fehler: Exception) -> tuple[str, int]:
     return (
         render_template("nicht_gefunden.html"),
         HTTPStatus.NOT_FOUND,
+    )
+
+
+@bp.app_errorhandler(CSRFError)
+def anfrage_abgelehnt(_fehler: CSRFError) -> tuple[str, int]:
+    """Zeige bei abgelehnter CSRF-Prüfung eine deutsche Seite (R26-05).
+
+    ``CSRFProtect`` hat die Anfrage zu diesem Zeitpunkt bereits vor
+    jeder Route abgelehnt; dieser Handler ändert nur die Darstellung.
+    Der Status bleibt 400, der Grund aus ``_fehler`` wird bewusst
+    nicht ausgegeben. Andere 400-Antworten, etwa der PLZ-Prüfung,
+    sind keine ``CSRFError`` und bleiben unberührt.
+
+    Returns:
+        Die gerenderte Fehlerseite und ``HTTPStatus.BAD_REQUEST``.
+    """
+    # CSRFProtect prüft vor lade_angemeldeten_nutzer; ohne diesen
+    # Aufruf zeigte die Seite angemeldeten Nutzern die Gastnavigation.
+    lade_angemeldeten_nutzer()
+    return (
+        render_template("anfrage_abgelehnt.html"),
+        HTTPStatus.BAD_REQUEST,
     )
 
 

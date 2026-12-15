@@ -37,14 +37,19 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - CHANGELOG: Nachtrag zum Stand von v0.9 (Merge, Tag und Pre-release) und Abschnitt „Weitere geplante Releases“ aktualisiert (D-02, #43).
 - Release Notes v0.9: datierter Nachtrag zu Merge, Tag, Pre-release und dem Stand der Folge-Issues #40 bis #45; der ursprüngliche Text bleibt erhalten (#43).
 - Ordner-READMEs in `docs/`, `src/` und `tests/`: Überschriften wie „Geplante Inhalte“ und veraltete Statusangaben aus Issue #1 auf den Ist-Stand gebracht (D-05, #43).
-
-### Behoben
-
-- `docs/ki-nutzung.md`: Die am 03.12.2026 (`ee99460`) versehentlich überschriebenen Einträge der Erstfassung sind aus der Git-Historie wiederhergestellt. Fehlerhafte Überschrift „- ## Sprint 3“ und als Fließtext gesetzte Abschnittstitel zu #34 bis #40 sind korrigiert (#41).
+- Abschließende Qualitätskontrolle (#44, Phase 2): `main` mit #42 und #43 integriert; README (Stand, abschließende Messung, Einschränkung zur CSRF-Fehlerseite, Projektstand), Release Notes v0.9 und Testbericht (datierte Nachträge), Testing- und Test-README sowie KI-Protokoll auf den integrierten Stand gebracht.
 
 ### Hinzugefügt
 
 - Persönliche Projektreflexion `docs/reflexion.md` mit KI-Transparenzhinweis; KI-Nutzung zu #42 in `docs/ki-nutzung.md` dokumentiert (#42).
+- Vorbereitende Qualitätskontrolle (#44, Phase 1): Checkliste der Professorenvorgaben mit Status und offenen Maßnahmen, Stand der offenen Reviewbefunde und menschlichen Prüfungen, Dokumentationsprüfung aller Markdown-Dateien, Vorschlag zu R26-05 (deutsche CSRF-Fehlerseite, noch nicht umgesetzt) in `docs/testing/reviewprotokoll-44.md`, Abschnitt 2.
+- Reviewprotokoll #44, Abschnitt 4 (Phase 2): Integration von `main`, Abschlusslauf vom 15.12.2026 (371/371, 490/490 Anweisungen, 66/66 Zweige, NFR-05 10/10), Status aller Kontrollpunkte und Reviewbefunde, Abdeckungsmatrix der Professorenvorgaben, noch erforderliche menschliche Prüfungen und Vorschlag zur Online-Bereitstellung (#44).
+
+### Behoben
+
+- `docs/ki-nutzung.md`: Die am 03.12.2026 (`ee99460`) versehentlich überschriebenen Einträge der Erstfassung sind aus der Git-Historie wiederhergestellt. Fehlerhafte Überschrift „- ## Sprint 3“ und als Fließtext gesetzte Abschnittstitel zu #34 bis #40 sind korrigiert (#41).
+- Tabellendarstellung: unmaskierte senkrechte Striche in `|safe` in `reviewprotokoll-75.md` und `testfaelle.md` maskiert; Reviewprotokoll `docs/testing/reviewprotokoll-44.md` (R40-12, #44). Verweis auf die Behebung im Reviewprotokoll #40 nachgetragen.
+- Abgelehnte CSRF-Prüfungen (fehlendes, ungültiges oder abgelaufenes Formular-Token) zeigen jetzt die deutsche Fehlerseite „Anfrage abgelehnt“ statt der englischen Standardseite „400 Bad Request“. Status 400 und CSRF-Schutz bleiben unverändert; neue Tests TC-210 bis TC-213 (R26-05, #44).
 
 ## [v0.9] – 2026-12-11
 
@@ -246,4 +251,4 @@ v0.9 ist mit dem Tag `v0.9` vom 12.12.2026 als Pre-release veröffentlicht (sieh
 Die Zieltermine stehen im [README](README.md).
 
 ---
-**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung der Releases v0.1, v0.2 und v0.3 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe der Release-Einträge erfolgen durch den Projektverantwortlichen. Stand 05.12.2026: Die Releases v0.1, v0.2 und v0.3 sind veröffentlicht. Details: [KI-Protokoll](docs/ki-nutzung.md). Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #43: Nachtrag zu v0.9, Abschnitt „Weitere geplante Releases“ und Einträge unter Unreleased; frühere Fortschreibungen durch Claude Code sind im KI-Protokoll je Issue verzeichnet. Persönliche Prüfung ausstehend.
+**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung der Releases v0.1, v0.2 und v0.3 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe der Release-Einträge erfolgen durch den Projektverantwortlichen. Stand 05.12.2026: Die Releases v0.1, v0.2 und v0.3 sind veröffentlicht. Details: [KI-Protokoll](docs/ki-nutzung.md). Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #43: Nachtrag zu v0.9, Abschnitt „Weitere geplante Releases“ und Einträge unter Unreleased; frühere Fortschreibungen durch Claude Code sind im KI-Protokoll je Issue verzeichnet. Persönliche Prüfung ausstehend. Nachtrag für #44 (Phase 2) am 15.12.2026 mit Claude Code (Opus 5.5).

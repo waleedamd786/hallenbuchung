@@ -4,6 +4,8 @@
 
 **Nachtrag 15.12.2026 (#43):** Pull Request #39 wurde am 12.12.2026 gemergt; das Git-Tag `v0.9` liegt auf dem Merge-Commit `665bc04`. Das GitHub-Release „v0.9 – Implementierung und Tests“ ist mit diesem Tag als Pre-release veröffentlicht; die Releaseseite hat der Projektverantwortliche am 15.12.2026 geprüft. Von den unter „Abgabedokumentation folgt mit v1.0“ genannten Issues sind #40 (Traceability und MoSCoW), #41 (KI-Nutzung) und #42 (Reflexion) inzwischen auf `main` gemergt. #43 (README und CHANGELOG) und #44 (abschließende QS) sind in Bearbeitung; #45 (Release v1.0) steht aus. Der übrige Text gibt unverändert den Stand vom 11.12.2026 wieder.
 
+**Nachtrag 15.12.2026 (#44, Phase 2):** #43 ist inzwischen auf `main` gemergt (`b47f228`). Nach v0.9 hat #44 eine deutsche Fehlerseite für abgelehnte CSRF-Prüfungen ergänzt (R26-05). Für das Release v0.9 selbst bleibt die unten genannte Einschränkung bestehen; für den Entwicklungsstand danach gilt sie nicht mehr. Abschlusslauf auf dem integrierten Stand (15.12.2026, Commit `ab7bb7a`): 371 von 371 Testausführungen bestanden, 490 von 490 Anweisungen und 66 von 66 Zweigen abgedeckt, NFR-05 erfüllt. #44 bleibt bis zur Freigabe durch den Projektverantwortlichen in Bearbeitung; #45 steht aus. Der übrige Text gibt unverändert den Stand vom 11.12.2026 wieder.
+
 Der folgende Text ist zum Kopieren in das GitHub-Release bestimmt. Die Abschnitte „Qualitätssicherung“ und „Bekannte Einschränkungen“ geben den **historischen Messstand** vom 09. und 10.12.2026 wieder (#34 bis #38). Der Anwendungscode ist seit Commit `46d2ec4` unverändert; die Messungen gelten deshalb auch für diesen Stand. Für das Release wurden sie nicht wiederholt.
 
 ---
@@ -99,4 +101,4 @@ Einzelheiten stehen im [Testbericht](testing/testbericht.md), im [Testkonzept](t
 
 ---
 
-**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 11.12.2026 nach dem Arbeitsauftrag zu #39, ausschließlich aus vorhandenen Nachweisen; keine Tests erneut ausgeführt. Nachtrag zum Stand am 15.12.2026 mit Claude Code (Opus 5.5) für #43. Eine menschliche Prüfung dieser Release Notes steht aus.
+**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 11.12.2026 nach dem Arbeitsauftrag zu #39, ausschließlich aus vorhandenen Nachweisen; keine Tests erneut ausgeführt. Nachtrag zum Stand am 15.12.2026 mit Claude Code (Opus 5.5) für #43. Eine menschliche Prüfung dieser Release Notes steht aus. Zweiter Nachtrag am 15.12.2026 mit Claude Code (Opus 5.5) für #44 (Phase 2).

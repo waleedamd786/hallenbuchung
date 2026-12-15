@@ -463,3 +463,5 @@ Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortl
 - **Nachweise:** TC-172 bis TC-185 und AT-08, siehe [Reviewprotokoll #75](../testing/reviewprotokoll-75.md).
 
 Umsetzung mit Claude Code (Opus); Quellcodeprüfung durch den Projektverantwortlichen steht aus.
+
+**Ergänzung 14.12.2026 (#44, R26-05):** Neuer Fehlerhandler `anfrage_abgelehnt` über `app_errorhandler(CSRFError)` mit der Vorlage `anfrage_abgelehnt.html`. Er ändert nur die Darstellung abgelehnter CSRF-Prüfungen (deutsche Seite statt der englischen Standardseite); der Status bleibt 400. Weil die CSRF-Prüfung vor `lade_angemeldeten_nutzer` läuft, lädt der Handler den angemeldeten Nutzer für die Navigation nach. CSRF-Konfiguration, Schnittstellen und Datenmodell sind unverändert. Nachweise: TC-210 bis TC-213, [Reviewprotokoll #44](../testing/reviewprotokoll-44.md), Abschnitt 3. Umsetzung mit Claude Code (Opus 5.5); Quellcodeprüfung durch den Projektverantwortlichen steht aus.

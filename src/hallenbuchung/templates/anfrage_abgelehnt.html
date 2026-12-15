@@ -1,0 +1,28 @@
+{#
+  Vorlage anfrage_abgelehnt.html: deutsche Fehlerseite für abgelehnte
+  CSRF-Prüfungen mit Status 400 (Issue #44, R26-05). Autor:
+  waleedamd786; erstellt: 14.12.2026. Aufbau nach nicht_gefunden.html.
+  Nennt weder Token noch Ablehnungsgrund oder andere technische
+  Details. KI-Unterstützung: Claude Code (Opus). Prüfung durch den
+  Projektverantwortlichen steht aus.
+-#}
+{% extends "base.html" %}
+{% from "_symbole.html" import symbol %}
+{% block titel %}Anfrage abgelehnt – HallenBuchung{% endblock %}
+{% block inhalt %}
+  <section id="anfrage-abgelehnt" class="fehlerseite"
+           aria-labelledby="fehler-titel">
+    <p class="fehlerseite-code"><span class="nur-screenreader">Fehler
+      </span>400</p>
+    <h1 id="fehler-titel">Anfrage abgelehnt</h1>
+    <p>Deine Anfrage wurde aus Sicherheitsgründen nicht ausgeführt.
+      Das passiert zum Beispiel, wenn ein Formular sehr lange geöffnet
+      war. Es wurde nichts gebucht, storniert oder geändert.</p>
+    <p>Geh zurück, lade die vorherige Seite neu und versuche es noch
+      einmal.</p>
+    <div class="fehlerseite-aktionen">
+      <a class="knopf" href="{{ url_for('web.start') }}">
+        {{- symbol("halle") }} Zur Hallenübersicht</a>
+    </div>
+  </section>
+{% endblock %}
