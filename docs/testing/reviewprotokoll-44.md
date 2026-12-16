@@ -2,7 +2,7 @@
 
 **Stand:** 15.12.2026. Das Protokoll wird im Verlauf von #44 fortgeschrieben. Abschnitt 1 enthält die Korrektur zu R40-12, Abschnitt 2 die vorbereitende Qualitätskontrolle (Phase 1). Abschnitt 3 enthält die Umsetzung von R26-05, Abschnitt 4 die abschließende Prüfung (Phase 2, 15.12.2026).
 **Branch:** `qualitaetskontrolle-44`, erstellt von `main` = `origin/main` = `665bc04`; am 14.12.2026 mit `main` (`2dde683`) zusammengeführt (Abschnitt 2.1), am 15.12.2026 erneut mit `main` (`b47f228`) zum Merge-Commit `ab7bb7a` (Abschnitt 4.1).
-**Art:** KI-unterstützte Dokumentationskorrektur und Qualitätskontrolle durch Claude Code (Opus 5.5). Eine menschliche Prüfung dieses Protokolls hat nicht stattgefunden; sie steht aus. Menschlich bestätigt sind nur die in 3.9 und 4.4 ausdrücklich genannten Einzelprüfungen.
+**Art:** KI-unterstützte Dokumentationskorrektur und Qualitätskontrolle durch Claude Code (Opus 5.5). Eine menschliche Prüfung dieses Protokolls hatte bis zum 15.12.2026 nicht stattgefunden. Menschlich bestätigt sind nur die in 3.9 und 4.4 ausdrücklich genannten Einzelprüfungen sowie, laut Nachtrag vom 16.12.2026, die Prüfungen aus 4.7, darunter die Prüfung dieses Protokolls (4.7, Nr. 4).
 
 ## 1. R40-12: Unmaskierte senkrechte Striche in Tabellen
 
@@ -379,6 +379,8 @@ Offen bleiben die menschliche Prüfung (3.6) und die übrigen Punkte aus 2.8.
 
 Die automatisierten Ergebnisse von TC-210 bis TC-213 (3.4, 3.5) bleiben davon getrennt und unverändert.
 
+**Nachtrag 16.12.2026 (#45):** Nach Angabe des Projektverantwortlichen hat er die manuellen Browserprüfungen persönlich in Google Chrome und Microsoft Edge bei 1366 × 768 Pixeln und 100 % Zoom durchgeführt. Welche Prüfung in welchem Browser stattfand und welche Browserversionen verwendet wurden, ist nicht dokumentiert. Die Angabe „100 % Zoom“ beschreibt die Einstellung dieser Prüfungen; die gesonderte Zoomprüfung gehört zu den Sonderprüfungen in 4.7.
+
 ## 4. Phase 2: Abschließende Qualitätskontrolle (15.12.2026)
 
 **Auftrag:** „Issue #44 – Abschließende Qualitätskontrolle (Phase 2)“ des Projektverantwortlichen vom 15.12.2026.
@@ -558,6 +560,43 @@ Keine der folgenden Prüfungen ist als bestanden eingetragen:
 4. **Texte:** README, CHANGELOG, dieses Protokoll und der Testbericht-Nachtrag.
 5. **Freigabe:** Testbericht und #44 insgesamt.
 
+**Nachtrag 16.12.2026 (#45): menschliche Prüfungen laut Bestätigung des Projektverantwortlichen durchgeführt**
+
+Der Projektverantwortliche hat Claude Code am 16.12.2026 im Arbeitsauftrag zu #45 mitgeteilt, dass er sämtliche oben unter 1 bis 5 aufgeführten offenen menschlichen Prüfungen persönlich durchgeführt und abgeschlossen hat. Die Prüfungen fanden außerhalb des Chats mit Claude Code statt.
+
+- **Art:** menschliche Prüfung durch den Projektverantwortlichen, **keine KI-Prüfung**. Claude Code hat an keiner dieser Prüfungen mitgewirkt und dokumentiert hier nur die Bestätigung.
+- **Grundlage:** allein die Bestätigung des Projektverantwortlichen. Bildschirmfotos oder andere Belege liegen Claude Code nicht vor.
+
+| Nr. | Prüfung | Stand 16.12.2026 |
+|---|---|---|
+| 1 | GitHub: Lesezugriff des Professors, CI-Läufe nach Push und Merge von #44, Issues, Board und PRs, Issue-Texte R37-01, R38-02, R39-01 und R40-01, Umgang mit #32 und #33 | persönlich durchgeführt und abgeschlossen (bestätigt am 16.12.2026) |
+| 2 | Menschliches Quellcode-Review mindestens der kritischen Stellen (Buchen, Stornieren, Anmeldung, CSRF-Handler) | persönlich durchgeführt und abgeschlossen (bestätigt am 16.12.2026) |
+| 3 | Sonderprüfungen aus #36, Kontrolle des Use-Case-Diagramms in draw.io, Stichprobe der Hallenquellen | persönlich durchgeführt und abgeschlossen (bestätigt am 16.12.2026) |
+| 4 | Prüfung der Texte: README, CHANGELOG, dieses Protokoll, Nachtrag im Testbericht | persönlich durchgeführt und abgeschlossen (bestätigt am 16.12.2026) |
+| 5 | Freigabe des Testberichts und von #44 insgesamt | persönlich durchgeführt und abgeschlossen (bestätigt am 16.12.2026) |
+
+**Ergänzende Angaben und eigene Nachprüfung (16.12.2026):**
+
+| Punkt | Angabe des Projektverantwortlichen | Nachprüfung durch Claude Code (öffentliche GitHub-API, 16.12.2026) |
+|---|---|---|
+| Zugriff des Professors (H-1) | Das Repository ist öffentlich; der Professor kann den Quellcode ohne Einladung als Collaborator lesen | Die API meldet das Repository als öffentlich (`private: false`). Den Zeitpunkt der Umstellung liefert sie nicht |
+| CI auf `main` (H-3) | Lauf #136 für `decbe4d` erfolgreich | bestätigt: Workflow „Continuous Integration“, Ereignis `push` auf `main`, Commit `decbe4d`, gestartet am 15.12.2026 um 05:03 Uhr MEZ, Ergebnis `success`; alle Schritte erfolgreich, darunter Ruff, pytest mit Zweigüberdeckung und die NFR-05-Prüfung |
+| Browserprüfungen | manuell und persönlich in Google Chrome und Microsoft Edge bei 1366 × 768 Pixeln und 100 % Zoom durchgeführt (Nachtrag in 3.9) | nicht nachprüfbar |
+| #32 und #33 | – | Beide am 06.12.2026 von `waleedamd786` geschlossen, jeweils mit dem Kommentar: „Nach Rücksprache mit dem Professor sind Änderungsanforderungen kein verpflichtender Bestandteil des Projekts und werden nicht bewertet. Das Issue wird deshalb als „not planned“ geschlossen.“ GitHub führt als Schließgrund jedoch `completed`, nicht `not planned` |
+
+**Weiterhin nicht mitgeteilt und deshalb nicht dokumentiert:**
+
+- Ausführungsdaten und Einzelergebnisse je Prüfung, auch etwaige Befunde des Quellcode-Reviews und der Sonderprüfungen.
+
+**Issue-Texte (R37-01, R38-02, R39-01, R40-01):** Claude Code hat die Texte, Kommentare und Pull Requests von #37 bis #40 am 16.12.2026 über die öffentliche GitHub-API gelesen und mit der Dokumentation abgeglichen: R37-01, R38-02 und R40-01 behoben; R39-01 teilweise erfüllt, weil die Traceability erst nach dem Tag `v0.9` mit #40 aktualisiert wurde. Einzelheiten stehen in den Nachträgen der [Reviewprotokolle #37](reviewprotokoll-37.md), [#38](reviewprotokoll-38.md), [#39](reviewprotokoll-39.md) und [#40](reviewprotokoll-40.md). Das ist eine KI-Prüfung.
+
+**Nicht Teil von 4.7 und deshalb weiterhin offen:**
+
+- formale Inspektion;
+- Qualitätsszenarien-Abgleich (v0.2), Entwurfsreview (v0.3) und Konsistenzprüfung der Traceability aus 2.4, Nr. 4 (vgl. C-5 und G-1 in 4.4).
+
+Der Text oben und die Tabellen in 4.4 und 4.5 bleiben als Stand vom 15.12.2026 unverändert.
+
 ### 4.8 Vorschlag zur Online-Bereitstellung (nicht durchgeführt)
 
 **Technische Ausgangslage im Code:**
@@ -599,6 +638,8 @@ Keine der folgenden Prüfungen ist als bestanden eingetragen:
 
 **Urteil von Claude Code:** Der integrierte Stand ist aus Sicht der automatisierten und dokumentarischen Prüfungen abgabereif. Die Freigabe von #44 trifft allein der Projektverantwortliche nach den Prüfungen aus 4.7.
 
+**Nachtrag 16.12.2026 (#45):** Die offenen Nachweise aus 4.7 hat der Projektverantwortliche nach eigener Bestätigung persönlich erbracht, einschließlich der Freigabe von #44 (Nachtrag in 4.7). H-1 ist durch das öffentliche Repository erledigt; H-3 ist für `decbe4d` durch Lauf #136 belegt. Offen bleiben die im Nachtrag zu 4.7 genannten Prüfungen außerhalb von 4.7. Die Online-Bereitstellung (4.8) ist weiterhin nicht durchgeführt; Issue #45 verlangt laut seinem Text das finale Release und die Einreichung des Repository-Links in Moodle. Zu den Befunden aus 4.5: R37-01, R38-02 und R40-01 behoben; R39-01 teilweise erfüllt, weil die Traceability erst nach dem Tag `v0.9` mit #40 aktualisiert wurde (Nachtrag in 4.7).
+
 ---
 
-**KI-Nutzung:** Erstellt mit Claude Code (Opus 5.5) am 14.12.2026 für #44; Abschnitt 2 (Phase 1) am selben Tag ergänzt. Werkzeugläufe: nur Ruff und temporäre Prüfskripte; keine Tests ausgeführt, kein Anwendungscode geändert. Die Liste der Professorenvorgaben stammt aus dem Auftrag des Projektverantwortlichen (Projektaufgabe, von ChatGPT eingesehen); Claude Code hat die Projektaufgabe nicht gelesen. Abschnitt 3 (R26-05) am selben Tag ergänzt; dafür hat Claude Code Anwendungscode geändert und Tests ausgeführt (Abschnitt 3.5). Eine menschliche Prüfung steht aus. Abschnitt 4 (Phase 2) am 15.12.2026 ergänzt; dafür hat Claude Code `main` integriert und Ruff, pytest mit Zweigüberdeckung und die NFR-05-Prüfung selbst ausgeführt, aber keinen Anwendungscode und keine Tests geändert.
+**KI-Nutzung:** Erstellt mit Claude Code (Opus 5.5) am 14.12.2026 für #44; Abschnitt 2 (Phase 1) am selben Tag ergänzt. Werkzeugläufe: nur Ruff und temporäre Prüfskripte; keine Tests ausgeführt, kein Anwendungscode geändert. Die Liste der Professorenvorgaben stammt aus dem Auftrag des Projektverantwortlichen (Projektaufgabe, von ChatGPT eingesehen); Claude Code hat die Projektaufgabe nicht gelesen. Abschnitt 3 (R26-05) am selben Tag ergänzt; dafür hat Claude Code Anwendungscode geändert und Tests ausgeführt (Abschnitt 3.5). Eine menschliche Prüfung steht aus. Abschnitt 4 (Phase 2) am 15.12.2026 ergänzt; dafür hat Claude Code `main` integriert und Ruff, pytest mit Zweigüberdeckung und die NFR-05-Prüfung selbst ausgeführt, aber keinen Anwendungscode und keine Tests geändert. Nachträge vom 16.12.2026 (#45) mit Claude Code (Opus 5.5): nur Dokumentation der Bestätigung des Projektverantwortlichen, keine eigene Prüfung.

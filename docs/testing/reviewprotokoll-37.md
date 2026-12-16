@@ -159,6 +159,8 @@ Der Issue-Text war nicht abrufbar (R37-01). Die Kriterien stammen aus dem Arbeit
 | R37-03 | Hinweis | `.github/workflows/ci.yml` | Der CI-Lauf misst die Überdeckung, prüft aber keinen Schwellenwert. Ein Rückgang unter 80 % im BuchungService würde GitHub Actions nicht scheitern lassen | Auf Entscheidung des Projektverantwortlichen umgesetzt: eigener CI-Schritt mit Unit-Test-Messung und Prüfskript, das allein die Zweigüberdeckung des BuchungService bewertet (Abschnitt 9.2) | behoben (10.12.2026) |
 | R37-04 | Hinweis | Messumfang | Templates, `schema.sql` und SQL-Texte erfasst Coverage.py nicht | Durch Integrations- und Akzeptanztests fachlich geprüft (Abschnitt 3); laut Entscheidung des Projektverantwortlichen für den Testbericht (#38) vorgemerkt, hier nicht weiter bearbeitet | vorgemerkt für #38 |
 
+**Nachtrag 16.12.2026 (#45) zu R37-01:** Originaltext von Issue #37 über die öffentliche GitHub-API gelesen (Claude Code, 16.12.2026): „Zeilen- und Zweigüberdeckung mit pytest-cov messen und dokumentieren“. Issue #37 und PR #80 haben keine Kommentare oder Reviews. Die Kriterien K1 bis K10 (Abschnitt 5) decken den Text ab. Dokumentiert ist die Anweisungsüberdeckung, wie Coverage.py sie misst (ausführbare Anweisungen je Zeile); sie entspricht der geforderten Zeilenüberdeckung. Status R37-01: **behoben**. Die Tabelle oben bleibt unverändert.
+
 Keine Abweichung von den Referenzwerten, kein Fehler im Anwendungscode, keine Änderung an Code oder Tests.
 
 ## 7. Checkliste (KI-Review) mit Spalte für die menschliche Prüfung
@@ -248,4 +250,4 @@ Keine Abweichung von den Referenzwerten, kein Fehler im Anwendungscode, keine Ä
 
 ---
 
-**KI-Nutzung:** Messung, Auswertung und dieses Protokoll erstellt mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #37. Alle Werte stammen aus den tatsächlichen Läufen in Abschnitt 1 und 9.2. Abschlusskorrekturen (Prüfskript, CI-Schritt, Nachtrag) ebenfalls mit Claude Code am 10.12.2026. Den Folienabgleich in 9.1 hat ChatGPT anhand der Originalfolien erstellt; Claude Code hat die Folien nicht gelesen. Eine menschliche Prüfung hat nicht stattgefunden.
+**KI-Nutzung:** Messung, Auswertung und dieses Protokoll erstellt mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #37. Alle Werte stammen aus den tatsächlichen Läufen in Abschnitt 1 und 9.2. Abschlusskorrekturen (Prüfskript, CI-Schritt, Nachtrag) ebenfalls mit Claude Code am 10.12.2026. Den Folienabgleich in 9.1 hat ChatGPT anhand der Originalfolien erstellt; Claude Code hat die Folien nicht gelesen. Eine menschliche Prüfung hat nicht stattgefunden. Nachtrag vom 16.12.2026 (#45) mit Claude Code (Opus 5.5): Abgleich mit dem über die öffentliche GitHub-API gelesenen Issue-Text.

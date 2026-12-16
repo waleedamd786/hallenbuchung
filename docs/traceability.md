@@ -28,6 +28,8 @@
 
 **Ergänzung 14.12.2026 (#44, R26-05):** Deutsche Fehlerseite bei abgelehnter CSRF-Prüfung (Handler `anfrage_abgelehnt`, Vorlage `anfrage_abgelehnt.html`) als Querschnitt in Abschnitt 7.5 eingetragen; TC-210 bis TC-213 (Datei I-CS) in Abschnitt 7.7, 7.9 und Anhang A. Anforderungen und AK sind unverändert ([Reviewprotokoll #44](testing/reviewprotokoll-44.md), Abschnitt 3).
 
+**Ergänzung 16.12.2026 (#45, Release v1.0):** Die Matrix wurde vor dem Release erneut geprüft ([Reviewprotokoll #45](testing/reviewprotokoll-45.md), Abschnitt 3; KI-Prüfung): alle 24 REQ-IDs, NFR-01 bis NFR-06, UC-01 bis UC-09, 21 AK und QS-01 bis QS-06 zugeordnet; 204 Testfall-IDs je genau einer Testfunktion (46 Unit, 158 Integration); alle Code-Bezeichner aus 7.4 und 7.5 im Quellcode vorhanden. Aktueller Messstand (Lauf vom 15.12.2026 auf `ab7bb7a`, Code bis `decbe4d` unverändert): 371 / 371 Ausführungen (110 Unit, 261 Integration), Anweisungen 490 / 490, Zweige 66 / 66, NFR-05 10 / 10; CI-Lauf #136 auf `main` für `decbe4d` erfolgreich. Nach Bestätigung des Projektverantwortlichen vom 16.12.2026 hat er die menschlichen Prüfungen aus [Reviewprotokoll #44](testing/reviewprotokoll-44.md), Abschnitt 4.7, durchgeführt, darunter die Sonderprüfungen aus #36 und ein Quellcode-Review mindestens der kritischen Stellen; Einzelergebnisse sind nicht dokumentiert. Die Abschnitte 7.1 und 7.2 bleiben als Stand vom 13.12.2026 erhalten. Eine menschliche Prüfung dieser Matrix ist weiterhin nicht bestätigt.
+
 ## 1. Zweck
 
 Die Traceability-Matrix dokumentiert die Beziehungen zwischen Quellen, Zielen, Anforderungen, User Stories, Use Cases und den späteren technischen Artefakten. Dadurch lassen sich Anforderungen und ihre Auswirkungen bei Änderungen nachvollziehen.
@@ -161,6 +163,8 @@ Prüfung und Befunde: [Reviewprotokoll #40](testing/reviewprotokoll-40.md).
 - echte Mobilgeräte, Screenreader, Tastatur, Graustufen und Zoom;
 - menschliches Quellcode-Review.
 
+**Nachtrag 16.12.2026 (#45):** Die Sonderprüfungen und das Quellcode-Review mindestens der kritischen Stellen hat der Projektverantwortliche nach seiner Bestätigung vom 16.12.2026 durchgeführt (Ergänzung oben). Formale Inspektion und menschliche Prüfung dieser Matrix sind weiterhin nicht bestätigt.
+
 ### 7.2 Testergebnisse und ihre Bezugsstände
 
 Die Zahlen sind historische, dokumentierte Ergebnisse und werden nicht zusammengerechnet. Der Anwendungscode unter `src/` ist seit `46d2ec4` unverändert ([Reviewprotokoll #39](testing/reviewprotokoll-39.md), Abschnitt 2).
@@ -177,6 +181,8 @@ Die Zahlen sind historische, dokumentierte Ergebnisse und werden nicht zusammeng
 | NFR-05 (nur Unit-Tests, `buchung_service.py`) | 10 / 10 Zweige = 100 % | `1698681`; seit #37 in jedem CI-Lauf geprüft | Reviewprotokoll #37 |
 | Prüffälle der NFR-05-CI-Prüfmechanik | 16 / 16 | #37 | Reviewprotokoll #37, Abschnitt 9.2 |
 | Ruff | 0 Befunde | `1698681` | Reviewprotokoll #37 |
+
+**Nachtrag 16.12.2026 (#45):** Aktueller Messstand vom 15.12.2026: 371 / 371, Anweisungen 490 / 490, Zweige 66 / 66, NFR-05 10 / 10, Ruff ohne Befund ([Reviewprotokoll #44](testing/reviewprotokoll-44.md), Abschnitt 4.2). Die Tabelle oben bleibt als Stand vom 10.12.2026 erhalten.
 
 ### 7.3 Anforderungen, Ziele und Use Cases
 

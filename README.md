@@ -56,7 +56,7 @@ In PowerShell:
    cd hallenbuchung
    ```
 
-   Das Repository ist privat; dafür ist Lesezugriff nötig. Alle weiteren Befehle in diesem README werden im Projektverzeichnis `hallenbuchung` ausgeführt.
+   Das Repository ist öffentlich lesbar. Alle weiteren Befehle in diesem README werden im Projektverzeichnis `hallenbuchung` ausgeführt.
 
 2. Virtuelle Umgebung anlegen:
 
@@ -152,7 +152,7 @@ Die Tests verwenden ausschließlich temporäre Testdatenbanken. Die Browserläuf
 
 **Abschließende Messung** (15.12.2026, Commit `ab7bb7a`, ausgeführt von Claude Code in der lokalen `.venv`, [Reviewprotokoll #44](docs/testing/reviewprotokoll-44.md), Abschnitt 4): 371 von 371 Testausführungen bestanden (110 Unit, 261 Integration), 490 von 490 Anweisungen und 66 von 66 Zweigen abgedeckt (je 100 %), NFR-05 mit 10 von 10 Zweigen im BuchungService allein durch die Unit-Tests erfüllt, Ruff ohne Befund.
 
-Die Browserläufe wurden dabei nicht wiederholt. Die 93 von 93 bestandenen automatisierten Browserprüfschritte sind der Stand vom 10.12.2026 (Commit `1698681`, [Testbericht](docs/testing/testbericht.md)); seitdem hat sich der Anwendungscode nur durch die deutsche CSRF-Fehlerseite (#44) geändert. Am 10.12.2026 hat der Projektverantwortliche die Akzeptanztests selbst im Browser ausgeführt; 19 der 21 Akzeptanzkriterien sind damit zusätzlich menschlich geprüft. Die CSRF-Fehlerseite hat er am 14.12.2026 im Browser geprüft (Schritte A bis F, nachträglich bestätigt).
+Die Browserläufe wurden dabei nicht wiederholt. Die 93 von 93 bestandenen automatisierten Browserprüfschritte sind der Stand vom 10.12.2026 (Lauf auf dem Branch `akzeptanztests-36` mit dem Anwendungscode von `46d2ec4`, mit dem Merge-Commit `1698681` in `main` übernommen, [Testbericht](docs/testing/testbericht.md)); seitdem hat sich der Anwendungscode nur durch die deutsche CSRF-Fehlerseite (#44) geändert. Am 10.12.2026 hat der Projektverantwortliche die Akzeptanztests selbst im Browser ausgeführt; 19 der 21 Akzeptanzkriterien sind damit zusätzlich menschlich geprüft. Die CSRF-Fehlerseite hat er am 14.12.2026 im Browser geprüft (Schritte A bis F, nachträglich bestätigt). Die manuellen Browserprüfungen fanden nach seiner Angabe in Google Chrome und Microsoft Edge bei 1366 × 768 Pixeln und 100 % Zoom statt.
 
 ## Einschränkungen
 
@@ -160,19 +160,20 @@ Die Browserläufe wurden dabei nicht wiederholt. Die 93 von 93 bestandenen autom
 - Die Anwendung läuft lokal; es gibt keine Online-Bereitstellung.
 - Die Rückfrage vor dem Stornieren benötigt JavaScript; ohne JavaScript wird ohne Rückfrage storniert. Die serverseitigen Prüfungen gelten unabhängig davon (R30-14, R75-07).
 - Abgelehnte CSRF-Prüfungen (fehlendes, ungültiges oder abgelaufenes Formular-Token) zeigen die deutsche Fehlerseite „Anfrage abgelehnt“ mit Status 400; die Anfrage ändert nichts (R26-05, #44). Andere fehlerhafte Anfragen mit Status 400, die die Anwendung nicht selbst behandelt, zeigen weiterhin die englische Standardseite (R44-04).
-- Ein vollständiges menschliches Quellcode-Review und eine formale Inspektion haben nicht stattgefunden ([KI-Nutzung, Statusnachtrag](docs/ki-nutzung.md#stand-der-eigenen-prüfungen-statusnachtrag-14122026)).
+- Eine formale Inspektion hat nicht stattgefunden. Nach eigener Bestätigung vom 16.12.2026 hat der Projektverantwortliche die offenen menschlichen Prüfungen aus [Reviewprotokoll #44, Abschnitt 4.7](docs/testing/reviewprotokoll-44.md#47-noch-erforderliche-menschliche-prüfungen) persönlich durchgeführt, darunter ein Quellcode-Review mindestens der kritischen Stellen. Einzelergebnisse sind nicht dokumentiert ([KI-Nutzung, Statusnachtrag](docs/ki-nutzung.md#stand-der-eigenen-prüfungen-statusnachtrag-14122026)).
 
 Die vollständige Befundliste steht im [Testbericht](docs/testing/testbericht.md), Abschnitt 10.
 
 ## Projektstand
 
-Stand 15.12.2026:
+Stand 16.12.2026:
 
 - Alle fünf funktionalen Must-Anforderungen REQ-01 bis REQ-05 und NFR-01 bis NFR-06 sind umgesetzt und unter den dokumentierten Bedingungen nachgewiesen ([Testbericht](docs/testing/testbericht.md), [Traceability-Matrix](docs/traceability.md)).
 - Nachträglich und vom Projektverantwortlichen freigegeben kamen hinzu: 30 reale Hallen (#71), die Postleitzahlsuche (#73) und das Webdesign (#75). Die fiktiven Demo-Hallen sind seit #75 aus den Startdaten entfernt.
 - Release v0.9 (Implementierung und Tests) ist als GitHub-Pre-release mit dem Tag `v0.9` veröffentlicht.
 - Seitdem sind die Traceability (#40), die Dokumentation der KI-Nutzung (#41), die [Reflexion](docs/reflexion.md) (#42) sowie README und CHANGELOG (#43) abgeschlossen.
-- Die abschließende Qualitätskontrolle (#44) hat die deutsche CSRF-Fehlerseite ergänzt (R26-05) und den Abschlusslauf vom 15.12.2026 dokumentiert; ihre Freigabe durch den Projektverantwortlichen steht aus. Danach folgen Release v1.0 und die Abgabe (#45).
+- Die abschließende Qualitätskontrolle (#44) hat die deutsche CSRF-Fehlerseite ergänzt (R26-05) und den Abschlusslauf vom 15.12.2026 dokumentiert; sie ist auf `main` gemergt (`decbe4d`). Die Freigabe von #44 und des Testberichts gehört zu den menschlichen Prüfungen, die der Projektverantwortliche nach eigener Bestätigung vom 16.12.2026 abgeschlossen hat. Der CI-Lauf auf `main` für `decbe4d` (Lauf #136) war erfolgreich.
+- Release v1.0 ist auf dem Branch `release-v10-45` in Vorbereitung ([Release Notes v1.0](docs/release-notes-v1.0.md), Entwurf; [Reviewprotokoll #45](docs/testing/reviewprotokoll-45.md)). Danach folgen Tag, GitHub-Release und die Einreichung des Repository-Links in Moodle (#45).
 
 Der Verlauf je Issue mit den jeweiligen Zwischenständen steht im [CHANGELOG](CHANGELOG.md).
 
@@ -196,11 +197,11 @@ Der Verlauf je Issue mit den jeweiligen Zwischenständen steht im [CHANGELOG](CH
 | v0.2 | Architektur | 06.12.2026 | Tag `v0.2` auf Commit `96b0e9c` (03.12.2026) |
 | v0.3 | Detailentwurf | 09.12.2026 | Tag `v0.3` auf Commit `a7f425e` (03.12.2026) |
 | v0.9 | Implementierung und Tests | 15.12.2026 | als Pre-release veröffentlicht („v0.9 – Implementierung und Tests“); Tag `v0.9` auf dem Merge-Commit `665bc04` (12.12.2026) |
-| v1.0 | Abschluss | 17.12.2026 | geplant |
+| v1.0 | Abschluss | 17.12.2026 | in Vorbereitung (#45); Tag und GitHub-Release folgen nach dem Merge |
 
-Die Zieltermine sind die ursprünglichen Planwerte. Die Tags sind in der Git-Historie nachvollziehbar (`git tag`). Inhalte je Version: [CHANGELOG](CHANGELOG.md) und [Release Notes v0.9](docs/release-notes-v0.9.md).
+Die Zieltermine sind die ursprünglichen Planwerte. Die Tags sind in der Git-Historie nachvollziehbar (`git tag`). Inhalte je Version: [CHANGELOG](CHANGELOG.md), [Release Notes v0.9](docs/release-notes-v0.9.md) und [Release Notes v1.0](docs/release-notes-v1.0.md) (Entwurf).
 
-Offizielle Abgabe: 18.12.2026, 23:59 Uhr. Bei privatem Repository muss der Lehrende Lesezugriff erhalten.
+Offizielle Abgabe: 18.12.2026, 23:59 Uhr. Eingereicht wird der Repository-Link <https://github.com/waleedamd786/hallenbuchung> in Moodle (#45). Das Repository ist öffentlich; der Lehrende kann es ohne Einladung lesen.
 
 ## Dokumentation
 
@@ -209,7 +210,7 @@ Offizielle Abgabe: 18.12.2026, 23:59 Uhr. Bei privatem Repository muss der Lehre
 - **Implementierung:** [Coding-Standard](docs/coding-standard.md), [Quellcode](src/README.md)
 - **Qualitätssicherung:** [Testkonzept](docs/testing/testkonzept.md), [Testfälle](docs/testing/testfaelle.md), [Akzeptanztests](docs/testing/akzeptanztests.md), [Testbericht](docs/testing/testbericht.md), Reviewprotokolle im [Testing-Verzeichnis](docs/testing/README.md)
 - **Nachvollziehbarkeit:** [Traceability-Matrix](docs/traceability.md)
-- **Projektverlauf:** [Versionsänderungen](CHANGELOG.md), [Release Notes v0.9](docs/release-notes-v0.9.md), [Retrospektiven](docs/retrospektiven.md), [Reflexion](docs/reflexion.md)
+- **Projektverlauf:** [Versionsänderungen](CHANGELOG.md), [Release Notes v0.9](docs/release-notes-v0.9.md), [Release Notes v1.0](docs/release-notes-v1.0.md) (Entwurf), [Retrospektiven](docs/retrospektiven.md), [Reflexion](docs/reflexion.md)
 - **KI-Nutzung:** [KI-Protokoll](docs/ki-nutzung.md) und [Promptprotokoll](docs/ki/prompts.md)
 
 ---
@@ -226,4 +227,5 @@ Offizielle Abgabe: 18.12.2026, 23:59 Uhr. Bei privatem Repository muss der Lehre
 - Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #43 (D-01, D-03, D-04): Gliederung, Funktionsumfang, Voraussetzungen, Installation, Konfiguration, Start, Bedienung, Einschränkungen, Projektstand, Projektphasen, Releasetabelle und Dokumentationslinks. Die bisherigen datierten Zwischenstände des Projektstands sind entfernt; sie stehen im CHANGELOG und in der Git-Historie.
 - Korrektur mit Claude Code (Opus 5.5) am 15.12.2026 für #43 nach dem zweiten KI-Prüfbericht (F1 bis F5): Releasetabelle mit Tag und Pre-release v0.9, Datumswahl in „Zeitfenster ansehen“, Einstieg der Installation, Herkunft der Hallendaten, Hinweis zu den Umgebungsvariablen, sachliche Formulierungen in „Technik“ und Projektphase 5.
 - Aktualisierung mit Claude Code (Opus 5.5) am 15.12.2026 für #44 (Phase 2): Stand des Funktionsumfangs, abschließende Messung, Einschränkung zur CSRF-Fehlerseite und Projektstand.
+- Aktualisierung mit Claude Code (Opus 5.5) am 16.12.2026 für #45: Projektstand, Hinweis zu den bestätigten menschlichen Prüfungen, öffentliches Repository, CI-Lauf #136 sowie Browser und Auflösung der manuellen Browserprüfungen; Releasetabelle, Repository-Link und Dokumentationslinks für v1.0.
 - Persönliche Prüfung der Überarbeitung durch den Projektverantwortlichen: **ausstehend**. Details: [KI-Protokoll](docs/ki-nutzung.md).

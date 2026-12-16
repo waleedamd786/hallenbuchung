@@ -79,6 +79,15 @@ Zwischen `04af0cd`, dem im Testbericht beurteilten Stand, und `d4a2583` hat sich
 | R39-04 | Die Einträge zu #25 bis #38 standen unter `[Unreleased]` | für das Release zuzuordnen | behoben: als Abschnitt `[v0.9]` geführt, `[Unreleased]` leer |
 | R39-05 | Bisherige Tags sind leichtgewichtig | Konvention fortführen oder bewusst ein annotiertes Tag wählen | Empfehlung in Abschnitt 7; Entscheidung beim Projektverantwortlichen |
 
+**Nachtrag 16.12.2026 (#45) zu R39-01:** Originaltext von Issue #39 über die öffentliche GitHub-API gelesen (Claude Code, 16.12.2026): „Testergebnisse kontrollieren, Traceability und CHANGELOG aktualisieren und Release veröffentlichen.“ Issue #39 und PR #82 haben keine Kommentare oder Reviews. Abgleich:
+
+- **Testergebnisse kontrollieren:** erfüllt (Abschnitt 3, K1 bis K8).
+- **CHANGELOG aktualisieren:** erfüllt (Commit `0370d69`).
+- **Release veröffentlichen:** erfüllt. Das Tag `v0.9` liegt auf `665bc04`; das GitHub-Pre-release hat der Projektverantwortliche am 15.12.2026 bestätigt.
+- **Traceability aktualisieren:** **nicht in #39 erfüllt.** Commit `0370d69` ändert `docs/traceability.md` nicht, und dieses Protokoll prüft die Traceability nicht. Aktualisiert wurde sie erst mit #40 (Commit `a7c86b6`, 13.12.2026), also **nach dem Tag `v0.9`** vom 12.12.2026. Beim Tag stand die Matrix auf dem Stand vom 10.12.2026 (#37, #38); der Anwendungscode war seit `46d2ec4` unverändert.
+
+Status R39-01: **teilweise erfüllt**. Der Issue-Text ist geklärt; die zeitliche Abweichung bei der Traceability bleibt ausdrücklich dokumentiert. Die Tabelle oben bleibt unverändert.
+
 ## 7. Schritte zur Veröffentlichung (nach dem Merge, durch den Projektverantwortlichen)
 
 1. Pull Request `release-v09-39` → `main` erstellen. Prüfen, dass GitHub Actions grün ist (R38-01), und mergen.
@@ -104,4 +113,4 @@ Zwischen `04af0cd`, dem im Testbericht beurteilten Stand, und `d4a2583` hat sich
 
 ---
 
-**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 11.12.2026 für #39. Es wurden keine Tests, Mutationstests oder Browserläufe erneut ausgeführt. Eine menschliche Prüfung steht aus.
+**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 11.12.2026 für #39. Es wurden keine Tests, Mutationstests oder Browserläufe erneut ausgeführt. Eine menschliche Prüfung steht aus. Nachtrag vom 16.12.2026 (#45) mit Claude Code (Opus 5.5): Abgleich mit dem über die öffentliche GitHub-API gelesenen Issue-Text.
