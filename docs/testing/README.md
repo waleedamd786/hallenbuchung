@@ -30,6 +30,7 @@ Dieser Ordner dokumentiert die Qualitätssicherung der Web-Anwendung HallenBuchu
 | [`reviewprotokoll-39.md`](reviewprotokoll-39.md) | KI-unterstütztes Review zu #39: Release-Bereitschaft v0.9, Releaseblocker und Einschränkungen, Prüfung der Release-Dokumentation, Veröffentlichungsschritte, Befunde R39-xx | vorhanden; menschliche Prüfung ausstehend |
 | [`reviewprotokoll-40.md`](reviewprotokoll-40.md) | KI-gestützte Prüfung der Traceability zu #40: Vollständigkeit, Architektur-, Entwurfs-, Code- und Testzuordnung, bidirektionale Prüfung mit Skripten, Befunde R40-xx | vorhanden; menschliche Prüfung ausstehend |
 | [`reviewprotokoll-44.md`](reviewprotokoll-44.md) | Abschließende Qualitätskontrolle zu #44: Korrektur der Tabellenmaskierung R40-12; Phase 1 mit Checkliste der Professorenvorgaben, offenen Befunden, menschlichen Prüfungen und Vorschlag zu R26-05; Umsetzung von R26-05; Phase 2 mit Abschlusslauf, Status der Kontrollpunkte, Abdeckungsmatrix und Vorschlag zur Online-Bereitstellung | vorhanden; menschliche Prüfung ausstehend |
+| [`reviewprotokoll-45.md`](reviewprotokoll-45.md) | Release v1.0 vorbereiten (#45): Ausgangsstand, Abgleich der Projektartefakte, Traceability-Prüfung (C-5, G-1), Testergebnisse, CI-Lauf #136, menschliche Prüfungen, R39-01, Release-Bereitschaft | vorhanden; menschliche Prüfung ausstehend |
 
 Die automatisierten Unit- und Integrationstests liegen im Ordner [`tests/`](../../tests/README.md). Sie laufen mit pytest, die Testabdeckung misst pytest-cov.
 
@@ -44,4 +45,4 @@ Dieses Inhaltsverzeichnis gehört zum Projektgerüst (Issue #1). Stand 05.12.202
 - [Traceability-Matrix](../traceability.md)
 - [KI-Nutzung](../ki-nutzung.md)
 
-**KI-Nutzung:** Gliederungsentwurf mit ChatGPT auf Grundlage des Projektplans; eigene Prüfung durch den Projektverantwortlichen steht noch aus. Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #43 (D-05): Überschrift und Status auf den Ist-Stand gebracht; persönliche Prüfung ausstehend. Aktualisierung des Stands am 15.12.2026 mit Claude Code (Opus 5.5) für #44 (Phase 2).
+**KI-Nutzung:** Gliederungsentwurf mit ChatGPT auf Grundlage des Projektplans; eigene Prüfung durch den Projektverantwortlichen steht noch aus. Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #43 (D-05): Überschrift und Status auf den Ist-Stand gebracht; persönliche Prüfung ausstehend. Aktualisierung des Stands am 15.12.2026 mit Claude Code (Opus 5.5) für #44 (Phase 2). Zeile für Reviewprotokoll #45 am 16.12.2026 mit Claude Code (Opus 5.5) ergänzt.

@@ -113,6 +113,8 @@ Ursprünglich: Templates, `schema.sql` und SQL-Texte erfasst Coverage.py nicht; 
 | R38-04 | Hinweis | [reviewprotokoll-25-31.md](reviewprotokoll-25-31.md) | S-21 („Keine Basisausnahme“, „offen (#29/#30)“) und D-08 („AK-04.4 nur auf Repository-Ebene“, „offen (#29)“) tragen noch den alten Status. D-08 ist sachlich durch TC-93 und TC-94 (#29) überholt. S-21 wurde nicht erneut bewertet; `fehler.py` hat weiterhin keine gemeinsame Basisausnahme, ohne bekannte fachliche Auswirkung | Abschlusskorrektur (Abschnitt 8): D-08 erledigt (TC-93, TC-94); S-21 als Designentscheidung akzeptiert. Nachtrag im ursprünglichen Protokoll, Abschnitt 6; historische Status erhalten | erledigt |
 | R38-05 | Hinweis | Testkonzept | Nachträglich erstellt; die Eintritts- und Austrittskriterien sind rückblickend festgehalten | Transparent gekennzeichnet (Testkonzept, Abschnitt 9) | dokumentiert |
 
+**Nachtrag 16.12.2026 (#45) zu R38-02:** Originaltext von Issue #38 über die öffentliche GitHub-API gelesen (Claude Code, 16.12.2026): „Testfälle, Ergebnisse, Testabdeckung und gefundene Fehler dokumentieren“. Issue #38 und PR #81 haben keine Kommentare oder Reviews. Die Kriterien K3, K5 und K9 (Abschnitt 4) decken den Text ab: Testergebnisse ([Testbericht](testbericht.md), Abschnitt 4), Testabdeckung (Abschnitt 5), Fehler und Befunde (Abschnitt 10), Testfälle in [testfaelle.md](testfaelle.md). Status R38-02: **behoben**. Die Tabelle oben bleibt unverändert.
+
 ## 7. Offene Punkte
 
 1. CI-Status bestätigen (R38-01) und Originaltext von #38 bestätigen (R38-02); weiterhin R37-01.
@@ -144,4 +146,4 @@ Ursprünglich: Templates, `schema.sql` und SQL-Texte erfasst Coverage.py nicht; 
 
 ---
 
-**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #38. Keine Tests erneut ausgeführt; alle Zahlen stammen aus den verlinkten Protokollen. Eine menschliche Prüfung hat nicht stattgefunden.
+**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 10.12.2026 nach dem Arbeitsauftrag zu #38. Keine Tests erneut ausgeführt; alle Zahlen stammen aus den verlinkten Protokollen. Eine menschliche Prüfung hat nicht stattgefunden. Nachtrag vom 16.12.2026 (#45) mit Claude Code (Opus 5.5): Abgleich mit dem über die öffentliche GitHub-API gelesenen Issue-Text.

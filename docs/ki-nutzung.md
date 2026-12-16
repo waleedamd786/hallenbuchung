@@ -12,7 +12,7 @@ Dieses Protokoll legt offen, wofür KI im Projekt HallenBuchung eingesetzt wurde
 - [Stand der eigenen Prüfungen (Statusnachtrag 14.12.2026)](#stand-der-eigenen-prüfungen-statusnachtrag-14122026)
 - [Weitere ChatGPT-Nutzung ab 04.12.2026](#weitere-chatgpt-nutzung-ab-04122026)
 - [Abgleich mit den Vorgaben der Lehrveranstaltung](#abgleich-mit-den-vorgaben-der-lehrveranstaltung)
-- [Chronologisches Protokoll](#chronologisches-protokoll), ab [28.11.2026](#projektstart-2811-bis-30112026-nachtrag-41) bis [#44](#abschließende-qualitätskontrolle-44-ab-14122026)
+- [Chronologisches Protokoll](#chronologisches-protokoll), ab [28.11.2026](#projektstart-2811-bis-30112026-nachtrag-41) bis [#45](#release-v10-und-abgabe-45-ab-16122026)
 - Originalwortlaute der Prompts: [Promptprotokoll](ki/prompts.md)
 
 ## Beteiligte und Rollen
@@ -73,6 +73,16 @@ Dieser Abschnitt ordnet die in älteren Einträgen offenen Prüfungen dem heutig
 | Kontrolle des Use-Case-Diagramms in draw.io (#73) | **Nicht durchgeführt**, offen | – |
 | Prüfung der KI-erstellten Texte (README, Anforderungen, Entwurf, Testdokumentation, Reviewprotokolle) | **Offen**, außer den ausdrücklich freigegebenen Diffs vom 05./06.12.2026. Freigaben von Entscheidungen sind keine Textprüfung | Einträge unten |
 | Originaltexte der Issues | Per Screenshot bestätigt für #34, #35 und #36. Für #40 und #41 hat der Projektverantwortliche den Originaltext im Auftrag mitgegeben. Für die übrigen Issues konnte Claude Code den Text nicht lesen | Reviewprotokolle #34–#36; P-23, P-24 |
+
+**Nachtrag 16.12.2026 (#45):** Nach seiner Bestätigung vom 16.12.2026 hat der Projektverantwortliche die offenen menschlichen Prüfungen aus [Reviewprotokoll #44, Abschnitt 4.7](testing/reviewprotokoll-44.md#47-noch-erforderliche-menschliche-prüfungen) persönlich durchgeführt und abgeschlossen. In der Tabelle oben betrifft das:
+
+- die menschliche Quellcodeprüfung, mindestens der kritischen Stellen;
+- die Stichprobe der Hallenquellen und die Kontrolle des Use-Case-Diagramms in draw.io;
+- die Prüfung der KI-erstellten Texte von README, CHANGELOG, Reviewprotokoll #44 und Testbericht-Nachtrag;
+- GitHub Actions nach dem Push und dem Merge von #44 (CI-Lauf #136 auf `main` für `decbe4d` erfolgreich, von Claude Code am 16.12.2026 über die öffentliche GitHub-API nachgeprüft);
+- die Originaltexte der Issues #37 bis #40.
+
+Die manuellen Browserprüfungen fanden nach Angabe des Projektverantwortlichen in Google Chrome und Microsoft Edge bei 1366 × 768 Pixeln und 100 % Zoom statt; Browserversionen und die Zuordnung je Prüfung sind nicht dokumentiert. Das Repository ist inzwischen öffentlich. Einzelergebnisse, Ausführungsdaten und Belege liegen nicht vor. Weiterhin offen sind die formale Inspektion, der Qualitätsszenarien-Abgleich, das Entwurfsreview v0.3 und die Konsistenzprüfung der Traceability. Die Tabelle selbst gibt den Stand vom 14.12.2026 wieder.
 
 **Entscheidungen und Freigaben** des Projektverantwortlichen sind in den Abschnitten unten und in den Reviewprotokollen einzeln belegt. Beispiele:
 
@@ -649,3 +659,24 @@ Ausdrücklich ausgeschlossen: Pull Request, Merge, Schließen des Issues und Än
 - **Messwerte:** In Phase 1 nur Ruff ausgeführt; alle dort genannten Testergebnisse sind historisch (#34 bis #37). Für R26-05 hat Claude Code Ruff, pytest mit Zweigüberdeckung und die NFR-05-Prüfung selbst ausgeführt ([Reviewprotokoll #44](testing/reviewprotokoll-44.md), Abschnitt 3.5).
 - **Menschliche Prüfungen:** In Phase 1 wurde keine durchgeführt oder vorgetäuscht. Die Browserprüfung A bis F der CSRF-Fehlerseite hat der Projektverantwortliche am 14.12.2026 nachträglich als bestanden bestätigt ([Reviewprotokoll #44](testing/reviewprotokoll-44.md), Abschnitt 3.9). Ein menschliches Quellcode-Review steht weiter aus.
 - **Phase 2 (15.12.2026):** Die Messwerte in Abschnitt 4 des Reviewprotokolls hat Claude Code selbst ermittelt; Browserläufe wurden nicht wiederholt. GitHub (Issues, Zugriffsrechte, CI-Läufe) war auch in Phase 2 nicht einsehbar. Das GitHub-Release v0.9 und die mündliche Streichung der Änderungsanforderung beruhen auf Angaben des Projektverantwortlichen. Eine Online-Bereitstellung wurde nur vorgeschlagen, nicht durchgeführt.
+
+### Release v1.0 und Abgabe (#45, ab 16.12.2026)
+
+| Datum | Artefakt | KI und Zweck | Prompt sinngemäß | Eigene Prüfung |
+|---|---|---|---|---|
+| 16.12.2026 | keine Dateiänderung | Claude Code (Opus 5.5): Bestandsaufnahme für v1.0 (Git-Stand, Integration von #44, offene Aufgaben, fehlende Nachweise, erforderliche Entscheidungen, Reihenfolge bis zur Abgabe) | Vollständige Bestandsaufnahme und Abschlussplan; keine Dateien ändern | Bericht vom Projektverantwortlichen ausgewertet |
+| 16.12.2026 | `reviewprotokoll-44.md` (Nachträge in 4.7 und 4.9), `testbericht.md`, README, CHANGELOG, diese Datei | Claude Code (Opus 5.5): Dokumentation der vom Projektverantwortlichen bestätigten menschlichen Prüfungen aus 4.7 als datierte Nachträge | Bestätigung nachvollziehbar dokumentieren, eindeutig als menschliche Prüfung kennzeichnen, keine Einzelergebnisse erfinden, historischen Text erhalten | Menschliche Prüfung des Nachtrags ausstehend |
+| 16.12.2026 | `reviewprotokoll-44.md` (Nachträge in 3.9, 4.7 und 4.9), `testbericht.md`, README, CHANGELOG, diese Datei | Claude Code (Opus 5.5): Übernahme der Angaben des Projektverantwortlichen (öffentliches Repository, CI-Lauf #136, Browser und Auflösung); Nachprüfung über die öffentliche GitHub-API (Sichtbarkeit des Repositorys, Lauf #136 mit allen Schritten, Status und Kommentare von #32, #33 und #45) | Dokumentationsstand prüfen, bestätigte Angaben ergänzen, Status von #32 und #33 prüfen, keine Ergebnisse erfinden | Menschliche Prüfung ausstehend |
+| 16.12.2026 | `reviewprotokoll-37.md` bis `reviewprotokoll-40.md`, `reviewprotokoll-44.md` (4.7, 4.9), `testbericht.md`, CHANGELOG, diese Datei | Claude Code (Opus 5.5): Abgleich von R37-01, R38-02, R39-01 und R40-01 mit den über die öffentliche GitHub-API gelesenen Texten, Kommentaren und Pull Requests von #37 bis #40; datierte Nachträge | Befunde prüfen und nach Freigabe als Nachträge dokumentieren; R39-01 mit der zeitlichen Abweichung der Traceability | Menschliche Prüfung ausstehend |
+| 16.12.2026 | neu `docs/release-notes-v1.0.md` und `docs/testing/reviewprotokoll-45.md`; CHANGELOG (Abschnitt v1.0), README, `docs/traceability.md` (Ergänzung), Testing-README, diese Datei | Claude Code (Opus 5.5): Vorbereitung der Release-Dokumentation v1.0; Traceability-Prüfung mit temporären Skripten (IDs, Testfall-IDs, Code-Bezeichner, Dateien); Link- und Tabellenprüfung; keine Tests ausgeführt | Release-Dokumentation für v1.0 aus belegten Ergebnissen vorbereiten; v1.0 nicht als veröffentlicht darstellen; offene Prüfungen offen lassen | Menschliche Prüfung ausstehend |
+| 16.12.2026 | `docs/release-notes-v1.0.md`, `docs/testing/reviewprotokoll-45.md`, README, diese Datei | Claude Code (Opus 5.5): Korrekturen S-1 bis S-3 aus der abschließenden Sichtprüfung (K13, Promptprotokoll, Angabe zum Browserlauf); Vermerk der persönlichen Prüfung | Freigegebene Korrekturen umsetzen; persönliche Prüfung der Release-Dokumentation dokumentieren, ohne Einzelergebnisse | Release Notes v1.0 und Reviewprotokoll #45 vom Projektverantwortlichen am 16.12.2026 persönlich geprüft; übrige Nachträge vom 16.12.2026: menschliche Prüfung nicht bestätigt |
+
+**Transparenzhinweise zu #45:**
+
+- **Issue-Text:** Den Text von #45 konnte Claude Code zunächst nicht lesen (privates Repository, kein `gh`, die öffentliche API lieferte 404). Nach der Veröffentlichung des Repositorys am 16.12.2026 über die API gelesen: „Finales Release veröffentlichen und Repository-Link in Moodle einreichen“ (Milestone „v1.0 – Abgabe“).
+- **Nachprüfung über die API:** Sichtbarkeit des Repositorys, CI-Lauf #136 und der Status von #32 und #33 sind von Claude Code selbst abgefragt. Die Browserangaben beruhen allein auf dem Projektverantwortlichen.
+- **Menschliche Prüfungen:** Die Prüfungen aus Reviewprotokoll #44, Abschnitt 4.7, hat allein der Projektverantwortliche durchgeführt. Claude Code hat nur seine Bestätigung vom 16.12.2026 dokumentiert; Einzelergebnisse liegen nicht vor.
+- **Issue-Texte #37 bis #40:** Die bei #37 bis #40 als nicht abrufbar vermerkten Texte (R37-01, R38-02, R39-01, R40-01) hat Claude Code am 16.12.2026 über die öffentliche API gelesen. Ergebnis: R37-01, R38-02 und R40-01 behoben; R39-01 teilweise erfüllt, weil die Traceability erst nach dem Tag `v0.9` mit #40 aktualisiert wurde. Die historischen Hinweise in den Abschnitten zu #37 bis #40 bleiben unverändert. Eine menschliche Prüfung dieses Abgleichs ist nicht dokumentiert.
+- **ChatGPT und Claude Code bei #45:** Alle Dateiänderungen zu #45 hat Claude Code vorgenommen. Eine Nutzung von ChatGPT für #45 ist nicht dokumentiert; ob die Arbeitsaufträge mit ChatGPT formuliert wurden, ist nicht bekannt.
+- **Release-Dokumentation:** Release Notes v1.0 und Reviewprotokoll #45 beruhen auf vorhandenen Nachweisen; Tests hat Claude Code dafür nicht erneut ausgeführt. v1.0 ist als „in Vorbereitung“ dokumentiert; Tag und GitHub-Release erstellt allein der Projektverantwortliche. Menschliche Prüfungen erscheinen nur, soweit er sie bestätigt hat; die Traceability-Prüfung vom 16.12.2026 ist eine KI-Prüfung.
+- **Persönliche Prüfung der Release-Dokumentation:** Release Notes v1.0 und Reviewprotokoll #45 hat der Projektverantwortliche am 16.12.2026 selbst geprüft; es ist keine KI-Prüfung. Claude Code hat nur seine Bestätigung dokumentiert. Einzelergebnisse liegen nicht vor, Fehlerfreiheit wird nicht behauptet. Die übrigen Nachträge vom 16.12.2026 sind davon nicht erfasst.

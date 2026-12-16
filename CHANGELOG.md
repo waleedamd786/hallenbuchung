@@ -4,6 +4,12 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 ## [Unreleased]
 
+Keine Einträge.
+
+## [v1.0] – in Vorbereitung
+
+**Release:** Abschluss und Abgabe. Vorbereitet am 16.12.2026 (#45) auf dem Branch `release-v10-45`, Ausgangsstand `decbe4d`. Git-Tag `v1.0` und GitHub-Release sind noch nicht erstellt; beides folgt nach dem Merge auf `main` aus dem Merge-Commit. Release Notes (Entwurf): [docs/release-notes-v1.0.md](docs/release-notes-v1.0.md). Die folgenden Einträge standen bis zum 16.12.2026 unter „Unreleased“.
+
 ### Geändert
 
 - Traceability-Matrix vervollständigt: Abschnitt 7 verknüpft jede Anforderung mit Ziel, Use Case, Architektur, Entwurf, Code (Klassen, Methoden, Funktionen), Testfällen, Akzeptanztests, Ergebnis mit Bezugsstand und einheitlichem Status; Rückwärtsprüfung; Anhang A ordnet alle 200 Testfälle ihrer Testfunktion zu; veraltete Statusangaben korrigiert. Reviewprotokoll `docs/testing/reviewprotokoll-40.md` (#40).
@@ -38,18 +44,30 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 - Release Notes v0.9: datierter Nachtrag zu Merge, Tag, Pre-release und dem Stand der Folge-Issues #40 bis #45; der ursprüngliche Text bleibt erhalten (#43).
 - Ordner-READMEs in `docs/`, `src/` und `tests/`: Überschriften wie „Geplante Inhalte“ und veraltete Statusangaben aus Issue #1 auf den Ist-Stand gebracht (D-05, #43).
 - Abschließende Qualitätskontrolle (#44, Phase 2): `main` mit #42 und #43 integriert; README (Stand, abschließende Messung, Einschränkung zur CSRF-Fehlerseite, Projektstand), Release Notes v0.9 und Testbericht (datierte Nachträge), Testing- und Test-README sowie KI-Protokoll auf den integrierten Stand gebracht.
+- Nachtrag vom 16.12.2026 (#45): Die vom Projektverantwortlichen bestätigte Durchführung der offenen menschlichen Prüfungen aus Reviewprotokoll #44, Abschnitt 4.7, ist in Reviewprotokoll #44, Testbericht, KI-Protokoll und README dokumentiert; README-Projektstand aktualisiert. Ergänzt: öffentliches Repository statt Lesezugriff für den Lehrenden, erfolgreicher CI-Lauf #136 auf `main`, Browser und Auflösung der manuellen Browserprüfungen, Status von #32 und #33.
+- Reviewbefunde R37-01, R38-02, R39-01 und R40-01 mit den Originaltexten der Issues #37 bis #40 abgeglichen; datierte Nachträge in den Reviewprotokollen #37 bis #40 und #44, im Testbericht und im KI-Protokoll: R37-01, R38-02 und R40-01 behoben; R39-01 teilweise erfüllt, weil die Traceability erst nach dem Tag `v0.9` mit #40 aktualisiert wurde (#45).
+- Traceability: datierte Ergänzung vom 16.12.2026 mit dem Abschlusslauf vom 15.12.2026 und den bestätigten menschlichen Prüfungen; Prüfung vor dem Release dokumentiert (#45).
+- README: Releasetabelle (v1.0 in Vorbereitung), Projektstand, Repository-Link und Dokumentationslinks (#45).
 
 ### Hinzugefügt
 
 - Persönliche Projektreflexion `docs/reflexion.md` mit KI-Transparenzhinweis; KI-Nutzung zu #42 in `docs/ki-nutzung.md` dokumentiert (#42).
 - Vorbereitende Qualitätskontrolle (#44, Phase 1): Checkliste der Professorenvorgaben mit Status und offenen Maßnahmen, Stand der offenen Reviewbefunde und menschlichen Prüfungen, Dokumentationsprüfung aller Markdown-Dateien, Vorschlag zu R26-05 (deutsche CSRF-Fehlerseite, noch nicht umgesetzt) in `docs/testing/reviewprotokoll-44.md`, Abschnitt 2.
 - Reviewprotokoll #44, Abschnitt 4 (Phase 2): Integration von `main`, Abschlusslauf vom 15.12.2026 (371/371, 490/490 Anweisungen, 66/66 Zweige, NFR-05 10/10), Status aller Kontrollpunkte und Reviewbefunde, Abdeckungsmatrix der Professorenvorgaben, noch erforderliche menschliche Prüfungen und Vorschlag zur Online-Bereitstellung (#44).
+- Release Notes v1.0 (Entwurf) `docs/release-notes-v1.0.md` und Reviewprotokoll `docs/testing/reviewprotokoll-45.md` mit Traceability-Prüfung und Release-Bereitschaft (#45).
 
 ### Behoben
 
 - `docs/ki-nutzung.md`: Die am 03.12.2026 (`ee99460`) versehentlich überschriebenen Einträge der Erstfassung sind aus der Git-Historie wiederhergestellt. Fehlerhafte Überschrift „- ## Sprint 3“ und als Fließtext gesetzte Abschnittstitel zu #34 bis #40 sind korrigiert (#41).
 - Tabellendarstellung: unmaskierte senkrechte Striche in `|safe` in `reviewprotokoll-75.md` und `testfaelle.md` maskiert; Reviewprotokoll `docs/testing/reviewprotokoll-44.md` (R40-12, #44). Verweis auf die Behebung im Reviewprotokoll #40 nachgetragen.
 - Abgelehnte CSRF-Prüfungen (fehlendes, ungültiges oder abgelaufenes Formular-Token) zeigen jetzt die deutsche Fehlerseite „Anfrage abgelehnt“ statt der englischen Standardseite „400 Bad Request“. Status 400 und CSRF-Schutz bleiben unverändert; neue Tests TC-210 bis TC-213 (R26-05, #44).
+
+### Bekannte Einschränkungen und offene Prüfungen
+
+- Lokaler Betrieb mit dem Flask-Entwicklungsserver; keine Online-Bereitstellung.
+- Rückfrage vor dem Stornieren nur mit JavaScript (R30-14, R75-07); sonstige 400-Fehler mit englischer Standardseite (R44-04).
+- Nicht durchgeführt bzw. nicht bestätigt: formale Inspektion, menschlicher Abgleich der Qualitätsszenarien, Entwurfsreview v0.3, menschliche Konsistenzprüfung der Traceability. Einzelergebnisse der bestätigten menschlichen Prüfungen vom 16.12.2026 sind nicht dokumentiert.
+- R39-01: Die Traceability für v0.9 wurde erst nach dem Tag `v0.9` mit #40 aktualisiert (offengelegte Prozessabweichung).
 
 ## [v0.9] – 2026-12-11
 
@@ -244,11 +262,11 @@ Diese Datei dokumentiert die Änderungen je Release von HallenBuchung.
 
 ## Weitere geplante Releases
 
-- v1.0 – Abschluss und Abgabe (geplant; Abgabe am 18.12.2026)
+- v1.0 – Abschluss und Abgabe (in Vorbereitung, #45; Abgabe am 18.12.2026; Tag und GitHub-Release noch nicht erstellt)
 
 v0.9 ist mit dem Tag `v0.9` vom 12.12.2026 als Pre-release veröffentlicht (siehe Nachtrag im Abschnitt v0.9).
 
 Die Zieltermine stehen im [README](README.md).
 
 ---
-**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung der Releases v0.1, v0.2 und v0.3 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe der Release-Einträge erfolgen durch den Projektverantwortlichen. Stand 05.12.2026: Die Releases v0.1, v0.2 und v0.3 sind veröffentlicht. Details: [KI-Protokoll](docs/ki-nutzung.md). Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #43: Nachtrag zu v0.9, Abschnitt „Weitere geplante Releases“ und Einträge unter Unreleased; frühere Fortschreibungen durch Claude Code sind im KI-Protokoll je Issue verzeichnet. Persönliche Prüfung ausstehend. Nachtrag für #44 (Phase 2) am 15.12.2026 mit Claude Code (Opus 5.5).
+**KI-Nutzung:** Grundentwurf mit ChatGPT (30.11.2026), aktualisiert mit ChatGPT (03.12.2026) zur Vorbereitung der Releases v0.1, v0.2 und v0.3 anhand der bisherigen Projektdokumentation und der berichteten GitHub-Schritte. Die Prüfung des tatsächlichen Repository-Stands und die Freigabe der Release-Einträge erfolgen durch den Projektverantwortlichen. Stand 05.12.2026: Die Releases v0.1, v0.2 und v0.3 sind veröffentlicht. Details: [KI-Protokoll](docs/ki-nutzung.md). Überarbeitung mit Claude Code (Opus 5.5) am 14.12.2026 für #43: Nachtrag zu v0.9, Abschnitt „Weitere geplante Releases“ und Einträge unter Unreleased; frühere Fortschreibungen durch Claude Code sind im KI-Protokoll je Issue verzeichnet. Persönliche Prüfung ausstehend. Nachtrag für #44 (Phase 2) am 15.12.2026 mit Claude Code (Opus 5.5). Nachtrag für #45 am 16.12.2026 mit Claude Code (Opus 5.5). Abschnitt v1.0 am 16.12.2026 mit Claude Code (Opus 5.5) für #45 vorbereitet.

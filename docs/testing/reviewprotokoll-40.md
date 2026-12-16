@@ -138,6 +138,8 @@ Die Testergebnisse sind mit Bezugsstand übernommen (7.2) und nicht zusammengere
 | R40-12 | Zwei Tabellen außerhalb von #40 enthalten `\|safe` (ohne Backslash) in einer Code-Spanne ohne Escape: `reviewprotokoll-75.md` Zeile 159 und `testfaelle.md` Zeile 444. In GitHub-Markdown teilt der senkrechte Strich die Zelle auch innerhalb von Backticks | Darstellung: eine überzählige Zelle, Text dahinter verschoben; Inhalt korrekt. Vorbestehend aus #73/#75, nicht Gegenstand von #40 | offen; Korrektur (`\|safe`) nur nach Freigabe, z. B. in #44. **Nachtrag 14.12.2026: behoben in #44** (`c5437e7`, [Reviewprotokoll #44](reviewprotokoll-44.md), Abschnitt 1; siehe Abschnitt 17) |
 | R40-09 | NFR-01-Nachweis TC-145 nennt „33 Hallen“ (Stand #71) | historisch korrekt, Stand angegeben | akzeptiert, unverändert erhalten |
 
+**Nachtrag 16.12.2026 (#45) zu R40-01:** Originaltext von Issue #40 über die öffentliche GitHub-API gelesen (Claude Code, 16.12.2026): „Anforderungen bis zur Architektur, zum Entwurf, zum Code und zu den Testfällen nachvollziehbar verknüpfen“. Er stimmt mit der im Auftrag zitierten Beschreibung überein (P-23). Issue #40 hat keine Kommentare; PR #83 hat weder Kommentare noch Reviews. Zusätzliche Anforderungen bestehen damit nicht. Prüfpunkt A9 der Checkliste ist damit durch KI nachgeprüft; die Spalte „Menschliche Prüfung“ bleibt unverändert. Status R40-01: **behoben**. Die Tabelle oben bleibt unverändert.
+
 ## 11. Verbleibende Einschränkungen
 
 - Die Statusangaben „menschlich bestätigt“ stützen sich auf die Dokumentation zu #36. Claude Code hat die menschliche Ausführung nicht beobachtet.
@@ -271,4 +273,4 @@ R40-12 ist unter Issue #44 auf dem Branch `qualitaetskontrolle-44` behoben (Comm
 
 ---
 
-**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 13.12.2026 für #40. Keine Tests, Browserläufe oder Mutationstests ausgeführt; keine Änderung am Anwendungscode. Abschnitt 17 und der Verweis in der Zeile R40-12 am 14.12.2026 von Claude Code (Opus 5.5) für #44 ergänzt. Eine menschliche Prüfung steht aus.
+**KI-Nutzung:** Erstellt mit Claude Code (Opus) am 13.12.2026 für #40. Keine Tests, Browserläufe oder Mutationstests ausgeführt; keine Änderung am Anwendungscode. Abschnitt 17 und der Verweis in der Zeile R40-12 am 14.12.2026 von Claude Code (Opus 5.5) für #44 ergänzt. Eine menschliche Prüfung steht aus. Nachtrag vom 16.12.2026 (#45) mit Claude Code (Opus 5.5): Abgleich mit dem über die öffentliche GitHub-API gelesenen Issue-Text.
